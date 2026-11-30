@@ -1,9 +1,9 @@
 /** Read and verify the published Pages snapshot and retain its immutable files. */
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { remote, validPath } from './cny-pages-remote.mjs';
 
 const bootstrap = {
   sourceSha: '19af68518c9bbe5551093e961f081d6c411dacf4',
@@ -15,73 +15,7 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const digest = /^[0-9a-f]{64}$/;
 const read = (root, path) => readFileSync(join(root, path));
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
-const validPath = (path) =>
-  /^(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/.test(path) &&
-  !path.split('/').some((part) => part === '.' || part === '..');
 const decode = (bytes) => JSON.parse(bytes);
-const requestTimeoutMs = Number(process.env.CNY_PAGES_REQUEST_TIMEOUT_MS ?? 30_000);
-assert.ok(
-  Number.isSafeInteger(requestTimeoutMs) && requestTimeoutMs >= 1 && requestTimeoutMs <= 30_000,
-  'Invalid Pages request timeout',
-);
-
-async function remote(origin, path) {
-  assert.ok(validPath(path), 'Invalid site path: ' + path);
-  const url = new URL(path, origin);
-  assert.ok(url.protocol === 'https:' || url.hostname === '127.0.0.1', 'Use HTTPS for Pages');
-  for (let attempt = 1; ; attempt++) {
-    url.searchParams.set('cny-release-check', randomUUID());
-    let response;
-    try {
-      response = await fetch(url, {
-        cache: 'no-store',
-        redirect: 'error',
-        signal: AbortSignal.timeout(requestTimeoutMs),
-      });
-    } catch (error) {
-      console.error(
-        JSON.stringify({ kind: 'cny-pages-verify-error', path, attempt, error: error.message }),
-      );
-      throw error;
-    }
-    if ([429, 503].includes(response.status) && attempt < 3) {
-      await response.body?.cancel();
-      const retryAfter = response.headers.get('retry-after');
-      const retryAfterSeconds = retryAfter === null ? NaN : Number(retryAfter);
-      const waitMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds >= 0
-        ? Math.min(retryAfterSeconds * 1000, 2000)
-        : attempt * 500;
-      console.error(
-        JSON.stringify({
-          kind: 'cny-pages-verify-error',
-          path,
-          attempt,
-          error: `HTTP ${response.status}; retrying in ${waitMs}ms`,
-        }),
-      );
-      await delay(waitMs);
-      continue;
-    }
-    if (!response.ok)
-      console.error(
-        JSON.stringify({
-          kind: 'cny-pages-verify-error',
-          path,
-          attempt,
-          error: `HTTP ${response.status}`,
-        }),
-      );
-    assert.ok(response.ok, `HTTP ${response.status} for ${path}`);
-    try {
-      return Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      console.error(
-        JSON.stringify({ kind: 'cny-pages-verify-error', path, attempt, error: error.message }),
-      );
-      throw error;
-    }
-  }
-}
 
 function checked(bytes, entry, path) {
   try {
