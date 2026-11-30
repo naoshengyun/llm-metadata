@@ -94,7 +94,8 @@
           "text",
           "image",
           "pdf",
-          "video"
+          "video",
+          "audio"
         ],
         "output": [
           "text"
@@ -358,6 +359,7 @@
         }
       ],
       "release_date": "2026-10-12",
+      "status": "beta",
       "structured_output": true,
       "temperature": true,
       "tool_call": true

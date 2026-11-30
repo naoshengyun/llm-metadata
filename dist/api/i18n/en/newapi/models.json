@@ -1,6 +1,16 @@
 {
   "data": [
     {
+      "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "antdigital/Ling-3.1-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Alibaba (China)"
+    },
+    {
       "description": "Automatic model router for matching prompts to suitable backends and budgets",
       "endpoints": null,
       "icon": "Morph.Color",
@@ -107,7 +117,7 @@
       "model_name": "claude-opus-4-5",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,200K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
       "vendor_name": "Anthropic"
     },
     {
@@ -117,7 +127,7 @@
       "model_name": "claude-opus-4-5-20251101",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,200K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
       "vendor_name": "Anthropic"
     },
     {
@@ -351,16 +361,6 @@
       "vendor_name": "Google"
     },
     {
-      "description": "Hybrid-reasoning DeepSeek model with thinking and non-thinking modes",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "deepseek-ai/DeepSeek-V3.1",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,32.8K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
       "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
       "endpoints": null,
       "icon": "",
@@ -397,7 +397,7 @@
       "model_name": "deepseek-v4-1-flash-1017",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Beta,1M",
       "vendor_name": "Mistral"
     },
     {
@@ -421,14 +421,44 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
+      "description": "Open MoE flagship with million-token context for coding and long agent runs",
       "endpoints": null,
-      "icon": "DeepSeek.Color",
+      "icon": "Hunyuan.Color",
       "model_name": "deepseek-v4-pro",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "DeepSeek"
+      "vendor_name": "Tencent TokenHub"
+    },
+    {
+      "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "deepseek-v4-pro-0813",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Tencent TokenHub"
+    },
+    {
+      "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "deepseek-v4.1-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
+    },
+    {
+      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
@@ -438,7 +468,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent Token Plan"
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
@@ -448,86 +478,76 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent Token Plan"
+      "vendor_name": "Tencent TokenHub"
     },
     {
-      "description": "Mistral's coding-agent model for repository work, terminal tasks, and software fixes",
+      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
       "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "devstral-2512",
+      "icon": "",
+      "model_name": "deepseekv4.1-flash-1017",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,262.1K",
-      "vendor_name": "Mistral"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Sarvam AI"
     },
     {
-      "description": "Legacy model retained for compatibility with older integrations",
+      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
       "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "devstral-latest",
+      "icon": "",
+      "model_name": "deepseekv4.1-flash-1017-interactive",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,262.1K",
-      "vendor_name": "Mistral"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Sarvam AI"
     },
     {
-      "description": "Legacy model retained for compatibility with older integrations",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "devstral-medium-latest",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,262.1K",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "ByteDance Seed model for long-context reasoning, instruction following, and tool-assisted tasks",
+      "description": "doubao-seed-1-6-251015 is an AI model provided by volcengine.",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-1-6-251015",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
+      "tags": "",
       "vendor_name": "Volcengine Ark"
     },
     {
-      "description": "Low-latency ByteDance Seed model for high-throughput chat, extraction, and lightweight tool use",
+      "description": "doubao-seed-1-6-flash-250828 is an AI model provided by volcengine.",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-1-6-flash-250828",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
+      "tags": "",
       "vendor_name": "Volcengine Ark"
     },
     {
-      "description": "ByteDance Seed multimodal model for image understanding, visual reasoning, and tool-assisted tasks",
+      "description": "doubao-seed-1-6-vision-250815 is an AI model provided by volcengine.",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-1-6-vision-250815",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
+      "tags": "",
       "vendor_name": "Volcengine Ark"
     },
     {
-      "description": "ByteDance Seed model for multimodal reasoning, long-context analysis, and agent workflows",
+      "description": "doubao-seed-1-8-251228 is an AI model provided by volcengine.",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-1-8-251228",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
+      "tags": "",
       "vendor_name": "Volcengine Ark"
     },
     {
-      "description": "ByteDance Seed coding model for multimodal software engineering and long-running agents",
+      "description": "doubao-seed-2-0-code-preview-260215 is an AI model provided by volcengine.",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-2-0-code-preview-260215",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,262.1K",
+      "tags": "",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -537,7 +557,7 @@
       "model_name": "doubao-seed-2-0-lite-260428",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,256K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -547,7 +567,7 @@
       "model_name": "doubao-seed-2-0-mini-260428",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,256K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -561,10 +581,30 @@
       "vendor_name": "Volcengine Ark"
     },
     {
+      "description": "Omnimodal ByteDance Seed 2.1 model with native text, vision, and audio understanding, 1M context, and improved coding and agent task completion",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "doubao-seed-2-1-lite-260915",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "vendor_name": "Volcengine Ark"
+    },
+    {
       "description": "Flagship ByteDance Seed 2.1 model for complex multimodal reasoning, coding, and agents",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-2-1-pro-260628",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "vendor_name": "Volcengine Ark"
+    },
+    {
+      "description": "Flagship ByteDance Seed 2.1 model for complex multimodal reasoning, coding, and agents",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "doubao-seed-2-1-pro-260915",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
@@ -581,23 +621,13 @@
       "vendor_name": "Volcengine Ark"
     },
     {
-      "description": "Cost-efficient ByteDance Seed 2.0 model for production chat, analysis, and structured generation",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-2.0-lite",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
-      "vendor_name": "Volcengine Ark Coding Plan"
-    },
-    {
       "description": "Lightweight ByteDance Seed 2.0 model for low-latency multimodal reasoning and high-volume tasks",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-2.0-mini",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,256K",
       "vendor_name": "Volcengine Ark Coding Plan"
     },
     {
@@ -621,23 +651,13 @@
       "vendor_name": "Volcengine Ark Coding Plan"
     },
     {
-      "description": "Faster ByteDance Seed 2.1 model for multimodal reasoning and latency-sensitive agent workflows",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-2.1-turbo",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
-      "vendor_name": "Volcengine Ark Coding Plan"
-    },
-    {
       "description": "ByteDance Seed model optimized for character-driven dialogue and consistent conversational behavior",
       "endpoints": null,
       "icon": "Doubao.Color",
       "model_name": "doubao-seed-character-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "tags": "Reasoning,Tools,Files,Vision,128K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -648,6 +668,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Volcengine Ark"
+    },
+    {
+      "description": "ByteDance Seed 7B multilingual translation model covering 28 languages, with 4K context",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "doubao-seed-translation-250915",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "4K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -681,23 +711,13 @@
       "vendor_name": "Sakana AI"
     },
     {
-      "description": "Specialized Gemini 2.5 model for browser-control agents that automate UI tasks",
-      "endpoints": null,
-      "icon": "Gemini.Color",
-      "model_name": "gemini-2.5-computer-use-preview-10-2025",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,128K",
-      "vendor_name": "Google"
-    },
-    {
       "description": "Fast Gemini workhorse for multimodal apps where latency and price matter",
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "gemini-2.5-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,Deprecated,1M",
       "vendor_name": "Google"
     },
     {
@@ -707,7 +727,7 @@
       "model_name": "gemini-2.5-flash-image",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Vision,Deprecated,32.8K",
+      "tags": "Files,Vision,Deprecated,65.5K",
       "vendor_name": "Google"
     },
     {
@@ -727,7 +747,7 @@
       "model_name": "gemini-2.5-flash-preview-tts",
       "name_rule": 0,
       "status": 1,
-      "tags": "Audio,8.2K",
+      "tags": "Audio,Deprecated,8.2K",
       "vendor_name": "Google"
     },
     {
@@ -737,7 +757,7 @@
       "model_name": "gemini-2.5-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,Deprecated,1M",
       "vendor_name": "Google"
     },
     {
@@ -747,7 +767,7 @@
       "model_name": "gemini-2.5-pro-preview-tts",
       "name_rule": 0,
       "status": 1,
-      "tags": "Audio,8.2K",
+      "tags": "Audio,Deprecated,8.2K",
       "vendor_name": "Google"
     },
     {
@@ -777,7 +797,7 @@
       "model_name": "gemini-3.1-flash-image",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Files,Vision,131.1K",
+      "tags": "Reasoning,Files,Vision,Deprecated,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -787,7 +807,7 @@
       "model_name": "gemini-3.1-flash-lite",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,Deprecated,1M",
       "vendor_name": "Google"
     },
     {
@@ -798,16 +818,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,65.5K",
-      "vendor_name": "Google"
-    },
-    {
-      "description": "Legacy model retained for compatibility with older integrations",
-      "endpoints": null,
-      "icon": "Gemini.Color",
-      "model_name": "gemini-3.1-flash-lite-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,Deprecated,1M",
       "vendor_name": "Google"
     },
     {
@@ -827,7 +837,7 @@
       "model_name": "gemini-3.1-flash-tts-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Audio,8.2K",
+      "tags": "Reasoning,Audio,Deprecated,8.2K",
       "vendor_name": "Google"
     },
     {
@@ -857,7 +867,7 @@
       "model_name": "gemini-3.5-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,Deprecated,1M",
       "vendor_name": "Google"
     },
     {
@@ -897,7 +907,7 @@
       "model_name": "gemini-3.7-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,Deprecated,1M",
       "vendor_name": "Google"
     },
     {
@@ -957,7 +967,7 @@
       "model_name": "gemini-embedding-001",
       "name_rule": 0,
       "status": 1,
-      "tags": "2K",
+      "tags": "Deprecated,2K",
       "vendor_name": "Google"
     },
     {
@@ -971,7 +981,7 @@
       "vendor_name": "Google"
     },
     {
-      "description": "High-efficiency Gemini model for agentic workflows, coding, and multimodal reasoning",
+      "description": "Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows",
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "gemini-flash-latest",
@@ -988,16 +998,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
-      "vendor_name": "Google"
-    },
-    {
-      "description": "Video generation and editing model for fast, conversational text- and image-to-video workflows",
-      "endpoints": null,
-      "icon": "Gemini.Color",
-      "model_name": "gemini-omni-flash-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Files,Vision,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -1029,6 +1029,26 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
       "vendor_name": "Google"
+    },
+    {
+      "description": "Largest Gemma 4 instruction model for open, self-hosted chat and reasoning",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "gemma4",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Sarvam AI"
+    },
+    {
+      "description": "32B GLM-4 foundation model tuned for instruction following, code generation, function calling and search-based Q&A",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "glm-4-32b-0414-128k",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,128K",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "Hybrid-reasoning GLM release that made the 4.5 line broadly useful",
@@ -1183,12 +1203,12 @@
     {
       "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
       "endpoints": null,
-      "icon": "ZAI",
+      "icon": "Hunyuan.Color",
       "model_name": "glm-5.2",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Z.AI"
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
@@ -1203,22 +1223,22 @@
     {
       "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
       "endpoints": null,
-      "icon": "ZAI",
+      "icon": "Hunyuan.Color",
       "model_name": "glm-5.3",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Z.AI"
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
       "endpoints": null,
-      "icon": "ZAI",
+      "icon": "Hunyuan.Color",
       "model_name": "glm-5.3-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Z.AI"
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
@@ -1231,14 +1251,34 @@
       "vendor_name": "Z.AI"
     },
     {
+      "description": "GLM-5.3-FlashX tuned for legal workflows: legal research, contract review and document drafting",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "glm-5.3-flashx-legal",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
       "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
       "endpoints": null,
       "icon": "ZAI",
       "model_name": "glm-5.3-highspeed",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
+      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
       "vendor_name": "Z.AI Coding Plan"
+    },
+    {
+      "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "glm-5.4",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,1M",
+      "vendor_name": "Tencent Token Plan"
     },
     {
       "description": "Fast GLM vision model for screenshots, documents, and multimodal agent tasks",
@@ -1251,34 +1291,24 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "Compact GPT model for low-latency assistance and high-volume workloads",
+      "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
       "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-3.5-turbo",
+      "icon": "",
+      "model_name": "glm5.3",
       "name_rule": 0,
       "status": 1,
-      "tags": "Deprecated,16.4K",
-      "vendor_name": "OpenAI"
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Sarvam AI"
     },
     {
-      "description": "GPT model for general reasoning, writing, coding, and tool-assisted tasks",
+      "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
       "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-4",
+      "icon": "",
+      "model_name": "glm5.3-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Deprecated,8.2K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Compact GPT model for low-latency assistance and high-volume workloads",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-4-turbo",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Deprecated,128K",
-      "vendor_name": "OpenAI"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Sarvam AI"
     },
     {
       "description": "Long-lived GPT workhorse for coding, instruction following, and production apps",
@@ -1287,7 +1317,7 @@
       "model_name": "gpt-4.1",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Files,Vision,1M",
+      "tags": "Tools,Files,Vision,Deprecated,1M",
       "vendor_name": "OpenAI"
     },
     {
@@ -1295,16 +1325,6 @@
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-4.1-mini",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,1M",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Tiny GPT-4.1 option for classification, routing, and very high-volume tasks",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-4.1-nano",
       "name_rule": 0,
       "status": 1,
       "tags": "Tools,Files,Vision,Deprecated,1M",
@@ -1317,16 +1337,6 @@
       "model_name": "gpt-4o",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Files,Vision,128K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "GPT model for general reasoning, writing, coding, and tool-assisted tasks",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-4o-2024-05-13",
-      "name_rule": 0,
-      "status": 1,
       "tags": "Tools,Files,Vision,Deprecated,128K",
       "vendor_name": "OpenAI"
     },
@@ -1337,7 +1347,7 @@
       "model_name": "gpt-4o-2024-08-06",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Files,Vision,128K",
+      "tags": "Tools,Files,Vision,Deprecated,128K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1347,7 +1357,7 @@
       "model_name": "gpt-4o-2024-11-20",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Files,Vision,128K",
+      "tags": "Tools,Files,Vision,Deprecated,128K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1357,7 +1367,7 @@
       "model_name": "gpt-4o-mini",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Files,Vision,128K",
+      "tags": "Tools,Files,Vision,Deprecated,128K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1367,7 +1377,7 @@
       "model_name": "gpt-5",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1377,7 +1387,7 @@
       "model_name": "gpt-5-mini",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1387,7 +1397,7 @@
       "model_name": "gpt-5-nano",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1397,7 +1407,7 @@
       "model_name": "gpt-5-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1407,7 +1417,7 @@
       "model_name": "gpt-5.1",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1437,17 +1447,7 @@
       "model_name": "gpt-5.3-codex",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Coding-optimized GPT model for repository edits, reviews, and agentic software work",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5.3-codex-spark",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,128K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1477,7 +1477,7 @@
       "model_name": "gpt-5.4-nano",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,400K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1561,6 +1561,16 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "GPT-6 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6-astra-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "OpenAI's most efficient model for focused, high-volume tasks",
       "endpoints": null,
       "icon": "OpenAI",
@@ -1591,6 +1601,16 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "GPT-6.1 Sol paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.1-sol-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "Fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.",
       "endpoints": null,
       "icon": "OpenAI",
@@ -1611,10 +1631,30 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "GPT-6.2 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.2-astra-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "An efficient reasoning model for everyday work, multistep agentic workflows, and coding.",
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-6.2-sol",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "GPT-6.2 Sol paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.2-sol-healthcare",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1.1M",
@@ -1667,17 +1707,7 @@
       "model_name": "gpt-image-2",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Vision",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Realtime speech-to-speech model with configurable reasoning, tool use, and robust voice-agent behavior",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-realtime-2.1",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,128K",
+      "tags": "Files,Vision,Deprecated",
       "vendor_name": "OpenAI"
     },
     {
@@ -1834,46 +1864,6 @@
       "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
       "endpoints": null,
       "icon": "Hunyuan.Color",
-      "model_name": "hunyuan-2.0-instruct",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Deprecated,131.1K",
-      "vendor_name": "Tencent Coding Plan (China)"
-    },
-    {
-      "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "hunyuan-2.0-thinking",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Deprecated,131.1K",
-      "vendor_name": "Tencent Coding Plan (China)"
-    },
-    {
-      "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "hunyuan-t1",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Deprecated,131.1K",
-      "vendor_name": "Tencent Coding Plan (China)"
-    },
-    {
-      "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "hunyuan-turbos",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Deprecated,131.1K",
-      "vendor_name": "Tencent Coding Plan (China)"
-    },
-    {
-      "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
       "model_name": "hy3",
       "name_rule": 0,
       "status": 1,
@@ -1884,11 +1874,11 @@
       "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
       "endpoints": null,
       "icon": "Hunyuan.Color",
-      "model_name": "hy3-preview",
+      "model_name": "hy3-202608",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,256K",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Tencent Token Plan"
     },
     {
       "description": "A next-generation multimodal productivity model with significantly enhanced Agent and complex task execution capabilities.",
@@ -1897,7 +1887,17 @@
       "model_name": "hy4",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
+    },
+    {
+      "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "hy4-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Tencent TokenHub"
     },
     {
@@ -1907,7 +1907,7 @@
       "model_name": "hy4-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
+      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
       "vendor_name": "Tencent TokenHub"
     },
     {
@@ -1937,7 +1937,7 @@
       "model_name": "kimi-k2.6",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Moonshot AI"
     },
     {
@@ -1947,7 +1947,7 @@
       "model_name": "kimi-k2.7-code",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Moonshot AI"
     },
     {
@@ -1957,11 +1957,21 @@
       "model_name": "kimi-k2.7-code-highspeed",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Moonshot AI"
     },
     {
-      "description": "Multimodal Kimi model with 1M context and toggleable max-effort thinking for long-horizon agent work",
+      "description": "Kimi coding model with more efficient thinking and up to 1M context, available through Kimi Code",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "kimi-k2.8-preview",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
+    },
+    {
+      "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
       "endpoints": null,
       "icon": "Moonshot",
       "model_name": "kimi-k3",
@@ -1969,6 +1979,16 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "kimi-k3-1-pro-261024",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Volcengine Ark"
     },
     {
       "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
@@ -1989,26 +2009,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Moonshot AI"
-    },
-    {
-      "description": "Legacy model retained for compatibility with older integrations",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "labs-devstral-small-2512",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Open Weights,Vision,Deprecated,256K",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "An updated Lean 4 formal proof engineering model optimised for automated theorem proving and autoformalization. 119B total parameters, 6.5B active.",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "labs-leanstral-1-5-1",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
-      "vendor_name": "Mistral"
     },
     {
       "description": "Hybrid-linear MoE reasoning model with 124B total and 5.1B active parameters for efficient agents",
@@ -2071,13 +2071,13 @@
       "vendor_name": "LongCat"
     },
     {
-      "description": "Meituan's multimodal reasoning model for coding and agent tasks, with image understanding and a 1M-token context window",
+      "description": "Meituan's multimodal reasoning model for long-horizon coding and agent tasks, with visual understanding and a 1M-token context window",
       "endpoints": null,
       "icon": "LongCat.Color",
-      "model_name": "LongCat-2.5-Preview",
+      "model_name": "LongCat-2.5",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "LongCat"
     },
     {
@@ -2087,7 +2087,7 @@
       "model_name": "lyria-3-clip-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Vision,Audio,1M",
+      "tags": "Files,Vision,Audio,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -2097,7 +2097,7 @@
       "model_name": "lyria-3-pro-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Vision,Audio,1M",
+      "tags": "Files,Vision,Audio,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -2151,84 +2151,34 @@
       "vendor_name": "Inception"
     },
     {
-      "description": "Open MiMo model for multimodal coding agents and long-context automation",
-      "endpoints": null,
-      "icon": "XiaomiMiMo",
-      "model_name": "mimo-v2.5",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,Deprecated,1M",
-      "vendor_name": "Xiaomi"
-    },
-    {
       "description": "Stronger MiMo Pro tier for multimodal reasoning and coding-agent execution",
       "endpoints": null,
-      "icon": "XiaomiMiMo",
+      "icon": "Hunyuan.Color",
       "model_name": "mimo-v2.5-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
-      "vendor_name": "Xiaomi"
-    },
-    {
-      "description": "MiMo pro model for strong multimodal reasoning and agent execution",
-      "endpoints": null,
-      "icon": "XiaomiMiMo",
-      "model_name": "mimo-v2.5-pro-ultraspeed",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
-      "vendor_name": "Xiaomi"
-    },
-    {
-      "description": "Speech generation model for controllable voice, narration, and audio delivery",
-      "endpoints": null,
-      "icon": "XiaomiMiMo",
-      "model_name": "mimo-v2.5-tts",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Audio,8.2K",
-      "vendor_name": "Xiaomi Token Plan (Europe)"
-    },
-    {
-      "description": "Speech generation model for controllable voice, narration, and audio delivery",
-      "endpoints": null,
-      "icon": "XiaomiMiMo",
-      "model_name": "mimo-v2.5-tts-voiceclone",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Audio,8.2K",
-      "vendor_name": "Xiaomi Token Plan (Europe)"
-    },
-    {
-      "description": "Speech generation model for controllable voice, narration, and audio delivery",
-      "endpoints": null,
-      "icon": "XiaomiMiMo",
-      "model_name": "mimo-v2.5-tts-voicedesign",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Audio,8.2K",
-      "vendor_name": "Xiaomi Token Plan (Europe)"
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "MiMo Flash model for multimodal coding agents and long-context automation",
       "endpoints": null,
-      "icon": "XiaomiMiMo",
+      "icon": "Hunyuan.Color",
       "model_name": "mimo-v2.6-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
-      "vendor_name": "Xiaomi"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
     },
     {
-      "description": "MiMo Pro model for multimodal coding agents and long-context automation",
+      "description": "Stronger MiMo Pro tier for multimodal reasoning and coding-agent execution",
       "endpoints": null,
-      "icon": "XiaomiMiMo",
+      "icon": "Hunyuan.Color",
       "model_name": "mimo-v2.6-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
-      "vendor_name": "Xiaomi"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "MiMo pro model for strong multimodal reasoning and agent execution",
@@ -2239,6 +2189,46 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
       "vendor_name": "Xiaomi"
+    },
+    {
+      "description": "Qwen3.6-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "mindlab/macaron-v1-tall",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "mindlab/macaron-v1.1-coding-venti",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "mindlab/macaron-v1.1-venti",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "mindlab/macaron-v1.1-venti-pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Alibaba"
     },
     {
       "description": "Open general-purpose MiniMax video model for text-, image-, and multimodal reference-to-video generation up to 2K",
@@ -2348,7 +2338,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent Token Plan"
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "MiniMax multimodal model for long-context coding, perception, and agent planning",
@@ -2359,6 +2349,16 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "MiniMax (minimax.io)"
+    },
+    {
+      "description": "Frontier multimodal coding model with 1M context window and tunable thinking depth",
+      "endpoints": null,
+      "icon": "Hunyuan.Color",
+      "model_name": "minimax-m3.1-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "Frontier multimodal coding model with 1M context window and tunable thinking depth",
@@ -2391,6 +2391,16 @@
       "vendor_name": "Mistral"
     },
     {
+      "description": "Open vision-language model for efficient local deployment, instruction following, and tool use",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "ministral-14b-latest",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Mistral"
+    },
+    {
       "description": "Compact open vision-language model for edge deployment, instruction following, and tool use",
       "endpoints": null,
       "icon": "Mistral.Color",
@@ -2401,7 +2411,7 @@
       "vendor_name": "Mistral"
     },
     {
-      "description": "Compact Mistral model for edge, latency-sensitive, and cost-efficient workloads",
+      "description": "Compact open vision-language model for edge deployment, instruction following, and tool use",
       "endpoints": null,
       "icon": "Mistral.Color",
       "model_name": "ministral-3b-latest",
@@ -2421,7 +2431,7 @@
       "vendor_name": "Mistral"
     },
     {
-      "description": "Compact Mistral model for edge, latency-sensitive, and cost-efficient workloads",
+      "description": "Compact open vision-language model for edge deployment, instruction following, and tool use",
       "endpoints": null,
       "icon": "Mistral.Color",
       "model_name": "ministral-8b-latest",
@@ -2447,7 +2457,7 @@
       "model_name": "mistral-large-2512",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Mistral"
     },
     {
@@ -2457,17 +2467,7 @@
       "model_name": "mistral-large-4",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Beta,1M",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "mistral-large-4-0-8",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Beta,1M",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Mistral"
     },
     {
@@ -2477,27 +2477,7 @@
       "model_name": "mistral-large-latest",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Beta,1M",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "mistral-medium-2505",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Deprecated,131.1K",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "mistral-medium-2508",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Deprecated,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Mistral"
     },
     {
@@ -2507,7 +2487,7 @@
       "model_name": "mistral-medium-2604",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Mistral"
     },
     {
@@ -2517,17 +2497,7 @@
       "model_name": "mistral-medium-latest",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "Efficient Mistral model for fast chat, extraction, and production assistants",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "mistral-small-2506",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Open Weights,Vision,Deprecated,128K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Mistral"
     },
     {
@@ -2557,7 +2527,7 @@
       "model_name": "moonshotai/Kimi-K2.6",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,32.8K",
+      "tags": "Reasoning,Tools,Open Weights,32.8K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -2567,7 +2537,17 @@
       "model_name": "moonshotai/Kimi-K2.6:peft:131072",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,131.1K",
+      "tags": "Reasoning,Tools,Open Weights,131.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "moonshotai/Kimi-K3.1-Pro:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -2631,7 +2611,7 @@
       "vendor_name": "Morph"
     },
     {
-      "description": "Multimodal Kimi model with 1M context and toggleable max-effort thinking for long-horizon agent work",
+      "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
       "endpoints": null,
       "icon": "Morph.Color",
       "model_name": "morph-kimik3",
@@ -2641,7 +2621,7 @@
       "vendor_name": "Morph"
     },
     {
-      "description": "Multimodal Kimi model with 1M context and toggleable max-effort thinking for long-horizon agent work",
+      "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
       "endpoints": null,
       "icon": "Morph.Color",
       "model_name": "morph-kimik3-fast",
@@ -2697,7 +2677,7 @@
       "model_name": "muse-spark-1.1",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
       "vendor_name": "Meta"
     },
     {
@@ -2747,7 +2727,7 @@
       "model_name": "muse-wonder-1.0",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,Beta,1M",
       "vendor_name": "Meta"
     },
     {
@@ -2761,10 +2741,30 @@
       "vendor_name": "Cohere"
     },
     {
+      "description": "Cohere coding model for practical software engineering and agentic edits",
+      "endpoints": null,
+      "icon": "Cohere.Color",
+      "model_name": "north-mini-code-1.0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,256K",
+      "vendor_name": "Cohere"
+    },
+    {
       "description": "Open-weight translation model for more than 50 languages and locale variants",
       "endpoints": null,
       "icon": "Cohere.Color",
       "model_name": "north-small-translate-09-2026",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,32.8K",
+      "vendor_name": "Cohere"
+    },
+    {
+      "description": "Open-weight translation model for more than 50 languages and locale variants",
+      "endpoints": null,
+      "icon": "Cohere.Color",
+      "model_name": "north-small-translate-1.0",
       "name_rule": 0,
       "status": 1,
       "tags": "Open Weights,32.8K",
@@ -2789,16 +2789,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
       "vendor_name": "Nova"
-    },
-    {
-      "description": "Small Nemotron 3 MoE for efficient coding, math, and long-context agents",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,65.5K",
-      "vendor_name": "Thinking Machines"
     },
     {
       "description": "Nemotron middle tier for collaborative agents and high-volume reasoning workloads",
@@ -2867,7 +2857,7 @@
       "model_name": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -2877,28 +2867,8 @@
       "model_name": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:peft:262144",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "O-series reasoning model for hard analysis, math, coding, and planning",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o1",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "O-series reasoning model for hard analysis, math, coding, and planning",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o1-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
-      "vendor_name": "OpenAI"
     },
     {
       "description": "Deliberate o-series reasoner for hard math, coding, and multi-step analysis",
@@ -2907,17 +2877,7 @@
       "model_name": "o3",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Smaller o-series reasoner for economical coding, math, and planning tasks",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o3-mini",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Deprecated,200K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
       "vendor_name": "OpenAI"
     },
     {
@@ -2927,28 +2887,8 @@
       "model_name": "o3-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Fast o-series model for compact reasoning, coding, and tool use",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o4-mini",
-      "name_rule": 0,
-      "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
       "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Legacy model retained for compatibility with older integrations",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "open-mistral-nemo",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,128K",
-      "vendor_name": "Mistral"
     },
     {
       "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
@@ -2981,16 +2921,6 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "Mistral vision-language model for image understanding and multimodal chat",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "pixtral-12b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Open Weights,Vision,Deprecated,128K",
-      "vendor_name": "Mistral"
-    },
-    {
       "description": "Poolside's open-weight model for agentic coding and long-horizon work",
       "endpoints": null,
       "icon": "Poolside.Color",
@@ -3019,16 +2949,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Poolside"
-    },
-    {
-      "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qvq-max",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
     },
     {
       "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
@@ -3091,16 +3011,6 @@
       "vendor_name": "Alibaba (China)"
     },
     {
-      "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-math-plus",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Deprecated,4.1K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
       "description": "Efficient Qwen model for fast chat, extraction, and high-volume workloads",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3128,36 +3038,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "16.4K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Translation model for multilingual conversion, localization, and cross-language workflows",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-mt-turbo",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Deprecated,16.4K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-omni-turbo",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Audio,Deprecated,32.8K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-omni-turbo-realtime",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Audio,Deprecated,32.8K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3191,43 +3071,13 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Efficient Qwen model for fast chat, extraction, and high-volume workloads",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-turbo",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Deprecated,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-vl-max",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
       "description": "OCR model for extracting structured text from documents and screenshots",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen-vl-ocr",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Vision,34.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen-vl-plus",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Deprecated,131.1K",
+      "tags": "Files,Vision,38.2K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3257,7 +3107,7 @@
       "model_name": "Qwen/Qwen3.5-397B-A17B",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3267,7 +3117,7 @@
       "model_name": "Qwen/Qwen3.5-397B-A17B:peft:262144",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3277,7 +3127,7 @@
       "model_name": "Qwen/Qwen3.5-4B",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3287,7 +3137,7 @@
       "model_name": "Qwen/Qwen3.5-4B:peft:262144",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3297,7 +3147,7 @@
       "model_name": "Qwen/Qwen3.5-9B",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3311,23 +3161,13 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "Qwen/Qwen3.6-27B",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
       "description": "Open multimodal Qwen MoE for local agents that need vision, audio, and code",
       "endpoints": null,
       "icon": "",
       "model_name": "Qwen/Qwen3.6-35B-A3B",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3337,7 +3177,7 @@
       "model_name": "Qwen/Qwen3.6-35B-A3B:peft:262144",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3347,7 +3187,7 @@
       "model_name": "Qwen/Qwen3.8-27B",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3357,58 +3197,8 @@
       "model_name": "Qwen/Qwen3.8-27B:peft:262144",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen2-5-omni-7b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Open Weights,Vision,Audio,Deprecated,32.8K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-14b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Large open Qwen MoE for multilingual reasoning, coding, and tool use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-235b-a22b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Dense open Qwen model for self-hosted chat, reasoning, and coding",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-32b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-8b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
     },
     {
       "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
@@ -3418,26 +3208,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Files,Audio,53.2K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Smaller Qwen coder for efficient local agents and repo-level fixes",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-coder-30b-a3b-instruct",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,262.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Open Qwen coding heavyweight for repository reasoning and agentic engineering",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-coder-480b-a35b-instruct",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3451,76 +3221,6 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen coding model for software agents, repository edits, and code reasoning",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-coder-next",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,262.1K",
-      "vendor_name": "Alibaba Coding Plan"
-    },
-    {
-      "description": "Hosted Qwen coder for software agents, repo edits, and long-context code",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-coder-plus",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Speech generation model for controllable voice, narration, and audio delivery",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-livetranslate-flash-realtime",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Files,Vision,Audio,Deprecated,53.2K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Flagship Qwen3 model for coding agents, complex reasoning, and tool use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-max",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Deprecated,262.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Flagship Qwen model for complex reasoning, coding, and agentic workflows",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-max-2026-01-23",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Deprecated,262.1K",
-      "vendor_name": "Alibaba Coding Plan"
-    },
-    {
-      "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-next-80b-a3b-instruct",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Efficient Qwen thinking model for local reasoning, math, and coding agents",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-next-80b-a3b-thinking",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
       "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3531,33 +3231,13 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-omni-flash-realtime",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Files,Vision,Audio,Deprecated,65.5K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3-vl-235b-a22b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,131.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
       "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen3-vl-30b-a3b",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,131.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,131.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3607,7 +3287,7 @@
       "model_name": "qwen3.5-397b-a17b",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3627,7 +3307,7 @@
       "model_name": "qwen3.5-plus",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,1M",
       "vendor_name": "Alibaba"
     },
     {
@@ -3658,16 +3338,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Flagship Qwen model for complex reasoning, coding, and agentic workflows",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3.6-max-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Deprecated,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3731,16 +3401,6 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Preview Qwen flagship for million-token multimodal reasoning and long-horizon agentic workflows",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "qwen3.8-max-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,1M",
-      "vendor_name": "Alibaba Token Plan"
-    },
-    {
       "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3751,13 +3411,13 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen reasoning model for deliberate problem solving, math, and coding",
+      "description": "Flagship multimodal model for coding, office productivity, frontend design, and complex agentic tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
-      "model_name": "qwq-plus",
+      "model_name": "qwen4-max",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Deprecated,131.1K",
+      "tags": "Reasoning,Tools,Files,Vision,1M",
       "vendor_name": "Alibaba"
     },
     {
@@ -3777,17 +3437,17 @@
       "model_name": "sarvam-105b",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,131.1K",
+      "tags": "Reasoning,Tools,Open Weights,128K",
       "vendor_name": "Sarvam AI"
     },
     {
-      "description": "Efficient Indian-language reasoning model for chat, coding, and multilingual work",
+      "description": "Flagship Indian-language reasoning model for enterprise multilingual applications",
       "endpoints": null,
       "icon": "",
-      "model_name": "sarvam-30b",
+      "model_name": "sarvam-105b-conversations",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,65.5K",
+      "tags": "Tools,Open Weights,32K",
       "vendor_name": "Sarvam AI"
     },
     {
@@ -3991,6 +3651,16 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
+      "description": "Fast StepFun vision model for image and video understanding with text output",
+      "endpoints": null,
+      "icon": "Stepfun",
+      "model_name": "step-1o-turbo-vision",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Vision,32.8K",
+      "vendor_name": "StepFun (Global)"
+    },
+    {
       "description": "StepFun flash lane for quick multimodal reasoning and coding assistance",
       "endpoints": null,
       "icon": "Stepfun",
@@ -4048,13 +3718,23 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Audio",
-      "vendor_name": "StepFun (Global)"
+      "vendor_name": "StepFun (China)"
     },
     {
       "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
       "endpoints": null,
       "icon": "Stepfun",
       "model_name": "stepaudio-2.5-asr",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Files,Audio",
+      "vendor_name": "StepFun (Global)"
+    },
+    {
+      "description": "Speech-understanding chat model that reads tone, hesitation and laughter in audio input and replies in text",
+      "endpoints": null,
+      "icon": "Stepfun",
+      "model_name": "stepaudio-2.5-chat",
       "name_rule": 0,
       "status": 1,
       "tags": "Files,Audio",
@@ -4118,6 +3798,46 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,65.5K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Small",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Small:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -4237,7 +3957,7 @@
       "model_name": "voxtral-mini-latest",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Audio",
+      "tags": "Files,Audio,Deprecated",
       "vendor_name": "Mistral"
     },
     {
@@ -4247,7 +3967,7 @@
       "model_name": "voxtral-mini-tts-latest",
       "name_rule": 0,
       "status": 1,
-      "tags": "Open Weights,Audio",
+      "tags": "Open Weights,Audio,Deprecated",
       "vendor_name": "Mistral"
     },
     {

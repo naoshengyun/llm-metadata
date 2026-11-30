@@ -11,6 +11,37 @@
   "id": "zai",
   "lobeIcon": "ZAI",
   "models": {
+    "glm-4-32b-0414-128k": {
+      "attachment": false,
+      "canonical_model_id": "zhipuai/glm-4-32b-0414-128k",
+      "cost": {
+        "input": 0.1,
+        "output": 0.1
+      },
+      "description": "指示追従、コード生成、function calling、検索ベースのQ&A向けに調整された32B GLM-4基盤モデル",
+      "family": "glm",
+      "id": "glm-4-32b-0414-128k",
+      "last_updated": "2025-04-14",
+      "limit": {
+        "context": 128000,
+        "output": 16384
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GLM-4-32B-0414-128K",
+      "open_weights": true,
+      "reasoning": false,
+      "release_date": "2025-04-14",
+      "structured_output": true,
+      "temperature": true,
+      "tool_call": true
+    },
     "glm-4.5": {
       "attachment": false,
       "canonical_model_id": "zhipuai/glm-4.5",
@@ -736,6 +767,55 @@
         }
       ],
       "release_date": "2026-09-18",
+      "structured_output": true,
+      "temperature": true,
+      "tool_call": true
+    },
+    "glm-5.3-flashx-legal": {
+      "attachment": true,
+      "canonical_model_id": "zhipuai/glm-5.3-flashx-legal",
+      "cost": {
+        "cache_read": 0.075,
+        "cache_write": 0,
+        "input": 0.37,
+        "output": 1.25
+      },
+      "description": "法律調査、契約レビュー、文書作成などの法務ワークフロー向けに調整されたGLM-5.3-FlashX",
+      "family": "glm-flash-legal",
+      "id": "glm-5.3-flashx-legal",
+      "interleaved": {
+        "field": "reasoning_content"
+      },
+      "last_updated": "2026-11-02",
+      "limit": {
+        "context": 1000000,
+        "output": 131072
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GLM-5.3-FlashX-Legal",
+      "open_weights": false,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "high",
+            "max"
+          ]
+        }
+      ],
+      "release_date": "2026-11-02",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
