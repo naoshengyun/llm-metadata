@@ -9,7 +9,7 @@ import {
 import { adaptPrice, domesticProviders } from './upstream-cny.mjs';
 import { weeklyScheduleException } from './weekly-schedule-exceptions.mjs';
 import { cacheTermsByRecord } from './pricing-display-evidence.mjs';
-import { nativeBillingKey, officialModelKey } from './native-billing-identity.mjs';
+import { nativeBillingKey, nativeBillingRename, officialModelKey } from './native-billing-identity.mjs';
 import {
   expectedDisplayRows,
   expectedDisplayFeeTerms,
@@ -1212,6 +1212,7 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
       (modelId === 'doubao-seedance-2-5-260628' && !selection[modelId]);
     if (excluded) continue;
     const explicit = policy.upstreamSelection[modelId];
+    const reservedNativeTarget = nativeBillingRename(policy, modelId)?.nativeKey === modelId;
     const domestic = current.filter((row) => row.domestic);
     const hasDomesticOfficial = official.records.some(
       (quote) => quote.model === modelId && quote.origin === 'domestic' && quote.kind !== 'tool',
@@ -1220,7 +1221,7 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
     const eligible = (explicit ? current : pool).filter((row) => row.status === 'eligible');
     const winner = explicit
       ? eligible.find((row) => row.quoteId === explicit)
-      : eligible.length === 1
+      : !reservedNativeTarget && eligible.length === 1
         ? eligible[0]
         : undefined;
     if (winner) {
@@ -1352,6 +1353,11 @@ function expectedModelDisposition(
       status: 'excluded',
       reason: 'source-currency-correction-requires-explicit-official-quote',
     };
+  if (nativeBillingRename(policy, modelId)?.nativeKey === modelId)
+    return {
+      status: 'not-selected',
+      reason: 'native-rename-target-requires-explicit-official-selection',
+    };
   return {
     status: 'not-selected',
     reason:
@@ -1399,7 +1405,7 @@ export function reconcileDisplayCoverage({
   const failures = [];
   const fail = (code, message, detail = {}) => failures.push({ code, message, ...detail });
   const sourceIdentity = (providerId, modelId) =>
-    identity(providerId, officialModelKey(policy, modelId));
+    identity(providerId, officialModelKey(policy, modelId, providerId));
   const publicIdentity = (providerId, modelId) =>
     identity(
       providerId,
@@ -1716,7 +1722,7 @@ export function reconcileDisplayCoverage({
   for (const [key, view] of englishViews) {
     const model = models.get(key);
     const reviewedKey = sourceIdentity(model.providerId, model.modelId);
-    const officialModelId = officialModelKey(policy, model.modelId);
+    const officialModelId = officialModelKey(policy, model.modelId, model.providerId);
     const selectedQuote = selectedByModel.get(reviewedKey);
     const selectedQuoteId = selectedQuote?.quoteId ?? null;
     const detail = { providerId: model.providerId, modelId: model.modelId };

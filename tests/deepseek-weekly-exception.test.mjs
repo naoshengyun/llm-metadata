@@ -76,6 +76,19 @@ test('exact four DeepSeek exceptions bind official CNY evidence to equivalent up
   }
 });
 
+test('same-named models on other providers do not inherit DeepSeek exceptions', () => {
+  for (const modelId of models)
+    assert.equal(
+      weeklyScheduleException(
+        basePolicy,
+        modelId,
+        'tencent-tokenhub',
+        'https://tokenhub.tencentmaas.com/v1',
+      ),
+      null,
+    );
+});
+
 test('runtime authorization is closed to four keys and only the holiday capability gap', () => {
   const fifth = structuredClone(basePolicy);
   fifth.weeklyScheduleExceptions['unapproved-fifth-model'] = structuredClone(

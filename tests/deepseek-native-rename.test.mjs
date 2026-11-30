@@ -60,6 +60,29 @@ function adjustedUpstream(t) {
   return upstream;
 }
 
+function upstreamWithNativeTarget(t, providerId) {
+  const directory = mkdtempSync(join(tmpdir(), 'deepseek-native-target-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const upstream = join(directory, 'upstream');
+  cpSync(basePolicy.upstreamDirectory, upstream, { recursive: true });
+  for (const locale of ['en', 'zh', 'ja']) {
+    const name = locale + '.json';
+    const path = join(upstream, name);
+    const providers = JSON.parse(readFileSync(path, 'utf8'));
+    providers[providerId].models[PUBLIC] = {
+      ...structuredClone(providers.deepseek.models[OFFICIAL]),
+      id: PUBLIC,
+    };
+    const bytes = JSON.stringify(providers);
+    writeFileSync(path, bytes);
+    const sourcePath = join(upstream, 'source.json');
+    const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
+    source.files[name].sha256 = createHash('sha256').update(bytes).digest('hex');
+    writeFileSync(sourcePath, JSON.stringify(source));
+  }
+  return upstream;
+}
+
 test('only the approved DeepSeek native key changes and a later candidate stays continuous', (t) => {
   const before = build(t, (policy) => delete policy.nativeBillingIdentityRenames);
   const after = build(t, () => {}, before.directory);
@@ -146,6 +169,25 @@ test('only the approved DeepSeek native key changes and a later candidate stays 
     () => build(t, (policy) => delete policy.nativeBillingIdentityRenames, after.directory),
     /rename|identity/i,
     'a reviewed public identity cannot be silently renamed back',
+  );
+});
+
+test('native rename target conflicts are scoped to the renamed provider', (t) => {
+  const unrelated = upstreamWithNativeTarget(t, 'tencent-tokenhub');
+  const candidate = build(t, (policy) => { policy.upstreamDirectory = unrelated; });
+  assert.ok(candidate('api/all.json')['tencent-tokenhub'].models[PUBLIC]);
+  assert.equal(candidate('api/all.json').deepseek.models[PUBLIC].officialModelId, OFFICIAL);
+  const unrelatedRow = candidate('coverage.json').models.find(
+    (row) => row.providerId === 'tencent-tokenhub' && row.modelId === PUBLIC,
+  );
+  assert.equal(unrelatedRow.status, 'not-selected');
+  assert.equal(unrelatedRow.reason, 'native-rename-target-requires-explicit-official-selection');
+  assert.equal(Object.keys(candidate('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+
+  const collision = upstreamWithNativeTarget(t, 'deepseek');
+  assert.throws(
+    () => build(t, (policy) => { policy.upstreamDirectory = collision; }),
+    /Native rename target already exists: en\/deepseek/,
   );
 });
 

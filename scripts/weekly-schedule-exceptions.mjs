@@ -56,6 +56,7 @@ export function weeklyScheduleException(policy, modelId, providerId, endpoint, a
   const declared = declarations[modelId];
   const exclusion = policy.nativeCapabilityExclusions?.[modelId];
   if (!declared) return null;
+  if (providerId !== 'deepseek' || endpoint !== 'https://api.deepseek.com') return null;
   const officialConditions = IDENTITIES[modelId];
   assert.ok(officialConditions, 'Weekly schedule exception is not authorized for ' + modelId);
   assert.equal(providerId, 'deepseek', modelId + ' exception providerId');

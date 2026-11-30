@@ -685,6 +685,7 @@ function selectPrices(records, quotes, selection, policy, lifecycle) {
     const domestic = current.filter((row) => row.domestic);
     const pool = domestic.length ? domestic : current;
     const explicit = policy.upstreamSelection[modelId];
+    const reservedNativeTarget = nativeBillingRename(policy, modelId)?.nativeKey === modelId;
     const eligible = (explicit ? current : pool).filter((row) => row.status === 'eligible');
     const correction = policy.ineligibleUpstream[modelId];
     if (correction) {
@@ -707,7 +708,7 @@ function selectPrices(records, quotes, selection, policy, lifecycle) {
       );
     const winner = explicit
       ? eligible.find((row) => row.upstreamPrice.quoteId === explicit)
-      : eligible.length === 1
+      : !reservedNativeTarget && eligible.length === 1
         ? eligible[0]
         : undefined;
     if (explicit && !winner)
@@ -721,8 +722,9 @@ function selectPrices(records, quotes, selection, policy, lifecycle) {
     if (winner) put(modelId, winner.upstreamPrice, winner);
     for (const row of current) {
       if (row.upstreamPrice?.status !== 'eligible' || row === winner) continue;
-      row.reason =
-        !explicit && !pool.includes(row)
+      row.reason = reservedNativeTarget
+        ? 'native-rename-target-requires-explicit-official-selection'
+        : !explicit && !pool.includes(row)
           ? 'domestic-price-identity-preferred'
           : 'another-price-identity-selected';
       row.status = 'not-selected';
