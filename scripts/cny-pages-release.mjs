@@ -208,10 +208,8 @@ function seal(site, previous) {
 
 async function verify(readPath, source, expectedHash) {
   assert.match(expectedHash, digest);
-  const { manifest, manifestBytes, pointer, pointerBytes, load, completionReceipt } = await siteSnapshot(
-    readPath,
-    source,
-  );
+  const { manifest, manifestBytes, pointer, pointerBytes, load, completionReceipt } =
+    await siteSnapshot(readPath, source);
   assert.equal(sha(manifestBytes), expectedHash, 'Public site inventory hash');
   await collect(manifest.files, load);
   assert.ok(
@@ -367,11 +365,10 @@ else if (command === 'guard') {
   console.log(JSON.stringify(await guardCandidate(...args)));
 } else if (command === 'guard-restore') {
   console.log(await guardRestore(...args));
-} else if (
-  ['verify', 'verify-local', 'verify-candidate', 'verify-complete'].includes(command)
-) {
+} else if (['verify', 'verify-local', 'verify-candidate', 'verify-complete'].includes(command)) {
   const [location, source, siteHash, runId, runAttempt] = args;
-  const readPath = command === 'verify-local' ? (path) => read(location, path) : (path) => remote(location, path);
+  const readPath =
+    command === 'verify-local' ? (path) => read(location, path) : (path) => remote(location, path);
   const result =
     command === 'verify-candidate'
       ? await verifyCandidate(readPath, source, siteHash, runId, runAttempt)

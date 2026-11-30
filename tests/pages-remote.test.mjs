@@ -23,7 +23,7 @@ function response(status, retryAfter = null, body = 'ok') {
   return {
     status,
     ok: status >= 200 && status < 300,
-    headers: { get: (name) => name.toLowerCase() === 'retry-after' ? retryAfter : null },
+    headers: { get: (name) => (name.toLowerCase() === 'retry-after' ? retryAfter : null) },
     body: { cancel: async () => {} },
     arrayBuffer: async () => Buffer.from(body),
   };
@@ -36,10 +36,16 @@ function controlled({ statuses, budgetMs = 10_000 }) {
   const diagnostics = [];
   const read = createRemoteReader({
     now: () => now,
-    sleep: async (ms) => { waits.push(ms); now += ms; },
+    sleep: async (ms) => {
+      waits.push(ms);
+      now += ms;
+    },
     fetch: async (url) => {
       calls.push({ path: new URL(url).pathname, at: now });
-      const next = typeof statuses === 'function' ? statuses(new URL(url).pathname, calls.length) : statuses(calls.length);
+      const next =
+        typeof statuses === 'function'
+          ? statuses(new URL(url).pathname, calls.length)
+          : statuses(calls.length);
       return next;
     },
     report: (entry) => diagnostics.push(entry),
@@ -51,24 +57,30 @@ function controlled({ statuses, budgetMs = 10_000 }) {
 
 test('429 recovery waits with bounded backoff and records only safe retry diagnostics', async () => {
   const fixture = controlled({
-    statuses: (_path, call) => call === 1
-      ? response(429, '0')
-      : call === 2
-        ? response(429, '')
-        : response(200, null, 'verified'),
+    statuses: (_path, call) =>
+      call === 1
+        ? response(429, '0')
+        : call === 2
+          ? response(429, '')
+          : response(200, null, 'verified'),
   });
   const bytes = await fixture.read('https://example.invalid/', 'current.json');
   assert.equal(bytes.toString(), 'verified');
-  assert.deepEqual(fixture.calls.map((call) => call.at), [0, 500, 1500]);
+  assert.deepEqual(
+    fixture.calls.map((call) => call.at),
+    [0, 500, 1500],
+  );
   assert.deepEqual(fixture.waits, [500, 1000]);
   assert.deepEqual(
-    fixture.diagnostics.filter((entry) => entry.waitMs !== undefined).map((entry) => ({
-      path: entry.path,
-      status: entry.status,
-      attempt: entry.attempt,
-      waitMs: entry.waitMs,
-      retryAfter: entry.retryAfter,
-    })),
+    fixture.diagnostics
+      .filter((entry) => entry.waitMs !== undefined)
+      .map((entry) => ({
+        path: entry.path,
+        status: entry.status,
+        attempt: entry.attempt,
+        waitMs: entry.waitMs,
+        retryAfter: entry.retryAfter,
+      })),
     [
       { path: 'current.json', status: 429, attempt: 1, waitMs: 500, retryAfter: '0' },
       { path: 'current.json', status: 429, attempt: 2, waitMs: 1000, retryAfter: null },
@@ -93,7 +105,10 @@ test('concurrent 429 retries are serialized instead of immediately amplifying', 
   assert.equal(a.toString(), '/a.json');
   assert.equal(b.toString(), '/b.json');
   const retries = fixture.calls.filter((call) => call.at > 0);
-  assert.deepEqual(retries.map((call) => call.at), [500, 1000]);
+  assert.deepEqual(
+    retries.map((call) => call.at),
+    [500, 1000],
+  );
 });
 
 test('429 exhaustion and the shared time budget remain bounded with a controlled clock', async () => {
