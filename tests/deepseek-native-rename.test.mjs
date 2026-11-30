@@ -88,8 +88,11 @@ test('only the approved DeepSeek native key changes and a later candidate stays 
   const after = build(t, () => {}, before.directory);
   const oldConfig = before('api/newapi/ratio_config.json').data;
   const newConfig = after('api/newapi/ratio_config.json').data;
-  assert.equal(Object.keys(oldConfig.billing_expr).length, 210);
-  assert.equal(Object.keys(newConfig.billing_expr).length, 210);
+  const expectedKeys = Object.keys(oldConfig.billing_expr)
+    .map((key) => key === OFFICIAL ? PUBLIC : key)
+    .sort();
+  assert.deepEqual(Object.keys(newConfig.billing_expr).sort(), expectedKeys);
+  assert.deepEqual(Object.keys(newConfig.billing_mode).sort(), expectedKeys);
   assert.ok(!Object.hasOwn(newConfig.billing_expr, OFFICIAL));
   assert.ok(!Object.hasOwn(newConfig.billing_mode, OFFICIAL));
   assert.equal(newConfig.billing_expr[PUBLIC], oldConfig.billing_expr[OFFICIAL]);
@@ -163,7 +166,7 @@ test('only the approved DeepSeek native key changes and a later candidate stays 
   }
 
   const rebuilt = build(t, () => {}, after.directory);
-  assert.equal(Object.keys(rebuilt('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(rebuilt('api/newapi/ratio_config.json'), after('api/newapi/ratio_config.json'));
   assert.equal(rebuilt('price-diff.json').changes.length, 0);
   assert.throws(
     () => build(t, (policy) => delete policy.nativeBillingIdentityRenames, after.directory),
@@ -182,7 +185,10 @@ test('native rename target conflicts are scoped to the renamed provider', (t) =>
   );
   assert.equal(unrelatedRow.status, 'not-selected');
   assert.equal(unrelatedRow.reason, 'native-rename-target-requires-explicit-official-selection');
-  assert.equal(Object.keys(candidate('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(candidate('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(build(t)('api/newapi/ratio_config.json').data.billing_expr).sort(),
+  );
 
   const collision = upstreamWithNativeTarget(t, 'deepseek');
   assert.throws(
@@ -193,13 +199,16 @@ test('native rename target conflicts are scoped to the renamed provider', (t) =>
 
 test('a later formal withdrawal keeps its lifecycle reason and evidence after the rename', (t) => {
   const { after } = renamedBaseline(t);
+  const previousAsOf = after('policy.json').asOf;
+  const withdrawnAt = new Date(Date.parse(previousAsOf) + 1000).toISOString();
+  assert.ok(Date.parse(withdrawnAt) > Date.parse(previousAsOf));
   const evidence = {
     url: 'https://api-docs.deepseek.com/probe-withdrawal',
-    checkedAt: '2026-11-25',
+    checkedAt: withdrawnAt.slice(0, 10),
     sha256: 'a'.repeat(64),
   };
   const withdrawn = build(t, (policy) => {
-    policy.asOf = '2026-11-25T00:00:00Z';
+    policy.asOf = withdrawnAt;
     policy.lifecycle[OFFICIAL] = [{
       state: 'withdrawn',
       at: policy.asOf,
@@ -208,7 +217,12 @@ test('a later formal withdrawal keeps its lifecycle reason and evidence after th
     }];
   }, after.directory);
   const config = withdrawn('api/newapi/ratio_config.json').data;
-  assert.equal(Object.keys(config.billing_expr).length, 209);
+  assert.deepEqual(
+    Object.keys(config.billing_expr).sort(),
+    Object.keys(after('api/newapi/ratio_config.json').data.billing_expr)
+      .filter((key) => key !== PUBLIC)
+      .sort(),
+  );
   assert.ok(!Object.hasOwn(config.billing_expr, OFFICIAL));
   assert.ok(!Object.hasOwn(config.billing_expr, PUBLIC));
   const changes = withdrawn('price-diff.json').changes;

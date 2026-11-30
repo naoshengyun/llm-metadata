@@ -17,6 +17,8 @@ policy.lifecycle = {};
 policy.nativeCapabilityExclusions = Object.fromEntries(
   Object.entries(policy.nativeCapabilityExclusions).filter(([, price]) => price.currency === 'CNY'),
 );
+// Fixed historical responses exercise the exact immutable catalog snapshot they were captured against.
+policy.upstreamDirectory = 'data/upstream/469531fd';
 writeFileSync(adapterPolicy, JSON.stringify(policy));
 execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline, adapterPolicy]);
 const fixtures = {

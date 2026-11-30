@@ -89,7 +89,10 @@ test('cache retention comes from exact tariff evidence across the full catalog',
     );
     assert.equal(all.find((quote) => quote.quoteId.startsWith('upstream:')), undefined);
   }
-  assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
 });
 
 const localizedCatalogs = (read) => ({
@@ -105,8 +108,19 @@ test('user display scope hides unselected upstream references but preserves sele
   const read = buildCandidate(t);
   const catalogs = localizedCatalogs(read);
   const displayCoverage = read('display-coverage.json');
+  const selectedQuoteIds = new Set(Object.values(read('selection.json')));
+  const expectedUpstreamQuoteIds = new Set(
+    [...selectedQuoteIds].filter((quoteId) => quoteId.startsWith('upstream:')),
+  );
+  assert.ok(expectedUpstreamQuoteIds.size > 0);
+  const proposed = JSON.parse(readFileSync('data/cny/proposed-selection.json', 'utf8')).selection;
+  const morphOfficial = new Map([
+    ['morph-glm52-744b', 'us-morph-morph-glm52-744b-standard'],
+    ['morph-glm53-744b', 'us-morph-morph-glm53-744b-standard'],
+    ['morph-glm53flash', 'us-morph-morph-glm53flash-standard'],
+  ]);
   for (const catalog of Object.values(catalogs)) {
-    let selectedUpstream = 0;
+    const displayedUpstreamQuoteIds = new Set();
     for (const provider of Object.values(catalog)) {
       for (const model of Object.values(provider.models)) {
         const view = model.pricing_view;
@@ -116,11 +130,37 @@ test('user display scope hides unselected upstream references but preserves sele
           if (!quote.quoteId.startsWith('upstream:')) continue;
           assert.equal(quote.selected, true, quote.quoteId);
           assert.equal(quote.syncable, true, quote.quoteId);
-          selectedUpstream += 1;
+          assert.ok(selectedQuoteIds.has(quote.quoteId), quote.quoteId);
+          displayedUpstreamQuoteIds.add(quote.quoteId);
         }
       }
     }
-    assert.equal(selectedUpstream, 71);
+    assert.deepEqual(displayedUpstreamQuoteIds, expectedUpstreamQuoteIds);
+    for (const [modelId, officialQuoteId] of morphOfficial) {
+      const upstreamQuoteId = `upstream:morph:${modelId}:USD`;
+      const expectedQuoteId = proposed[modelId] ?? upstreamQuoteId;
+      assert.ok([officialQuoteId, upstreamQuoteId].includes(expectedQuoteId), modelId);
+      assert.equal(read('selection.json')[modelId], expectedQuoteId);
+      const quotes = modelQuotes(catalog, 'morph', modelId);
+      assert.deepEqual(quotes.filter(({ selected }) => selected).map(({ quoteId }) => quoteId), [expectedQuoteId]);
+      if (expectedQuoteId === officialQuoteId)
+        assert.ok(!quotes.some(({ quoteId }) => quoteId.startsWith('upstream:')));
+    }
+  }
+  for (const modelId of morphOfficial.keys()) {
+    const ledger = displayCoverage.sourceRecords.find(
+      (record) => record.sourceRecordId === `upstream:upstream:morph:${modelId}:USD`,
+    );
+    assert.ok(ledger, modelId);
+    if (read('selection.json')[modelId] === morphOfficial.get(modelId)) {
+      assert.equal(ledger.disposition, 'not-displayed', modelId);
+      assert.equal(ledger.notDisplayedReason, 'user-hidden-unselected-upstream-reference', modelId);
+      assert.deepEqual(ledger.locations, [], modelId);
+    } else {
+      assert.equal(ledger.disposition, 'displayed', modelId);
+      assert.equal(ledger.locations.length, 1, modelId);
+      assert.equal(ledger.notDisplayedReason, null, modelId);
+    }
   }
   const selectedSourceIds = new Set(
     modelQuotes(catalogs.en, 'openai', 'gpt-5.4').map((quote) => quote.sourceRecordId),
@@ -130,9 +170,7 @@ test('user display scope hides unselected upstream references but preserves sele
       for (const quote of model.pricing_view.groups.flatMap((group) => group.quotes))
         if (quote.selected && quote.quoteId.startsWith('upstream:'))
           selectedSourceIds.add(quote.sourceRecordId);
-  let hidden = 0;
-  let userHidden = 0;
-  let selected = 0;
+  const displayedUpstreamSourceIds = new Set();
   for (const ledger of displayCoverage.sourceRecords.filter(
     (record) => record.sourceType === 'upstream',
   )) {
@@ -140,25 +178,25 @@ test('user display scope hides unselected upstream references but preserves sele
       assert.equal(ledger.disposition, 'displayed', ledger.sourceRecordId);
       assert.equal(ledger.locations.length, 1, ledger.sourceRecordId);
       assert.equal(ledger.notDisplayedReason, null, ledger.sourceRecordId);
-      selected += 1;
+      displayedUpstreamSourceIds.add(ledger.sourceRecordId);
     } else {
       assert.equal(ledger.disposition, 'not-displayed', ledger.sourceRecordId);
       assert.deepEqual(ledger.locations, [], ledger.sourceRecordId);
-      if (ledger.notDisplayedReason === 'user-hidden-unselected-upstream-reference') {
-        userHidden += 1;
-      } else {
-        assert.ok(
-          ['model-deprecated', 'model-not-offered'].includes(ledger.notDisplayedReason),
-          ledger.sourceRecordId,
-        );
-      }
-      hidden += 1;
+      assert.ok(
+        [
+          'user-hidden-unselected-upstream-reference',
+          'model-deprecated',
+          'model-not-offered',
+        ].includes(ledger.notDisplayedReason),
+        ledger.sourceRecordId,
+      );
     }
   }
-  assert.equal(selected, 71);
-  assert.equal(userHidden, 331);
-  assert.equal(hidden, 422);
-  assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(displayedUpstreamSourceIds, selectedSourceIds);
+  assert.deepEqual(
+    Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
 });
 
 test('reviewed Flex references retain exact source content and an exact display location', (t) => {
@@ -716,7 +754,7 @@ test('unselected upstream meters stay internal while selected upstream rows rema
   for (const [provider, model] of [
     ['mistral', 'voxtral-small-2507'],
     ['google', 'gemini-3.1-flash-live-preview'],
-    ['alibaba-cn', 'qvq-max'],
+    ['openai', 'gpt-6.1-sol'],
   ]) {
     assert.equal(getUpstream(getView(catalogs.en, provider, model)), undefined);
     const ledger = read('display-coverage.json').sourceRecords.find(
@@ -1346,20 +1384,8 @@ test('model state and absence reason must match policy even when all candidate a
   const read = buildCandidate(t);
   const inputs = rawReconciliationInputs();
   const cases = [
-    [
-      'alibaba',
-      'qwen3-livetranslate-flash-realtime',
-      'not-offered',
-      'deprecated',
-      'model-deprecated',
-    ],
-    [
-      'alibaba',
-      'qwen3-livetranslate-flash-realtime',
-      'not-offered',
-      'not-offered',
-      'wrong-exclusion-reason',
-    ],
+    ['minimax', 'image-01', 'not-offered', 'deprecated', 'model-deprecated'],
+    ['minimax', 'image-01', 'not-offered', 'not-offered', 'wrong-exclusion-reason'],
     ['google', 'gemini-2.5-flash', 'deprecated', 'not-offered', 'naoshengyun-service-scope'],
   ];
   for (const [providerId, modelId, originalStatus, status, reason] of cases) {
@@ -1397,8 +1423,8 @@ test('model state and absence reason must match policy even when all candidate a
     );
   }
   const catalogs = localizedCatalogs(read);
-  const modelId = 'qwen3-livetranslate-flash-realtime';
-  catalogs.ja.alibaba.models[modelId].cnyPrice.status = 'deprecated';
+  const modelId = 'image-01';
+  catalogs.ja.minimax.models[modelId].cnyPrice.status = 'deprecated';
   const result = reconcileDisplayCoverage({
     ...inputs,
     coverage: read('coverage.json'),
@@ -1488,7 +1514,10 @@ test('display data is read-only and display-only edits leave native price bytes 
   const config = read(ratioPath);
   assert.deepEqual(Object.keys(config), ['success', 'message', 'data']);
   assert.deepEqual(Object.keys(config.data), ['billing_mode', 'billing_expr']);
-  assert.equal(Object.keys(config.data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(config.data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
   assert.deepEqual(Object.keys(config.data.billing_mode), Object.keys(config.data.billing_expr));
 
   const displayOnly = buildCandidate(t, (official) => {

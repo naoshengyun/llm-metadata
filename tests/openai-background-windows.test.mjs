@@ -124,5 +124,8 @@ test('all eight evidence records stay out of public display without changing nat
     assert.deepEqual(ledger.locations, []);
     assert.equal(ledger.notDisplayedReason, 'user-hidden-standard-background-reference');
   }
-  assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
 });
