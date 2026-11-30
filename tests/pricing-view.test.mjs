@@ -105,8 +105,18 @@ test('user display scope hides unselected upstream references but preserves sele
   const read = buildCandidate(t);
   const catalogs = localizedCatalogs(read);
   const displayCoverage = read('display-coverage.json');
+  const selectedQuoteIds = new Set(Object.values(read('selection.json')));
+  const expectedUpstreamQuoteIds = new Set(
+    [...selectedQuoteIds].filter((quoteId) => quoteId.startsWith('upstream:')),
+  );
+  assert.ok(expectedUpstreamQuoteIds.size > 0);
+  const morphOfficial = new Map([
+    ['morph-glm52-744b', 'us-morph-morph-glm52-744b-standard'],
+    ['morph-glm53-744b', 'us-morph-morph-glm53-744b-standard'],
+    ['morph-glm53flash', 'us-morph-morph-glm53flash-standard'],
+  ]);
   for (const catalog of Object.values(catalogs)) {
-    let selectedUpstream = 0;
+    const displayedUpstreamQuoteIds = new Set();
     for (const provider of Object.values(catalog)) {
       for (const model of Object.values(provider.models)) {
         const view = model.pricing_view;
@@ -116,11 +126,27 @@ test('user display scope hides unselected upstream references but preserves sele
           if (!quote.quoteId.startsWith('upstream:')) continue;
           assert.equal(quote.selected, true, quote.quoteId);
           assert.equal(quote.syncable, true, quote.quoteId);
-          selectedUpstream += 1;
+          assert.ok(selectedQuoteIds.has(quote.quoteId), quote.quoteId);
+          displayedUpstreamQuoteIds.add(quote.quoteId);
         }
       }
     }
-    assert.equal(selectedUpstream, 71);
+    assert.deepEqual(displayedUpstreamQuoteIds, expectedUpstreamQuoteIds);
+    for (const [modelId, officialQuoteId] of morphOfficial) {
+      assert.equal(read('selection.json')[modelId], officialQuoteId);
+      const quotes = modelQuotes(catalog, 'morph', modelId);
+      assert.deepEqual(quotes.filter(({ selected }) => selected).map(({ quoteId }) => quoteId), [officialQuoteId]);
+      assert.ok(!quotes.some(({ quoteId }) => quoteId.startsWith('upstream:')));
+    }
+  }
+  for (const modelId of morphOfficial.keys()) {
+    const ledger = displayCoverage.sourceRecords.find(
+      (record) => record.sourceRecordId === `upstream:upstream:morph:${modelId}:USD`,
+    );
+    assert.ok(ledger, modelId);
+    assert.equal(ledger.disposition, 'not-displayed', modelId);
+    assert.equal(ledger.notDisplayedReason, 'user-hidden-unselected-upstream-reference', modelId);
+    assert.deepEqual(ledger.locations, [], modelId);
   }
   const selectedSourceIds = new Set(
     modelQuotes(catalogs.en, 'openai', 'gpt-5.4').map((quote) => quote.sourceRecordId),
@@ -130,9 +156,7 @@ test('user display scope hides unselected upstream references but preserves sele
       for (const quote of model.pricing_view.groups.flatMap((group) => group.quotes))
         if (quote.selected && quote.quoteId.startsWith('upstream:'))
           selectedSourceIds.add(quote.sourceRecordId);
-  let hidden = 0;
-  let userHidden = 0;
-  let selected = 0;
+  const displayedUpstreamSourceIds = new Set();
   for (const ledger of displayCoverage.sourceRecords.filter(
     (record) => record.sourceType === 'upstream',
   )) {
@@ -140,24 +164,21 @@ test('user display scope hides unselected upstream references but preserves sele
       assert.equal(ledger.disposition, 'displayed', ledger.sourceRecordId);
       assert.equal(ledger.locations.length, 1, ledger.sourceRecordId);
       assert.equal(ledger.notDisplayedReason, null, ledger.sourceRecordId);
-      selected += 1;
+      displayedUpstreamSourceIds.add(ledger.sourceRecordId);
     } else {
       assert.equal(ledger.disposition, 'not-displayed', ledger.sourceRecordId);
       assert.deepEqual(ledger.locations, [], ledger.sourceRecordId);
-      if (ledger.notDisplayedReason === 'user-hidden-unselected-upstream-reference') {
-        userHidden += 1;
-      } else {
-        assert.ok(
-          ['model-deprecated', 'model-not-offered'].includes(ledger.notDisplayedReason),
-          ledger.sourceRecordId,
-        );
-      }
-      hidden += 1;
+      assert.ok(
+        [
+          'user-hidden-unselected-upstream-reference',
+          'model-deprecated',
+          'model-not-offered',
+        ].includes(ledger.notDisplayedReason),
+        ledger.sourceRecordId,
+      );
     }
   }
-  assert.equal(selected, 71);
-  assert.equal(userHidden, 331);
-  assert.equal(hidden, 422);
+  assert.deepEqual(displayedUpstreamSourceIds, selectedSourceIds);
   assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
 });
 
