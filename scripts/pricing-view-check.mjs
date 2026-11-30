@@ -574,7 +574,7 @@ export function expectedPricingSummary(quote, status, hasReferenceRates) {
   if (!quote) return { kind: hasReferenceRates ? 'reference-only' : 'unavailable', status };
 
   const identity = { quoteId: quote.quoteId, currency: 'CNY' };
-  const source = quote.originalQuote;
+  const source = quote.originalQuote ?? quote;
   if (source?.kind === 'task') {
     const chargesByUnit = new Map();
     for (const tier of source.task.tiers) {

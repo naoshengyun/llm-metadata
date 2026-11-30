@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { canonical, generateCny, hash, CNY_POLICY } from '../.cache/cny-build/cny/generate.js';
 import { adaptPrice, domesticProviders, sha } from './upstream-cny.mjs';
 import { weeklyScheduleException } from './weekly-schedule-exceptions.mjs';
+import { upstreamTariffEvidence } from './upstream-tariff-evidence.mjs';
 import {
   NATIVE_RENAME_REASON,
   nativeBillingRename,
@@ -225,6 +226,7 @@ function upstreamRows(providers, policy, source) {
         ? deferredEvidence.criterion
         : null;
       const correction = policy.ineligibleUpstream[modelId];
+      const tariff = upstreamTariffEvidence(policy, modelId, providerId, provider.api ?? null);
       const exclusion = policy.nativeCapabilityExclusions?.[modelId];
       const incapable =
         exclusion?.providerId === providerId && exclusion.endpoint === (provider.api ?? null);
@@ -291,7 +293,11 @@ function upstreamRows(providers, policy, source) {
             : incapable
               ? exclusion.sourcePrice
               : amount,
-        ...(incapable && { conditions: exception?.conditions ?? exclusion.conditions }),
+        ...(tariff
+          ? { conditions: tariff.conditions, tariffEvidence: tariff.source }
+          : incapable
+            ? { conditions: exception?.conditions ?? exclusion.conditions }
+            : {}),
         upstreamReportedCost: model.cost ?? null,
         sourceUnit: incapable
           ? exclusion.sourceUnit

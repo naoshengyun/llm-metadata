@@ -862,6 +862,62 @@ export async function checkPricingReviewFindings({
     }
   });
 
+  await verify('Incomplete new upstream tariffs have no public price cards', async () => {
+    for (const [provider, model] of [
+      ['sarvam', 'deepseekv4.1-flash-1017'],
+      ['thinkingmachines', 'thinkingmachines/Inkling-2-Mini'],
+      ['cohere', 'north-mini-code-1.0'],
+      ['openai', 'gpt-6.2-astra-healthcare'],
+      ['mistral', 'ministral-14b-latest'],
+    ]) {
+      await visit(provider, model);
+      assert.equal(await page.locator('article[data-quote-id]').count(), 0, model);
+      assert.doesNotMatch(
+        await page.locator('body').innerText(),
+        /approved-deferred-evidence|source-currency-correction/,
+        model,
+      );
+    }
+  });
+
+  await verify('Macaron cache rates retain exact TTL, threshold and input accounting', async () => {
+    for (const [model, amounts] of Object.entries({
+      'mindlab/macaron-v1-tall': [0.45, 2.6, 0.08, 0.08, 3.15, 18.2, 0.56, 0.56],
+      'mindlab/macaron-v1.1-coding-venti': [1.19, 3.74, 0.22, 0.22, 8.33, 26.18, 1.54, 1.54],
+      'mindlab/macaron-v1.1-venti': [1.19, 3.74, 0.22, 0.22, 8.33, 26.18, 1.54, 1.54],
+      'mindlab/macaron-v1.1-venti-pro': [2, 10, 0.1, 0.1, 14, 70, 0.7, 0.7],
+    })) {
+      await visit('alibaba', model);
+      const card = quoteAt(page, `upstream:alibaba:${model}:USD`);
+      assert.equal(await card.count(), 1, model);
+      assert.equal(await card.getAttribute('data-syncable'), 'true', model);
+      for (const [index, usage] of ['input', 'output', 'cache_read', 'cache_write'].entries()) {
+        const rate = row(card, `cost:${usage}`);
+        assert.equal(await rate.getAttribute('data-source-amount'), String(amounts[index]), model);
+        assert.equal(await rate.getAttribute('data-cny-amount'), String(amounts[index + 4]), model);
+        assert.equal(await rate.getAttribute('data-source-currency'), 'USD', model);
+      }
+      const write = row(card, 'cost:cache_write');
+      assert.match(
+        await write.locator('th').innerText(),
+        { en: /5 min/, zh: /5 分钟/, ja: /5 分/ }[locale],
+        model,
+      );
+      for (const [key, value] of [
+        ['cacheMinimumInputTokens', '1024'],
+        ['cacheWriteTtlSeconds', '300'],
+        ['cacheHitRenewsTtl', 'true'],
+        ['cacheWriteIncludedInInput', 'false'],
+      ])
+        assert.equal(
+          await card.locator(`[data-condition="${key}"]`).first().getAttribute('data-condition-value'),
+          value,
+          `${model} ${key}`,
+        );
+      await assertNoPageOverflow(page);
+    }
+  });
+
   await verify(
     'Price explanations are readable and technical originals stay in audit details',
     async () => {
@@ -1667,5 +1723,5 @@ export async function checkPricingReviewFindings({
     assert.equal(await rendered.getAttribute('data-syncable'), 'true', quote.quoteId);
   }
   assert.deepEqual(findings, [], findings.join('\n'));
-  return { findings: 26, passed: true };
+  return { findings: 28, passed: true };
 }
