@@ -168,7 +168,7 @@ function mergeJsonValue(base, business, upstream, file, key) {
     throw new Error(`JSON delete/edit or divergent addition conflict in ${file}: ${key}`);
   if ([base, business, upstream].some(value => Array.isArray(value) || !value || typeof value !== 'object'))
     throw new Error(`Divergent JSON key in ${file}: ${key}`);
-  const result = {};
+  const result = Object.create(null);
   const keys = [...new Set([...Object.keys(base), ...Object.keys(business), ...Object.keys(upstream)])];
   for (const child of keys) {
     const value = mergeJsonValue(

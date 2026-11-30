@@ -158,3 +158,9 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 用户明确要求截图中 DeepSeek V4.1 Flash 1017 的对外模型名由 `deepseek-flash` 改为 `deepseek-v4.1-flash`，作为脑生云命名以区别于官方同名标识。页面模型 ID、复制值、搜索、详情链接和 New API 导出统一使用新键；旧键被替换而不是形成第二个计费身份。标题、原表达式、计费模式、金额和周历不变，旧详情链接仅重定向到新 ID，不展示旧计费键。
 
 固定上游、官方原始证据、历史发布和官方核价继续使用 `deepseek-flash`；provider 仍为 `deepseek`，endpoint 仍为 `https://api.deepseek.com`。`weeklyScheduleExceptions` 与原生能力不足证据保持原四个官方身份，不把新名作为第五个例外，也不放宽其他 provider、endpoint、holiday-only、生命周期或 unsupported 限制。统一构建先按官方身份完成选择与全部保护检查，再仅对最终公开 `modelId`/`nativeKey` 应用精确映射；previous candidate 连续性按同一映射反解，避免日常检查撤价或回写旧名。实际 New API 实例若仍只接受旧模型名，需要另行明确渠道模型映射；本次不修改实例或跨仓 core。
+
+### 2026-11-30 Qwen 既有选价连续性
+
+固定上游从 [`469531fd`](https://github.com/basellm/llm-metadata/blob/469531fd20f31c50748cbe5c1a72c99e648fdb45/dist/api/all.json) 到 [`b7c82ea6`](https://github.com/basellm/llm-metadata/blob/b7c82ea684863bca9d24d3a094b55204629b0ece/dist/api/all.json) 时，`alibaba-cn` 新增 `qwen3.5-122b-a10b`、`qwen3.5-27b`、`qwen3.5-35b-a3b`、`qwen3.6-27b`、`qwen3.6-35b-a3b` 的同名目录身份。五个原有 `alibaba` 国际站报价仍存在、原始费用不变且保持 eligible；新国内行的 `cost` 未提供原始 CNY 币种，继续以 `missing-original-CNY` 保留缺口，不猜测币种，也不构成等价迁移或国内 replacement 证据。
+
+`upstreamSelection` 分别显式固定为五项既有 `upstream:alibaba:<model>:USD`，只防止缺源国内目录身份把当前已审核选价挤出自动候选池，不改变 provider、国际站 endpoint、原始金额、CNY 换算或计费表达式。旧快照中有无这些显式 pin 的选择和 New API 输出必须一致；新快照中五项旧 quote/source/费用/表达式也必须保持一致。显式 pin 不得复活缺失、失效或 unsupported 报价，也不得覆盖正式撤价；continuity、withdrawal 和其它生命周期守卫继续执行。来源除上述两块固定快照外，还包括既有候选的选择与覆盖账本；通用[模型目录来源](https://www.alibabacloud.com/help/en/model-studio/models)不作为新国内费用的完整官方证据。

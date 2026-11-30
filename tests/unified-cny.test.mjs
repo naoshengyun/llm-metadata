@@ -9,6 +9,32 @@ import { readHistoricalCny } from './fixtures/november-2026-cny.mjs';
 import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
 
 const input = (name) => JSON.parse(readFileSync('data/cny/' + name));
+const QWEN_CURRENT_UPSTREAM_SELECTION = {
+  'qwen3.5-122b-a10b': 'upstream:alibaba:qwen3.5-122b-a10b:USD',
+  'qwen3.5-27b': 'upstream:alibaba:qwen3.5-27b:USD',
+  'qwen3.5-35b-a3b': 'upstream:alibaba:qwen3.5-35b-a3b:USD',
+  'qwen3.6-27b': 'upstream:alibaba:qwen3.6-27b:USD',
+  'qwen3.6-35b-a3b': 'upstream:alibaba:qwen3.6-35b-a3b:USD',
+};
+const QWEN_MISSING_DOMESTIC_COST = {
+  'qwen3.5-122b-a10b': {
+    input: 0.119773,
+    output: 0.958184,
+    tiers: [{ input: 0.299433, output: 2.395461, tier: { size: 128000, type: 'context' } }],
+  },
+  'qwen3.5-27b': {
+    input: 0.08983,
+    output: 0.718638,
+    tiers: [{ input: 0.269489, output: 2.155915, tier: { size: 128000, type: 'context' } }],
+  },
+  'qwen3.5-35b-a3b': {
+    input: 0.059887,
+    output: 0.479092,
+    tiers: [{ input: 0.239546, output: 1.916369, tier: { size: 128000, type: 'context' } }],
+  },
+  'qwen3.6-27b': { input: 0.449149, output: 2.694894 },
+  'qwen3.6-35b-a3b': { input: 0.269489, output: 1.616936 },
+};
 const run = (output, args = []) =>
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', output, ...args], {
     encoding: 'utf8',
@@ -324,10 +350,11 @@ test('service scope and model deprecation remove only approved native prices', a
   assert.deepEqual(report.changes, []);
 });
 
-function fixture(t) {
+function fixture(t, useCurrentPolicy = false) {
   const dir = mkdtempSync(join(tmpdir(), 'unified-cny-fixture-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const [policy, catalog, selection] = readHistoricalCny();
+  const [historicalPolicy, catalog, selection] = readHistoricalCny();
+  const policy = useCurrentPolicy ? input('unified-policy.json') : historicalPolicy;
   let upstreamDir;
   return {
     policy,
@@ -336,9 +363,9 @@ function fixture(t) {
     upstream(edit) {
       upstreamDir = join(dir, 'upstream');
       mkdirSync(upstreamDir, { recursive: true });
-      const source = JSON.parse(readFileSync('data/upstream/24d3f35c/source.json'));
+      const source = JSON.parse(readFileSync(join(policy.upstreamDirectory, 'source.json')));
       for (const file of Object.keys(source.files)) {
-        const raw = readFileSync('data/upstream/24d3f35c/' + file);
+        const raw = readFileSync(join(policy.upstreamDirectory, file));
         const data = JSON.parse(raw);
         if (file !== 'native.json') edit(data);
         const bytes = JSON.stringify(data);
@@ -626,6 +653,101 @@ test('an automatic upstream selection cannot disappear or switch providers witho
   assert.ok(!Object.hasOwn(withdrawn('api/newapi/ratio_config.json').data.billing_expr, key));
   assert.equal(
     withdrawn('price-diff.json').changes.find((row) => row.nativeKey === key).reason,
+    'formal-withdrawal',
+  );
+});
+
+test('explicit pins preserve five eligible Qwen prices when missing domestic identities appear', (t) => {
+  const { policy, build, upstream } = fixture(t, true);
+  const models = Object.keys(QWEN_CURRENT_UPSTREAM_SELECTION);
+  const reviewed = build('reviewed');
+  const beforeSelection = reviewed('selection.json');
+  const beforeBilling = reviewed('api/newapi/ratio_config.json');
+  const beforeCoverage = reviewed('coverage.json');
+  for (const [model, quoteId] of Object.entries(QWEN_CURRENT_UPSTREAM_SELECTION))
+    assert.equal(policy.upstreamSelection[model], quoteId, model);
+
+  for (const model of models) delete policy.upstreamSelection[model];
+  const oldAutomatic = build('old-automatic');
+  assert.deepEqual(oldAutomatic('selection.json'), beforeSelection);
+  assert.deepEqual(oldAutomatic('api/newapi/ratio_config.json'), beforeBilling);
+
+  const addMissingDomestic = (catalog) => {
+    for (const model of models) {
+      const international = catalog.alibaba.models[model];
+      assert.ok(international, model);
+      catalog['alibaba-cn'].models[model] = {
+        ...structuredClone(international),
+        canonical_model_id: 'alibaba/' + model,
+        cost: structuredClone(QWEN_MISSING_DOMESTIC_COST[model]),
+      };
+    }
+  };
+  upstream(addMissingDomestic);
+  assert.throws(
+    () => build('missing-domestic-pool', 'old-automatic'),
+    /Selected price removed without withdrawal or replacement: qwen3\.5-122b-a10b/,
+  );
+
+  Object.assign(policy.upstreamSelection, QWEN_CURRENT_UPSTREAM_SELECTION);
+  const preserved = build('preserved', 'old-automatic');
+  assert.deepEqual(preserved('selection.json'), beforeSelection);
+  assert.deepEqual(preserved('api/newapi/ratio_config.json'), beforeBilling);
+  const afterCoverage = preserved('coverage.json');
+  for (const model of models) {
+    const beforeRow = beforeCoverage.models.find(
+      (row) => row.providerId === 'alibaba' && row.modelId === model,
+    );
+    const oldRow = afterCoverage.models.find(
+      (row) => row.providerId === 'alibaba' && row.modelId === model,
+    );
+    assert.equal(oldRow.status, 'selected', model);
+    assert.deepEqual(oldRow.upstreamPrice, beforeRow.upstreamPrice, model);
+    const domestic = afterCoverage.models.find(
+      (row) => row.providerId === 'alibaba-cn' && row.modelId === model,
+    );
+    assert.equal(domestic.status, 'missing', model);
+    assert.equal(domestic.reason, 'missing-original-CNY', model);
+    assert.equal(domestic.upstreamPrice.originalCurrencyEligible, false, model);
+    assert.equal(domestic.upstreamPrice.billing_expr, undefined, model);
+    assert.deepEqual(domestic.upstreamPrice.sourcePrice, QWEN_MISSING_DOMESTIC_COST[model], model);
+  }
+
+  const first = models[0];
+  upstream((catalog) => {
+    addMissingDomestic(catalog);
+    delete catalog.alibaba.models[first];
+  });
+  assert.throws(
+    () => build('pin-cannot-revive-missing', 'preserved'),
+    /Explicit upstream price is no longer eligible/,
+  );
+
+  upstream((catalog) => {
+    addMissingDomestic(catalog);
+    catalog.alibaba.models[first].cost = { input: 0.4, output: 3.2, per_second: 1 };
+  });
+  assert.throws(
+    () => build('pin-cannot-revive-unsupported', 'preserved'),
+    /Explicit upstream price is no longer eligible/,
+  );
+
+  upstream(addMissingDomestic);
+  policy.lifecycle[first] = [{
+    state: 'withdrawn',
+    quoteId: QWEN_CURRENT_UPSTREAM_SELECTION[first],
+    at: policy.asOf,
+    evidence: {
+      url: 'https://www.alibabacloud.com/help/en/model-studio/models',
+      checkedAt: '2026-11-19',
+      sha256: '6'.repeat(64),
+    },
+  }];
+  const withdrawn = build('pin-does-not-override-withdrawal', 'preserved');
+  assert.ok(!Object.hasOwn(withdrawn('selection.json'), first));
+  assert.ok(!Object.hasOwn(withdrawn('api/newapi/ratio_config.json').data.billing_expr, first));
+  assert.equal(
+    withdrawn('price-diff.json').changes.find((row) => row.nativeKey === first).reason,
     'formal-withdrawal',
   );
 });
