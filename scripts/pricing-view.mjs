@@ -8,6 +8,7 @@ import {
 } from '../.cache/cny-build/cny/generate.js';
 import { adaptPrice, domesticProviders } from './upstream-cny.mjs';
 import { weeklyScheduleException } from './weekly-schedule-exceptions.mjs';
+import { upstreamTariffEvidence } from './upstream-tariff-evidence.mjs';
 import { cacheTermsByRecord } from './pricing-display-evidence.mjs';
 import { nativeBillingKey, nativeBillingRename, officialModelKey } from './native-billing-identity.mjs';
 import {
@@ -532,6 +533,7 @@ function summaryFor(selectedQuote, status, groups) {
         : 'unavailable',
       status,
     };
+  const conditions = selectedQuote.originalQuote?.conditions ?? selectedQuote.conditions;
   if (selectedQuote.outputKind === 'task-model') {
     const rows = displayRowsFor(selectedQuote);
     const units = [...new Set(rows.map(({ unit }) => unit).filter(Boolean))].sort();
@@ -565,7 +567,7 @@ function summaryFor(selectedQuote, status, groups) {
       ...(resolutions.length ? { resolutions } : {}),
       hasAdditionalUnits: units.length > 1,
       hasMoreConditions:
-        Object.keys(selectedQuote.originalQuote?.conditions ?? {}).length > 0 ||
+        Object.keys(conditions ?? {}).length > 0 ||
         units.length > 1 ||
         unitRows.some(
           (row) =>
@@ -582,7 +584,7 @@ function summaryFor(selectedQuote, status, groups) {
       currency: 'CNY',
       unit: selectedQuote.sourceUnit,
       amount: cny.per_image,
-      hasMoreConditions: Boolean(selectedQuote.originalQuote?.conditions),
+      hasMoreConditions: Boolean(conditions),
     };
   const hasTiers = Boolean(selectedQuote.sourcePrice?.tiers?.length);
   return {
@@ -593,13 +595,12 @@ function summaryFor(selectedQuote, status, groups) {
     input: cny.input ?? null,
     output: cny.output ?? null,
     hasTiers,
-    hasMoreConditions:
-      hasTiers || Boolean(Object.keys(selectedQuote.originalQuote?.conditions ?? {}).length),
+    hasMoreConditions: hasTiers || Object.keys(conditions ?? {}).length > 0,
   };
 }
 
 function documentedFeeTerms(quote) {
-  const source = quote.originalQuote;
+  const source = quote.originalQuote ?? quote;
   if (!source) return [];
   const terms = (source.feeDeclarations ?? []).flatMap(({ field, retention, condition, note }) => {
     const minutes =
@@ -1100,6 +1101,7 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
         ? deferredEvidence.criterion
         : null;
       const correction = policy.ineligibleUpstream[modelId];
+      const tariff = upstreamTariffEvidence(policy, modelId, providerId, provider.api ?? null);
       const exclusion = policy.nativeCapabilityExclusions?.[modelId];
       const incapable =
         exclusion?.providerId === providerId && exclusion.endpoint === (provider.api ?? null);
@@ -1183,7 +1185,12 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
           : corrected || deferred || evidence
             ? undefined
             : price.cost,
-        conditions: incapable ? (exception?.conditions ?? exclusion.conditions) : undefined,
+        conditions: tariff
+          ? tariff.conditions
+          : incapable
+            ? (exception?.conditions ?? exclusion.conditions)
+            : undefined,
+        tariffEvidence: tariff?.source,
         upstreamReportedCost: model.cost ?? null,
         unit: price.unit,
         billing_expr: status === 'eligible' ? price.expr : undefined,
@@ -2021,7 +2028,7 @@ export function reconcileDisplayCoverage({
         sourceUnit: source.unit ?? source.rawFees?.unit ?? null,
       };
       const expectedRows = expectedDisplayRows(sourceQuote);
-      const termSource = sourceQuote.originalQuote;
+      const termSource = sourceQuote.originalQuote ?? sourceQuote;
       fields.push(
         [
           'displayFeeTerms',

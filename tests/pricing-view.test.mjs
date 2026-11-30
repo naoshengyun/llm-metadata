@@ -104,6 +104,143 @@ const localizedCatalogs = (read) => ({
 const modelQuotes = (catalog, provider, model) =>
   catalog[provider].models[model].pricing_view.groups.flatMap(({ quotes }) => quotes);
 
+test('incomplete new upstream quotes stay in the catalog without entering published prices', (t) => {
+  const read = buildCandidate(t);
+  const selection = read('selection.json');
+  const billing = read('api/newapi/ratio_config.json').data.billing_expr;
+  const coverage = read('coverage.json');
+  const catalogs = localizedCatalogs(read);
+  const reason = {
+    excluded:
+      'Official original rates are denominated in INR; upstream numbers cannot establish original USD.',
+    cache: 'approved-deferred-evidence:complete-tariff-requires-cache-usage',
+    deferred: 'approved-deferred-model',
+    ordinary: 'approved-deferred-evidence:complete-tariff-requires-ordinary-list-price',
+    applicability: 'approved-deferred-evidence:complete-tariff-requires-cache-applicability',
+  };
+  const held = new Map();
+  for (const model of [
+    'deepseekv4.1-flash-1017',
+    'deepseekv4.1-flash-1017-interactive',
+    'gemma4',
+    'glm5.3',
+    'glm5.3-flash',
+    'sarvam-105b-conversations',
+  ])
+    held.set(model, ['sarvam', 'excluded', reason.excluded, 'INR']);
+  for (const model of [
+    'moonshotai/Kimi-K3.1-Pro:peft:262144',
+    'thinkingmachines/Inkling-2-Mini',
+    'thinkingmachines/Inkling-2-Mini:peft:262144',
+    'thinkingmachines/Inkling-2-Small',
+    'thinkingmachines/Inkling-2-Small:peft:262144',
+  ])
+    held.set(model, ['thinkingmachines', 'deferred', reason.cache, 'USD']);
+  for (const model of ['north-mini-code-1.0', 'north-small-translate-1.0'])
+    held.set(model, ['cohere', 'deferred', reason.deferred, 'USD']);
+  for (const model of [
+    'gpt-6-astra-healthcare',
+    'gpt-6.1-sol-healthcare',
+    'gpt-6.2-astra-healthcare',
+    'gpt-6.2-sol-healthcare',
+  ])
+    held.set(model, ['openai', 'deferred', reason.ordinary, 'USD']);
+  held.set('ministral-14b-latest', ['mistral', 'deferred', reason.applicability, 'USD']);
+  assert.equal(held.size, 18);
+  for (const [model, [provider, status, expectedReason, currency]] of held) {
+    assert.ok(!Object.hasOwn(selection, model), model);
+    assert.ok(!Object.hasOwn(billing, model), model);
+    const row = coverage.models.find(
+      (entry) => entry.providerId === provider && entry.modelId === model,
+    );
+    assert.ok(row, model);
+    assert.equal(row.status, status, model);
+    assert.equal(row.reason, expectedReason, model);
+    assert.equal(row.upstreamPrice.sourceCurrency, currency, model);
+    assert.equal(row.upstreamPrice.selected, false, model);
+    assert.equal(row.upstreamPrice.syncable, false, model);
+    assert.equal(row.upstreamPrice.billing_expr, undefined, model);
+    assert.ok(row.upstreamPrice.upstreamReportedCost, model);
+    for (const catalog of Object.values(catalogs)) {
+      assert.ok(catalog[provider].models[model], model);
+      assert.deepEqual(modelQuotes(catalog, provider, model), [], model);
+    }
+  }
+  for (const [model, provider] of [
+    ['glm-4-32b-0414-128k', 'zai'],
+    ['qwen-plus-character-ja', 'alibaba'],
+    ['mindlab/macaron-v1-tall', 'alibaba'],
+    ['mindlab/macaron-v1.1-coding-venti', 'alibaba'],
+    ['mindlab/macaron-v1.1-venti', 'alibaba'],
+    ['mindlab/macaron-v1.1-venti-pro', 'alibaba'],
+  ]) {
+    const quoteId = `upstream:${provider}:${model}:USD`;
+    assert.equal(selection[model], quoteId, model);
+    assert.ok(billing[model], model);
+  }
+});
+
+test('Macaron upstream tariffs expose their exact cache conditions in every locale', (t) => {
+  const read = buildCandidate(t);
+  const expectedConditions = {
+    cacheMinimumInputTokens: 1024,
+    cacheWriteTtlSeconds: 300,
+    cacheHitRenewsTtl: true,
+    cacheWriteIncludedInInput: false,
+  };
+  const cases = {
+    'mindlab/macaron-v1-tall': {
+      rates: [0.45, 2.6, 0.08, 0.08],
+      url: 'https://www.alibabacloud.com/help/en/model-studio/macaron-v1-tall-by-mindlab',
+      sha256: '8653a6da0bda80e5539d2702ca59606be5a4bb60cfc968602d78dfc185cadb2d',
+    },
+    'mindlab/macaron-v1.1-coding-venti': {
+      rates: [1.19, 3.74, 0.22, 0.22],
+      url: 'https://www.alibabacloud.com/help/en/model-studio/macaron-v1-1-coding-venti-by-mindlab',
+      sha256: 'f0727f46547be73555eb1427a714c767c7614932f0e2a86da737dcc2935832b5',
+    },
+    'mindlab/macaron-v1.1-venti': {
+      rates: [1.19, 3.74, 0.22, 0.22],
+      url: 'https://www.alibabacloud.com/help/en/model-studio/macaron-v1-1-venti-by-mindlab',
+      sha256: '1972f21a4c7b4d46613dfb2fa848bfd54c9db5b0f411b97982ca1f816c3cd916',
+    },
+    'mindlab/macaron-v1.1-venti-pro': {
+      rates: [2, 10, 0.1, 0.1],
+      url: 'https://www.alibabacloud.com/help/en/model-studio/macaron-v1-1-venti-pro-by-mindlab',
+      sha256: '9df9428cc43b2077cf93ed1d4cf5d8935979dcf45bd4784638323388fc7a8c8f',
+    },
+  };
+  for (const catalog of Object.values(localizedCatalogs(read))) {
+    for (const [model, expected] of Object.entries(cases)) {
+      const view = catalog.alibaba.models[model].pricing_view;
+      const quote = modelQuotes(catalog, 'alibaba', model).find(
+        (entry) => entry.quoteId === `upstream:alibaba:${model}:USD`,
+      );
+      assert.ok(quote, model);
+      assert.equal(quote.selected, true, model);
+      assert.equal(quote.syncable, true, model);
+      assert.deepEqual(quote.conditions, expectedConditions, model);
+      assert.deepEqual(quote.displayFeeTerms, [{ usageKey: 'cache_write', retentionMinutes: 5 }]);
+      assert.equal(view.summary.hasMoreConditions, true, model);
+      assert.equal(quote.tariffEvidence.url, expected.url, model);
+      assert.equal(quote.tariffEvidence.sha256, expected.sha256, model);
+      assert.equal(
+        quote.tariffEvidence.supplemental[0].sha256,
+        '674cd2e79a74e1fff9569651264c0d7a06a3a8eef835e00364ed3df06c3f7f3d',
+        model,
+      );
+      const rows = Object.fromEntries(quote.displayRows.map((row) => [row.usageKey, row]));
+      assert.deepEqual(Object.keys(rows).sort(), ['cache_read', 'cache_write', 'input', 'output']);
+      for (const [index, usage] of ['input', 'output', 'cache_read', 'cache_write'].entries()) {
+        assert.equal(rows[usage].amount, expected.rates[index], `${model} ${usage}`);
+        assert.equal(rows[usage].currency, 'USD', `${model} ${usage}`);
+        assert.equal(rows[usage].unit, 'per_million_tokens', `${model} ${usage}`);
+      }
+      assert.deepEqual(rows.cache_write.conditions, expectedConditions, model);
+    }
+  }
+});
+
 test('user display scope hides unselected upstream references but preserves selected upstream primary prices', (t) => {
   const read = buildCandidate(t);
   const catalogs = localizedCatalogs(read);

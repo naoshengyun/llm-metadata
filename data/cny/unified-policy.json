@@ -137,7 +137,9 @@
       "tiny-aya-water",
       "command-r7b-arabic-02-2025",
       "north-mini-code-1-0",
-      "north-small-translate-09-2026"
+      "north-mini-code-1.0",
+      "north-small-translate-09-2026",
+      "north-small-translate-1.0"
     ],
     "arcee": ["trinity-large-thinking"],
     "nova": ["nova-2-lite-v1", "nova-2-pro-v1"],
@@ -164,6 +166,19 @@
       "criterion": "source-currency",
       "models": ["mercury-2", "mercury-2.5", "mercury-3", "mercury-edit-2"]
     },
+    "openai": {
+      "criterion": "ordinary-list-price",
+      "models": [
+        "gpt-6-astra-healthcare",
+        "gpt-6.1-sol-healthcare",
+        "gpt-6.2-astra-healthcare",
+        "gpt-6.2-sol-healthcare"
+      ]
+    },
+    "mistral": {
+      "criterion": "cache-applicability",
+      "models": ["ministral-14b-latest"]
+    },
     "thinkingmachines": {
       "criterion": "cache-usage",
       "models": [
@@ -185,6 +200,7 @@
         "deepseek-ai/DeepSeek-V4.1-Flash:peft:262144",
         "moonshotai/Kimi-K2.6",
         "moonshotai/Kimi-K2.6:peft:131072",
+        "moonshotai/Kimi-K3.1-Pro:peft:262144",
         "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
         "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
         "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16:peft:262144",
@@ -203,6 +219,10 @@
         "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
         "thinkingmachines/Inkling:peft:262144",
         "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
+        "thinkingmachines/Inkling-2-Mini",
+        "thinkingmachines/Inkling-2-Mini:peft:262144",
+        "thinkingmachines/Inkling-2-Small",
+        "thinkingmachines/Inkling-2-Small:peft:262144",
         "zai-org/GLM-5.3-Flash:peft:262144",
         "zai-org/GLM-5.3:peft:262144"
       ]
@@ -849,6 +869,132 @@
       "sourceCurrency": null,
       "source": "https://docs.sarvam.ai/api/getting-started/pricing",
       "reason": "No matching exact model rate on the official INR tariff; upstream numbers cannot establish original USD."
+    },
+    "deepseekv4.1-flash-1017": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/getting-started/pricing.md",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    },
+    "deepseekv4.1-flash-1017-interactive": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/getting-started/pricing.md",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    },
+    "gemma4": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/getting-started/pricing.md",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    },
+    "glm5.3": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/getting-started/pricing.md",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    },
+    "glm5.3-flash": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/getting-started/pricing.md",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    },
+    "sarvam-105b-conversations": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/getting-started/pricing.md",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    }
+  },
+  "upstreamTariffEvidence": {
+    "mindlab/macaron-v1-tall": {
+      "providerId": "alibaba",
+      "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "source": {
+        "url": "https://www.alibabacloud.com/help/en/model-studio/macaron-v1-tall-by-mindlab",
+        "sha256": "8653a6da0bda80e5539d2702ca59606be5a4bb60cfc968602d78dfc185cadb2d",
+        "checkedAt": "2026-11-30",
+        "supplemental": [
+          {
+            "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+            "sha256": "674cd2e79a74e1fff9569651264c0d7a06a3a8eef835e00364ed3df06c3f7f3d",
+            "checkedAt": "2026-11-30"
+          }
+        ]
+      },
+      "conditions": {
+        "cacheMinimumInputTokens": 1024,
+        "cacheWriteTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "cacheWriteIncludedInInput": false
+      }
+    },
+    "mindlab/macaron-v1.1-coding-venti": {
+      "providerId": "alibaba",
+      "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "source": {
+        "url": "https://www.alibabacloud.com/help/en/model-studio/macaron-v1-1-coding-venti-by-mindlab",
+        "sha256": "f0727f46547be73555eb1427a714c767c7614932f0e2a86da737dcc2935832b5",
+        "checkedAt": "2026-11-30",
+        "supplemental": [
+          {
+            "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+            "sha256": "674cd2e79a74e1fff9569651264c0d7a06a3a8eef835e00364ed3df06c3f7f3d",
+            "checkedAt": "2026-11-30"
+          }
+        ]
+      },
+      "conditions": {
+        "cacheMinimumInputTokens": 1024,
+        "cacheWriteTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "cacheWriteIncludedInInput": false
+      }
+    },
+    "mindlab/macaron-v1.1-venti": {
+      "providerId": "alibaba",
+      "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "source": {
+        "url": "https://www.alibabacloud.com/help/en/model-studio/macaron-v1-1-venti-by-mindlab",
+        "sha256": "1972f21a4c7b4d46613dfb2fa848bfd54c9db5b0f411b97982ca1f816c3cd916",
+        "checkedAt": "2026-11-30",
+        "supplemental": [
+          {
+            "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+            "sha256": "674cd2e79a74e1fff9569651264c0d7a06a3a8eef835e00364ed3df06c3f7f3d",
+            "checkedAt": "2026-11-30"
+          }
+        ]
+      },
+      "conditions": {
+        "cacheMinimumInputTokens": 1024,
+        "cacheWriteTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "cacheWriteIncludedInInput": false
+      }
+    },
+    "mindlab/macaron-v1.1-venti-pro": {
+      "providerId": "alibaba",
+      "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "source": {
+        "url": "https://www.alibabacloud.com/help/en/model-studio/macaron-v1-1-venti-pro-by-mindlab",
+        "sha256": "9df9428cc43b2077cf93ed1d4cf5d8935979dcf45bd4784638323388fc7a8c8f",
+        "checkedAt": "2026-11-30",
+        "supplemental": [
+          {
+            "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+            "sha256": "674cd2e79a74e1fff9569651264c0d7a06a3a8eef835e00364ed3df06c3f7f3d",
+            "checkedAt": "2026-11-30"
+          }
+        ]
+      },
+      "conditions": {
+        "cacheMinimumInputTokens": 1024,
+        "cacheWriteTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "cacheWriteIncludedInInput": false
+      }
     }
   },
   "upstreamSelection": {
@@ -1336,7 +1482,7 @@
       }
     ]
   },
-  "upstreamDirectory": "data/upstream/469531fd",
+  "upstreamDirectory": "data/upstream/151cde31",
   "fixedEvidence": {
     "cn-moonshot-kimi-k3.1-pro-standard": {
       "recordSha256": "f6a0a0e7180789de355e241629a65a501ed9725aee49b4083b474ef221a55b3b",

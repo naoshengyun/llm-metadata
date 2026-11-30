@@ -117,39 +117,6 @@
       "temperature": true,
       "tool_call": true
     },
-    "gemini-2.5-computer-use-preview-10-2025": {
-      "attachment": true,
-      "canonical_model_id": "google/gemini-2.5-computer-use-preview-10-2025",
-      "cost": {
-        "input": 1.25,
-        "output": 10
-      },
-      "description": "UI タスクを自動化するブラウザ操作エージェント向けの特化型 Gemini 2.5 モデル",
-      "family": "gemini-computer-use",
-      "id": "gemini-2.5-computer-use-preview-10-2025",
-      "knowledge": "2025-01",
-      "last_updated": "2025-10-07",
-      "limit": {
-        "context": 128000,
-        "output": 64000
-      },
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Gemini 2.5 Computer Use Preview 10-2025",
-      "open_weights": false,
-      "reasoning": true,
-      "reasoning_options": [],
-      "release_date": "2025-10-07",
-      "temperature": true,
-      "tool_call": true
-    },
     "gemini-2.5-flash": {
       "attachment": true,
       "canonical_model_id": "google/gemini-2.5-flash",
@@ -194,6 +161,7 @@
         }
       ],
       "release_date": "2025-06-17",
+      "status": "deprecated",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -202,17 +170,16 @@
       "attachment": true,
       "canonical_model_id": "google/gemini-2.5-flash-image",
       "cost": {
-        "cache_read": 0.075,
         "input": 0.3,
         "output": 2.5
       },
       "description": "高速な生成、編集、キャラクターの一貫性を保ったアセット制作向けの Nano Banana 画像モデル",
       "family": "nano-banana",
       "id": "gemini-2.5-flash-image",
-      "knowledge": "2024-06",
-      "last_updated": "2025-08-26",
+      "knowledge": "2025-06",
+      "last_updated": "2025-10-02",
       "limit": {
-        "context": 32768,
+        "context": 65536,
         "output": 32768
       },
       "modalities": {
@@ -228,7 +195,7 @@
       "name": "Nano Banana",
       "open_weights": false,
       "reasoning": false,
-      "release_date": "2025-08-26",
+      "release_date": "2025-10-02",
       "status": "deprecated",
       "temperature": true,
       "tool_call": false,
@@ -246,7 +213,7 @@
       "family": "gemini-flash-lite",
       "id": "gemini-2.5-flash-lite",
       "knowledge": "2025-01",
-      "last_updated": "2025-06-17",
+      "last_updated": "2025-07-22",
       "limit": {
         "context": 1048576,
         "output": 65536
@@ -276,7 +243,7 @@
           "type": "budget_tokens"
         }
       ],
-      "release_date": "2025-06-17",
+      "release_date": "2025-07-22",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -308,6 +275,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2025-05-01",
+      "status": "deprecated",
       "temperature": true,
       "tool_call": false,
       "type": "speech"
@@ -368,6 +336,7 @@
         }
       ],
       "release_date": "2025-06-17",
+      "status": "deprecated",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -399,6 +368,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2025-05-01",
+      "status": "deprecated",
       "temperature": true,
       "tool_call": false,
       "type": "speech"
@@ -535,6 +505,7 @@
         }
       ],
       "release_date": "2026-05-28",
+      "status": "deprecated",
       "temperature": true,
       "tool_call": false,
       "type": "image"
@@ -583,6 +554,7 @@
         }
       ],
       "release_date": "2026-05-07",
+      "status": "deprecated",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -606,7 +578,9 @@
       "modalities": {
         "input": [
           "text",
-          "image"
+          "image",
+          "video",
+          "pdf"
         ],
         "output": [
           "text",
@@ -630,55 +604,6 @@
       "temperature": true,
       "tool_call": true,
       "type": "image"
-    },
-    "gemini-3.1-flash-lite-preview": {
-      "attachment": true,
-      "cost": {
-        "cache_read": 0.025,
-        "input": 0.25,
-        "input_audio": 0.5,
-        "output": 1.5
-      },
-      "description": "旧来の統合との互換性維持のために残されたレガシーモデル",
-      "family": "gemini-flash-lite",
-      "id": "gemini-3.1-flash-lite-preview",
-      "knowledge": "2025-01",
-      "last_updated": "2026-03-03",
-      "limit": {
-        "context": 1048576,
-        "output": 65536
-      },
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "audio",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Gemini 3.1 Flash Lite Preview",
-      "open_weights": false,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "effort",
-          "values": [
-            "minimal",
-            "low",
-            "medium",
-            "high"
-          ]
-        }
-      ],
-      "release_date": "2026-03-03",
-      "status": "deprecated",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
     },
     "gemini-3.1-flash-live-preview": {
       "attachment": true,
@@ -759,6 +684,7 @@
       "reasoning": true,
       "reasoning_options": [],
       "release_date": "2026-04-15",
+      "status": "deprecated",
       "temperature": true,
       "tool_call": false,
       "type": "speech"
@@ -931,6 +857,7 @@
         }
       ],
       "release_date": "2026-05-19",
+      "status": "deprecated",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -941,6 +868,7 @@
       "cost": {
         "cache_read": 0.03,
         "input": 0.3,
+        "input_audio": 0.3,
         "output": 2.5
       },
       "description": "マルチモーダル推論、ツール利用、コストのバランスを取った高速 Gemini モデル",
@@ -1111,6 +1039,7 @@
         }
       ],
       "release_date": "2026-08-13",
+      "status": "deprecated",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -1366,7 +1295,7 @@
       "family": "gemini-embedding",
       "id": "gemini-embedding-001",
       "knowledge": "2025-05",
-      "last_updated": "2025-05-20",
+      "last_updated": "2025-07-14",
       "limit": {
         "context": 2048,
         "output": 1
@@ -1382,7 +1311,8 @@
       "name": "Gemini Embedding 001",
       "open_weights": false,
       "reasoning": false,
-      "release_date": "2025-05-20",
+      "release_date": "2025-07-14",
+      "status": "deprecated",
       "temperature": false,
       "tool_call": false,
       "type": "embedding"
@@ -1432,11 +1362,10 @@
         "input_audio": 0.75,
         "output": 3.75
       },
-      "description": "エージェントワークフロー、コーディング、マルチモーダル推論向けの高効率 Gemini モデル",
+      "description": "長期のソフトウェアエンジニアリング、自律エージェント、複雑なエンタープライズワークフロー向けに設計された、Google で最も高性能な Flash モデル",
       "family": "gemini-flash",
       "id": "gemini-flash-latest",
-      "knowledge": "2026-03",
-      "last_updated": "2026-08-13",
+      "last_updated": "2026-09-02",
       "limit": {
         "context": 1048576,
         "output": 65536
@@ -1466,7 +1395,7 @@
           ]
         }
       ],
-      "release_date": "2026-08-13",
+      "release_date": "2026-09-02",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -1476,6 +1405,7 @@
       "cost": {
         "cache_read": 0.03,
         "input": 0.3,
+        "input_audio": 0.3,
         "output": 2.5
       },
       "description": "マルチモーダル推論、ツール利用、コストのバランスを取った高速 Gemini モデル",
@@ -1517,40 +1447,6 @@
       "structured_output": true,
       "temperature": true,
       "tool_call": true
-    },
-    "gemini-omni-flash-preview": {
-      "attachment": true,
-      "canonical_model_id": "google/gemini-omni-flash-preview",
-      "cost": {
-        "input": 1.5,
-        "output": 17.5
-      },
-      "description": "高速な会話型テキスト・画像から動画へのワークフローに対応する動画生成・編集モデル",
-      "family": "gemini-omni-flash",
-      "id": "gemini-omni-flash-preview",
-      "last_updated": "2026-06-30",
-      "limit": {
-        "context": 131072,
-        "output": 65536
-      },
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "video"
-        ]
-      },
-      "name": "Gemini Omni Flash Preview",
-      "open_weights": false,
-      "reasoning": true,
-      "reasoning_options": [],
-      "release_date": "2026-06-30",
-      "temperature": true,
-      "tool_call": false,
-      "type": "video"
     },
     "gemini-pro-latest": {
       "attachment": true,
@@ -1690,16 +1586,12 @@
     "lyria-3-clip-preview": {
       "attachment": true,
       "canonical_model_id": "google/lyria-3-clip-preview",
-      "cost": {
-        "input": 0,
-        "output": 0
-      },
       "description": "テキストや画像のプロンプトから 30 秒の短いクリップ、ループ、プレビューを生成する音楽生成モデル",
       "family": "lyria-clip",
       "id": "lyria-3-clip-preview",
       "last_updated": "2026-03-25",
       "limit": {
-        "context": 1048576,
+        "context": 131072,
         "output": 65536
       },
       "modalities": {
@@ -1723,16 +1615,12 @@
     "lyria-3-pro-preview": {
       "attachment": true,
       "canonical_model_id": "google/lyria-3-pro-preview",
-      "cost": {
-        "input": 0,
-        "output": 0
-      },
       "description": "テキストや画像からボーカルと楽曲構成を備えたフル尺の楽曲を生成する音楽生成モデル",
       "family": "lyria-pro",
       "id": "lyria-3-pro-preview",
       "last_updated": "2026-03-25",
       "limit": {
-        "context": 1048576,
+        "context": 131072,
         "output": 65536
       },
       "modalities": {
