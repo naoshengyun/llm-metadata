@@ -29,9 +29,12 @@ export function nativeBillingKey(policy, providerId, endpoint, officialModelId) 
   )?.nativeKey ?? officialModelId;
 }
 
-export function officialModelKey(policy, publicKey) {
-  return nativeBillingRenames(policy).find((rename) => rename.nativeKey === publicKey)
-    ?.officialModelId ?? publicKey;
+export function officialModelKey(policy, publicKey, providerId) {
+  return nativeBillingRenames(policy).find(
+    (rename) =>
+      rename.nativeKey === publicKey &&
+      (providerId === undefined || rename.providerId === providerId),
+  )?.officialModelId ?? publicKey;
 }
 
 export function previousSelectedQuote(previous, officialModelId) {
@@ -77,11 +80,10 @@ export function validateNativeBillingRenames(policy, snapshots, previous) {
     assert.ok(provider, 'Missing native rename provider: ' + locale);
     assert.equal(provider.api, rename.endpoint, 'Native rename endpoint must match upstream');
     assert.ok(provider.models[rename.officialModelId], 'Missing official native rename source');
-    for (const [providerId, current] of Object.entries(providers))
-      assert.ok(
-        !Object.hasOwn(current.models, rename.nativeKey),
-        'Native rename target already exists: ' + locale + '/' + providerId,
-      );
+    assert.ok(
+      !Object.hasOwn(provider.models, rename.nativeKey),
+      'Native rename target already exists: ' + locale + '/' + rename.providerId,
+    );
   }
 }
 

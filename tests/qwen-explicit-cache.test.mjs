@@ -74,8 +74,8 @@ test('exactly nine approved Beijing native keys change to their complete explici
   const after = build(t, () => {}, before.directory);
   const oldConfig = before('api/newapi/ratio_config.json').data;
   const newConfig = after('api/newapi/ratio_config.json').data;
-  assert.equal(Object.keys(oldConfig.billing_expr).length, 210);
-  assert.equal(Object.keys(newConfig.billing_expr).length, 210);
+  assert.deepEqual(Object.keys(newConfig.billing_expr).sort(), Object.keys(oldConfig.billing_expr).sort());
+  assert.deepEqual(Object.keys(newConfig.billing_mode).sort(), Object.keys(oldConfig.billing_mode).sort());
   for (const key of Object.keys(oldConfig.billing_expr)) {
     if (approvedModels.includes(key)) continue;
     assert.equal(newConfig.billing_expr[key], oldConfig.billing_expr[key], key + ' expression');

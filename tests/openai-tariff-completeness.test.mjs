@@ -205,7 +205,10 @@ test('all eight references reach fixed display data without changing selection o
     assert.equal(selected.sourcePrice.input, input);
     assert.equal(selected.cnyCost.input, input * 7);
   }
-  assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
 });
 
 test('a genuinely future-dated original stays pending and never becomes syncable', (t) => {

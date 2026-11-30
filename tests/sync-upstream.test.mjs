@@ -7,6 +7,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const script = resolve('scripts/sync-upstream.mjs');
+const descriptionPath = 'i18n/descriptions/zh.json';
+const descriptionInitial = JSON.stringify({
+  keep: 'same',
+  businessDelete: 'old',
+  upstreamDelete: 'old',
+  upstreamChange: 'old',
+  shared: 'same-old',
+  conflict: 'old',
+  deleteEdit: 'old',
+}, null, 2) + '\n';
 function git(repo, ...args) {
   return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 }
@@ -131,7 +141,7 @@ function commit(repo, message) {
   return git(repo, 'rev-parse', 'HEAD');
 }
 
-function reviewedFixture(t) {
+function reviewedFixture(t, initialDescription = descriptionInitial) {
   const root = mkdtempSync(join(tmpdir(), 'cny-reviewed-sync-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const repo = join(root, 'source');
@@ -142,6 +152,7 @@ function reviewedFixture(t) {
   for (const path of Object.values(snapshotPaths)) put(repo, path, snapshotBytes);
   put(repo, '.github/workflows/build.yml', 'on: [push]\n');
   put(repo, 'README.md', 'Common text\n');
+  put(repo, descriptionPath, initialDescription);
   const common = commit(repo, 'common upstream and business ancestor');
   put(repo, 'upstream.txt', 'Already reflected in the business tree\n');
   const previousUpstream = commit(repo, 'reviewed upstream version');
@@ -243,6 +254,132 @@ test('reviewed sync reports conflicts against the pinned tree and removes the fa
   assert.equal(report.published, false);
   assert.equal(existsSync(join(f.root, 'candidate')), false);
   assert.equal(git(f.repo, 'rev-parse', 'naoshengyun'), f.business);
+});
+
+test('reviewed sync semantically merges only one-sided or identical description changes', t => {
+  const f = reviewedFixture(t);
+  git(f.repo, 'switch', '-q', 'naoshengyun');
+  put(f.repo, descriptionPath, JSON.stringify({
+    keep: 'same',
+    upstreamDelete: 'old',
+    upstreamChange: 'old',
+    shared: 'same on both sides',
+    conflict: 'old',
+    deleteEdit: 'old',
+    businessNew: 'business addition',
+  }, null, 2) + '\n');
+  f.business = commit(f.repo, 'delete stale business descriptions');
+  git(f.repo, 'switch', '-q', 'main');
+  put(f.repo, descriptionPath, JSON.stringify({
+    keep: 'same',
+    businessDelete: 'old',
+    upstreamChange: 'upstream edit',
+    shared: 'same on both sides',
+    conflict: 'old',
+    deleteEdit: 'old',
+    upstreamNew: 'upstream addition',
+  }, null, 2) + '\n');
+  const upstream = commit(f.repo, 'add and remove upstream descriptions');
+  const { status, report } = prepareReviewed(f, upstream);
+  assert.equal(status, 0, JSON.stringify(report));
+  assert.deepEqual(report.semanticMerges, [descriptionPath]);
+  const merged = JSON.parse(readFileSync(join(report.output, descriptionPath), 'utf8'));
+  assert.deepEqual(merged, {
+    keep: 'same',
+    upstreamChange: 'upstream edit',
+    shared: 'same on both sides',
+    conflict: 'old',
+    deleteEdit: 'old',
+    businessNew: 'business addition',
+    upstreamNew: 'upstream addition',
+  });
+  assert.equal(git(f.repo, 'rev-parse', 'naoshengyun'), f.business);
+  assert.equal(git(f.repo, 'rev-parse', 'main'), upstream);
+});
+
+test('reviewed JSON merge fails closed for divergent edits and delete/edit collisions', t => {
+  for (const mode of ['divergent', 'delete-edit']) {
+    const f = reviewedFixture(t);
+    const businessValue = JSON.parse(descriptionInitial);
+    const upstreamValue = JSON.parse(descriptionInitial);
+    if (mode === 'divergent') {
+      businessValue.conflict = 'business edit';
+      upstreamValue.conflict = 'upstream edit';
+    } else {
+      delete businessValue.deleteEdit;
+      upstreamValue.deleteEdit = 'upstream edit after business deletion';
+    }
+    git(f.repo, 'switch', '-q', 'naoshengyun');
+    put(f.repo, descriptionPath, JSON.stringify(businessValue));
+    f.business = commit(f.repo, `business ${mode}`);
+    git(f.repo, 'switch', '-q', 'main');
+    put(f.repo, descriptionPath, JSON.stringify(upstreamValue));
+    const upstream = commit(f.repo, `upstream ${mode}`);
+    const { status, report } = prepareReviewed(f, upstream);
+    assert.equal(status, 1, JSON.stringify(report));
+    assert.equal(report.stage, 'merge');
+    assert.ok(report.error.includes(descriptionPath), mode);
+    assert.match(report.error, mode === 'divergent' ? /conflict/ : /deleteEdit/, mode);
+    assert.equal(existsSync(join(f.root, 'candidate')), false);
+    assert.equal(git(f.repo, 'rev-parse', 'naoshengyun'), f.business);
+  }
+});
+
+test('reviewed JSON merge preserves string, object and nested __proto__ own properties', t => {
+  const base = JSON.parse(`{
+    "__proto__": "base string",
+    "constructor": "safe own key",
+    "nested": {"__proto__": {"left": "old left", "right": "old right"}},
+    "businessDelete": "old",
+    "upstreamChange": "old"
+  }`);
+  const f = reviewedFixture(t, JSON.stringify(base, null, 2) + '\n');
+  const business = structuredClone(base);
+  business['__proto__'] = 'business string';
+  business.nested['__proto__'].left = 'business left';
+  delete business.businessDelete;
+  const upstream = structuredClone(base);
+  upstream.nested['__proto__'].right = 'upstream right';
+  upstream.upstreamChange = 'upstream edit';
+  git(f.repo, 'switch', '-q', 'naoshengyun');
+  put(f.repo, descriptionPath, JSON.stringify(business));
+  f.business = commit(f.repo, 'business edits to dangerous JSON keys');
+  git(f.repo, 'switch', '-q', 'main');
+  put(f.repo, descriptionPath, JSON.stringify(upstream));
+  const upstreamRevision = commit(f.repo, 'upstream edits to nested dangerous JSON keys');
+  const { status, report } = prepareReviewed(f, upstreamRevision);
+  assert.equal(status, 0, JSON.stringify(report));
+  const merged = JSON.parse(readFileSync(join(report.output, descriptionPath), 'utf8'));
+  assert.ok(Object.hasOwn(merged, '__proto__'));
+  assert.equal(merged['__proto__'], 'business string');
+  assert.equal(merged.constructor, 'safe own key');
+  assert.ok(Object.hasOwn(merged.nested, '__proto__'));
+  assert.deepEqual(merged.nested['__proto__'], {
+    left: 'business left',
+    right: 'upstream right',
+  });
+  assert.ok(!Object.hasOwn(merged, 'businessDelete'));
+  assert.equal(merged.upstreamChange, 'upstream edit');
+});
+
+test('reviewed JSON merge fails closed on divergent edits below dangerous keys', t => {
+  const base = JSON.parse('{"__proto__":{"nested":{"value":"old"}}}');
+  const f = reviewedFixture(t, JSON.stringify(base, null, 2) + '\n');
+  const business = structuredClone(base);
+  const upstream = structuredClone(base);
+  business['__proto__'].nested.value = 'business edit';
+  upstream['__proto__'].nested.value = 'upstream edit';
+  git(f.repo, 'switch', '-q', 'naoshengyun');
+  put(f.repo, descriptionPath, JSON.stringify(business));
+  f.business = commit(f.repo, 'business dangerous-key conflict');
+  git(f.repo, 'switch', '-q', 'main');
+  put(f.repo, descriptionPath, JSON.stringify(upstream));
+  const upstreamRevision = commit(f.repo, 'upstream dangerous-key conflict');
+  const { status, report } = prepareReviewed(f, upstreamRevision);
+  assert.equal(status, 1, JSON.stringify(report));
+  assert.equal(report.stage, 'merge');
+  assert.ok(report.error.includes('__proto__/nested/value'), report.error);
+  assert.equal(existsSync(join(f.root, 'candidate')), false);
 });
 
 test('reviewed sync refuses upstream edits to owned policy and Git checkout configuration', t => {

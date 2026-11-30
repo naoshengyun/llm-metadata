@@ -37,7 +37,8 @@ jobs:
       - name: Read the preceding immutable price candidate
         if: github.repository == 'naoshengyun/llm-metadata'
         run: |
-          node scripts/cny-pages-release.mjs snapshot https://naoshengyun.github.io/llm-metadata/ "$RUNNER_TEMP/prior" "" retain
+          set -o pipefail
+          node scripts/cny-pages-release.mjs snapshot https://naoshengyun.github.io/llm-metadata/ "$RUNNER_TEMP/prior" "" retain 2>&1 | tee "$RUNNER_TEMP/snapshot-diagnostics.log"
       - name: Build the simulated merge and fixed candidate
         run: |
           node scripts/build-reviewed-cny.mjs "$RUNNER_TEMP" --check-base
@@ -61,5 +62,13 @@ jobs:
             ${{ runner.temp }}/candidate/manifest.json
             ${{ runner.temp }}/candidate/price-diff.json
             ${{ runner.temp }}/browser-evidence
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload snapshot diagnostics after a failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cny-review-snapshot-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/snapshot-diagnostics.log
           if-no-files-found: error
           retention-days: 14

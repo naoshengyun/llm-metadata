@@ -865,7 +865,7 @@ export async function checkPricingReviewFindings({
   await verify(
     'Price explanations are readable and technical originals stay in audit details',
     async () => {
-      await visit('alibaba-cn', 'qvq-max');
+      await visit('alibaba-cn', 'qwen-math-turbo');
       assert.equal(await page.locator('article[data-quote-id]').count(), 0);
       assert.doesNotMatch(await page.locator('body').innerText(), /missing-original-CNY/);
       await visit('inception', 'mercury-2');

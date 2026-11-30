@@ -89,7 +89,10 @@ test('cache retention comes from exact tariff evidence across the full catalog',
     );
     assert.equal(all.find((quote) => quote.quoteId.startsWith('upstream:')), undefined);
   }
-  assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
 });
 
 const localizedCatalogs = (read) => ({
@@ -179,7 +182,10 @@ test('user display scope hides unselected upstream references but preserves sele
     }
   }
   assert.deepEqual(displayedUpstreamSourceIds, selectedSourceIds);
-  assert.equal(Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
 });
 
 test('reviewed Flex references retain exact source content and an exact display location', (t) => {
@@ -737,7 +743,7 @@ test('unselected upstream meters stay internal while selected upstream rows rema
   for (const [provider, model] of [
     ['mistral', 'voxtral-small-2507'],
     ['google', 'gemini-3.1-flash-live-preview'],
-    ['alibaba-cn', 'qvq-max'],
+    ['openai', 'gpt-6.1-sol'],
   ]) {
     assert.equal(getUpstream(getView(catalogs.en, provider, model)), undefined);
     const ledger = read('display-coverage.json').sourceRecords.find(
@@ -1367,20 +1373,8 @@ test('model state and absence reason must match policy even when all candidate a
   const read = buildCandidate(t);
   const inputs = rawReconciliationInputs();
   const cases = [
-    [
-      'alibaba',
-      'qwen3-livetranslate-flash-realtime',
-      'not-offered',
-      'deprecated',
-      'model-deprecated',
-    ],
-    [
-      'alibaba',
-      'qwen3-livetranslate-flash-realtime',
-      'not-offered',
-      'not-offered',
-      'wrong-exclusion-reason',
-    ],
+    ['minimax', 'image-01', 'not-offered', 'deprecated', 'model-deprecated'],
+    ['minimax', 'image-01', 'not-offered', 'not-offered', 'wrong-exclusion-reason'],
     ['google', 'gemini-2.5-flash', 'deprecated', 'not-offered', 'naoshengyun-service-scope'],
   ];
   for (const [providerId, modelId, originalStatus, status, reason] of cases) {
@@ -1418,8 +1412,8 @@ test('model state and absence reason must match policy even when all candidate a
     );
   }
   const catalogs = localizedCatalogs(read);
-  const modelId = 'qwen3-livetranslate-flash-realtime';
-  catalogs.ja.alibaba.models[modelId].cnyPrice.status = 'deprecated';
+  const modelId = 'image-01';
+  catalogs.ja.minimax.models[modelId].cnyPrice.status = 'deprecated';
   const result = reconcileDisplayCoverage({
     ...inputs,
     coverage: read('coverage.json'),
@@ -1509,7 +1503,10 @@ test('display data is read-only and display-only edits leave native price bytes 
   const config = read(ratioPath);
   assert.deepEqual(Object.keys(config), ['success', 'message', 'data']);
   assert.deepEqual(Object.keys(config.data), ['billing_mode', 'billing_expr']);
-  assert.equal(Object.keys(config.data.billing_expr).length, 210);
+  assert.deepEqual(
+    Object.keys(config.data.billing_expr).sort(),
+    Object.keys(read('selection.json')).sort(),
+  );
   assert.deepEqual(Object.keys(config.data.billing_mode), Object.keys(config.data.billing_expr));
 
   const displayOnly = buildCandidate(t, (official) => {

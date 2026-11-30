@@ -25,7 +25,11 @@ test('retired MiMo V2.5 IDs retain only the reviewed CNY image rates and exact l
   const work = mkdtempSync(join(tmpdir(), 'cny-xiaomi-history-'));
   t.after(() => rmSync(work, { recursive: true, force: true }));
   const baseline = join(work, 'baseline');
-  execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
+  execFileSync(process.execPath, [
+    'scripts/build-unified-cny.mjs', baseline,
+    'data/cny/unified-policy.json', 'data/cny/official-catalog.json', 'data/cny/proposed-selection.json',
+    'data/upstream/469531fd',
+  ]);
   const quoteId = 'upstream:xiaomi:mimo-v2.5:USD';
   const attemptedAt = '2026-11-19T06:00:00Z';
   const check = (mutate = (_id, body) => body) =>

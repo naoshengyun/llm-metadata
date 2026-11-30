@@ -60,13 +60,39 @@ function adjustedUpstream(t) {
   return upstream;
 }
 
+function upstreamWithNativeTarget(t, providerId) {
+  const directory = mkdtempSync(join(tmpdir(), 'deepseek-native-target-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const upstream = join(directory, 'upstream');
+  cpSync(basePolicy.upstreamDirectory, upstream, { recursive: true });
+  for (const locale of ['en', 'zh', 'ja']) {
+    const name = locale + '.json';
+    const path = join(upstream, name);
+    const providers = JSON.parse(readFileSync(path, 'utf8'));
+    providers[providerId].models[PUBLIC] = {
+      ...structuredClone(providers.deepseek.models[OFFICIAL]),
+      id: PUBLIC,
+    };
+    const bytes = JSON.stringify(providers);
+    writeFileSync(path, bytes);
+    const sourcePath = join(upstream, 'source.json');
+    const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
+    source.files[name].sha256 = createHash('sha256').update(bytes).digest('hex');
+    writeFileSync(sourcePath, JSON.stringify(source));
+  }
+  return upstream;
+}
+
 test('only the approved DeepSeek native key changes and a later candidate stays continuous', (t) => {
   const before = build(t, (policy) => delete policy.nativeBillingIdentityRenames);
   const after = build(t, () => {}, before.directory);
   const oldConfig = before('api/newapi/ratio_config.json').data;
   const newConfig = after('api/newapi/ratio_config.json').data;
-  assert.equal(Object.keys(oldConfig.billing_expr).length, 210);
-  assert.equal(Object.keys(newConfig.billing_expr).length, 210);
+  const expectedKeys = Object.keys(oldConfig.billing_expr)
+    .map((key) => key === OFFICIAL ? PUBLIC : key)
+    .sort();
+  assert.deepEqual(Object.keys(newConfig.billing_expr).sort(), expectedKeys);
+  assert.deepEqual(Object.keys(newConfig.billing_mode).sort(), expectedKeys);
   assert.ok(!Object.hasOwn(newConfig.billing_expr, OFFICIAL));
   assert.ok(!Object.hasOwn(newConfig.billing_mode, OFFICIAL));
   assert.equal(newConfig.billing_expr[PUBLIC], oldConfig.billing_expr[OFFICIAL]);
@@ -140,12 +166,34 @@ test('only the approved DeepSeek native key changes and a later candidate stays 
   }
 
   const rebuilt = build(t, () => {}, after.directory);
-  assert.equal(Object.keys(rebuilt('api/newapi/ratio_config.json').data.billing_expr).length, 210);
+  assert.deepEqual(rebuilt('api/newapi/ratio_config.json'), after('api/newapi/ratio_config.json'));
   assert.equal(rebuilt('price-diff.json').changes.length, 0);
   assert.throws(
     () => build(t, (policy) => delete policy.nativeBillingIdentityRenames, after.directory),
     /rename|identity/i,
     'a reviewed public identity cannot be silently renamed back',
+  );
+});
+
+test('native rename target conflicts are scoped to the renamed provider', (t) => {
+  const unrelated = upstreamWithNativeTarget(t, 'tencent-tokenhub');
+  const candidate = build(t, (policy) => { policy.upstreamDirectory = unrelated; });
+  assert.ok(candidate('api/all.json')['tencent-tokenhub'].models[PUBLIC]);
+  assert.equal(candidate('api/all.json').deepseek.models[PUBLIC].officialModelId, OFFICIAL);
+  const unrelatedRow = candidate('coverage.json').models.find(
+    (row) => row.providerId === 'tencent-tokenhub' && row.modelId === PUBLIC,
+  );
+  assert.equal(unrelatedRow.status, 'not-selected');
+  assert.equal(unrelatedRow.reason, 'native-rename-target-requires-explicit-official-selection');
+  assert.deepEqual(
+    Object.keys(candidate('api/newapi/ratio_config.json').data.billing_expr).sort(),
+    Object.keys(build(t)('api/newapi/ratio_config.json').data.billing_expr).sort(),
+  );
+
+  const collision = upstreamWithNativeTarget(t, 'deepseek');
+  assert.throws(
+    () => build(t, (policy) => { policy.upstreamDirectory = collision; }),
+    /Native rename target already exists: en\/deepseek/,
   );
 });
 
@@ -169,7 +217,12 @@ test('a later formal withdrawal keeps its lifecycle reason and evidence after th
     }];
   }, after.directory);
   const config = withdrawn('api/newapi/ratio_config.json').data;
-  assert.equal(Object.keys(config.billing_expr).length, 209);
+  assert.deepEqual(
+    Object.keys(config.billing_expr).sort(),
+    Object.keys(after('api/newapi/ratio_config.json').data.billing_expr)
+      .filter((key) => key !== PUBLIC)
+      .sort(),
+  );
   assert.ok(!Object.hasOwn(config.billing_expr, OFFICIAL));
   assert.ok(!Object.hasOwn(config.billing_expr, PUBLIC));
   const changes = withdrawn('price-diff.json').changes;

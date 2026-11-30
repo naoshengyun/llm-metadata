@@ -146,19 +146,86 @@ function commitTree(repo, tree, parent, date, message) {
   }).toString('utf8').trim();
 }
 
+function sameJson(left, right) {
+  if (Object.is(left, right)) return true;
+  if (Array.isArray(left) || Array.isArray(right)) {
+    return Array.isArray(left) && Array.isArray(right) && left.length === right.length &&
+      left.every((value, index) => sameJson(value, right[index]));
+  }
+  if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
+  const leftKeys = Object.keys(left).sort();
+  const rightKeys = Object.keys(right).sort();
+  return sameJson(leftKeys, rightKeys) && leftKeys.every(key => sameJson(left[key], right[key]));
+}
+
+const absent = Symbol('absent');
+
+function mergeJsonValue(base, business, upstream, file, key) {
+  if (sameJson(business, upstream)) return business;
+  if (sameJson(business, base)) return upstream;
+  if (sameJson(upstream, base)) return business;
+  if (base === absent || business === absent || upstream === absent)
+    throw new Error(`JSON delete/edit or divergent addition conflict in ${file}: ${key}`);
+  if ([base, business, upstream].some(value => Array.isArray(value) || !value || typeof value !== 'object'))
+    throw new Error(`Divergent JSON key in ${file}: ${key}`);
+  const result = Object.create(null);
+  const keys = [...new Set([...Object.keys(base), ...Object.keys(business), ...Object.keys(upstream)])];
+  for (const child of keys) {
+    const value = mergeJsonValue(
+      Object.hasOwn(base, child) ? base[child] : absent,
+      Object.hasOwn(business, child) ? business[child] : absent,
+      Object.hasOwn(upstream, child) ? upstream[child] : absent,
+      file,
+      `${key}/${child}`,
+    );
+    if (value !== absent) result[child] = value;
+  }
+  return result;
+}
+
+function semanticDescriptionChanges(repo, previousTree, businessTree, upstreamTree) {
+  const businessChanges = new Set(changedPaths(previousTree, businessTree));
+  const upstreamChanges = changedPaths(previousTree, upstreamTree);
+  const changes = [];
+  for (const path of upstreamChanges.filter(path =>
+    /^i18n\/descriptions\/(?:en|zh|ja)\.json$/.test(path) && businessChanges.has(path))) {
+    const entries = [previousTree, businessTree, upstreamTree].map(tree => tree.get(path));
+    if (entries.some(entry => !entry))
+      throw new Error(`JSON semantic merge requires all three file versions: ${path}`);
+    if (new Set(entries.map(entry => entry.oid)).size === 1) continue;
+    const [base, business, upstream] = entries.map(entry =>
+      readJson(gitBytes(repo, ['cat-file', 'blob', entry.oid]), path));
+    const merged = mergeJsonValue(base, business, upstream, path, '');
+    changes.push([path, newBlob(repo, `${JSON.stringify(merged, null, 2)}\n`)]);
+  }
+  return changes;
+}
+
 function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkflows, previousTree, date) {
+  const semanticChanges = semanticDescriptionChanges(
+    repo,
+    previousTree,
+    treeEntries(repo, business),
+    treeEntries(repo, upstream),
+  );
+  // Only independently resolved JSON keys are made identical on both synthetic sides.
+  const businessTree = writeTree(repo, business, semanticChanges);
   // Projects the upstream workflow changes out of the merge. Upstream workflow
   // changes have a separate review path, including modify/delete collisions.
   const normalizedUpstream = writeTree(repo, upstream, upstreamWorkflows.map(path => [path, previousTree.get(path)]));
+  const upstreamTree = writeTree(repo, normalizedUpstream, semanticChanges);
   // The pinned catalog can precede or follow the business Git merge base.
   // Give merge-tree the pinned base without importing upstream into candidate ancestry.
-  const ourSide = commitTree(repo, `${business}^{tree}`, previousUpstream, date, 'Business side of reviewed sync');
-  const theirSide = commitTree(repo, normalizedUpstream, previousUpstream, date, 'Upstream side of reviewed sync');
+  const ourSide = commitTree(repo, businessTree, previousUpstream, date, 'Business side of reviewed sync');
+  const theirSide = commitTree(repo, upstreamTree, previousUpstream, date, 'Upstream side of reviewed sync');
   try {
     // Conflict diagnostics below are parsed in English; do not inherit the host locale.
-    return gitBytes(repo, ['merge-tree', '--write-tree', ourSide, theirSide], undefined, {
-      ...gitEnv, LC_ALL: 'C', LANGUAGE: 'C',
-    }).toString('utf8').split('\n')[0];
+    return {
+      tree: gitBytes(repo, ['merge-tree', '--write-tree', ourSide, theirSide], undefined, {
+        ...gitEnv, LC_ALL: 'C', LANGUAGE: 'C',
+      }).toString('utf8').split('\n')[0],
+      semanticMerges: semanticChanges.map(([path]) => path),
+    };
   } catch (error) {
     if (error.status !== 1) throw error;
     const conflicts = error.stdout.toString('utf8').split('\n').filter(line => line.startsWith('CONFLICT'));
@@ -237,7 +304,9 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
   try {
     gitBytes(repo, ['clone', '--no-hardlinks', '--no-checkout', '--template=', '--', repo, output]);
     report.stage = 'merge';
-    const merged = simulateMerge(output, upstream, business, previousUpstream, upstreamWorkflows, previousTree, date);
+    const merge = simulateMerge(output, upstream, business, previousUpstream, upstreamWorkflows, previousTree, date);
+    const merged = merge.tree;
+    report.semanticMerges = merge.semanticMerges;
     const mergedTree = treeEntries(output, merged);
     report.stage = 'protected-data';
     validateTree(mergedTree);

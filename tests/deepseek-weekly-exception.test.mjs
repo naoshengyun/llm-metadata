@@ -76,6 +76,19 @@ test('exact four DeepSeek exceptions bind official CNY evidence to equivalent up
   }
 });
 
+test('same-named models on other providers do not inherit DeepSeek exceptions', () => {
+  for (const modelId of models)
+    assert.equal(
+      weeklyScheduleException(
+        basePolicy,
+        modelId,
+        'tencent-tokenhub',
+        'https://tokenhub.tencentmaas.com/v1',
+      ),
+      null,
+    );
+});
+
 test('runtime authorization is closed to four keys and only the holiday capability gap', () => {
   const fifth = structuredClone(basePolicy);
   fifth.weeklyScheduleExceptions['unapproved-fifth-model'] = structuredClone(
@@ -125,8 +138,10 @@ test('exactly four keys join synchronization with complete conditions and a comp
   const after = build(t, () => {}, before.directory);
   const oldConfig = before('api/newapi/ratio_config.json').data;
   const newConfig = after('api/newapi/ratio_config.json').data;
-  assert.equal(Object.keys(oldConfig.billing_expr).length, 206);
-  assert.equal(Object.keys(newConfig.billing_expr).length, 210);
+  const addedKeys = models.map((model) => model === 'deepseek-flash' ? 'deepseek-v4.1-flash' : model);
+  const expectedKeys = [...Object.keys(oldConfig.billing_expr), ...addedKeys].sort();
+  assert.deepEqual(Object.keys(newConfig.billing_expr).sort(), expectedKeys);
+  assert.deepEqual(Object.keys(newConfig.billing_mode).sort(), expectedKeys);
   for (const key of Object.keys(oldConfig.billing_expr)) {
     assert.equal(newConfig.billing_expr[key], oldConfig.billing_expr[key], key);
     assert.equal(newConfig.billing_mode[key], oldConfig.billing_mode[key], key);
