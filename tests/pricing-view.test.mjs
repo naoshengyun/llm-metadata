@@ -113,7 +113,6 @@ test('user display scope hides unselected upstream references but preserves sele
     [...selectedQuoteIds].filter((quoteId) => quoteId.startsWith('upstream:')),
   );
   assert.ok(expectedUpstreamQuoteIds.size > 0);
-  const proposed = JSON.parse(readFileSync('data/cny/proposed-selection.json', 'utf8')).selection;
   const morphOfficial = new Map([
     ['morph-glm52-744b', 'us-morph-morph-glm52-744b-standard'],
     ['morph-glm53-744b', 'us-morph-morph-glm53-744b-standard'],
@@ -137,14 +136,10 @@ test('user display scope hides unselected upstream references but preserves sele
     }
     assert.deepEqual(displayedUpstreamQuoteIds, expectedUpstreamQuoteIds);
     for (const [modelId, officialQuoteId] of morphOfficial) {
-      const upstreamQuoteId = `upstream:morph:${modelId}:USD`;
-      const expectedQuoteId = proposed[modelId] ?? upstreamQuoteId;
-      assert.ok([officialQuoteId, upstreamQuoteId].includes(expectedQuoteId), modelId);
-      assert.equal(read('selection.json')[modelId], expectedQuoteId);
+      assert.equal(read('selection.json')[modelId], officialQuoteId);
       const quotes = modelQuotes(catalog, 'morph', modelId);
-      assert.deepEqual(quotes.filter(({ selected }) => selected).map(({ quoteId }) => quoteId), [expectedQuoteId]);
-      if (expectedQuoteId === officialQuoteId)
-        assert.ok(!quotes.some(({ quoteId }) => quoteId.startsWith('upstream:')));
+      assert.deepEqual(quotes.filter(({ selected }) => selected).map(({ quoteId }) => quoteId), [officialQuoteId]);
+      assert.ok(!quotes.some(({ quoteId }) => quoteId.startsWith('upstream:')));
     }
   }
   for (const modelId of morphOfficial.keys()) {
@@ -152,15 +147,9 @@ test('user display scope hides unselected upstream references but preserves sele
       (record) => record.sourceRecordId === `upstream:upstream:morph:${modelId}:USD`,
     );
     assert.ok(ledger, modelId);
-    if (read('selection.json')[modelId] === morphOfficial.get(modelId)) {
-      assert.equal(ledger.disposition, 'not-displayed', modelId);
-      assert.equal(ledger.notDisplayedReason, 'user-hidden-unselected-upstream-reference', modelId);
-      assert.deepEqual(ledger.locations, [], modelId);
-    } else {
-      assert.equal(ledger.disposition, 'displayed', modelId);
-      assert.equal(ledger.locations.length, 1, modelId);
-      assert.equal(ledger.notDisplayedReason, null, modelId);
-    }
+    assert.equal(ledger.disposition, 'not-displayed', modelId);
+    assert.equal(ledger.notDisplayedReason, 'user-hidden-unselected-upstream-reference', modelId);
+    assert.deepEqual(ledger.locations, [], modelId);
   }
   const selectedSourceIds = new Set(
     modelQuotes(catalogs.en, 'openai', 'gpt-5.4').map((quote) => quote.sourceRecordId),

@@ -180,6 +180,7 @@ try {
   const seedance = 'doubao-seedance-2-5-260628';
   assert.ok(names.includes(seedance));
   const coverage = JSON.parse(await get(current.fixedBase + 'coverage.json'));
+  const selection = JSON.parse(await get(current.fixedBase + 'selection.json'));
   const removedProviders = [...coverage.excludedProviderIds, 'dashscope-anthropic'];
   const notOffered = coverage.models.find(({ status }) => status === 'not-offered');
   const deprecated = coverage.models.find(({ status }) => status === 'deprecated');
@@ -600,6 +601,7 @@ try {
         select,
         current,
         catalog,
+        selection,
         locale,
         mobile,
         checkStatusUrl,

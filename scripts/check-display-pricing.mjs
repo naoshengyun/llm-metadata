@@ -53,6 +53,28 @@ const sampleModels = [
 const keyFor = (providerId, modelId) => JSON.stringify([providerId, modelId]);
 const quoteAt = (page, id) => page.locator(`[data-quote-id="${id}"]`);
 
+export function selectedUpstreamDisplayEntries(catalog, selection) {
+  const expected = Object.values(selection)
+    .filter((quoteId) => quoteId.startsWith('upstream:'))
+    .sort();
+  const entries = Object.entries(catalog).flatMap(([providerId, provider]) =>
+    Object.entries(provider.models).flatMap(([modelId, model]) =>
+      model.pricing_view.groups.flatMap(({ quotes }) =>
+        quotes
+          .filter((quote) => quote.quoteId.startsWith('upstream:'))
+          .map((quote) => ({ providerId, modelId, quote })),
+      ),
+    ),
+  );
+  for (const { quote } of entries) {
+    assert.equal(quote.selected, true, 'Selected upstream quote required: ' + quote.quoteId);
+    assert.equal(quote.syncable, true, 'Syncable upstream quote required: ' + quote.quoteId);
+    assert.equal(quote.sourceRecordId, 'upstream:' + quote.quoteId, quote.quoteId + ' sourceRecordId');
+  }
+  assert.deepEqual(entries.map(({ quote }) => quote.quoteId).sort(), expected);
+  return entries;
+}
+
 async function assertNoPageOverflow(page) {
   const dimensions = await page.evaluate(() => {
     const { scrollWidth, clientWidth } = document.documentElement;
@@ -585,6 +607,7 @@ export async function checkPricingReviewFindings({
   select,
   current,
   catalog,
+  selection,
   locale,
   mobile,
   respond,
@@ -787,6 +810,25 @@ export async function checkPricingReviewFindings({
     );
     assert.deepEqual(emptyScopes, []);
     await assertNoPageOverflow(page);
+
+    for (const [model, officialQuoteId] of [
+      ['morph-glm52-744b', 'us-morph-morph-glm52-744b-standard'],
+      ['morph-glm53-744b', 'us-morph-morph-glm53-744b-standard'],
+      ['morph-glm53flash', 'us-morph-morph-glm53flash-standard'],
+    ]) {
+      assert.equal(selection[model], officialQuoteId);
+      const quotes = models('morph', model).pricing_view.groups.flatMap((group) => group.quotes);
+      assert.deepEqual(
+        quotes.filter((quote) => quote.selected).map((quote) => quote.quoteId),
+        [officialQuoteId],
+      );
+      assert.ok(!quotes.some((quote) => quote.quoteId.startsWith('upstream:')));
+      await visit('morph', model);
+      const official = quoteAt(page, officialQuoteId);
+      assert.equal(await official.count(), 1, officialQuoteId);
+      assert.equal(await official.getAttribute('data-syncable'), 'true', officialQuoteId);
+      assert.equal(await quoteAt(page, `upstream:morph:${model}:USD`).count(), 0, model);
+    }
   });
 
   await verify('Documented cache TTLs stay scoped to each tariff', async () => {
@@ -1617,18 +1659,13 @@ export async function checkPricingReviewFindings({
     allViewQuotes.filter((quote) => quote.originalQuote?.priceRole === 'background-reference').length,
     0,
   );
-  assert.deepEqual(
-    allViewQuotes
-      .filter(
-        (quote) => quote.quoteId.startsWith('upstream:') && (!quote.selected || !quote.syncable),
-      )
-      .map((quote) => quote.quoteId),
-    [],
-  );
-  assert.equal(
-    allViewQuotes.filter((quote) => quote.quoteId.startsWith('upstream:') && quote.selected).length,
-    71,
-  );
+  const selectedUpstream = selectedUpstreamDisplayEntries(catalog, selection);
+  for (const { providerId, modelId, quote } of selectedUpstream) {
+    await visit(providerId, modelId);
+    const rendered = quoteAt(page, quote.quoteId);
+    assert.equal(await rendered.count(), 1, quote.quoteId);
+    assert.equal(await rendered.getAttribute('data-syncable'), 'true', quote.quoteId);
+  }
   assert.deepEqual(findings, [], findings.join('\n'));
   return { findings: 26, passed: true };
 }
