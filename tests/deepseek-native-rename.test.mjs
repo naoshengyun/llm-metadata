@@ -151,13 +151,16 @@ test('only the approved DeepSeek native key changes and a later candidate stays 
 
 test('a later formal withdrawal keeps its lifecycle reason and evidence after the rename', (t) => {
   const { after } = renamedBaseline(t);
+  const previousAsOf = after('policy.json').asOf;
+  const withdrawnAt = new Date(Date.parse(previousAsOf) + 1000).toISOString();
+  assert.ok(Date.parse(withdrawnAt) > Date.parse(previousAsOf));
   const evidence = {
     url: 'https://api-docs.deepseek.com/probe-withdrawal',
-    checkedAt: '2026-11-25',
+    checkedAt: withdrawnAt.slice(0, 10),
     sha256: 'a'.repeat(64),
   };
   const withdrawn = build(t, (policy) => {
-    policy.asOf = '2026-11-25T00:00:00Z';
+    policy.asOf = withdrawnAt;
     policy.lifecycle[OFFICIAL] = [{
       state: 'withdrawn',
       at: policy.asOf,
