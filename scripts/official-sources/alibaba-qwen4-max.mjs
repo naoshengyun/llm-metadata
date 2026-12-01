@@ -73,9 +73,13 @@ function card(body) {
     response.successResponse !== true ||
     response.httpStatusCode !== '200' ||
     inner?.success !== true ||
-    inner.code !== '200'
+    inner.code !== '200' ||
+    inner.codeEnum !== 'SUCCESS' ||
+    inner.message !== 'dashscope-model.SUCCESS'
   )
-    throw Error('Qwen4-Max official console response or inner model service was not successful');
+    throw Error(
+      'Qwen4-Max official console response or inner model service was not successful or has contradictory status',
+    );
   const list = inner.data?.list;
   if (!Array.isArray(list)) throw Error('Qwen4-Max official model list is missing');
   const item = only(
@@ -128,36 +132,51 @@ function documentText(body) {
   return htmlText(raw.trimStart().startsWith('"') ? JSON.parse(raw) : raw);
 }
 
+function visibleSection(html, title) {
+  const body = /<body\b[^>]*>([^]*?)<\/body>/i.exec(html);
+  if (!body) throw Error('Qwen4-Max visible document body is missing');
+  const visible = body[1].replace(
+    /<(script|pre|style|noscript|template)\b[^>]*>[^]*?<\/\1>/gi,
+    '',
+  );
+  const headings = [...visible.matchAll(/<h2\b[^>]*>[^]*?<\/h2>/gi)];
+  const heading = only(
+    headings.filter((match) => htmlText(match[0]) === title),
+    'Qwen4-Max visible ' + title + ' section',
+  );
+  const index = headings.indexOf(heading);
+  return htmlText(
+    visible.slice(heading.index + heading[0].length, headings[index + 1]?.index ?? visible.length),
+  );
+}
+
 function cacheConditions(body) {
   const raw = decode(body);
   const html = raw.trimStart().startsWith('"') ? JSON.parse(raw) : raw;
   const text = htmlText(html);
-  // Code examples are not the normative charging rule and may retain older limits.
-  const rules = htmlText(html.replace(/<pre\b[^>]*>[^]*?<\/pre>/gi, ''));
-  const minimumRows = [
-    ...rules.matchAll(
+  const basicRows = [
+    ...visibleSection(html, '基础用法').matchAll(/缓存前缀至少为\s*([\d,]+)\s*Token。/g),
+  ];
+  const limitRows = [
+    ...visibleSection(html, '使用限制').matchAll(
       /缓存前缀最少为\s*([\d,]+)\s*Token。不足\s*([\d,]+)\s*Token\s*时不创建缓存，请求正常返回，按\s*TTL\s*统计的创建明细不返回。/g,
     ),
   ];
-  if (!minimumRows.length) throw Error('Qwen4-Max formal cache minimum is missing');
-  const minimumStatements = new Set(
-    minimumRows.map((row) =>
-      row
-        .slice(1)
-        .map((value) => value.replaceAll(',', ''))
-        .join('/'),
-    ),
-  );
-  if (minimumStatements.size !== 1)
-    throw Error('Qwen4-Max formal cache minimum is conflicting or ambiguous');
-  const minimumValues = minimumRows[0].slice(1).map((value) => Number(value.replaceAll(',', '')));
+  if (!basicRows.length) throw Error('Qwen4-Max visible Basic Usage minimum is missing');
+  if (!limitRows.length) throw Error('Qwen4-Max visible usage-limit minimum is missing');
+  const minimumValues = [
+    ...basicRows.map((row) => [row[1], row[1]]),
+    ...limitRows.map((row) => [row[1], row[2]]),
+  ].map((pair) => pair.map((value) => Number(value.replaceAll(',', ''))));
   if (
-    minimumValues[0] !== minimumValues[1] ||
-    !Number.isSafeInteger(minimumValues[0]) ||
-    minimumValues[0] <= 0
+    minimumValues.some(
+      ([minimum, insufficient]) =>
+        minimum !== insufficient || !Number.isSafeInteger(minimum) || minimum <= 0,
+    ) ||
+    new Set(minimumValues.map(([minimum]) => minimum)).size !== 1
   )
-    throw Error('Qwen4-Max formal cache minimum is conflicting or invalid');
-  const cacheMinimumInputTokens = minimumValues[0];
+    throw Error('Qwen4-Max visible cache minimum statements are conflicting or invalid');
+  const cacheMinimumInputTokens = minimumValues[0][0];
   for (const required of [
     '缓存在有效期内被命中时会自动续期',
     '从 5m 升级为 1h 时，升级部分按 1h 创建缓存计费',

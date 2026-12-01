@@ -49,11 +49,11 @@ test('qwen4-max daily checker reads the exact Beijing card and reviews only real
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
   const attemptedAt = '2026-12-02T10:00:00Z';
 
-  async function run({ card = original, omit, cache, region, previous } = {}) {
+  async function run({ card = original, omit, cache, region, previous, attempt = attemptedAt } = {}) {
     const requests = [];
     const report = await checkOfficialPrices({
       baseline,
-      attemptedAt,
+      attemptedAt: attempt,
       previous,
       getResponse: async (request) => {
         requests.push(request);
@@ -64,7 +64,7 @@ test('qwen4-max daily checker reads the exact Beijing card and reviews only real
         if (request.id === sourceId) body = Buffer.from(card);
         if (request.id === sourceId + '--cache' && cache) body = Buffer.from(cache);
         if (request.id === sourceId + '--region' && region) body = Buffer.from(region);
-        return { url: request.url, body, obtainedAt: attemptedAt, status: 200 };
+        return { url: request.url, body, obtainedAt: attempt, status: 200 };
       },
     });
     return {
@@ -113,6 +113,7 @@ test('qwen4-max daily checker reads the exact Beijing card and reviews only real
   await t.test('an unsuccessful inner console envelope cannot reuse price rows', async () => {
     const failed = await run({
       previous: unchanged.report,
+      attempt: '2026-12-02T11:00:00Z',
       card: editCard((item, document) => {
         const inner = document.data.DataV2.data;
         inner.success = false;
@@ -123,9 +124,25 @@ test('qwen4-max daily checker reads the exact Beijing card and reviews only real
     });
     assert.equal(failed.row.status, 'failed');
     assert.match(failed.row.reason, /inner.*not successful/i);
-    assert.equal(failed.row.latestAttemptedAt, attemptedAt);
+    assert.equal(failed.row.latestAttemptedAt, '2026-12-02T11:00:00Z');
     assert.equal(failed.row.latestSuccessfulAt, unchanged.report.attemptedAt);
     assert.equal(failed.changes.length, 0);
+
+    const contradictory = await run({
+      previous: unchanged.report,
+      attempt: '2026-12-02T11:00:00Z',
+      card: editCard((item, document) => {
+        const inner = document.data.DataV2.data;
+        inner.codeEnum = 'ERROR';
+        inner.message = 'dashscope-model.ERROR';
+        item.prices.find((entry) => entry.type === 'input_token_cache_creation_1h').price = '21';
+      }),
+    });
+    assert.equal(contradictory.row.status, 'failed');
+    assert.match(contradictory.row.reason, /contradictory|inconsistent/i);
+    assert.equal(contradictory.row.latestAttemptedAt, '2026-12-02T11:00:00Z');
+    assert.equal(contradictory.row.latestSuccessfulAt, unchanged.report.attemptedAt);
+    assert.equal(contradictory.changes.length, 0);
   });
 
   await t.test('formal cache limits are parsed independently of code examples', async () => {
@@ -215,7 +232,7 @@ test('qwen4-max daily checker reads the exact Beijing card and reviews only real
     assert.equal(missing.changes.length, 0);
 
     const conflicting = await run({
-      cache: originalCache.replace(
+      cache: originalCache.replaceAll(
         '不足 1,024 Token 时不创建缓存',
         '不足 2,048 Token 时不创建缓存',
       ),
@@ -223,6 +240,48 @@ test('qwen4-max daily checker reads the exact Beijing card and reviews only real
     assert.equal(conflicting.row.status, 'failed');
     assert.match(conflicting.row.reason, /minimum.*(missing|ambiguous|conflict)/i);
     assert.equal(conflicting.changes.length, 0);
+
+    const scriptOnlyConflict = await run({
+      cache: originalCache.replace(
+        '不足 1,024 Token 时不创建缓存',
+        '不足 2,048 Token 时不创建缓存',
+      ),
+    });
+    assert.equal(scriptOnlyConflict.row.status, 'unchanged');
+    assert.equal(scriptOnlyConflict.changes.length, 0);
+  });
+
+  await t.test('visible Basic Usage and usage-limit minimums must both exist and agree', async () => {
+    const basicRule = '缓存前缀至少为 1,024 Token。';
+    const usageRule =
+      '缓存前缀最少为 1,024 Token。不足 1,024 Token 时不创建缓存，请求正常返回，按 TTL 统计的创建明细不返回。';
+    assert.ok(originalCache.includes(basicRule) && originalCache.includes(usageRule));
+    const withRate = changeRate('input_token_cache_creation_1h', '21');
+    const removeRendered = (source, statement) => {
+      const index = source.lastIndexOf(statement);
+      assert.ok(index >= 0);
+      return source.slice(0, index) + source.slice(index + statement.length);
+    };
+    const cases = [
+      ['Basic Usage only changes', originalCache.replaceAll(basicRule, '缓存前缀至少为 2,048 Token。')],
+      ['usage limits only change', originalCache.replaceAll(usageRule, usageRule.replaceAll('1,024', '2,048'))],
+      ['rendered Basic Usage is removed', removeRendered(originalCache, basicRule)],
+      ['rendered usage limits are removed', removeRendered(originalCache, usageRule)],
+      ['only script mirrors remain', removeRendered(removeRendered(originalCache, basicRule), usageRule)],
+    ];
+    for (const [name, cache] of cases) {
+      const failed = await run({
+        cache,
+        card: withRate,
+        previous: unchanged.report,
+        attempt: '2026-12-02T11:00:00Z',
+      });
+      assert.equal(failed.row.status, 'failed', name);
+      assert.match(failed.row.reason, /visible|section|consistent|conflicting/i, name);
+      assert.equal(failed.row.latestAttemptedAt, '2026-12-02T11:00:00Z', name);
+      assert.equal(failed.row.latestSuccessfulAt, unchanged.report.attemptedAt, name);
+      assert.equal(failed.changes.length, 0, name);
+    }
   });
 
   await t.test('Batch and promotional rows stay outside the standard tariff', async () => {
