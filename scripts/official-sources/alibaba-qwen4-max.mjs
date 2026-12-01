@@ -68,9 +68,15 @@ const batch = new Set([
 
 function card(body) {
   const response = JSON.parse(decode(body));
-  if (response.successResponse !== true || response.httpStatusCode !== '200')
-    throw Error('Qwen4-Max official console response was not successful');
-  const list = response.data?.DataV2?.data?.data?.list;
+  const inner = response.data?.DataV2?.data;
+  if (
+    response.successResponse !== true ||
+    response.httpStatusCode !== '200' ||
+    inner?.success !== true ||
+    inner.code !== '200'
+  )
+    throw Error('Qwen4-Max official console response or inner model service was not successful');
+  const list = inner.data?.list;
   if (!Array.isArray(list)) throw Error('Qwen4-Max official model list is missing');
   const item = only(
     list.flatMap((entry) => (Array.isArray(entry?.items) ? entry.items : [])).filter(
@@ -91,7 +97,7 @@ function card(body) {
 
   const sourcePrice = {};
   const cacheReads = [];
-  for (const type of [...Object.keys(standard), ...batch]) {
+  for (const type of Object.keys(standard)) {
     const row = only(
       item.prices.filter((entry) => entry?.type === type),
       'Qwen4-Max charge ' + type,
@@ -102,7 +108,6 @@ function card(body) {
       row.ntmItemCode !== 'sfm_inference_public_cn'
     )
       throw Error('Unexpected Qwen4-Max billing identity or unit: ' + type);
-    if (batch.has(type)) continue;
     const [label, field] = standard[type];
     if (row.ntmAmountType !== type || row.priceName !== label || row.discount !== undefined)
       throw Error('Qwen4-Max standard charge is ambiguous or promotional: ' + type);
@@ -124,9 +129,36 @@ function documentText(body) {
 }
 
 function cacheConditions(body) {
-  const text = documentText(body);
+  const raw = decode(body);
+  const html = raw.trimStart().startsWith('"') ? JSON.parse(raw) : raw;
+  const text = htmlText(html);
+  // Code examples are not the normative charging rule and may retain older limits.
+  const rules = htmlText(html.replace(/<pre\b[^>]*>[^]*?<\/pre>/gi, ''));
+  const minimumRows = [
+    ...rules.matchAll(
+      /缓存前缀最少为\s*([\d,]+)\s*Token。不足\s*([\d,]+)\s*Token\s*时不创建缓存，请求正常返回，按\s*TTL\s*统计的创建明细不返回。/g,
+    ),
+  ];
+  if (!minimumRows.length) throw Error('Qwen4-Max formal cache minimum is missing');
+  const minimumStatements = new Set(
+    minimumRows.map((row) =>
+      row
+        .slice(1)
+        .map((value) => value.replaceAll(',', ''))
+        .join('/'),
+    ),
+  );
+  if (minimumStatements.size !== 1)
+    throw Error('Qwen4-Max formal cache minimum is conflicting or ambiguous');
+  const minimumValues = minimumRows[0].slice(1).map((value) => Number(value.replaceAll(',', '')));
+  if (
+    minimumValues[0] !== minimumValues[1] ||
+    !Number.isSafeInteger(minimumValues[0]) ||
+    minimumValues[0] <= 0
+  )
+    throw Error('Qwen4-Max formal cache minimum is conflicting or invalid');
+  const cacheMinimumInputTokens = minimumValues[0];
   for (const required of [
-    '缓存前缀最少为 1024 Token',
     '缓存在有效期内被命中时会自动续期',
     '从 5m 升级为 1h 时，升级部分按 1h 创建缓存计费',
     'ephemeral_5m_input_tokens',
@@ -146,7 +178,7 @@ function cacheConditions(body) {
   return {
     region: 'China mainland, Beijing',
     cacheMode: 'explicit',
-    cacheMinimumInputTokens: 1024,
+    cacheMinimumInputTokens,
     cacheWriteTtlSeconds: { cache_write: 300, cache_write_1h: 3600 },
     cacheHitRenewsTtl: true,
   };
@@ -156,6 +188,10 @@ function checkRegion(body) {
   const text = documentText(body);
   for (const required of ['dashscope.aliyuncs.com', 'compatible-mode/v1', 'cn-beijing.maas.aliyuncs.com'])
     if (!text.includes(required)) throw Error('Qwen4-Max Beijing endpoint evidence missing');
+}
+
+function qwen4MaxDescription(sourcePrice, conditions) {
+  return `Beijing standard online pay-as-you-go, CNY per million tokens. Ordinary input/output are ${sourcePrice.input}/${sourcePrice.output}; implicit and explicit cache reads are both ${sourcePrice.cache_read}; actual 5-minute and 1-hour creations are ${sourcePrice.cache_write}/${sourcePrice.cache_write_1h}. The minimum cache prefix is ${conditions.cacheMinimumInputTokens} tokens. Reads, creations and ordinary input are mutually exclusive; a 5m-to-1h upgrade bills the upgraded portion as 1h creation. Compatibility note: fixed New API f2aa91232ed3e5878a614762ace6736a2b74257f currently folds qwen Chat Completions/Responses 1h TTL usage into the 5m cc bucket and reports cc1h=0. This adapter limitation does not change the official tariff or its expressible formula and is not evidence of successful instance billing.`;
 }
 
 export const adapter = {
@@ -181,6 +217,14 @@ export const adapter = {
     const sourcePrice = card(body);
     const conditions = cacheConditions(supplemental.get('cache').body);
     checkRegion(supplemental.get('region').body);
-    return new Map([[quoteId, tariff(target, sourcePrice, conditions)]]);
+    return new Map([
+      [
+        quoteId,
+        {
+          ...tariff(target, sourcePrice, conditions),
+          description: qwen4MaxDescription(sourcePrice, conditions),
+        },
+      ],
+    ]);
   },
 };

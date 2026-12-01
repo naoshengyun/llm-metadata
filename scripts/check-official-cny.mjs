@@ -87,7 +87,8 @@ async function getOfficialResponse(adapter) {
   const urls = new Set([adapter.url, ...(adapter.allowedFinalUrls ?? [])].map(httpsUrl));
   const signal = AbortSignal.timeout(20_000);
   let url = httpsUrl(adapter.url);
-  const method = adapter.method ?? 'GET';
+  let method = adapter.method ?? 'GET';
+  let body = adapter.body;
   for (let redirect = 0; redirect < 5; redirect++) {
     if (!urls.has(url)) throw Error('Official source redirected outside its registered URLs');
     const response = await fetch(url, {
@@ -97,12 +98,16 @@ async function getOfficialResponse(adapter) {
       ...(method === 'POST'
         ? {
             headers: { 'content-type': 'application/x-www-form-urlencoded' },
-            body: adapter.body,
+            body,
           }
         : {}),
     });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       await response.body?.cancel();
+      if (response.status === 303 || (method === 'POST' && [301, 302].includes(response.status))) {
+        method = 'GET';
+        body = undefined;
+      }
       const location = response.headers.get('location');
       if (!location) throw Error('Official source redirect is missing Location');
       url = new URL(location, url).href;
@@ -219,6 +224,8 @@ function registeredTargets(adapters, entries, notOfferedModels, excludedProvider
         throw Error('Invalid or duplicate supplemental official source ID: ' + request.id);
       }
       supplementalIds.add(request.id);
+      if ((request.method ?? 'GET') !== 'GET' || request.body !== undefined)
+        throw Error('Supplemental official sources must use GET without a body');
       httpsUrl(request.url);
     }
     for (const target of source.targets) {

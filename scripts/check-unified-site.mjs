@@ -242,6 +242,15 @@ try {
     ? JSON.parse(await get(current.fixedBase + 'display-coverage.json'))
     : null;
   const display = english['moonshotai-cn'].models['kimi-k3.1-pro'];
+  const qwenQuote = english['alibaba-cn'].models['qwen4-max'].pricing_view.groups
+    .flatMap((group) => group.quotes)
+    .find((quote) => quote.selected);
+  const qwenRates = qwenQuote.sourcePrice;
+  const qwenMinimum = qwenQuote.originalQuote.conditions.cacheMinimumInputTokens;
+  assert.equal(
+    data.billing_expr['qwen4-max'],
+    `tier("standard", p * ${qwenRates.input} + cr * ${qwenRates.cache_read} + cc * ${qwenRates.cache_write} + cc1h * ${qwenRates.cache_write_1h} + c * ${qwenRates.output})`,
+  );
   const expectedKimiPrices = [display.cost.input, display.cost.output]
     .filter(Number.isFinite)
     .map((price) => '¥' + Number(price.toPrecision(4)));
@@ -304,7 +313,9 @@ try {
           'Writes default to 5 minutes',
           '5m-to-1h upgrades bill the upgraded portion as 1h creation',
           'Ordinary input and cache reads/writes do not overlap',
-          'implicit and explicit cache hits are both 0.5',
+          `implicit and explicit cache hits are both ${qwenRates.cache_read}`,
+          `5-minute/1-hour writes are ${qwenRates.cache_write}/${qwenRates.cache_write_1h}`,
+          `minimum cache prefix is ${qwenMinimum} tokens`,
           'actual billing remains unverified',
         ],
         zh: [
@@ -314,7 +325,9 @@ try {
           '默认 5 分钟',
           '5 分钟升级为 1 小时的部分按 1 小时创建收费',
           '普通输入与缓存读写互斥',
-          '隐式/显式命中同价 0.5',
+          `隐式/显式命中同价 ${qwenRates.cache_read}`,
+          `5 分钟/1 小时写入为 ${qwenRates.cache_write}/${qwenRates.cache_write_1h}`,
+          `缓存前缀最少为 ${qwenMinimum} Token`,
           '实际计费仍未验证',
         ],
         ja: [
@@ -324,7 +337,9 @@ try {
           'TTL は既定で 5 分',
           'アップグレード部分は 1 時間の作成として課金',
           '通常入力とキャッシュ読書込は重複しません',
-          '暗黙・明示のヒットはともに0.5',
+          `暗黙・明示のヒットはともに${qwenRates.cache_read}`,
+          `5分・1時間の書込は${qwenRates.cache_write}/${qwenRates.cache_write_1h}`,
+          `キャッシュのプレフィックスは最低${qwenMinimum}トークン`,
           '実課金は未検証',
         ],
       }[locale];
@@ -332,14 +347,25 @@ try {
       await expectVisible(page.getByRole('heading', { name: expected[0] }));
       const text = await page.locator('body').innerText();
       for (const value of expected) assert.ok(text.includes(value), locale + ': ' + value);
-      for (const amount of ['¥10', '¥30', '¥0.5', '¥12.5', '¥20'])
-        assert.ok(text.includes(amount), locale + ': ' + amount);
+      for (const amount of [
+        qwenRates.input,
+        qwenRates.output,
+        qwenRates.cache_read,
+        qwenRates.cache_write,
+        qwenRates.cache_write_1h,
+      ])
+        assert.ok(text.includes('¥' + amount), locale + ': ¥' + amount);
       assert.equal(
         await page.locator('code').filter({ hasText: 'tier(' }).innerText(),
         data.billing_expr['qwen4-max'],
       );
       await snapshot(page, viewport.width, 'qwen4-max-' + locale);
-      return { passed: true, expression: data.billing_expr['qwen4-max'] };
+      return {
+        passed: true,
+        expression: data.billing_expr['qwen4-max'],
+        sourcePrice: qwenRates,
+        cacheMinimumInputTokens: qwenMinimum,
+      };
     }
 
     await goto(select('moonshotai-cn'));
