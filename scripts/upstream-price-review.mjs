@@ -18,7 +18,11 @@ const COVERAGE_STATUSES = new Set([
   'not-selected',
   'not-offered',
   'deprecated',
+  'withdrawn',
+  'validation-held',
 ]);
+const CLOSURE_RESOLUTIONS = new Set([...COVERAGE_STATUSES, 'catalog-removed']);
+CLOSURE_RESOLUTIONS.delete('missing');
 
 const byId = (left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
 const observationBytes = (value) => JSON.stringify(value) + '\n';
@@ -189,15 +193,21 @@ function checkOpenGap(gap) {
   return gap;
 }
 
-function checkClosedGap(gap) {
+function checkClosedGap(gap, observedAt) {
   const identity = checkIdentity(gap);
   assert.equal(gap.id, canonicalId(identity), 'Price review closed identity mismatch');
-  assert.ok(
-    validText(gap.previousReason) && validText(gap.resolution),
-    'Invalid closed-gap fields',
-  );
+  assert.ok(validText(gap.previousReason), 'Invalid closed-gap previous reason');
+  assert.ok(CLOSURE_RESOLUTIONS.has(gap.resolution), 'Invalid closed-gap resolution');
   assert.ok(gap.reason === null || validText(gap.reason), 'Invalid closed-gap reason');
   assert.ok(validTime(gap.since) && validTime(gap.closedAt), 'Invalid closed-gap timestamp');
+  assert.ok(
+    Date.parse(gap.since) <= Date.parse(gap.closedAt),
+    'Closed-gap closedAt precedes its opening time',
+  );
+  assert.ok(
+    Date.parse(gap.closedAt) <= Date.parse(observedAt),
+    'Closed-gap closedAt is after the observation time',
+  );
   return gap;
 }
 
@@ -227,7 +237,7 @@ export function validatePriceReviewObservation(observation) {
     identities.add(gap.id);
   }
   for (const gap of observation.closed) {
-    checkClosedGap(gap);
+    checkClosedGap(gap, observation.observedAt);
     assert.ok(!identities.has(gap.id), 'Duplicate price review identity: ' + gap.id);
     identities.add(gap.id);
   }
@@ -239,25 +249,25 @@ export function validatePriceReviewObservation(observation) {
     assert.ok(Array.isArray(observation.changes[name]), 'Invalid price review change list');
   for (const gap of observation.changes.new) checkOpenGap(gap);
   for (const gap of observation.changes.reopened) checkOpenGap(gap);
-  for (const gap of observation.changes.closed) checkClosedGap(gap);
+  for (const gap of observation.changes.closed) checkClosedGap(gap, observation.observedAt);
   const reconcile = (name, actualRows, expectedRows) => {
     const expectedById = new Map(expectedRows.map((gap) => [gap.id, gap]));
     assert.equal(
       actualRows.length,
-      expectedById.size,
+      expectedRows.length,
       'Price review ' + name + ' has omitted or extra events',
     );
     for (const gap of actualRows) {
-      assert.ok(
-        expectedById.has(gap.id),
-        'Price review ' + name + ' contains an identity outside the canonical transition set',
-      );
+      const expected = expectedById.get(gap.id);
+      assert.ok(expected, 'Price review ' + name + ' contains a duplicate or unexpected identity');
       assert.deepEqual(
         gap,
-        expectedById.get(gap.id),
+        expected,
         'Price review ' + name + ' row differs from its canonical transition',
       );
+      expectedById.delete(gap.id);
     }
+    assert.equal(expectedById.size, 0, 'Price review ' + name + ' has omitted or extra events');
   };
   reconcile(
     'changes.new',

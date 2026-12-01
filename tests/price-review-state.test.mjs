@@ -42,6 +42,7 @@ function remoteFixture(initial = {}) {
     failNextPatch: false,
     competitor: null,
     advanceBusinessOnCommit: null,
+    advanceBusinessOnRef: null,
     ...initial,
   };
   const fetchApi = async (raw, options) => {
@@ -102,6 +103,7 @@ function remoteFixture(initial = {}) {
         remote.competitor = null;
         return reply({}, 422);
       }
+      if (remote.advanceBusinessOnRef) remote.businessSha = remote.advanceBusinessOnRef;
       remote.revision = body.sha;
       remote.state = remote.pending;
       return reply({ ref: 'refs/heads/cny-price-review-state', object: { sha: remote.revision } });
@@ -109,6 +111,7 @@ function remoteFixture(initial = {}) {
     if (path === api + '/git/refs' && method === 'POST') {
       assert.equal(body.ref, 'refs/heads/cny-price-review-state');
       assert.equal(remote.revision, null);
+      if (remote.advanceBusinessOnRef) remote.businessSha = remote.advanceBusinessOnRef;
       remote.revision = body.sha;
       remote.state = remote.pending;
       return reply(
@@ -313,6 +316,87 @@ test('business advancement during publication stops the state update before the 
   );
   assert.equal(remote.revision, firstCommit);
   assert.deepEqual(remote.state, first);
+});
+
+test('business advancement after the last source read is recorded without a cross-ref rollback claim', async () => {
+  const first = observation(null, [qwen], {
+    time: '2026-12-01T01:00:00Z',
+    sourceSha: sourceA,
+    runId: '31',
+    attempt: '1',
+  });
+  const firstCommit = '1'.repeat(40);
+  const { remote, fetchApi } = remoteFixture({ revision: firstCommit, state: first });
+  const next = observation(first, [], {
+    time: '2026-12-01T02:00:00Z',
+    sourceSha: sourceA,
+    runId: '32',
+    attempt: '1',
+    revision: firstCommit,
+  });
+  remote.advanceBusinessOnRef = sourceB;
+  const commit = await publishPriceReviewState(next, options(next, fetchApi, []));
+  assert.equal(remote.revision, commit);
+  assert.equal(remote.businessSha, sourceB);
+  assert.equal(remote.state.source.sourceSha, sourceA);
+  assert.equal(remote.state.summary.closed, 1);
+});
+
+test('invalid predecessor events and closed history cannot continue or write state', async () => {
+  const other = { ...qwen, modelId: 'qwen4-max-plus' };
+  const first = observation(null, [qwen, other], {
+    time: '2026-12-01T01:00:00Z',
+    sourceSha: sourceA,
+    runId: '31',
+    attempt: '1',
+  });
+  const duplicate = structuredClone(first);
+  duplicate.changes.new[1] = structuredClone(duplicate.changes.new[0]);
+  const duplicateNext = observation(first, [qwen, other], {
+    time: '2026-12-01T02:00:00Z',
+    sourceSha: sourceA,
+    runId: '32',
+    attempt: '1',
+    revision: '1'.repeat(40),
+  });
+  duplicateNext.ledger.stateSha256 = priceReviewStateSha256(duplicate);
+
+  const closed = {
+    id: JSON.stringify(['alibaba-cn', 'other', qwen.endpoint]),
+    providerId: 'alibaba-cn',
+    modelId: 'other',
+    endpoint: qwen.endpoint,
+    previousReason: 'missing-cost',
+    resolution: 'missing',
+    reason: null,
+    since: '2026-11-30T00:00:00Z',
+    closedAt: '2026-11-29T00:00:00Z',
+  };
+  const badHistory = structuredClone(first);
+  badHistory.closed = [closed];
+  const historyNext = observation(first, [qwen, other], {
+    time: '2026-12-01T02:00:00Z',
+    sourceSha: sourceA,
+    runId: '32',
+    attempt: '1',
+    revision: '1'.repeat(40),
+  });
+  historyNext.closed = [closed];
+  historyNext.ledger.stateSha256 = priceReviewStateSha256(badHistory);
+
+  for (const [state, next, models] of [
+    [duplicate, duplicateNext, [qwen, other]],
+    [badHistory, historyNext, [qwen, other]],
+  ]) {
+    const { remote, fetchApi } = remoteFixture({ revision: '1'.repeat(40), state });
+    await assert.rejects(
+      publishPriceReviewState(next, options(next, fetchApi, models)),
+      /changes|duplicate|resolution|closed|transition|predecessor/i,
+    );
+    assert.equal(remote.mutations.length, 0);
+    assert.equal(remote.revision, '1'.repeat(40));
+    assert.deepEqual(remote.state, state);
+  }
 });
 
 test('producer attempt, artifact and current full coverage are independently required', async () => {

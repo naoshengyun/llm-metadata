@@ -19,9 +19,9 @@ gh run list --repo naoshengyun/llm-metadata --workflow naoshengyun-upstream-sync
 
 状态转换只比较**上一次成功持久观察**与当前可信覆盖，不从当前业务代码重建旧状态。提供方、型号和区域端点组成元组身份；首次观察记为新增，持续缺价不重复产生事件，业务侧选价/延期/排除/撤价或目录移除记为关闭，已关闭身份再次缺价记为重开。关闭历史持久保留，异常覆盖行、非法 status、无效旧快照、矛盾 transitions、校验失败或引用冲突不会推进状态。国际非缓存模型按其实际币种和计量获取核价提示，不附加强求 CNY 或缓存证据。
 
-每份观察同时绑定读取时账本前驱的精确 revision 与状态字节 SHA（首次均为 null）、生产 run/attempt 和 artifact 名。单独重跑失败的 `observation` 任务使用成功 check 在 job outputs 中保留的生产身份下载原 artifact，不使用消费端的新 attempt；缺任何有效绑定即失败。发布前核对当前可信业务 ref 与观察 source，拒绝旧业务 SHA 的新时间戳重跑和业务推进竞态。
+每份观察同时绑定读取时账本前驱的精确 revision 与状态字节 SHA（首次均为 null）、生产 run/attempt 和 artifact 名。单独重跑失败的 `observation` 任务使用成功 check 在 job outputs 中保留的生产身份下载原 artifact，不使用消费端的新 attempt；缺任何有效绑定即失败。发布前核对可信业务 ref 与观察 source，拒绝旧业务 SHA 的新时间戳重跑，以及最后一次读取业务 ref 时已经可见的业务推进。
 
-非幂等发布必须仍指向观察记录的前驱 revision，并用该前驱与当前完整 coverage 重新推导全部 changes/transitions 后逐行核对；revision 或内容变化时只重新计算或明确失败，绝不把旧结果挂到最新父提交。条件式非快进更新、写前再次校验和写后读回共同防止错误父提交、部分写入和虚假关闭。已发布同一观察的重试只读返回，不因生产 attempt 不同而重复写入。
+非幂等发布必须仍指向观察记录的前驱 revision，并用该前驱与当前完整 coverage 重新推导全部 changes/transitions 后逐行核对；revision 或内容变化时只重新计算或明确失败，绝不把旧结果挂到最新父提交。条件式非快进更新保护账本前驱，写后读回只确认账本 revision 和内容。业务 ref 与账本 ref 是独立 API 操作，不存在跨 ref 原子事务；最后一次业务读取之后、账本写入之前发生的业务推进不会被该读回发现，也不会触发盲目撤销已成功写入的账本。需要写后业务版本结论时，必须另行读取业务 ref 并标明该次读取时点。已发布同一观察的重试只读返回，不因生产 attempt 不同而重复写入。
 
 该清单只组织人工核价，不自动选择报价、生成价格或扩大发布权限。PR 要通过 [CNY reviewed build 和人工门禁](CNY-REVIEWED-PAGES.md)，人工合并后才由现有 Pages 工作流发布。
 

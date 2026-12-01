@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { priceReviewStateSha256 } from '../scripts/upstream-price-review.mjs';
+import { observePriceReview, priceReviewStateSha256 } from '../scripts/upstream-price-review.mjs';
 
 const root = process.cwd();
 const node = process.execPath;
@@ -118,6 +118,94 @@ function observe(previous, receiptPath, candidate, output, observedAt) {
     },
   );
 }
+
+function verifyBuiltLifecycle(t, status, inputs) {
+  const work = mkdtempSync(join(tmpdir(), 'price-review-' + status + '-'));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const candidate = join(work, 'candidate');
+  const args = inputs(work);
+  execFileSync(node, ['scripts/build-unified-cny.mjs', candidate, ...args], {
+    cwd: root,
+    stdio: 'pipe',
+  });
+  const coverage = read(join(candidate, 'coverage.json'));
+  const targets = coverage.models.filter((row) => row.status === status);
+  assert.ok(targets.length > 0, 'The real builder must produce ' + status);
+  const targetIds = new Set(targets.map(tuple));
+  const previousModels = coverage.models.map((row) =>
+    targetIds.has(tuple(row))
+      ? { ...row, status: 'missing', reason: 'missing-cost', selected: false, syncable: false }
+      : row,
+  );
+  const previous = observePriceReview(null, previousModels, {
+    observedAt: '2026-12-01T01:00:00Z',
+    source: {
+      candidateId: '1'.repeat(64),
+      sourceSha: 'a'.repeat(40),
+      upstreamSha: 'b'.repeat(40),
+      coverageSha256: 'c'.repeat(64),
+    },
+    runtime: {
+      url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/31',
+      runId: '31',
+      attempt: '1',
+    },
+    ledger: { revision: null, stateSha256: null },
+    artifact: { name: 'cny-upstream-check-31-1' },
+  });
+  const previousPath = join(work, 'previous.json');
+  writeFileSync(previousPath, JSON.stringify(previous) + '\n');
+  const receiptPath = join(work, 'receipt.json');
+  receipt(receiptPath, previous, '1'.repeat(40));
+  const output = join(work, 'observation.json');
+  observe(previousPath, receiptPath, candidate, output, '2026-12-01T02:00:00Z');
+  const observed = read(output);
+  assert.deepEqual(
+    observed.changes.closed.map((gap) => gap.id),
+    [...targetIds].sort(),
+  );
+  assert.ok(observed.changes.closed.every((gap) => gap.resolution === status));
+  assert.equal(observed.summary.closed, targets.length);
+}
+
+test('real unified builder validation-held coverage closes gaps through the observation CLI', (t) => {
+  verifyBuiltLifecycle(t, 'validation-held', (work) => {
+    const selection = read('data/cny/proposed-selection.json');
+    delete selection.selection['doubao-seedance-2-5-260628'];
+    const path = join(work, 'selection.json');
+    writeFileSync(path, JSON.stringify(selection));
+    return ['data/cny/unified-policy.json', 'data/cny/official-catalog.json', path];
+  });
+});
+
+test('real unified builder withdrawn coverage closes gaps through the observation CLI', (t) => {
+  verifyBuiltLifecycle(t, 'withdrawn', (work) => {
+    const key = 'kimi-k3.1-pro';
+    const quoteId = 'cn-moonshot-kimi-k3.1-pro-standard';
+    const policy = read('data/cny/unified-policy.json');
+    policy.lifecycle[key] = [
+      {
+        state: 'withdrawn',
+        quoteId,
+        at: '2026-11-17T09:00:00+08:00',
+        evidence: {
+          url: 'https://platform.kimi.com/docs/pricing/chat',
+          checkedAt: '2026-11-17',
+          sha256: 'b'.repeat(64),
+        },
+      },
+    ];
+    const catalog = read('data/cny/official-catalog.json');
+    catalog.records = catalog.records.filter((row) => row.id !== quoteId);
+    const selection = read('data/cny/proposed-selection.json');
+    delete selection.selection[key];
+    const paths = ['policy.json', 'catalog.json', 'selection.json'].map((name) => join(work, name));
+    writeFileSync(paths[0], JSON.stringify(policy));
+    writeFileSync(paths[1], JSON.stringify(catalog));
+    writeFileSync(paths[2], JSON.stringify(selection));
+    return paths;
+  });
+});
 
 function tuple(row) {
   return JSON.stringify([

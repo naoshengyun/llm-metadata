@@ -165,6 +165,53 @@ test('unknown statuses and inconsistent transition collections are rejected', ()
   );
 });
 
+test('transition events consume every expected identity exactly once', () => {
+  const other = { ...qwen(), modelId: 'qwen4-max-plus' };
+  const first = observePriceReview(null, [qwen(), other], context('2026-12-01T01:00:00Z'));
+  assert.equal(first.changes.new.length, 2);
+  const duplicate = structuredClone(first);
+  duplicate.changes.new[1] = structuredClone(duplicate.changes.new[0]);
+  assert.throws(
+    () => validatePriceReviewObservation(duplicate),
+    /changes\.new.*(duplicate|omitted|extra)|duplicate.*changes\.new/i,
+  );
+  assert.throws(
+    () =>
+      observePriceReview(duplicate, [qwen(), other], context('2026-12-01T02:00:00Z', duplicate)),
+    /changes\.new|duplicate|omitted|extra/i,
+  );
+});
+
+test('closed history requires a legal resolution and chronological timestamps', () => {
+  const first = observePriceReview(null, [qwen()], context('2026-12-01T01:00:00Z'));
+  const resolved = observePriceReview(
+    first,
+    [qwen('deferred', 'approved-deferred-model')],
+    context('2026-12-01T02:00:00Z', first),
+  );
+  const invalidResolution = structuredClone(resolved);
+  invalidResolution.closed[0].resolution = 'missing';
+  assert.throws(() => validatePriceReviewObservation(invalidResolution), /resolution/i);
+
+  const closedBeforeOpening = structuredClone(resolved);
+  closedBeforeOpening.closed[0].closedAt = '2026-11-30T00:00:00Z';
+  assert.throws(() => validatePriceReviewObservation(closedBeforeOpening), /closedAt|timestamp/i);
+
+  const closedAfterObservation = structuredClone(resolved);
+  closedAfterObservation.closed[0].closedAt = '2026-12-01T03:00:00Z';
+  assert.throws(() => validatePriceReviewObservation(closedAfterObservation), /closedAt|observed/i);
+
+  assert.throws(
+    () =>
+      observePriceReview(
+        invalidResolution,
+        [qwen('deferred', 'approved-deferred-model')],
+        context('2026-12-01T03:00:00Z', invalidResolution),
+      ),
+    /resolution/i,
+  );
+});
+
 test('tuple identities preserve regions and cannot collide through display slash joining', () => {
   const rows = [
     qwen(),

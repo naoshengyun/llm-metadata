@@ -211,6 +211,9 @@ export async function publishPriceReviewState(
     expectedRevision,
     'Price review predecessor changed during publication; retry from the new baseline',
   );
+  // This is only the last business-ref read before mutation. Business and state refs
+  // have no cross-ref transaction; a later business advance does not roll back a
+  // successful state write, and the state readback below makes no freshness claim.
   await checkBusinessSource(github, observation.source.sourceSha);
   const next = current
     ? await github('advance price review state ref', '/git/refs/heads/' + branch, {
