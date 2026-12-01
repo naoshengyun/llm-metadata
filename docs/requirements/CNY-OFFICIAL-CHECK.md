@@ -14,7 +14,7 @@ npm run cny:official:check -- /tmp/cny-unified /tmp/cny-official-recheck /tmp/cn
 
 ## 新增适配器
 
-为每份官方响应在 `scripts/official-sources/` 添加独立模块并导出 `adapter`。模块声明唯一的 `id`、官方公开 GET `url`、可选的重定向 URL 清单 `allowedFinalUrls`，以及 `targets`。目标填写固定覆盖清单里的 `quoteId`、`providerId`、`endpoint`、`modelId`、`priceList`、`currency` 和共享收费表的 `group`。`baselineIdentity` 可以声明经过核实的旧目录映射，例如同一官方端点的上游通用价目名。`baselineConditions` 可以声明旧版本仅以文字保留的收费条件。 同一厂商的独立官方型号页也可以由一个模块导出 `adapter` 数组。每个适配器分别获取和校验响应，单页不可用只影响该页的目标。
+为每份官方响应在 `scripts/official-sources/` 添加独立模块并导出 `adapter`。模块声明唯一的 `id`、官方公开 GET 或带固定公开 `method` / `body` 的 POST `url`、可选的重定向 URL 清单 `allowedFinalUrls`，以及 `targets`。所有来源均不得依赖鉴权；POST 只能提交适配器内固定的公开查询参数，不接受凭证或任意请求头。重定向目标仍须登记：POST 遇 301/302/303 时转为 GET 并清除表单及请求头，307/308 保留原方法和固定 body；原 GET 语义不变。目标填写固定覆盖清单里的 `quoteId`、`providerId`、`endpoint`、`modelId`、`priceList`、`currency` 和共享收费表的 `group`。`baselineIdentity` 可以声明经过核实的旧目录映射，例如同一官方端点的上游通用价目名。`baselineConditions` 可以声明旧版本仅以文字保留的收费条件。 同一厂商的独立官方型号页也可以由一个模块导出 `adapter` 数组。每个适配器分别获取和校验响应，单页不可用只影响该页的目标。
 
 `parse({ body, evidence })` 从响应字节静态提取，返回以 `quoteId` 为键的 `Map`。每条报价包含精确 `identity`、完整 `sourcePrice`、`sourceUnit`、适用收费项 `required` 和结构化 `conditions`。金额保留官方币种。任务价按现有任务用量契约提供完整收费阶梯。`effectiveAt` 必须带时区。正式撤价须返回精确身份及 `withdrawal.statement`，引文须能在实际响应中找到并明确撤销该价目。某条解析失败可以返回 `{ error }`，缺行也会被核价入口判为失败。一个共享收费表的选中报价验证失败时，该表的候选整体被拒绝，独立的报价仍可参与核查。
 
@@ -32,7 +32,7 @@ npm run cny:official:check -- /tmp/cny-unified /tmp/cny-official-recheck /tmp/cn
 运行 `npm run test:cny` 可复现两份真实响应的同价回归，以及从固定响应构造的改价、缺字段、结构变化和错误场景。正式未来价与明确撤价使用结构化测试响应。测试产生的拟变价仅作本地候选校验。
 
 适配器需要多个官方文件才能核对同一价目时，可声明
-`supplemental: [{ id, url, allowedFinalUrls }]`。每份文件经相同的 HTTPS GET、最终地址和
+`supplemental: [{ id, url, allowedFinalUrls }]`。每份文件强制使用无 body 的 HTTPS GET，注册其它方法或 body 会直接失败；最终地址和
 响应时间校验，原始字节以 `<adapter-id>--<id>.body` 保存，并记录独立响应哈希。
 `parse({ body, evidence, supplemental })` 的 `supplemental` 为按短 ID 索引的 Map，
 每个值包含响应 `body` 和 `evidence`。任何必需文件获取失败都会使该适配器本次核价失败。

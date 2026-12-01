@@ -190,7 +190,24 @@ const descriptions: Record<string, readonly [string, string, string]> = {
     ],
 };
 
+const qwen4MaxPattern =
+  /^Beijing standard online pay-as-you-go, CNY per million tokens\. Ordinary input\/output are (\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?); implicit and explicit cache reads are both (\d+(?:\.\d+)?); actual 5-minute and 1-hour creations are (\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\. The minimum cache prefix is (\d+) tokens\. Reads, creations and ordinary input are mutually exclusive; a 5m-to-1h upgrade bills the upgraded portion as 1h creation\. Compatibility note: fixed New API f2aa91232ed3e5878a614762ace6736a2b74257f currently folds qwen Chat Completions\/Responses 1h TTL usage into the 5m cc bucket and reports cc1h=0\. This adapter limitation does not change the official tariff or its expressible formula and is not evidence of successful instance billing\.$/;
+
+function qwen4MaxSummary(description: string, locale: Locale) {
+  const match = qwen4MaxPattern.exec(description);
+  if (!match) return undefined;
+  const [input, output, read, write5m, write1h, minimum] = match.slice(1);
+  const summary = {
+    en: `Beijing Standard online CNY rates per million tokens. Ordinary input/output are ${input}/${output}; implicit and explicit cache hits are both ${read}; 5-minute/1-hour writes are ${write5m}/${write1h}. The minimum cache prefix is ${minimum} tokens. Writes default to 5 minutes; 5m-to-1h upgrades bill the upgraded portion as 1h creation. Ordinary input and cache reads/writes do not overlap. The formula is expressible, but fixed New API Chat Completions/Responses currently classify 1-hour usage as 5-minute; actual billing remains unverified.`,
+    zh: `北京标准在线人民币价，单位为百万 Token。普通输入/输出为 ${input}/${output}，隐式/显式命中同价 ${read}，5 分钟/1 小时写入为 ${write5m}/${write1h}。缓存前缀最少为 ${minimum} Token。默认 5 分钟；5 分钟升级为 1 小时的部分按 1 小时创建收费。普通输入与缓存读写互斥。公式可准确表达；但固定 New API 的 Chat Completions/Responses 目前会把 1 小时用量归入 5 分钟档，实际计费仍未验证。`,
+    ja: `北京リージョンの Standard オンライン CNY 料金（百万トークン単位）です。通常入出力は${input}/${output}、暗黙・明示のヒットはともに${read}、5分・1時間の書込は${write5m}/${write1h}です。キャッシュのプレフィックスは最低${minimum}トークンです。TTL は既定で 5 分で、アップグレード部分は 1 時間の作成として課金します。通常入力とキャッシュ読書込は重複しません。料金式で表現できますが、固定 New API の Chat Completions/Responses は現在1時間の使用量を5分枠に分類するため、実課金は未検証です。`,
+  }[locale];
+  return summary;
+}
+
 export function priceDescription(description: string, locale: Locale) {
+  const dynamic = qwen4MaxSummary(description, locale);
+  if (dynamic) return dynamic;
   const summary = descriptions[description];
   return summary ? localizePrice(summary, locale) : description;
 }

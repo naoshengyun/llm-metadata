@@ -4,6 +4,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import {
+  observePriceReview,
+  priceReviewStateSha256,
+} from '../scripts/upstream-price-review.mjs';
 
 const flash = 'qwen3.8-flash';
 const approvedModels = [
@@ -54,6 +58,17 @@ const tiers = (cost) =>
     output: cost.output,
     cache_read: cost.cache_read,
   };
+
+function evaluateStandardCny(expression, usage) {
+  const match = /^tier\("standard", ([a-z0-9 *+.]+)\)$/.exec(expression);
+  assert.ok(match, expression);
+  const nativeUnits = match[1].split(' + ').reduce((total, term) => {
+    const part = /^([a-z][a-z0-9]*) \* (\d+(?:\.\d+)?)$/.exec(term);
+    assert.ok(part, term);
+    return total + (usage[part[1]] ?? 0) * Number(part[2]);
+  }, 0);
+  return nativeUnits / 1_000_000;
+}
 
 const expected = {
   'qwen-doc-turbo': { implicitRead: [0.12], read: [0.06], write: [0.75] },
@@ -180,4 +195,161 @@ test('all approved explicit tariffs expose complete selected evidence in every l
       }
     }
   }
+});
+
+test('qwen4-max Beijing standard tariff exports one complete formula and closes its price gap', (t) => {
+  const id = quoteId('qwen4-max', 'explicit');
+  const expectedCost = {
+    input: 10,
+    output: 30,
+    cache_read: 0.5,
+    cache_write: 12.5,
+    cache_write_1h: 20,
+  };
+  const before = build(t, (selection) => {
+    delete selection.selection['qwen4-max'];
+  });
+  const after = build(t, () => {}, before.directory);
+  const quote = record('qwen4-max', 'explicit');
+  assert.ok(quote, 'exact official quote is present');
+  assert.deepEqual(quote.cost, expectedCost);
+  assert.deepEqual(quote.required, [
+    'input',
+    'output',
+    'cache_read',
+    'cache_write',
+    'cache_write_1h',
+  ]);
+  assert.equal(quote.provider, 'alibaba-cn');
+  assert.equal(quote.endpoint, 'https://dashscope.aliyuncs.com/compatible-mode/v1');
+  assert.equal(quote.source.sha256, 'f9ab98219a8bb55faa5765e9675fd0907d1ab881d6fe6ab56d90652dc946e696');
+  assert.equal(quote.conditions.region, 'China mainland, Beijing');
+  assert.equal(quote.conditions.cacheMode, 'explicit');
+  assert.equal(quote.conditions.cacheMinimumInputTokens, 1024);
+  assert.deepEqual(quote.conditions.cacheWriteTtlSeconds, {
+    cache_write: 300,
+    cache_write_1h: 3600,
+  });
+  assert.equal(quote.conditions.cacheHitRenewsTtl, true);
+  assert.match(quote.description, /Compatibility note:/);
+  assert.match(quote.description, /Chat Completions\/Responses/);
+  assert.match(quote.description, /cc1h/);
+
+  assert.equal(after('selection.json')['qwen4-max'], id);
+  const config = after('api/newapi/ratio_config.json').data;
+  const expression = config.billing_expr['qwen4-max'];
+  assert.equal(
+    expression,
+    'tier("standard", p * 10 + cr * 0.5 + cc * 12.5 + cc1h * 20 + c * 30)',
+  );
+  assert.equal(config.billing_mode['qwen4-max'], 'tiered_expr');
+  assert.deepEqual(
+    Object.keys(config.billing_expr).filter((key) => key.includes('qwen4-max')),
+    ['qwen4-max'],
+  );
+  const million = 1_000_000;
+  assert.equal(evaluateStandardCny(expression, { p: million, c: million }), 40);
+  assert.equal(evaluateStandardCny(expression, { cr: million }), 0.5);
+  assert.equal(evaluateStandardCny(expression, { cc: million }), 12.5);
+  assert.equal(evaluateStandardCny(expression, { cc1h: million }), 20);
+  assert.equal(
+    evaluateStandardCny(expression, {
+      p: million,
+      c: million,
+      cr: million,
+      cc: million,
+      cc1h: million,
+    }),
+    73,
+  );
+
+  const coverage = after('coverage.json');
+  const selectedRows = coverage.models.filter(
+    (row) => row.providerId === 'alibaba-cn' && row.modelId === 'qwen4-max',
+  );
+  assert.equal(selectedRows.length, 1);
+  assert.equal(selectedRows[0].status, 'selected');
+  assert.equal(selectedRows[0].syncable, true);
+  assert.equal(selectedRows[0].reason, null);
+  const selectedQuote = coverage.quotes.find((row) => row.quoteId === id);
+  assert.equal(selectedQuote.status, 'ready');
+  assert.equal(selectedQuote.selected, true);
+  assert.equal(selectedQuote.syncable, true);
+
+  for (const path of ['api/all.json', 'api/i18n/zh/all.json', 'api/i18n/ja/all.json']) {
+    const model = after(path)['alibaba-cn'].models['qwen4-max'];
+    assert.equal(model.cnyPrice.status, 'eligible', path);
+    assert.equal(model.cnyPrice.exported, true, path);
+    assert.equal(model.pricing_view.selectedQuoteId, id, path);
+    const selected = model.pricing_view.groups
+      .flatMap((group) => group.quotes)
+      .filter((row) => row.selected);
+    assert.equal(selected.length, 1, path);
+    assert.deepEqual(selected[0].sourcePrice, expectedCost, path);
+    assert.deepEqual(
+      Object.fromEntries(
+        selected[0].displayRows.map((row) => [row.usageKey, row.cnyAmount]),
+      ),
+      expectedCost,
+      path,
+    );
+    assert.deepEqual(selected[0].displayFeeTerms, [
+      { usageKey: 'cache_write', retentionMinutes: 5 },
+      { usageKey: 'cache_write_1h', retentionMinutes: 60 },
+    ]);
+    assert.match(selected[0].originalQuote.description, /Compatibility note:/, path);
+  }
+
+  const oldConfig = before('api/newapi/ratio_config.json').data;
+  assert.equal(Object.hasOwn(oldConfig.billing_expr, 'qwen4-max'), false);
+  for (const [key, value] of Object.entries(oldConfig.billing_expr))
+    assert.equal(config.billing_expr[key], value, key + ' remains unchanged');
+  const changes = after('price-diff.json').changes;
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].nativeKey, 'qwen4-max');
+  assert.equal(changes[0].type, 'added');
+  assert.equal(changes[0].after.quoteId, id);
+
+  const observationContext = (read, observedAt, previous) => {
+    const manifest = read('manifest.json');
+    return {
+      observedAt,
+      source: {
+        candidateId: manifest.candidateId,
+        sourceSha: manifest.sourceSha,
+        upstreamSha: manifest.upstreamSha,
+        coverageSha256: manifest.files['coverage.json'].sha256,
+      },
+      runtime: {
+        url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/61',
+        runId: '61',
+        attempt: '1',
+      },
+      ledger: previous
+        ? { revision: '1'.repeat(40), stateSha256: priceReviewStateSha256(previous) }
+        : { revision: null, stateSha256: null },
+      artifact: { name: 'cny-upstream-check-61-1' },
+    };
+  };
+  const previous = observePriceReview(
+    null,
+    before('coverage.json').models,
+    observationContext(before, '2026-12-02T01:00:00Z'),
+  );
+  const next = observePriceReview(
+    previous,
+    coverage.models,
+    observationContext(after, '2026-12-02T02:00:00Z', previous),
+  );
+  const gapId = JSON.stringify([
+    'alibaba-cn',
+    'qwen4-max',
+    'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  ]);
+  assert.ok(previous.open.some((gap) => gap.id === gapId));
+  assert.ok(!next.open.some((gap) => gap.id === gapId));
+  assert.equal(next.summary.closed, 1);
+  assert.deepEqual(next.changes.closed.map((gap) => [gap.id, gap.resolution]), [
+    [gapId, 'selected'],
+  ]);
 });

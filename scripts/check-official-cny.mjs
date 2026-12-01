@@ -87,11 +87,27 @@ async function getOfficialResponse(adapter) {
   const urls = new Set([adapter.url, ...(adapter.allowedFinalUrls ?? [])].map(httpsUrl));
   const signal = AbortSignal.timeout(20_000);
   let url = httpsUrl(adapter.url);
+  let method = adapter.method ?? 'GET';
+  let body = adapter.body;
   for (let redirect = 0; redirect < 5; redirect++) {
     if (!urls.has(url)) throw Error('Official source redirected outside its registered URLs');
-    const response = await fetch(url, { method: 'GET', redirect: 'manual', signal });
+    const response = await fetch(url, {
+      method,
+      redirect: 'manual',
+      signal,
+      ...(method === 'POST'
+        ? {
+            headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            body,
+          }
+        : {}),
+    });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       await response.body?.cancel();
+      if (response.status === 303 || (method === 'POST' && [301, 302].includes(response.status))) {
+        method = 'GET';
+        body = undefined;
+      }
       const location = response.headers.get('location');
       if (!location) throw Error('Official source redirect is missing Location');
       url = new URL(location, url).href;
@@ -196,12 +212,20 @@ function registeredTargets(adapters, entries, notOfferedModels, excludedProvider
     }
     sources.add(source.id);
     httpsUrl(source.url);
+    const method = source.method ?? 'GET';
+    if (!['GET', 'POST'].includes(method)) throw Error('Unsupported official source method');
+    if (method === 'POST' && (typeof source.body !== 'string' || !source.body))
+      throw Error('Registered official POST requires a fixed public request body');
+    if (method === 'GET' && source.body !== undefined)
+      throw Error('Unexpected body on official GET source');
     const supplementalIds = new Set();
     for (const request of source.supplemental ?? []) {
       if (!/^[a-z0-9][a-z0-9-]*$/.test(request.id) || supplementalIds.has(request.id)) {
         throw Error('Invalid or duplicate supplemental official source ID: ' + request.id);
       }
       supplementalIds.add(request.id);
+      if ((request.method ?? 'GET') !== 'GET' || request.body !== undefined)
+        throw Error('Supplemental official sources must use GET without a body');
       httpsUrl(request.url);
     }
     for (const target of source.targets) {

@@ -57,3 +57,13 @@
 固定 New API `f2aa91232ed3e5878a614762ace6736a2b74257f` 与本机 `48f9df96ea7c68eae04a0f3687869f232f48929f` 的相关归一化一致。每个原生模型键仍只有一条表达式，`TokenParams` 没有可信 implicit/explicit mode；本次统一 explicit 基准不依赖 mode 分路，也不把 fixture 中的请求标记当成通用路由器。
 
 离线 fixture 使用固定源码归档中的真实 `OpenaiHandler/OaiStreamHandler`、`OaiResponsesHandler/OaiResponsesStreamHandler`、`ClaudeHandler/ClaudeStreamHandler`。九个新型号的全部 21 个基础/阶梯档位分别覆盖普通、创建、纯命中、部分命中及非流式/流式一致性，并覆盖创建别名、缺失创建和不重复计 input。构造的原始 JSON/SSE 经真实 handler 和归一化后进入选中表达式；它们不是生产回执。没有线上实例写入、供应商付费调用或真实账单核验，不能据此宣称生产计费或供应商账单已验收。
+
+## 2026-12-02 Qwen4-Max 双 TTL 报价与兼容说明
+
+用户明确批准北京 `qwen4-max` 标准在线价进入展示及 New API 候选，并将报价表达与适配器用量能力分开。原始控制台响应 `console-reply-4.json` 的 SHA-256 为 `f9ab98219a8bb55faa5765e9675fd0907d1ab881d6fe6ab56d90652dc946e696`。单位均为 CNY/百万 Token：input 10、output 30、implicit/explicit 读取均 0.5、5m 创建 12.5、1h 创建 20。Batch File 5/15 和 Batch Chat 的 0.5 折扣不混入标准在线价。
+
+选中表达式为 `tier("standard", p * 10 + cr * 0.5 + cc * 12.5 + cc1h * 20 + c * 30)`。`p/c` 是普通输入/输出，`cr` 是实际缓存命中，`cc/cc1h` 分别是实际 5m/1h 创建。缓存前缀最少 1024 Token，默认 TTL 5m，命中按指南续期；读取、创建和普通输入互斥，5m→1h 的升级部分按 1h 重新创建，不从请求 TTL 猜测用量。
+
+官方 Chat 字段为 `prompt_tokens_details.cached_tokens` 与 `cache_creation.ephemeral_5m_input_tokens/ephemeral_1h_input_tokens`；Responses 为 `input_tokens_details.cached_tokens` 与 `cache_write_tokens_details.ttl_5m_tokens/ttl_1h_tokens`；Anthropic 分别使用 read/create 及两个 TTL 明细，不能跨协议混用或重复扣除。
+
+固定 New API `f2aa91232ed3e5878a614762ace6736a2b74257f` 的既有离线审查显示，Chat Completions/Responses 会丢弃 qwen 1h TTL 明细，将其归入短档并令 `cc1h=0`；Anthropic 路径可保留 `cc1h`。该结果只作为**兼容说明**保留，不把可准确表达的官方报价改判为缺价、不支持或不可同步，也不证明任何实例已正确计费。本次不禁用协议/TTL、不改 New API core、不写线上实例；真实用量归一和实际计费仍属独立验收。
