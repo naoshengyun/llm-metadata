@@ -104,6 +104,7 @@ function remoteFixture(initial = {}) {
         return reply({}, 422);
       }
       if (remote.advanceBusinessOnRef) remote.businessSha = remote.advanceBusinessOnRef;
+      remote.mutations.push('ref');
       remote.revision = body.sha;
       remote.state = remote.pending;
       return reply({ ref: 'refs/heads/cny-price-review-state', object: { sha: remote.revision } });
@@ -112,6 +113,7 @@ function remoteFixture(initial = {}) {
       assert.equal(body.ref, 'refs/heads/cny-price-review-state');
       assert.equal(remote.revision, null);
       if (remote.advanceBusinessOnRef) remote.businessSha = remote.advanceBusinessOnRef;
+      remote.mutations.push('ref');
       remote.revision = body.sha;
       remote.state = remote.pending;
       return reply(
@@ -396,6 +398,57 @@ test('invalid predecessor events and closed history cannot continue or write sta
     assert.equal(remote.mutations.length, 0);
     assert.equal(remote.revision, '1'.repeat(40));
     assert.deepEqual(remote.state, state);
+  }
+});
+
+test('future ongoing predecessor cannot write, while earlier and equal openings close legally', async () => {
+  const first = observation(null, [qwen], {
+    time: '2026-12-01T01:00:00Z',
+    sourceSha: sourceA,
+    runId: '31',
+    attempt: '1',
+  });
+  const ongoing = observation(first, [qwen], {
+    time: '2026-12-01T02:00:00Z',
+    sourceSha: sourceA,
+    runId: '32',
+    attempt: '1',
+    revision: '1'.repeat(40),
+  });
+  const future = structuredClone(ongoing);
+  future.open[0].since = '2099-01-01T00:00:00Z';
+  const next = observation(ongoing, [qwen], {
+    time: '2026-12-01T03:00:00Z',
+    sourceSha: sourceA,
+    runId: '33',
+    attempt: '1',
+    revision: '2'.repeat(40),
+  });
+  next.open[0].since = future.open[0].since;
+  next.ledger.stateSha256 = priceReviewStateSha256(future);
+  const invalid = remoteFixture({ revision: '2'.repeat(40), state: future });
+  await assert.rejects(
+    publishPriceReviewState(next, options(next, invalid.fetchApi, [qwen])),
+    /open-gap|since|observation/i,
+  );
+  assert.deepEqual(invalid.remote.mutations, []);
+  assert.equal(invalid.remote.revision, '2'.repeat(40));
+  assert.deepEqual(invalid.remote.state, future);
+
+  for (const since of [first.observedAt, ongoing.observedAt]) {
+    const valid = structuredClone(ongoing);
+    valid.open[0].since = since;
+    const closing = observation(valid, [], {
+      time: '2026-12-01T03:00:00Z',
+      sourceSha: sourceA,
+      runId: '33',
+      attempt: '1',
+      revision: '2'.repeat(40),
+    });
+    const fixture = remoteFixture({ revision: '2'.repeat(40), state: valid });
+    await publishPriceReviewState(closing, options(closing, fixture.fetchApi, []));
+    assert.equal(fixture.remote.state.summary.closed, 1);
+    assert.equal(fixture.remote.state.closed[0].since, since);
   }
 });
 

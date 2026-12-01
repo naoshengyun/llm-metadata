@@ -179,13 +179,17 @@ function checkArtifact(artifact, runtime) {
   return artifact;
 }
 
-function checkOpenGap(gap) {
+function checkOpenGap(gap, observedAt) {
   const identity = checkIdentity(gap);
   assert.equal(gap.id, canonicalId(identity), 'Price review open identity mismatch');
   assert.ok(validText(gap.reason) && validText(gap.nextStep), 'Invalid open-gap guidance');
   assert.ok(
     validTime(gap.since) && validTime(gap.observedAt ?? gap.since),
     'Invalid open-gap timestamp',
+  );
+  assert.ok(
+    Date.parse(gap.since) <= Date.parse(observedAt),
+    'Open-gap since is after the observation time',
   );
   assert.ok(TRANSITIONS.has(gap.transition), 'Invalid open-gap transition');
   assert.equal(gap.newSincePrevious, gap.transition === 'new', 'Invalid new-gap marker');
@@ -225,7 +229,7 @@ export function validatePriceReviewObservation(observation) {
   );
   const identities = new Set();
   for (const gap of observation.open) {
-    checkOpenGap(gap);
+    checkOpenGap(gap, observation.observedAt);
     if (gap.transition !== 'ongoing') {
       assert.equal(
         gap.since,
@@ -247,8 +251,8 @@ export function validatePriceReviewObservation(observation) {
   );
   for (const name of ['new', 'reopened', 'closed'])
     assert.ok(Array.isArray(observation.changes[name]), 'Invalid price review change list');
-  for (const gap of observation.changes.new) checkOpenGap(gap);
-  for (const gap of observation.changes.reopened) checkOpenGap(gap);
+  for (const gap of observation.changes.new) checkOpenGap(gap, observation.observedAt);
+  for (const gap of observation.changes.reopened) checkOpenGap(gap, observation.observedAt);
   for (const gap of observation.changes.closed) checkClosedGap(gap, observation.observedAt);
   const reconcile = (name, actualRows, expectedRows) => {
     const expectedById = new Map(expectedRows.map((gap) => [gap.id, gap]));

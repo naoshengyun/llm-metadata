@@ -182,6 +182,30 @@ test('transition events consume every expected identity exactly once', () => {
   );
 });
 
+test('open gaps cannot start after their own observation', () => {
+  const first = observePriceReview(null, [qwen()], context('2026-12-01T01:00:00Z'));
+  const ongoing = observePriceReview(first, [qwen()], context('2026-12-01T02:00:00Z', first));
+  const future = structuredClone(ongoing);
+  future.open[0].since = '2099-01-01T00:00:00Z';
+  assert.throws(() => validatePriceReviewObservation(future), /open-gap|since|observation/i);
+  assert.throws(
+    () => observePriceReview(future, [qwen()], context('2026-12-01T03:00:00Z', future)),
+    /open-gap|since|observation/i,
+  );
+
+  for (const since of [first.observedAt, ongoing.observedAt]) {
+    const valid = structuredClone(ongoing);
+    valid.open[0].since = since;
+    const closed = observePriceReview(
+      valid,
+      [qwen('deferred', 'approved-deferred-model')],
+      context('2026-12-01T03:00:00Z', valid),
+    );
+    assert.equal(closed.summary.closed, 1);
+    assert.equal(closed.closed[0].since, since);
+  }
+});
+
 test('closed history requires a legal resolution and chronological timestamps', () => {
   const first = observePriceReview(null, [qwen()], context('2026-12-01T01:00:00Z'));
   const resolved = observePriceReview(
