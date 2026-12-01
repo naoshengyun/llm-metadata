@@ -118,6 +118,17 @@ test('state publication survives bootstrap, failed-ref retry, idempotence and co
   const first = observation('2026-12-01T01:00:00Z');
   assert.equal(await publishPriceReviewState(first, options), '1'.repeat(40));
   assert.equal(await publishPriceReviewState(first, options), '1'.repeat(40));
+  const sameSecondRetry = {
+    ...first,
+    runtime: { ...first.runtime, attempt: '2' },
+  };
+  assert.equal(
+    await publishPriceReviewState(sameSecondRetry, {
+      env: { ...env, GITHUB_RUN_ATTEMPT: '2' },
+      fetchApi,
+    }),
+    '1'.repeat(40),
+  );
   assert.equal(remote.writes, 1);
 
   const second = observation('2026-12-01T02:00:00Z');

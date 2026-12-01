@@ -74,8 +74,12 @@ export async function publishPriceReviewState(
     const order = Date.parse(observation.observedAt) - Date.parse(current.state.observedAt);
     assert.ok(order >= 0, 'Price review state already records a newer observation');
     if (order === 0) {
+      const sameObservation = {
+        ...observation,
+        runtime: { ...observation.runtime, attempt: current.state.runtime.attempt },
+      };
       assert.deepEqual(
-        observation,
+        sameObservation,
         current.state,
         'Price review state already records a different observation at this time',
       );
