@@ -9,7 +9,9 @@ mkdir "$isolated" "$results"
 
 # Known business code computes independently what the proposed data should publish.
 npm ci --ignore-scripts
-npm run cny:unified:build -- "$work/previous"
+if [ ! -d "$work/previous" ]; then
+  npm run cny:unified:build -- "$work/previous"
+fi
 rel="$(jq -er '.upstreamDirectory | select(test("^data/upstream/[a-f0-9]{8}$"))' "$work/source/data/cny/unified-policy.json")"
 node scripts/build-unified-cny.mjs "$work/trusted" "$work/source/data/cny/unified-policy.json" \
   data/cny/official-catalog.json data/cny/proposed-selection.json "$work/source/$rel" "$work/previous"
@@ -43,5 +45,15 @@ for file in coverage.json selection.json price-diff.json api/newapi/ratio_config
   api/all.json api/i18n/zh/all.json api/i18n/ja/all.json; do
   cmp "$work/trusted/$file" "$results/candidate/$file"
 done
+if [ ! -f "$work/price-review-observation.json" ]; then
+  if [ ! -f "$work/previous-price-review-receipt.json" ]; then
+    test ! -f "$work/previous-price-review.json"
+    printf '%s\n' '{"schemaVersion":1,"revision":null,"stateSha256":null}' > "$work/previous-price-review-receipt.json"
+  fi
+  node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous-price-review-receipt.json" \
+    "$work/previous" "$work/price-review-observation.json" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+fi
+node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous-price-review-receipt.json" \
+  "$results/candidate" "$work/price-review-candidate.json" "$(jq -er .observedAt "$work/price-review-observation.json")"
 node scripts/report-upstream-sync.mjs "$work/preparation.json" "$work/previous" "$results/candidate" \
-  "$results/site" > "$work/validation.json"
+  "$results/site" "$work/price-review-candidate.json" "$work/previous-price-review.json" > "$work/validation.json"

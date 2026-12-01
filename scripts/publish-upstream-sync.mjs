@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
+import { deepEqual } from 'node:assert/strict';
 import { sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { PRICE_REVIEW_URL } from './upstream-price-review.mjs';
 
 const OWNER = 'naoshengyun';
 const REPO = 'llm-metadata';
@@ -57,6 +59,41 @@ function checkReports(preparation, validation) {
   );
   assert(validation.priceChanges === undefined || Array.isArray(validation.priceChanges), 'Invalid price changes');
   assert(validation.omittedPriceChanges === undefined || isCount(validation.omittedPriceChanges), 'Invalid omitted price changes count');
+  const { priceReviewGaps } = validation;
+  assert(Array.isArray(priceReviewGaps?.open) && Array.isArray(priceReviewGaps.closed), 'Invalid price review gaps');
+  assert(Number.isFinite(Date.parse(priceReviewGaps.observedAt ?? '')), 'Invalid price review observation time');
+  deepEqual(priceReviewGaps.source, {
+    candidateId, sourceSha: candidate, upstreamSha: upstream, coverageSha256: priceReviewGaps.source?.coverageSha256,
+  }, 'Price review observation does not match the checked candidate');
+  assert(isDigest(priceReviewGaps.source?.coverageSha256), 'Invalid price review coverage SHA');
+  for (const count of ['totalOpen', 'new', 'reopened', 'totalClosed', 'omittedOpen', 'omittedClosed']) {
+    assert(isCount(priceReviewGaps[count]), 'Invalid price review count: ' + count);
+  }
+  assert(priceReviewGaps.open.length + priceReviewGaps.omittedOpen === priceReviewGaps.totalOpen, 'Open-gap excerpt count mismatch');
+  assert(priceReviewGaps.closed.length + priceReviewGaps.omittedClosed === priceReviewGaps.totalClosed, 'Closed-gap excerpt count mismatch');
+  assert(priceReviewGaps.stableUrl === PRICE_REVIEW_URL, 'Invalid stable price review URL');
+  const identities = new Set();
+  for (const [status, gaps] of [['open', priceReviewGaps.open], ['closed', priceReviewGaps.closed]]) {
+    for (const gap of gaps) {
+      const requiredText = status === 'open'
+        ? ['id', 'providerId', 'modelId', 'endpoint', 'reason', 'nextStep']
+        : ['id', 'providerId', 'modelId', 'endpoint', 'resolution', 'previousReason', 'closedAt'];
+      for (const field of requiredText) {
+        assert(typeof gap[field] === 'string' && gap[field].length > 0 && gap[field].length <= 4096, 'Invalid price review gap text');
+      }
+      assert(gap.id === JSON.stringify([gap.providerId, gap.modelId, gap.endpoint]), 'Price review gap identity does not match its tuple');
+      if (status === 'open') {
+        assert(typeof gap.newSincePrevious === 'boolean' && typeof gap.reopened === 'boolean', 'Invalid gap transition markers');
+        assert(['new', 'ongoing', 'reopened'].includes(gap.transition), 'Invalid gap transition');
+        assert(gap.newSincePrevious === (gap.transition === 'new') && gap.reopened === (gap.transition === 'reopened'), 'Gap transition markers disagree');
+      } else {
+        assert(Number.isFinite(Date.parse(gap.closedAt)), 'Invalid closed-gap timestamp');
+        assert(gap.reason === null || (typeof gap.reason === 'string' && gap.reason.length <= 4096), 'Invalid closed-gap reason');
+      }
+      assert(!identities.has(gap.id), 'Duplicate price review gap: ' + gap.id);
+      identities.add(gap.id);
+    }
+  }
 }
 
 export function candidateGit(execGit, cwd, path) {
@@ -126,9 +163,58 @@ function priceExcerpt(changes = [], omitted = 0) {
   return lines;
 }
 
+function markdownCell(value) {
+  return String(value)
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/@/g, '&#64;')
+    .replace(/[\u2028-\u202e\u2066-\u2069]/g, '�')
+    .replace(/\\/g, '\\\\')
+    .replace(/([`|\[\]()])/g, '\\$1');
+}
+
+function priceReviewExcerpt({ open, closed, totalOpen, omittedOpen, omittedClosed, stableUrl }) {
+  const lines = ['', '### 待核报价身份', '', '[完整持久待核清单](' + stableUrl + ')；本次候选的完整观察文件见运行产物。'];
+  if (totalOpen === 0) {
+    lines.push('', '当前没有待核报价身份。');
+  } else {
+    const nextSteps = [...new Set(open.map((gap) => gap.nextStep))];
+    const sharedNextStep = nextSteps.length === 1 ? nextSteps[0] : null;
+    if (sharedNextStep) lines.push('官方核价下一步：' + markdownCell(sharedNextStep), '');
+    lines.push(
+      '| 提供方 / 型号 | 区域端点 | 原因 | 状态 |' + (sharedNextStep ? '' : ' 官方核价下一步 |'),
+      '| --- | --- | --- | --- |' + (sharedNextStep ? '' : ' --- |'),
+    );
+    for (const gap of open) {
+      lines.push(
+        '| ' + markdownCell(gap.providerId) + ' / ' + markdownCell(gap.modelId) +
+        ' | ' + markdownCell(gap.endpoint) + ' | ' + markdownCell(gap.reason) +
+        ' | ' + (gap.reopened ? '重新出现' : gap.newSincePrevious ? '本次新增' : '持续待核') + ' |' +
+        (sharedNextStep ? '' : ' ' + markdownCell(gap.nextStep) + ' |'),
+      );
+    }
+  }
+  if (omittedOpen) lines.push('', '另有 ' + omittedOpen + ' 条待核身份未在正文展开，见完整持久清单和本次观察文件。');
+  if (closed.length) {
+    lines.push('', '### 本次关闭的缺口', '', '| 提供方 / 型号 | 区域端点 | 关闭状态 | 原待核原因 | 当前原因 |', '| --- | --- | --- | --- | --- |');
+    for (const gap of closed) {
+      lines.push(
+        '| ' + markdownCell(gap.providerId) + ' / ' + markdownCell(gap.modelId) +
+        ' | ' + markdownCell(gap.endpoint) + ' | ' + markdownCell(gap.resolution) +
+        ' | ' + markdownCell(gap.previousReason) + ' | ' + markdownCell(gap.reason ?? '—') + ' |',
+      );
+    }
+  }
+  if (omittedClosed) lines.push('', '另有 ' + omittedClosed + ' 条本次关闭记录见完整观察文件。');
+  lines.push('', '延期、排除、撤价等已明确处理的身份不进入待核列表；只有从待核转为其他状态时才列入关闭表。');
+  return lines;
+}
+
 function pullEvidence(preparation, validation, directories, env) {
   const { upstream, previousUpstream, candidate, business, quarantinedWorkflows } = preparation;
-  const { candidateId, priceDiff, models, officialKeys } = validation;
+  const { candidateId, priceDiff, models, officialKeys, priceReviewGaps } = validation;
   const lines = [
     '## 上游同步候选',
     '',
@@ -143,12 +229,14 @@ function pullEvidence(preparation, validation, directories, env) {
     '| 目录模型 | ' + models.before + ' → ' + models.after + ' |',
     '| 官方价目计费键 | ' + officialKeys + ' |',
     '| 价格差异 | 新增 ' + priceDiff.added + '，变更 ' + priceDiff.changed + '，移除 ' + priceDiff.removed + ' |',
+    '| 待核报价缺口 | 待核 ' + priceReviewGaps.totalOpen + '，本次新增 ' + priceReviewGaps.new + '，重开 ' + priceReviewGaps.reopened + '，关闭 ' + priceReviewGaps.totalClosed + ' |',
     '| 隔离的上游工作流 | ' + quarantinedWorkflows.length + ' |',
     '',
     '自有官方报价、CNY 政策、选价、延期与撤价记录已通过保护检查。请在运行产物中核对逐键价格差异。',
     '',
     '此候选需要必需检查通过、人工审核与人工合并。固定价格产物由合并后的发布门禁处理。',
   ];
+  lines.push(...priceReviewExcerpt(priceReviewGaps));
   lines.push(...priceExcerpt(validation.priceChanges, validation.omittedPriceChanges));
   if (env.GITHUB_REPOSITORY === REPOSITORY && /^[1-9][0-9]*$/.test(env.GITHUB_RUN_ID ?? '')) {
     lines.push('', '[查看候选验证运行和产物](' + WEB_REPO + '/actions/runs/' + env.GITHUB_RUN_ID + ')');
@@ -487,6 +575,7 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
   const current = await readRef(ref, true);
   assert(current === null || current === candidate, 'Managed candidate ref already points to another commit');
   const body = managedBody(evidence());
+  checkBodySize(body);
 
   return withAppToken(fetchApi, privateKey, async (appApi) => {
     if (current === null) {

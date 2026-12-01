@@ -25,6 +25,11 @@ jobs:
       upstream: ${{ steps.prepare.outputs.upstream }}
       candidate: ${{ steps.prepare.outputs.candidate }}
       validation: ${{ steps.check.outputs.validation }}
+      observed: ${{ steps.observe.outputs.ready }}
+      producerRunId: ${{ github.run_id }}
+      producerAttempt: ${{ github.run_attempt }}
+      producerSourceSha: ${{ github.sha }}
+      artifact: cny-upstream-check-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -50,6 +55,22 @@ jobs:
           test "$result" = 0
           jq -er '"status=\(.status)", "upstream=\(.upstream)", "candidate=\(.candidate // "")"' \
             "$work/preparation.json" >> "$GITHUB_OUTPUT"
+      - name: Observe trusted missing-price coverage even without an upstream candidate
+        id: observe
+        if: steps.prepare.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/upstream-sync"
+          npm ci --ignore-scripts
+          ./node_modules/.bin/tsc --outDir .cache/cny-build
+          node scripts/build-unified-cny.mjs "$work/previous"
+          node scripts/price-review-state.mjs read "$work/previous-price-review.json" "$work/previous-price-review-receipt.json"
+          observed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous-price-review-receipt.json" \
+            "$work/previous" "$work/price-review-observation.json" "$observed_at"
+          printf 'ready=true\n' >> "$GITHUB_OUTPUT"
       - name: Validate the previous and simulated candidates
         id: check
         if: steps.prepare.outputs.status == 'candidate-ready'
@@ -69,6 +90,13 @@ jobs:
               cat "$RUNNER_TEMP/upstream-sync/preparation.json"
               printf '```\n'
             fi
+            if [ -f "$RUNNER_TEMP/upstream-sync/price-review-observation.json" ]; then
+              printf '\n### Persistent missing-price observation\n\n'
+              printf 'Stable list: https://github.com/naoshengyun/llm-metadata/blob/cny-price-review-state/price-review.json\n\n'
+              printf '```json\n'
+              jq '{observedAt, source, summary, open, changes}' "$RUNNER_TEMP/upstream-sync/price-review-observation.json"
+              printf '```\n'
+            fi
             if [ -f "$RUNNER_TEMP/upstream-sync/validation.json" ]; then
               printf '\n```json\n'
               cat "$RUNNER_TEMP/upstream-sync/validation.json"
@@ -82,9 +110,64 @@ jobs:
           path: |
             ${{ runner.temp }}/upstream-sync/preparation.json
             ${{ runner.temp }}/upstream-sync/validation.json
+            ${{ runner.temp }}/upstream-sync/price-review-observation.json
+            ${{ runner.temp }}/upstream-sync/price-review-candidate.json
+            ${{ runner.temp }}/upstream-sync/previous-price-review.json
+            ${{ runner.temp }}/upstream-sync/previous-price-review-receipt.json
+            ${{ runner.temp }}/upstream-sync/previous/coverage.json
             ${{ runner.temp }}/upstream-sync/results/candidate/price-diff.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 90
+
+  observation:
+    if: needs.check.result == 'success' && needs.check.outputs.observed == 'true'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cny-upstream-sync
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ needs.check.outputs.artifact }}
+          path: ${{ runner.temp }}/upstream-sync
+      - name: Publish the successful observation without requiring a candidate PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRICE_REVIEW_PRODUCER_RUN_ID: ${{ needs.check.outputs.producerRunId }}
+          PRICE_REVIEW_PRODUCER_ATTEMPT: ${{ needs.check.outputs.producerAttempt }}
+          PRICE_REVIEW_ARTIFACT_NAME: ${{ needs.check.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/upstream-sync"
+          test -n "$PRICE_REVIEW_PRODUCER_RUN_ID"
+          test -n "$PRICE_REVIEW_PRODUCER_ATTEMPT"
+          test -n "$PRICE_REVIEW_ARTIFACT_NAME"
+          test "$PRICE_REVIEW_PRODUCER_RUN_ID" = "$GITHUB_RUN_ID"
+          test "$PRICE_REVIEW_ARTIFACT_NAME" = "cny-upstream-check-$PRICE_REVIEW_PRODUCER_RUN_ID-$PRICE_REVIEW_PRODUCER_ATTEMPT"
+          test "${{ needs.check.outputs.producerSourceSha }}" = "$GITHUB_SHA"
+          node scripts/price-review-state.mjs publish "$work/price-review-observation.json" \
+            "$work/previous/coverage.json" | tee "$work/state-receipt.json"
+          {
+            printf '### Persistent missing-price list\n\n'
+            printf 'https://github.com/naoshengyun/llm-metadata/blob/cny-price-review-state/price-review.json\n\n'
+            cat "$work/state-receipt.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: cny-price-review-state-${{ needs.check.outputs.producerRunId }}-${{ needs.check.outputs.producerAttempt }}-consumer-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/upstream-sync/state-receipt.json
+          if-no-files-found: warn
+          retention-days: 90
 
   propose:
     if: needs.check.outputs.status == 'candidate-ready'
