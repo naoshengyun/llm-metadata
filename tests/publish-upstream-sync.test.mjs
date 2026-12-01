@@ -53,6 +53,7 @@ function fixture(t) {
   const validationReport = {
     candidate, upstream, business, candidateId: 'd'.repeat(64),
     models: { before: 7, after: 8 }, priceDiff: { added: 1, changed: 2, removed: 3 }, officialKeys: 4,
+    priceReviewGaps: { open: [], closed: [] },
   };
   function writeReports() {
     writeFileSync(preparation, JSON.stringify(preparationReport));
@@ -215,9 +216,67 @@ test('publishes a fixed candidate with separate GitHub credentials and review ev
   assert.ok(body.includes('`data`'));
   assert.match(body, /模型.*7.*8/);
   assert.match(body, /新增.*1.*变更.*2.*移除.*3/);
+  assert.match(body, /待核报价缺口.*待核 0.*本次新增 0.*关闭 0/);
   assert.match(body, /人工审核.*人工合并/);
   assert.match(body, /https:\/\/github\.com\/naoshengyun\/llm-metadata\/actions\/runs\/123456789/);
   assert.doesNotMatch(body, /@everyone|package\.json/);
+});
+
+
+test('tracks qwen4-max outside price-diff and closes resolved gaps without duplicates', async (t) => {
+  const f = fixture(t);
+  const endpoint = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+  f.validationReport.priceDiff = { added: 0, changed: 0, removed: 0 };
+  f.validationReport.priceReviewGaps = {
+    open: [{
+      status: 'open', id: 'alibaba-cn/qwen4-max @ ' + endpoint,
+      providerId: 'alibaba-cn', modelId: 'qwen4-max', endpoint,
+      reason: 'missing-original-CNY', nextStep: '核对官方原始 CNY 缓存读取价格并提交 New API 表达式。',
+      newSincePrevious: true,
+    }],
+    closed: [{
+      status: 'closed', id: 'openai/resolved-gap @ https://api.openai.com/v1',
+      providerId: 'openai', modelId: 'resolved-gap', endpoint: 'https://api.openai.com/v1',
+      resolution: 'deferred', reason: 'approved-deferred-model', previousReason: 'missing-original-CNY',
+    }],
+  };
+  f.writeReports();
+  const remote = github(f);
+  await remote.run();
+  const { body } = remote.pulls[0];
+  assert.match(body, /待核报价缺口.*待核 1.*本次新增 1.*关闭 1/);
+  assert.match(body, /### 待核报价身份/);
+  assert.match(body, /qwen4-max/);
+  assert.match(body, /https:\/\/dashscope\.aliyuncs\.com\/compatible-mode\/v1/);
+  assert.match(body, /missing-original-CNY/);
+  assert.match(body, /官方原始 CNY 缓存读取价格.*New API/);
+  assert.match(body, /### 本次关闭的缺口/);
+  assert.match(body, /resolved-gap/);
+  assert.match(body, /approved-deferred-model/);
+  assert.equal(body.match(/qwen4-max/g).length, 1);
+  assert.doesNotMatch(body, /@everyone/);
+});
+
+test('sanitizes upstream gap text and rejects duplicate identities before publication', async (t) => {
+  const f = fixture(t);
+  const endpoint = 'https://example.com/v1';
+  const gap = {
+    status: 'open', id: 'vendor/bad|model @ ' + endpoint,
+    providerId: 'vendor', modelId: 'bad|model', endpoint,
+    reason: 'missing <tag> @everyone', nextStep: '核对官方价格。', newSincePrevious: false,
+  };
+  f.validationReport.priceReviewGaps = { open: [gap], closed: [] };
+  f.writeReports();
+  const remote = github(f);
+  await remote.run();
+  assert.doesNotMatch(remote.body, /<tag>|@everyone/);
+  assert.match(remote.body, /bad\\\|model/);
+
+  f.validationReport.priceReviewGaps.open.push(gap);
+  f.writeReports();
+  const duplicate = github(f);
+  await assert.rejects(duplicate.run(), /Duplicate price review gap/);
+  assert.deepEqual(duplicate.requests, []);
 });
 
 

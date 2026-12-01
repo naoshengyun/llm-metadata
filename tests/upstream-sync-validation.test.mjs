@@ -34,6 +34,27 @@ test('upstream validation binds the generated site, checks actual pricing, and r
   }
   function make(dir, sourceSha, upstreamSha, config, models) {
     write(dir + '/' + api, config);
+    const endpoint = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+    const coverageModels = Array.from({ length: models }, (_, n) => ({ id: n }));
+    coverageModels[0] = {
+      providerId: 'alibaba-cn', modelId: 'qwen4-max', status: 'missing',
+      reason: 'missing-original-CNY', endpoint, selected: false, syncable: false,
+      upstreamPrice: { endpoint },
+    };
+    coverageModels[1] = {
+      providerId: 'openai', modelId: 'resolved-gap',
+      status: sourceSha === business ? 'missing' : 'selected',
+      reason: sourceSha === business ? 'missing-original-CNY' : null,
+      endpoint: 'https://api.openai.com/v1', selected: sourceSha !== business, syncable: sourceSha !== business,
+    };
+    coverageModels[2] = {
+      providerId: 'openai', modelId: 'deferred-control', status: 'deferred',
+      reason: 'approved-deferred-model', endpoint: 'https://api.openai.com/v1',
+    };
+    coverageModels[3] = {
+      providerId: 'sarvam', modelId: 'excluded-control', status: 'excluded',
+      reason: 'source-currency-correction', endpoint: 'https://api.sarvam.ai/v1',
+    };
     const payload = {
       sourceSha,
       upstreamSha,
@@ -45,9 +66,7 @@ test('upstream validation binds the generated site, checks actual pricing, and r
     };
     const manifest = { ...payload, candidateId: hash(payload) };
     write(dir + '/manifest.json', manifest);
-    write(dir + '/coverage.json', {
-      models: Array.from({ length: models }, (_, n) => ({ id: n })),
-    });
+    write(dir + '/coverage.json', { models: coverageModels });
     write(dir + '/official-selection.json', { local: 'official' });
     write(dir + '/selection.json', { local: 'official', remote: 'upstream' });
     write(dir + '/policy.json', {
@@ -108,6 +127,22 @@ test('upstream validation binds the generated site, checks actual pricing, and r
     officialKeys: 1,
     priceChanges: [{ nativeKey: 'remote', type: 'changed' }],
     omittedPriceChanges: 0,
+    priceReviewGaps: {
+      open: [{
+        status: 'open',
+        id: 'alibaba-cn/qwen4-max @ https://dashscope.aliyuncs.com/compatible-mode/v1',
+        providerId: 'alibaba-cn', modelId: 'qwen4-max',
+        endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+        reason: 'missing-original-CNY',
+        nextStep: '核对官方原始 CNY 原价、缓存计量/费率与区域端点能力，形成可审官方报价和 New API 计费表达式；证据齐备并经评审前不进入可发布价格。',
+        newSincePrevious: false,
+      }],
+      closed: [{
+        status: 'closed', id: 'openai/resolved-gap @ https://api.openai.com/v1',
+        providerId: 'openai', modelId: 'resolved-gap', endpoint: 'https://api.openai.com/v1',
+        resolution: 'selected', reason: null, previousReason: 'missing-original-CNY',
+      }],
+    },
   });
   const overwritten = publish('p * 99');
   assert.equal(overwritten.status, 1);

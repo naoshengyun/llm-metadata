@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hash } from '../.cache/cny-build/cny/generate.js';
+import { priceReviewGaps } from './upstream-price-review.mjs';
 
 const configPath = 'api/newapi/ratio_config.json';
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -40,6 +41,7 @@ function checkedCandidate(root, source, upstream) {
     manifest,
     manifestBytes,
     modelCount: models.length,
+    coverageModels: models,
     config,
     data,
     policy,
@@ -117,6 +119,7 @@ for (const change of diff.changes) {
     priceChanges.push(entry);
   }
 }
+const reviewGaps = priceReviewGaps(before.coverageModels, after.coverageModels);
 console.log(
   JSON.stringify({
     candidate,
@@ -128,5 +131,6 @@ console.log(
     omittedPriceChanges: diff.changes.length - priceChanges.length,
     models: { before: before.modelCount, after: after.modelCount },
     officialKeys,
+    priceReviewGaps: reviewGaps,
   }),
 );
