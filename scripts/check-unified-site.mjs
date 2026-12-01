@@ -294,6 +294,36 @@ try {
       await target.dispose();
       return clipboard();
     };
+    const qwen = {};
+    async function checkQwen(locale) {
+      const expected = {
+        en: [
+          'Official tariffs',
+          'Cache write · 1 hour',
+          'CNY base price · included in API',
+          'actual billing remains unverified',
+        ],
+        zh: ['官方价目', '缓存写入 · 1 小时', 'CNY 基础价 · 已纳入价格 API', '实际计费仍未验证'],
+        ja: [
+          '公式料金表',
+          'キャッシュ書き込み・1 時間',
+          'CNY 基準価格・API 対象',
+          '実課金は未検証',
+        ],
+      }[locale];
+      await goto(select('alibaba-cn', 'qwen4-max'));
+      await expectVisible(page.getByRole('heading', { name: expected[0] }));
+      const text = await page.locator('body').innerText();
+      for (const value of expected) assert.ok(text.includes(value), locale + ': ' + value);
+      for (const amount of ['¥10', '¥30', '¥0.5', '¥12.5', '¥20'])
+        assert.ok(text.includes(amount), locale + ': ' + amount);
+      assert.equal(
+        await page.locator('code').filter({ hasText: 'tier(' }).innerText(),
+        data.billing_expr['qwen4-max'],
+      );
+      await snapshot(page, viewport.width, 'qwen4-max-' + locale);
+      return { passed: true, expression: data.billing_expr['qwen4-max'] };
+    }
 
     await goto(select('moonshotai-cn'));
     await page.getByRole('button', { name: 'Card view' }).click();
@@ -329,6 +359,8 @@ try {
       );
       await expectVisible(page.getByText('Actual billing awaiting verification').first());
     }
+    qwen.en = await checkQwen('en');
+    await goto(select('moonshotai-cn', 'kimi-k3.1-pro'));
 
     await page.getByRole('button', { name: 'View details for Moonshot AI', exact: true }).click();
     assert.doesNotMatch(
@@ -621,10 +653,13 @@ try {
       await checkStructured('zh');
       await goto(select('moonshotai-cn'));
     }
+    qwen.zh = await checkQwen('zh');
+    await goto(select('moonshotai-cn'));
     await page.getByRole('button', { name: '切换语言' }).click();
     await page.getByRole('menuitemradio', { name: '日本語' }).click();
     await expectVisible(page.getByRole('button', { name: 'テーブル表示' }));
     if (structuredCoverage) await checkStructured('ja');
+    qwen.ja = await checkQwen('ja');
     await goto(select('moonshotai-cn', 'kimi-k3.1-pro'));
     await expectVisible(page.getByRole('heading', { name: '公式料金表' }));
     assert.deepEqual(errors, []);
@@ -634,6 +669,7 @@ try {
       providersCopied: selectedProviders.length,
       modelsCompared: names.length,
       languages: ['en', 'zh', 'ja'],
+      qwen,
       officialChecks,
       structured,
       errors,

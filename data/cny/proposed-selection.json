@@ -131,6 +131,7 @@
     "qwen-plus": "dashscope--qwen-plus--cn-beijing-online-original-explicit",
     "qwen3.8-flash": "dashscope--qwen3.8-flash--cn-beijing-online-original-explicit",
     "qwen3.8-max": "dashscope--qwen3.8-max--cn-beijing-online-original-explicit",
+    "qwen4-max": "dashscope--qwen4-max--cn-beijing-online-original-explicit",
     "qwen3.8-omni-flash": "dashscope--qwen3.8-omni-flash--cn-beijing-online-original-implicit",
     "qwen-plus-character": "dashscope--qwen-plus-character--cn-beijing-online-original-implicit",
     "wan2.7-i2v": "dashscope--wan2.7-i2v--cn-beijing-task-online-original",

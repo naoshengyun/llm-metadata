@@ -2805,6 +2805,59 @@
       }
     },
     {
+      "id": "dashscope--qwen4-max--cn-beijing-online-original-explicit",
+      "provider": "alibaba-cn",
+      "model": "qwen4-max",
+      "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "priceList": "cn-beijing-online-original-explicit",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen4-max?serviceSite=asia-pacific-china&ref=list",
+        "checkedAt": "2026-12-01",
+        "sha256": "f9ab98219a8bb55faa5765e9675fd0907d1ab881d6fe6ab56d90652dc946e696",
+        "supplemental": [
+          {
+            "url": "https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4",
+            "checkedAt": "2026-12-01",
+            "sha256": "09cd50de2e1f42bd7c8316bd6f39f05642999c8a534933939de65ad86af76b4e"
+          },
+          {
+            "url": "https://help.aliyun.com/zh/model-studio/beijing-access-information#h2_migrate_domain",
+            "checkedAt": "2026-12-01",
+            "sha256": "9d0de6be3bbd0e5ccd31c85159b980c1f882072b4161a754d4a4265c37c73154"
+          }
+        ]
+      },
+      "unit": "per_million_tokens",
+      "required": [
+        "input",
+        "output",
+        "cache_read",
+        "cache_write",
+        "cache_write_1h"
+      ],
+      "cost": {
+        "input": 10,
+        "output": 30,
+        "cache_read": 0.5,
+        "cache_write": 12.5,
+        "cache_write_1h": 20
+      },
+      "conditions": {
+        "region": "China mainland, Beijing",
+        "cacheMode": "explicit",
+        "cacheMinimumInputTokens": 1024,
+        "cacheWriteTtlSeconds": {
+          "cache_write": 300,
+          "cache_write_1h": 3600
+        },
+        "cacheHitRenewsTtl": true
+      },
+      "description": "Beijing standard online pay-as-you-go, CNY per million tokens. Ordinary input/output are 10/30; implicit and explicit cache reads are both 0.5; actual 5-minute and 1-hour creations are 12.5/20. The minimum cache prefix is 1024 tokens. Reads, creations and ordinary input are mutually exclusive; a 5m-to-1h upgrade bills the upgraded portion as 1h creation. Compatibility note: fixed New API f2aa91232ed3e5878a614762ace6736a2b74257f currently folds qwen Chat Completions/Responses 1h TTL usage into the 5m cc bucket and reports cc1h=0. This adapter limitation does not change the official tariff or its expressible formula and is not evidence of successful instance billing.",
+      "officialRegion": "China mainland, Beijing"
+    },
+    {
       "id": "dashscope--qwen3.8-flash--cn-beijing-online-original-implicit",
       "provider": "alibaba-cn",
       "model": "qwen3.8-flash",

@@ -57,6 +57,12 @@ const descriptions: Record<string, readonly [string, string, string]> = {
       '仅适用于 Images 直接生成或编辑位图，不含 Responses 和 SVG。每百万 Token：文本输入 $5、图像输入 $8、图像输出 $30，不适用缓存价。分辨率和质量影响 Token 用量而非单价；每张中间图像增加 100 个计费输出 Token。 该模型已废弃，默认快照为 gpt-image-2-2026-04-21。',
       'Images APIでの直接生成・編集（ラスター画像）専用で、ResponsesとSVGは対象外です。百万トークン当たりテキスト入力$5、画像入力$8、画像出力$30。キャッシュ料金は適用されません。解像度・品質は単価ではなく使用量に影響し、中間画像ごとに出力100トークンが加算されます。 非推奨モデルで、既定スナップショットはgpt-image-2-2026-04-21です。',
     ],
+  'Beijing standard online pay-as-you-go, CNY per million tokens. Ordinary input/output are 10/30; implicit and explicit cache reads are both 0.5; actual 5-minute and 1-hour creations are 12.5/20. The minimum cache prefix is 1024 tokens. Reads, creations and ordinary input are mutually exclusive; a 5m-to-1h upgrade bills the upgraded portion as 1h creation. Compatibility note: fixed New API f2aa91232ed3e5878a614762ace6736a2b74257f currently folds qwen Chat Completions/Responses 1h TTL usage into the 5m cc bucket and reports cc1h=0. This adapter limitation does not change the official tariff or its expressible formula and is not evidence of successful instance billing.':
+    [
+      'Beijing Standard online CNY rates per million tokens. Ordinary input/output are 10/30; cache reads are 0.5; 5-minute/1-hour writes are 12.5/20. The formula is expressible, but fixed New API Chat Completions/Responses currently classify 1-hour usage as 5-minute; actual billing remains unverified.',
+      '北京标准在线人民币价，单位为百万 Token。普通输入/输出为 10/30，缓存读取为 0.5，5 分钟/1 小时写入为 12.5/20。公式可准确表达；但固定 New API 的 Chat Completions/Responses 目前会把 1 小时用量归入 5 分钟档，实际计费仍未验证。',
+      '北京リージョンの Standard オンライン CNY 料金（百万トークン単位）です。通常入出力は10/30、キャッシュ読取は0.5、5分・1時間の書込は12.5/20です。料金式で表現できますが、固定 New API の Chat Completions/Responses は現在1時間の使用量を5分枠に分類するため、実課金は未検証です。',
+    ],
   'Standard synchronous pay-as-you-go. All figures are original published CNY, per million tokens. Cache-write is 5-minute TTL; cache_write_1h is 1-hour TTL. Default automatic caching uses 5m; a cache hit does not incur another write fee. No context-price tiers published.':
     [
       'Standard synchronous pay-as-you-go CNY rates per million tokens. Cache writes last 5 minutes or 1 hour; automatic caching defaults to 5 minutes. Cache hits do not incur another write fee. No context price tiers are published.',

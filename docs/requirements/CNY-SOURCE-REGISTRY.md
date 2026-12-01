@@ -153,6 +153,14 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 
 本次采用统一 explicit 对客基准，不增加 cache mode 分路或跨仓核心改动，不声称逐请求匹配两套上游成本。主表展示 input/output/cache read/cache write，显式模式、TTL、地区/端点、阶梯、Standard/Batch 服务档及收费限制按证据保留；implicit 原始价目仅放入折叠审计，不再并列默认。缺完整证据的三键和国际站维持原选择。逐档原价、真实六 handler 离线用量验证及三语展示边界见 [Qwen 缓存选价与实际计量边界](QWEN-CACHE-MODE.md) 和更新后的 [ADR 0007](../adr/0007-qwen-explicit-cache-baseline.md)。
 
+### 2026-12-02 报价表达与适配器用量能力分离
+
+用户明确纠正报价政策：报价展示及提供正确的 New API 公式，与具体 New API 适配器能否正确上报用量是两件事。官方价目、收费条件和表达式能够准确表达时，不得仅因某一协议路径的兼容性错误把报价标记为缺价、不支持或禁止发布；适配器限制必须独立记录为兼容说明，实际实例计费仍另行验收。这条规则不改变真正的官方缺价、运营延期、服务范围或撤价门禁，也不授权批量发布其它型号。
+
+本次仅批准 `alibaba-cn/qwen4-max` 使用北京在线标准价。固定控制台响应 SHA-256 为 `f9ab98219a8bb55faa5765e9675fd0907d1ab881d6fe6ab56d90652dc946e696`，单位均为 CNY/百万 Token：普通输入/输出 10/30，隐式及显式缓存读取均 0.5，5 分钟/1 小时显式创建 12.5/20。唯一公开原生键为 `qwen4-max`，明确选择 `dashscope--qwen4-max--cn-beijing-online-original-explicit`，沿用既有 `p / c / cr / cc / cc1h` 公式约定。
+
+固定 New API 的 Chat Completions/Responses 适配器目前会把 qwen 1h TTL 明细归入短档并令 `cc1h=0`；这只是独立兼容限制，不是报价缺失或禁发理由。本次不要求禁用协议或 TTL，不修改 New API core，不写入实例，也不虚称实际计费已通过。缓存条件、协议字段及验证边界见 [Qwen 缓存选价与实际计量边界](QWEN-CACHE-MODE.md)。
+
 ### 2026-11-25 DeepSeek V4.1 Flash 对外命名
 
 用户明确要求截图中 DeepSeek V4.1 Flash 1017 的对外模型名由 `deepseek-flash` 改为 `deepseek-v4.1-flash`，作为脑生云命名以区别于官方同名标识。页面模型 ID、复制值、搜索、详情链接和 New API 导出统一使用新键；旧键被替换而不是形成第二个计费身份。标题、原表达式、计费模式、金额和周历不变，旧详情链接仅重定向到新 ID，不展示旧计费键。
