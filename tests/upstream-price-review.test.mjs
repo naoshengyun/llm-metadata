@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { priceReviewGaps } from '../scripts/upstream-price-review.mjs';
+import {
+  observePriceReview,
+  priceReviewSummary,
+  validatePriceReviewObservation,
+} from '../scripts/upstream-price-review.mjs';
 
 const ENDPOINT = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
 const qwen = (status = 'missing', reason = 'missing-original-CNY') => ({
@@ -9,72 +13,152 @@ const qwen = (status = 'missing', reason = 'missing-original-CNY') => ({
   status,
   reason,
   endpoint: ENDPOINT,
-  selectedQuoteId: status === 'selected' ? 'official-qwen4-max' : null,
+  selected: status === 'selected',
   syncable: status === 'selected',
-  upstreamPrice: { endpoint: ENDPOINT },
+  upstreamPrice: { endpoint: ENDPOINT, sourceCurrency: 'USD' },
+  quoteIds: ['aggregated-official-quote-a', 'aggregated-upstream-quote-b'],
+});
+const context = (observedAt) => ({
+  observedAt,
+  source: {
+    candidateId: '1'.repeat(64),
+    sourceSha: 'a'.repeat(40),
+    upstreamSha: 'b'.repeat(40),
+    coverageSha256: 'c'.repeat(64),
+  },
+  runtime: {
+    url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/31',
+    runId: '31',
+    attempt: '1',
+  },
 });
 
-test('qwen4-max and every current missing identity remain tracked until resolved', () => {
-  const after = [
-    qwen(),
-    {
-      providerId: 'openai',
-      modelId: 'held',
-      status: 'deferred',
-      reason: 'approved-deferred-model',
-    },
-    { providerId: 'sarvam', modelId: 'wrong-currency', status: 'excluded', reason: 'INR' },
-    { providerId: 'google', modelId: 'retired', status: 'deprecated', reason: 'model-deprecated' },
-  ];
-  const first = priceReviewGaps([], after);
-  assert.equal(first.open.length, 1);
-  assert.deepEqual(first.closed, []);
-  const [gap] = first.open;
-  assert.equal(gap.status, 'open');
-  assert.equal(gap.providerId, 'alibaba-cn');
-  assert.equal(gap.modelId, 'qwen4-max');
-  assert.equal(gap.endpoint, ENDPOINT);
-  assert.equal(gap.reason, 'missing-original-CNY');
-  assert.equal(gap.newSincePrevious, true);
-  assert.match(gap.nextStep, /官方原始 CNY 原价/);
-  assert.match(gap.nextStep, /New API/);
-  assert.match(gap.id, /alibaba-cn\/qwen4-max/);
+test('persistent observations distinguish bootstrap, ongoing, closed and reopened without repeated events', () => {
+  const first = observePriceReview(null, [qwen()], context('2026-12-01T01:00:00Z'));
+  assert.deepEqual(first.summary, { open: 1, new: 1, reopened: 0, closed: 0 });
+  assert.equal(first.open[0].transition, 'new');
+  assert.equal(first.open[0].newSincePrevious, true);
+  assert.equal(first.open[0].id, JSON.stringify(['alibaba-cn', 'qwen4-max', ENDPOINT]));
+  assert.equal(first.closed.length, 0);
+  assert.equal(validatePriceReviewObservation(first), first);
 
-  const repeated = priceReviewGaps(after, after);
-  assert.equal(repeated.open.length, 1);
-  assert.equal(repeated.open[0].id, gap.id);
-  assert.equal(repeated.open[0].newSincePrevious, false);
-  assert.deepEqual(repeated.closed, []);
-  assert.deepEqual(repeated, priceReviewGaps(after, after));
-});
+  const repeated = observePriceReview(first, [qwen()], context('2026-12-01T02:00:00Z'));
+  assert.deepEqual(repeated.summary, { open: 1, new: 0, reopened: 0, closed: 0 });
+  assert.equal(repeated.open[0].transition, 'ongoing');
+  assert.equal(repeated.open[0].since, first.open[0].since);
+  assert.deepEqual(repeated.changes, { new: [], reopened: [], closed: [] });
 
-test('resolved gaps close once and deferred or excluded identities stay independent', () => {
-  const before = [qwen()];
-  const selected = priceReviewGaps(before, [qwen('selected', null)]);
-  assert.deepEqual(selected.open, []);
-  assert.equal(selected.closed.length, 1);
-  assert.equal(selected.closed[0].status, 'closed');
-  assert.equal(selected.closed[0].resolution, 'selected');
-  assert.equal(selected.closed[0].previousReason, 'missing-original-CNY');
-
-  const deferred = priceReviewGaps(before, [qwen('deferred', 'approved-deferred-model')]);
-  assert.deepEqual(deferred.open, []);
-  assert.equal(deferred.closed[0].resolution, 'deferred');
-  assert.equal(deferred.closed[0].reason, 'approved-deferred-model');
-
-  const excluded = priceReviewGaps(before, [qwen('excluded', 'source-currency-correction')]);
-  assert.equal(excluded.closed[0].resolution, 'excluded');
-
-  const settled = priceReviewGaps(
+  const resolved = observePriceReview(
+    repeated,
     [qwen('deferred', 'approved-deferred-model')],
-    [qwen('deferred', 'approved-deferred-model')],
+    context('2026-12-01T03:00:00Z'),
   );
-  assert.deepEqual(settled, { open: [], closed: [] });
+  assert.deepEqual(resolved.summary, { open: 0, new: 0, reopened: 0, closed: 1 });
+  assert.equal(resolved.closed[0].resolution, 'deferred');
+  assert.equal(resolved.closed[0].previousReason, 'missing-original-CNY');
 
-  const removed = priceReviewGaps(before, []);
-  assert.equal(removed.closed[0].resolution, 'catalog-removed');
+  const settled = observePriceReview(
+    resolved,
+    [qwen('deferred', 'approved-deferred-model')],
+    context('2026-12-01T04:00:00Z'),
+  );
+  assert.deepEqual(settled.summary, { open: 0, new: 0, reopened: 0, closed: 0 });
+  assert.equal(settled.closed.length, 1);
+
+  const reopened = observePriceReview(settled, [qwen()], context('2026-12-01T05:00:00Z'));
+  assert.deepEqual(reopened.summary, { open: 1, new: 0, reopened: 1, closed: 0 });
+  assert.equal(reopened.open[0].transition, 'reopened');
+  assert.equal(reopened.open[0].reopened, true);
+  assert.equal(reopened.closed.length, 0);
 });
 
-test('duplicate provider, model and endpoint identities fail closed instead of hiding a gap', () => {
-  assert.throws(() => priceReviewGaps([], [qwen(), qwen()]), /Duplicate price review identity/);
+test('malformed coverage and duplicate tuples fail before an old gap can be misclosed', () => {
+  const previous = observePriceReview(null, [qwen()], context('2026-12-01T01:00:00Z'));
+  assert.throws(
+    () =>
+      observePriceReview(
+        previous,
+        [{ modelId: 'qwen4-max', status: 'missing' }],
+        context('2026-12-01T02:00:00Z'),
+      ),
+    /providerId/,
+  );
+  assert.throws(
+    () =>
+      observePriceReview(
+        previous,
+        [{ id: 'legacy-incomplete-row' }],
+        context('2026-12-01T02:00:00Z'),
+      ),
+    /providerId/,
+  );
+  assert.throws(
+    () => observePriceReview(previous, [qwen(), qwen()], context('2026-12-01T02:00:00Z')),
+    /Duplicate price review identity/,
+  );
+  assert.throws(
+    () =>
+      observePriceReview(previous, [{ ...qwen(), endpoint: 7 }], context('2026-12-01T02:00:00Z')),
+    /endpoint/,
+  );
+  const malformedPrevious = {
+    ...previous,
+    open: [{ ...previous.open[0], providerId: '' }],
+  };
+  assert.throws(
+    () => observePriceReview(malformedPrevious, [], context('2026-12-01T02:00:00Z')),
+    /providerId/,
+  );
+});
+
+test('tuple identities preserve regions and cannot collide through display slash joining', () => {
+  const rows = [
+    qwen(),
+    { ...qwen(), endpoint: 'https://example.com/another-region' },
+    { ...qwen(), providerId: 'alibaba' },
+    { ...qwen(), providerId: 'a/b', modelId: 'c', endpoint: 'https://example.com' },
+    { ...qwen(), providerId: 'a', modelId: 'b/c', endpoint: 'https://example.com' },
+  ];
+  const observed = observePriceReview(null, rows, context('2026-12-01T01:00:00Z'));
+  assert.equal(observed.open.length, 5);
+  assert.equal(new Set(observed.open.map((gap) => gap.id)).size, 5);
+  assert.equal(observed.open.filter((gap) => gap.modelId === 'qwen4-max').length, 3);
+});
+
+test('next steps distinguish domestic CNY evidence from international non-cache models', () => {
+  const international = {
+    providerId: 'mistral',
+    modelId: 'voxtral-mini-latest',
+    status: 'missing',
+    reason: 'missing-cost',
+    endpoint: 'https://api.mistral.ai/v1',
+    upstreamPrice: { sourceCurrency: 'EUR', endpoint: 'https://api.mistral.ai/v1' },
+  };
+  const observed = observePriceReview(
+    null,
+    [qwen(), international],
+    context('2026-12-01T01:00:00Z'),
+  );
+  const domestic = observed.open.find((gap) => gap.modelId === 'qwen4-max');
+  const foreign = observed.open.find((gap) => gap.modelId === 'voxtral-mini-latest');
+  assert.match(domestic.nextStep, /原始 CNY/);
+  assert.match(domestic.nextStep, /缓存计量/);
+  assert.match(foreign.nextStep, /原始 EUR/);
+  assert.match(foreign.nextStep, /不附加强求缓存/);
+  assert.match(foreign.nextStep, /New API/);
+});
+
+test('PR projections are byte-bounded and retain omitted counts and the stable full-list URL', () => {
+  const rows = Array.from({ length: 100 }, (_, index) => ({
+    ...qwen(),
+    modelId: 'model-' + String(index).padStart(3, '0'),
+  }));
+  const observed = observePriceReview(null, rows, context('2026-12-01T01:00:00Z'));
+  const projected = priceReviewSummary(observed);
+  assert.equal(projected.totalOpen, 100);
+  assert.equal(projected.new, 100);
+  assert.equal(projected.open.length + projected.omittedOpen, 100);
+  assert.ok(projected.omittedOpen > 0);
+  assert.ok(Buffer.byteLength(JSON.stringify(projected)) < 20_000);
+  assert.match(projected.stableUrl, /cny-price-review-state\/price-review\.json/);
 });

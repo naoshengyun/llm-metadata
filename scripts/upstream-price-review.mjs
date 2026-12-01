@@ -1,94 +1,318 @@
 import assert from 'node:assert/strict';
 
-const NEXT_STEP =
-  '核对官方原始 CNY 原价、缓存计量/费率与区域端点能力，形成可审官方报价和 New API 计费表达式；证据齐备并经评审前不进入可发布价格。';
+export const PRICE_REVIEW_URL =
+  'https://github.com/naoshengyun/llm-metadata/blob/cny-price-review-state/price-review.json';
+const OPEN_EXCERPT_BYTES = 6_000;
+const CLOSED_EXCERPT_BYTES = 2_500;
+const SHA = /^[a-f0-9]{40}$/;
+const DIGEST = /^[a-f0-9]{64}$/;
+const RUN_ID = /^[1-9]\d*$/;
+const TRANSITIONS = new Set(['new', 'ongoing', 'reopened']);
 
-function indexCoverage(models) {
+const byId = (left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+const validText = (value) => typeof value === 'string' && value.length > 0 && value.length <= 4096;
+const validTime = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+
+function identityParts(identity) {
+  return [identity.providerId, identity.modelId, identity.endpoint];
+}
+
+function canonicalId(identity) {
+  return JSON.stringify(identityParts(identity));
+}
+
+function checkIdentity(identity) {
+  assert.ok(
+    identity && typeof identity === 'object' && !Array.isArray(identity),
+    'Invalid price review identity',
+  );
+  for (const field of ['providerId', 'modelId', 'endpoint']) {
+    assert.ok(validText(identity[field]), 'Invalid price review ' + field);
+  }
+  return {
+    providerId: identity.providerId,
+    modelId: identity.modelId,
+    endpoint: identity.endpoint,
+  };
+}
+
+function rowIdentity(row) {
+  assert.ok(row && typeof row === 'object' && !Array.isArray(row), 'Invalid coverage model row');
+  assert.ok(validText(row.providerId), 'Invalid coverage providerId');
+  assert.ok(validText(row.modelId), 'Invalid coverage modelId');
+  assert.ok(validText(row.status), 'Invalid coverage status');
+  const endpoint = row.endpoint ?? row.upstreamPrice?.endpoint ?? 'endpoint-not-declared';
+  assert.ok(validText(endpoint), 'Invalid coverage endpoint');
+  return checkIdentity({ providerId: row.providerId, modelId: row.modelId, endpoint });
+}
+
+function coverageIndex(models) {
+  assert.ok(Array.isArray(models), 'Coverage model list is required');
   const indexed = new Map();
   for (const row of models) {
-    if (
-      typeof row?.providerId !== 'string' ||
-      typeof row.modelId !== 'string' ||
-      typeof row.status !== 'string'
-    ) {
-      continue;
-    }
-    const endpoint = row.endpoint ?? row.upstreamPrice?.endpoint ?? 'endpoint-not-declared';
-    assert.equal(typeof endpoint, 'string', 'Invalid price review endpoint');
-    const identity = {
-      providerId: row.providerId,
-      modelId: row.modelId,
-      endpoint,
-    };
-    const id = JSON.stringify([identity.providerId, identity.modelId, identity.endpoint]);
+    const identity = rowIdentity(row);
+    const id = canonicalId(identity);
     assert.ok(!indexed.has(id), 'Duplicate price review identity: ' + id);
     indexed.set(id, { id, identity, row });
   }
   return indexed;
 }
 
-const displayId = ({ providerId, modelId, endpoint }) =>
-  providerId + '/' + modelId + ' @ ' + endpoint;
+function nextStep(row) {
+  const reason = row.reason ?? 'missing-publishable-price';
+  const currency = row.upstreamPrice?.sourceCurrency;
+  if (reason === 'missing-original-CNY') {
+    return '核对服务区域官方原始 CNY 价目、缓存计量/费率与区域端点能力，形成可审官方报价和 New API 计费表达式；证据齐备并经评审前不进入可发布价格。';
+  }
+  if (reason === 'missing-cost') {
+    const source = validText(currency) ? '官方原始 ' + currency : '服务区域官方原始币种';
+    return (
+      '核对' +
+      source +
+      '完整价目、计费单位、实际计量与 New API 可表达性；未提供缓存收费证据的非缓存模型不附加强求缓存费率，证据齐备并经评审前不发布。'
+    );
+  }
+  return '核对服务区域官方原始币种价目、收费条件和 New API 可表达性，形成可审报价；证据齐备并经评审前不进入可发布价格。';
+}
 
-/** Track every current publishable-price gap against the reviewed predecessor. */
-export function priceReviewGaps(previousModels, currentModels) {
+function openGap(identity, row, transition, observedAt, since) {
+  return {
+    id: canonicalId(identity),
+    ...identity,
+    reason: row.reason ?? 'missing-publishable-price',
+    nextStep: nextStep(row),
+    since,
+    transition,
+    newSincePrevious: transition === 'new',
+    reopened: transition === 'reopened',
+  };
+}
+
+function closedGap(previous, row, observedAt) {
+  return {
+    id: previous.id,
+    providerId: previous.providerId,
+    modelId: previous.modelId,
+    endpoint: previous.endpoint,
+    previousReason: previous.reason,
+    resolution: row?.status ?? 'catalog-removed',
+    reason: row ? (row.reason ?? null) : 'catalog-removed',
+    since: previous.since,
+    closedAt: observedAt,
+  };
+}
+
+function checkSource(source) {
+  assert.ok(source && typeof source === 'object', 'Invalid price review source');
+  assert.match(source.candidateId ?? '', DIGEST, 'Invalid price review candidate ID');
+  assert.match(source.sourceSha ?? '', SHA, 'Invalid price review source SHA');
+  assert.match(source.upstreamSha ?? '', SHA, 'Invalid price review upstream SHA');
+  assert.match(source.coverageSha256 ?? '', DIGEST, 'Invalid price review coverage SHA');
+  return source;
+}
+
+function checkRuntime(runtime) {
+  assert.ok(runtime && typeof runtime === 'object', 'Invalid price review runtime');
   assert.ok(
-    Array.isArray(previousModels) && Array.isArray(currentModels),
-    'Coverage model lists are required',
+    validText(runtime.url) &&
+      runtime.url.startsWith('https://github.com/naoshengyun/llm-metadata/actions/runs/'),
+    'Invalid price review runtime URL',
   );
-  const before = indexCoverage(previousModels);
-  const after = indexCoverage(currentModels);
+  assert.match(runtime.runId ?? '', RUN_ID, 'Invalid price review run ID');
+  assert.match(runtime.attempt ?? '', RUN_ID, 'Invalid price review run attempt');
+  return runtime;
+}
+
+function checkOpenGap(gap) {
+  const identity = checkIdentity(gap);
+  assert.equal(gap.id, canonicalId(identity), 'Price review open identity mismatch');
+  assert.ok(validText(gap.reason) && validText(gap.nextStep), 'Invalid open-gap guidance');
+  assert.ok(
+    validTime(gap.since) && validTime(gap.observedAt ?? gap.since),
+    'Invalid open-gap timestamp',
+  );
+  assert.ok(TRANSITIONS.has(gap.transition), 'Invalid open-gap transition');
+  assert.equal(gap.newSincePrevious, gap.transition === 'new', 'Invalid new-gap marker');
+  assert.equal(gap.reopened, gap.transition === 'reopened', 'Invalid reopened-gap marker');
+  return gap;
+}
+
+function checkClosedGap(gap) {
+  const identity = checkIdentity(gap);
+  assert.equal(gap.id, canonicalId(identity), 'Price review closed identity mismatch');
+  assert.ok(
+    validText(gap.previousReason) && validText(gap.resolution),
+    'Invalid closed-gap fields',
+  );
+  assert.ok(gap.reason === null || validText(gap.reason), 'Invalid closed-gap reason');
+  assert.ok(validTime(gap.since) && validTime(gap.closedAt), 'Invalid closed-gap timestamp');
+  return gap;
+}
+
+export function validatePriceReviewObservation(observation) {
+  assert.ok(observation && typeof observation === 'object', 'Price review observation is required');
+  assert.equal(observation.schemaVersion, 1, 'Unsupported price review observation schema');
+  assert.ok(validTime(observation.observedAt), 'Invalid price review observation time');
+  checkSource(observation.source);
+  checkRuntime(observation.runtime);
+  assert.ok(
+    Array.isArray(observation.open) && Array.isArray(observation.closed),
+    'Invalid price review identity lists',
+  );
+  const identities = new Set();
+  for (const gap of observation.open) {
+    checkOpenGap(gap);
+    assert.ok(!identities.has(gap.id), 'Duplicate price review identity: ' + gap.id);
+    identities.add(gap.id);
+  }
+  for (const gap of observation.closed) {
+    checkClosedGap(gap);
+    assert.ok(!identities.has(gap.id), 'Duplicate price review identity: ' + gap.id);
+    identities.add(gap.id);
+  }
+  assert.ok(
+    observation.changes && typeof observation.changes === 'object',
+    'Invalid price review changes',
+  );
+  for (const name of ['new', 'reopened', 'closed'])
+    assert.ok(Array.isArray(observation.changes[name]), 'Invalid price review change list');
+  for (const gap of observation.changes.new) checkOpenGap(gap);
+  for (const gap of observation.changes.reopened) checkOpenGap(gap);
+  for (const gap of observation.changes.closed) checkClosedGap(gap);
+  const expected = {
+    open: observation.open.length,
+    new: observation.changes.new.length,
+    reopened: observation.changes.reopened.length,
+    closed: observation.changes.closed.length,
+  };
+  assert.deepEqual(
+    observation.summary,
+    expected,
+    'Price review summary does not match its transitions',
+  );
+  return observation;
+}
+
+/** Compute a persistent observation solely from the last successful observation and current trusted coverage. */
+export function observePriceReview(previous, currentModels, context) {
+  if (previous) validatePriceReviewObservation(previous);
+  assert.ok(context && validTime(context.observedAt), 'Invalid current observation time');
+  checkSource(context.source);
+  checkRuntime(context.runtime);
+  if (previous) {
+    assert.ok(
+      Date.parse(context.observedAt) >= Date.parse(previous.observedAt),
+      'Current observation is older than the persisted observation',
+    );
+  }
+  const current = coverageIndex(currentModels);
+  const previousOpen = new Map((previous?.open ?? []).map((gap) => [gap.id, gap]));
+  const previousClosed = new Map((previous?.closed ?? []).map((gap) => [gap.id, gap]));
+  const reopenedIds = new Set();
   const open = [];
-  const closed = [];
+  const newlyClosed = [];
 
-  for (const { id, identity, row } of after.values()) {
-    if (row.status === 'missing') {
-      assert.ok(
-        row.selected !== true && row.syncable !== true,
-        'Selected price cannot remain a missing-price gap',
-      );
-      open.push({
-        status: 'open',
-        id: displayId(identity),
-        ...identity,
-        reason: row.reason ?? 'missing-publishable-price',
-        nextStep: NEXT_STEP,
-        newSincePrevious: before.get(id)?.row.status !== 'missing',
-      });
-      continue;
-    }
-    const previous = before.get(id);
-    if (previous?.row.status === 'missing') {
-      closed.push({
-        status: 'closed',
-        id: displayId(identity),
-        ...identity,
-        resolution: row.status,
-        reason: row.reason ?? null,
-        previousReason: previous.row.reason ?? 'missing-publishable-price',
-      });
-    }
+  for (const { id, identity, row } of current.values()) {
+    if (row.status !== 'missing') continue;
+    assert.ok(
+      row.selected !== true && row.syncable !== true,
+      'Selected price cannot remain a missing-price gap',
+    );
+    const priorOpen = previousOpen.get(id);
+    const priorClosed = previousClosed.get(id);
+    const transition = priorOpen ? 'ongoing' : priorClosed ? 'reopened' : 'new';
+    if (priorClosed) reopenedIds.add(id);
+    open.push(
+      openGap(
+        identity,
+        row,
+        transition,
+        context.observedAt,
+        priorOpen?.since ?? context.observedAt,
+      ),
+    );
   }
 
-  for (const { identity, row } of before.values()) {
-    if (
-      row.status !== 'missing' ||
-      after.has(JSON.stringify([identity.providerId, identity.modelId, identity.endpoint]))
-    ) {
-      continue;
-    }
-    closed.push({
-      status: 'closed',
-      id: displayId(identity),
-      ...identity,
-      resolution: 'catalog-removed',
-      reason: 'catalog-removed',
-      previousReason: row.reason ?? 'missing-publishable-price',
-    });
+  for (const previousGap of previousOpen.values()) {
+    const currentRow = current.get(previousGap.id)?.row;
+    if (currentRow?.status === 'missing') continue;
+    newlyClosed.push(closedGap(previousGap, currentRow, context.observedAt));
   }
 
-  const byIdentity = (left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-  open.sort(byIdentity);
-  closed.sort(byIdentity);
-  return { open, closed };
+  const closed = [
+    ...(previous?.closed ?? []).filter((gap) => !reopenedIds.has(gap.id)),
+    ...newlyClosed,
+  ];
+  open.sort(byId);
+  closed.sort(byId);
+  newlyClosed.sort(byId);
+  const added = open.filter((gap) => gap.transition === 'new');
+  const reopened = open.filter((gap) => gap.transition === 'reopened');
+  return validatePriceReviewObservation({
+    schemaVersion: 1,
+    observedAt: context.observedAt,
+    source: structuredClone(context.source),
+    runtime: structuredClone(context.runtime),
+    open,
+    closed,
+    changes: { new: added, reopened, closed: newlyClosed },
+    summary: {
+      open: open.length,
+      new: added.length,
+      reopened: reopened.length,
+      closed: newlyClosed.length,
+    },
+  });
+}
+
+function boundedRows(rows, budget, project) {
+  const included = [];
+  let bytes = 0;
+  for (const row of rows) {
+    const entry = project(row);
+    const size = Buffer.byteLength(JSON.stringify(entry)) + 4;
+    if (bytes + size > budget) continue;
+    included.push(entry);
+    bytes += size;
+  }
+  return { included, omitted: rows.length - included.length };
+}
+
+/** A bounded PR/Actions-output projection; the complete observation remains in its persisted file. */
+export function priceReviewSummary(observation) {
+  validatePriceReviewObservation(observation);
+  const open = boundedRows(observation.open, OPEN_EXCERPT_BYTES, (gap) => ({
+    id: gap.id,
+    providerId: gap.providerId,
+    modelId: gap.modelId,
+    endpoint: gap.endpoint,
+    reason: gap.reason,
+    nextStep: gap.nextStep,
+    newSincePrevious: gap.newSincePrevious,
+    reopened: gap.reopened,
+    transition: gap.transition,
+  }));
+  const closed = boundedRows(observation.changes.closed, CLOSED_EXCERPT_BYTES, (gap) => ({
+    id: gap.id,
+    providerId: gap.providerId,
+    modelId: gap.modelId,
+    endpoint: gap.endpoint,
+    previousReason: gap.previousReason,
+    resolution: gap.resolution,
+    reason: gap.reason,
+    closedAt: gap.closedAt,
+  }));
+  return {
+    observedAt: observation.observedAt,
+    source: structuredClone(observation.source),
+    open: open.included,
+    closed: closed.included,
+    totalOpen: observation.summary.open,
+    new: observation.summary.new,
+    reopened: observation.summary.reopened,
+    totalClosed: observation.summary.closed,
+    omittedOpen: open.omitted,
+    omittedClosed: closed.omitted,
+    stableUrl: PRICE_REVIEW_URL,
+  };
 }

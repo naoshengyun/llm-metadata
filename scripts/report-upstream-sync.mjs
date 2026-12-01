@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hash } from '../.cache/cny-build/cny/generate.js';
-import { priceReviewGaps } from './upstream-price-review.mjs';
+import { priceReviewSummary, validatePriceReviewObservation } from './upstream-price-review.mjs';
 
 const configPath = 'api/newapi/ratio_config.json';
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -41,7 +41,6 @@ function checkedCandidate(root, source, upstream) {
     manifest,
     manifestBytes,
     modelCount: models.length,
-    coverageModels: models,
     config,
     data,
     policy,
@@ -50,10 +49,10 @@ function checkedCandidate(root, source, upstream) {
   };
 }
 
-const [preparationFile, baseline, candidateRoot, site] = process.argv.slice(2);
+const [preparationFile, baseline, candidateRoot, site, reviewFile] = process.argv.slice(2);
 assert.ok(
-  preparationFile && baseline && candidateRoot && site,
-  'Usage: report-upstream-sync.mjs <preparation.json> <baseline> <candidate> <site>',
+  preparationFile && baseline && candidateRoot && site && reviewFile,
+  'Usage: report-upstream-sync.mjs <preparation.json> <baseline> <candidate> <site> <price-review-observation.json>',
 );
 const preparation = JSON.parse(readFileSync(preparationFile));
 const { status, candidate, business, previousUpstream, upstream } = preparation;
@@ -119,18 +118,25 @@ for (const change of diff.changes) {
     priceChanges.push(entry);
   }
 }
-const reviewGaps = priceReviewGaps(before.coverageModels, after.coverageModels);
-console.log(
-  JSON.stringify({
-    candidate,
-    upstream,
-    business,
-    candidateId,
-    priceDiff,
-    priceChanges,
-    omittedPriceChanges: diff.changes.length - priceChanges.length,
-    models: { before: before.modelCount, after: after.modelCount },
-    officialKeys,
-    priceReviewGaps: reviewGaps,
-  }),
-);
+const observation = validatePriceReviewObservation(JSON.parse(readFileSync(reviewFile, 'utf8')));
+assert.deepEqual(observation.source, {
+  candidateId,
+  sourceSha: candidate,
+  upstreamSha: upstream,
+  coverageSha256: after.manifest.files['coverage.json'].sha256,
+});
+const report = {
+  candidate,
+  upstream,
+  business,
+  candidateId,
+  priceDiff,
+  priceChanges,
+  omittedPriceChanges: diff.changes.length - priceChanges.length,
+  models: { before: before.modelCount, after: after.modelCount },
+  officialKeys,
+  priceReviewGaps: priceReviewSummary(observation),
+};
+const reportBytes = Buffer.byteLength(JSON.stringify(report));
+assert.ok(reportBytes <= 48_000, 'Validation report exceeds the bounded Actions output size: ' + reportBytes);
+console.log(JSON.stringify(report));

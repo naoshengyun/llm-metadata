@@ -53,7 +53,13 @@ function fixture(t) {
   const validationReport = {
     candidate, upstream, business, candidateId: 'd'.repeat(64),
     models: { before: 7, after: 8 }, priceDiff: { added: 1, changed: 2, removed: 3 }, officialKeys: 4,
-    priceReviewGaps: { open: [], closed: [] },
+    priceReviewGaps: {
+      observedAt: '2026-12-01T01:00:00Z',
+      source: { candidateId: 'd'.repeat(64), sourceSha: candidate, upstreamSha: upstream, coverageSha256: 'e'.repeat(64) },
+      open: [], closed: [], totalOpen: 0, new: 0, reopened: 0, totalClosed: 0,
+      omittedOpen: 0, omittedClosed: 0,
+      stableUrl: 'https://github.com/naoshengyun/llm-metadata/blob/cny-price-review-state/price-review.json',
+    },
   };
   function writeReports() {
     writeFileSync(preparation, JSON.stringify(preparationReport));
@@ -228,17 +234,20 @@ test('tracks qwen4-max outside price-diff and closes resolved gaps without dupli
   const endpoint = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
   f.validationReport.priceDiff = { added: 0, changed: 0, removed: 0 };
   f.validationReport.priceReviewGaps = {
+    ...f.validationReport.priceReviewGaps,
     open: [{
-      status: 'open', id: 'alibaba-cn/qwen4-max @ ' + endpoint,
+      id: JSON.stringify(['alibaba-cn', 'qwen4-max', endpoint]),
       providerId: 'alibaba-cn', modelId: 'qwen4-max', endpoint,
       reason: 'missing-original-CNY', nextStep: '核对官方原始 CNY 缓存读取价格并提交 New API 表达式。',
-      newSincePrevious: true,
+      newSincePrevious: true, reopened: false, transition: 'new',
     }],
     closed: [{
-      status: 'closed', id: 'openai/resolved-gap @ https://api.openai.com/v1',
+      id: JSON.stringify(['openai', 'resolved-gap', 'https://api.openai.com/v1']),
       providerId: 'openai', modelId: 'resolved-gap', endpoint: 'https://api.openai.com/v1',
       resolution: 'deferred', reason: 'approved-deferred-model', previousReason: 'missing-original-CNY',
+      closedAt: '2026-12-01T02:00:00Z',
     }],
+    totalOpen: 1, new: 1, reopened: 0, totalClosed: 1,
   };
   f.writeReports();
   const remote = github(f);
@@ -259,24 +268,48 @@ test('tracks qwen4-max outside price-diff and closes resolved gaps without dupli
 
 test('sanitizes upstream gap text and rejects duplicate identities before publication', async (t) => {
   const f = fixture(t);
-  const endpoint = 'https://example.com/v1';
+  const endpoint = 'https://example.com/v1?a=1&b=2';
   const gap = {
-    status: 'open', id: 'vendor/bad|model @ ' + endpoint,
+    id: JSON.stringify(['vendor', 'bad|model', endpoint]),
     providerId: 'vendor', modelId: 'bad|model', endpoint,
-    reason: 'missing <tag> @everyone', nextStep: '核对官方价格。', newSincePrevious: false,
+    reason: 'missing [link](https://evil.test) <tag> @everyone', nextStep: '核对官方价格。',
+    newSincePrevious: false, reopened: false, transition: 'ongoing',
   };
-  f.validationReport.priceReviewGaps = { open: [gap], closed: [] };
+  f.validationReport.priceReviewGaps = {
+    ...f.validationReport.priceReviewGaps,
+    open: [gap], closed: [], totalOpen: 1, new: 0, reopened: 0, totalClosed: 0,
+  };
   f.writeReports();
   const remote = github(f);
   await remote.run();
   assert.doesNotMatch(remote.body, /<tag>|@everyone/);
   assert.match(remote.body, /bad\\\|model/);
+  assert.match(remote.body, /a=1&amp;b=2/);
+  assert.ok(remote.body.includes('\\[link\\]\\(https://evil.test\\)'));
 
   f.validationReport.priceReviewGaps.open.push(gap);
+  f.validationReport.priceReviewGaps.totalOpen = 2;
   f.writeReports();
   const duplicate = github(f);
   await assert.rejects(duplicate.run(), /Duplicate price review gap/);
   assert.deepEqual(duplicate.requests, []);
+});
+
+
+test('keeps omitted gap totals and the stable full-list link without expanding the body', async (t) => {
+  const f = fixture(t);
+  f.validationReport.priceReviewGaps = {
+    ...f.validationReport.priceReviewGaps,
+    totalOpen: 60, new: 51, reopened: 9, omittedOpen: 60,
+  };
+  f.writeReports();
+  const remote = github(f);
+  await remote.run();
+  assert.match(remote.body, /待核 60，本次新增 51，重开 9，关闭 0/);
+  assert.match(remote.body, /另有 60 条待核身份未在正文展开/);
+  assert.match(remote.body, /cny-price-review-state\/price-review\.json/);
+  assert.ok(Buffer.byteLength(remote.body) < 20_000);
+  assert.equal(remote.pushed, true);
 });
 
 
@@ -398,6 +431,7 @@ function advanceBusiness(f) {
   for (const report of [f.preparationReport, f.validationReport]) {
     Object.assign(report, { business: f.business, candidate: f.candidate });
   }
+  f.validationReport.priceReviewGaps.source.sourceSha = f.candidate;
   f.writeReports();
 }
 
