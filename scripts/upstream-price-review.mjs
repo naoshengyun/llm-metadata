@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 export const PRICE_REVIEW_URL =
   'https://github.com/naoshengyun/llm-metadata/blob/cny-price-review-state/price-review.json';
@@ -8,8 +9,21 @@ const SHA = /^[a-f0-9]{40}$/;
 const DIGEST = /^[a-f0-9]{64}$/;
 const RUN_ID = /^[1-9]\d*$/;
 const TRANSITIONS = new Set(['new', 'ongoing', 'reopened']);
+const COVERAGE_STATUSES = new Set([
+  'selected',
+  'missing',
+  'deferred',
+  'excluded',
+  'unsupported',
+  'not-selected',
+  'not-offered',
+  'deprecated',
+]);
 
 const byId = (left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+const observationBytes = (value) => JSON.stringify(value) + '\n';
+export const priceReviewStateSha256 = (value) =>
+  createHash('sha256').update(observationBytes(value)).digest('hex');
 const validText = (value) => typeof value === 'string' && value.length > 0 && value.length <= 4096;
 const validTime = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
@@ -40,7 +54,7 @@ function rowIdentity(row) {
   assert.ok(row && typeof row === 'object' && !Array.isArray(row), 'Invalid coverage model row');
   assert.ok(validText(row.providerId), 'Invalid coverage providerId');
   assert.ok(validText(row.modelId), 'Invalid coverage modelId');
-  assert.ok(validText(row.status), 'Invalid coverage status');
+  assert.ok(COVERAGE_STATUSES.has(row.status), 'Invalid coverage status: ' + row.status);
   const endpoint = row.endpoint ?? row.upstreamPrice?.endpoint ?? 'endpoint-not-declared';
   assert.ok(validText(endpoint), 'Invalid coverage endpoint');
   return checkIdentity({ providerId: row.providerId, modelId: row.modelId, endpoint });
@@ -123,6 +137,44 @@ function checkRuntime(runtime) {
   return runtime;
 }
 
+function checkLedger(ledger, previous = undefined) {
+  assert.ok(ledger && typeof ledger === 'object', 'Invalid price review ledger predecessor');
+  if (ledger.revision === null) {
+    assert.equal(ledger.stateSha256, null, 'Bootstrap ledger must have a null state SHA');
+  } else {
+    assert.match(ledger.revision ?? '', SHA, 'Invalid ledger predecessor revision');
+    assert.match(ledger.stateSha256 ?? '', DIGEST, 'Invalid ledger predecessor state SHA');
+  }
+  if (previous !== undefined) {
+    if (previous === null) {
+      assert.equal(ledger.revision, null, 'Bootstrap observation must not claim a predecessor');
+      assert.equal(
+        ledger.stateSha256,
+        null,
+        'Bootstrap observation must not claim predecessor bytes',
+      );
+    } else {
+      assert.equal(
+        ledger.stateSha256,
+        priceReviewStateSha256(previous),
+        'Ledger predecessor bytes differ from the supplied observation',
+      );
+    }
+  }
+  return ledger;
+}
+
+function checkArtifact(artifact, runtime) {
+  assert.ok(artifact && typeof artifact === 'object', 'Invalid price review artifact identity');
+  const expected = 'cny-upstream-check-' + runtime.runId + '-' + runtime.attempt;
+  assert.equal(
+    artifact.name,
+    expected,
+    'Price review artifact does not match its producing run and attempt',
+  );
+  return artifact;
+}
+
 function checkOpenGap(gap) {
   const identity = checkIdentity(gap);
   assert.equal(gap.id, canonicalId(identity), 'Price review open identity mismatch');
@@ -151,10 +203,12 @@ function checkClosedGap(gap) {
 
 export function validatePriceReviewObservation(observation) {
   assert.ok(observation && typeof observation === 'object', 'Price review observation is required');
-  assert.equal(observation.schemaVersion, 1, 'Unsupported price review observation schema');
+  assert.equal(observation.schemaVersion, 2, 'Unsupported price review observation schema');
   assert.ok(validTime(observation.observedAt), 'Invalid price review observation time');
   checkSource(observation.source);
   checkRuntime(observation.runtime);
+  checkLedger(observation.ledger);
+  checkArtifact(observation.artifact, observation.runtime);
   assert.ok(
     Array.isArray(observation.open) && Array.isArray(observation.closed),
     'Invalid price review identity lists',
@@ -162,6 +216,13 @@ export function validatePriceReviewObservation(observation) {
   const identities = new Set();
   for (const gap of observation.open) {
     checkOpenGap(gap);
+    if (gap.transition !== 'ongoing') {
+      assert.equal(
+        gap.since,
+        observation.observedAt,
+        'New or reopened gap has an invalid opening time',
+      );
+    }
     assert.ok(!identities.has(gap.id), 'Duplicate price review identity: ' + gap.id);
     identities.add(gap.id);
   }
@@ -179,6 +240,40 @@ export function validatePriceReviewObservation(observation) {
   for (const gap of observation.changes.new) checkOpenGap(gap);
   for (const gap of observation.changes.reopened) checkOpenGap(gap);
   for (const gap of observation.changes.closed) checkClosedGap(gap);
+  const reconcile = (name, actualRows, expectedRows) => {
+    const expectedById = new Map(expectedRows.map((gap) => [gap.id, gap]));
+    assert.equal(
+      actualRows.length,
+      expectedById.size,
+      'Price review ' + name + ' has omitted or extra events',
+    );
+    for (const gap of actualRows) {
+      assert.ok(
+        expectedById.has(gap.id),
+        'Price review ' + name + ' contains an identity outside the canonical transition set',
+      );
+      assert.deepEqual(
+        gap,
+        expectedById.get(gap.id),
+        'Price review ' + name + ' row differs from its canonical transition',
+      );
+    }
+  };
+  reconcile(
+    'changes.new',
+    observation.changes.new,
+    observation.open.filter((gap) => gap.transition === 'new'),
+  );
+  reconcile(
+    'changes.reopened',
+    observation.changes.reopened,
+    observation.open.filter((gap) => gap.transition === 'reopened'),
+  );
+  reconcile(
+    'changes.closed',
+    observation.changes.closed,
+    observation.closed.filter((gap) => gap.closedAt === observation.observedAt),
+  );
   const expected = {
     open: observation.open.length,
     new: observation.changes.new.length,
@@ -199,6 +294,8 @@ export function observePriceReview(previous, currentModels, context) {
   assert.ok(context && validTime(context.observedAt), 'Invalid current observation time');
   checkSource(context.source);
   checkRuntime(context.runtime);
+  checkLedger(context.ledger, previous);
+  checkArtifact(context.artifact, context.runtime);
   if (previous) {
     assert.ok(
       Date.parse(context.observedAt) >= Date.parse(previous.observedAt),
@@ -249,10 +346,12 @@ export function observePriceReview(previous, currentModels, context) {
   const added = open.filter((gap) => gap.transition === 'new');
   const reopened = open.filter((gap) => gap.transition === 'reopened');
   return validatePriceReviewObservation({
-    schemaVersion: 1,
+    schemaVersion: 2,
     observedAt: context.observedAt,
     source: structuredClone(context.source),
     runtime: structuredClone(context.runtime),
+    ledger: structuredClone(context.ledger),
+    artifact: structuredClone(context.artifact),
     open,
     closed,
     changes: { new: added, reopened, closed: newlyClosed },

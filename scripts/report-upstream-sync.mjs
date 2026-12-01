@@ -1,10 +1,10 @@
 /** Bind the checked site and upstream price diff to the simulated merge. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hash } from '../.cache/cny-build/cny/generate.js';
-import { priceReviewSummary, validatePriceReviewObservation } from './upstream-price-review.mjs';
+import { observePriceReview, priceReviewSummary, validatePriceReviewObservation } from './upstream-price-review.mjs';
 
 const configPath = 'api/newapi/ratio_config.json';
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -41,6 +41,7 @@ function checkedCandidate(root, source, upstream) {
     manifest,
     manifestBytes,
     modelCount: models.length,
+    coverageModels: models,
     config,
     data,
     policy,
@@ -49,10 +50,10 @@ function checkedCandidate(root, source, upstream) {
   };
 }
 
-const [preparationFile, baseline, candidateRoot, site, reviewFile] = process.argv.slice(2);
+const [preparationFile, baseline, candidateRoot, site, reviewFile, previousReviewFile] = process.argv.slice(2);
 assert.ok(
-  preparationFile && baseline && candidateRoot && site && reviewFile,
-  'Usage: report-upstream-sync.mjs <preparation.json> <baseline> <candidate> <site> <price-review-observation.json>',
+  preparationFile && baseline && candidateRoot && site && reviewFile && previousReviewFile,
+  'Usage: report-upstream-sync.mjs <preparation.json> <baseline> <candidate> <site> <price-review-observation.json> <previous-observation.json>',
 );
 const preparation = JSON.parse(readFileSync(preparationFile));
 const { status, candidate, business, previousUpstream, upstream } = preparation;
@@ -125,6 +126,17 @@ assert.deepEqual(observation.source, {
   upstreamSha: upstream,
   coverageSha256: after.manifest.files['coverage.json'].sha256,
 });
+const previousObservation = existsSync(previousReviewFile)
+  ? JSON.parse(readFileSync(previousReviewFile, 'utf8'))
+  : null;
+const expectedObservation = observePriceReview(previousObservation, after.coverageModels, {
+  observedAt: observation.observedAt,
+  source: observation.source,
+  runtime: observation.runtime,
+  ledger: observation.ledger,
+  artifact: observation.artifact,
+});
+assert.deepEqual(expectedObservation, observation, 'Candidate price review transitions do not match the complete inputs');
 const report = {
   candidate,
   upstream,

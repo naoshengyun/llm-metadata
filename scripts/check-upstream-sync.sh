@@ -46,10 +46,14 @@ for file in coverage.json selection.json price-diff.json api/newapi/ratio_config
   cmp "$work/trusted/$file" "$results/candidate/$file"
 done
 if [ ! -f "$work/price-review-observation.json" ]; then
-  node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous" \
-    "$work/price-review-observation.json" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  if [ ! -f "$work/previous-price-review-receipt.json" ]; then
+    test ! -f "$work/previous-price-review.json"
+    printf '%s\n' '{"schemaVersion":1,"revision":null,"stateSha256":null}' > "$work/previous-price-review-receipt.json"
+  fi
+  node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous-price-review-receipt.json" \
+    "$work/previous" "$work/price-review-observation.json" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fi
-node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$results/candidate" \
-  "$work/price-review-candidate.json" "$(jq -er .observedAt "$work/price-review-observation.json")"
+node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous-price-review-receipt.json" \
+  "$results/candidate" "$work/price-review-candidate.json" "$(jq -er .observedAt "$work/price-review-observation.json")"
 node scripts/report-upstream-sync.mjs "$work/preparation.json" "$work/previous" "$results/candidate" \
-  "$results/site" "$work/price-review-candidate.json" > "$work/validation.json"
+  "$results/site" "$work/price-review-candidate.json" "$work/previous-price-review.json" > "$work/validation.json"

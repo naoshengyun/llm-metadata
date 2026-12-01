@@ -26,6 +26,10 @@ jobs:
       candidate: ${{ steps.prepare.outputs.candidate }}
       validation: ${{ steps.check.outputs.validation }}
       observed: ${{ steps.observe.outputs.ready }}
+      producerRunId: ${{ github.run_id }}
+      producerAttempt: ${{ github.run_attempt }}
+      producerSourceSha: ${{ github.sha }}
+      artifact: cny-upstream-check-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -62,10 +66,10 @@ jobs:
           npm ci --ignore-scripts
           ./node_modules/.bin/tsc --outDir .cache/cny-build
           node scripts/build-unified-cny.mjs "$work/previous"
-          node scripts/price-review-state.mjs read "$work/previous-price-review.json"
+          node scripts/price-review-state.mjs read "$work/previous-price-review.json" "$work/previous-price-review-receipt.json"
           observed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous" \
-            "$work/price-review-observation.json" "$observed_at"
+          node scripts/observe-price-review.mjs "$work/previous-price-review.json" "$work/previous-price-review-receipt.json" \
+            "$work/previous" "$work/price-review-observation.json" "$observed_at"
           printf 'ready=true\n' >> "$GITHUB_OUTPUT"
       - name: Validate the previous and simulated candidates
         id: check
@@ -108,6 +112,9 @@ jobs:
             ${{ runner.temp }}/upstream-sync/validation.json
             ${{ runner.temp }}/upstream-sync/price-review-observation.json
             ${{ runner.temp }}/upstream-sync/price-review-candidate.json
+            ${{ runner.temp }}/upstream-sync/previous-price-review.json
+            ${{ runner.temp }}/upstream-sync/previous-price-review-receipt.json
+            ${{ runner.temp }}/upstream-sync/previous/coverage.json
             ${{ runner.temp }}/upstream-sync/results/candidate/price-diff.json
           if-no-files-found: warn
           retention-days: 90
@@ -130,15 +137,25 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: cny-upstream-check-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ needs.check.outputs.artifact }}
           path: ${{ runner.temp }}/upstream-sync
       - name: Publish the successful observation without requiring a candidate PR
         env:
           GH_TOKEN: ${{ github.token }}
+          PRICE_REVIEW_PRODUCER_RUN_ID: ${{ needs.check.outputs.producerRunId }}
+          PRICE_REVIEW_PRODUCER_ATTEMPT: ${{ needs.check.outputs.producerAttempt }}
+          PRICE_REVIEW_ARTIFACT_NAME: ${{ needs.check.outputs.artifact }}
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/upstream-sync"
-          node scripts/price-review-state.mjs publish "$work/price-review-observation.json" | tee "$work/state-receipt.json"
+          test -n "$PRICE_REVIEW_PRODUCER_RUN_ID"
+          test -n "$PRICE_REVIEW_PRODUCER_ATTEMPT"
+          test -n "$PRICE_REVIEW_ARTIFACT_NAME"
+          test "$PRICE_REVIEW_PRODUCER_RUN_ID" = "$GITHUB_RUN_ID"
+          test "$PRICE_REVIEW_ARTIFACT_NAME" = "cny-upstream-check-$PRICE_REVIEW_PRODUCER_RUN_ID-$PRICE_REVIEW_PRODUCER_ATTEMPT"
+          test "${{ needs.check.outputs.producerSourceSha }}" = "$GITHUB_SHA"
+          node scripts/price-review-state.mjs publish "$work/price-review-observation.json" \
+            "$work/previous/coverage.json" | tee "$work/state-receipt.json"
           {
             printf '### Persistent missing-price list\n\n'
             printf 'https://github.com/naoshengyun/llm-metadata/blob/cny-price-review-state/price-review.json\n\n'
@@ -147,7 +164,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: cny-price-review-state-${{ github.run_id }}-${{ github.run_attempt }}
+          name: cny-price-review-state-${{ needs.check.outputs.producerRunId }}-${{ needs.check.outputs.producerAttempt }}-consumer-${{ github.run_attempt }}
           path: ${{ runner.temp }}/upstream-sync/state-receipt.json
           if-no-files-found: warn
           retention-days: 90

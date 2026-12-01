@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { hash } from '../.cache/cny-build/cny/generate.js';
-import { observePriceReview } from '../scripts/upstream-price-review.mjs';
+import { observePriceReview, priceReviewStateSha256 } from '../scripts/upstream-price-review.mjs';
 
 test('upstream validation binds the generated site, checks actual pricing, and rejects a repriced official key', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'cny-upstream-validation-'));
@@ -114,7 +114,7 @@ test('upstream validation binds the generated site, checks actual pricing, and r
     write('site/' + fixed + 'manifest.json', after);
     write('site/' + api, afterConfig);
     write('site/' + fixed + api, afterConfig);
-    const observationContext = (manifest, observedAt, directory) => ({
+    const observationContext = (manifest, observedAt, directory, previous = null) => ({
       observedAt,
       source: {
         candidateId: manifest.candidateId,
@@ -123,16 +123,21 @@ test('upstream validation binds the generated site, checks actual pricing, and r
         coverageSha256: digest(readFileSync(join(root, directory + '/coverage.json'))),
       },
       runtime: { url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/31', runId: '31', attempt: '1' },
+      ledger: previous
+        ? { revision: '0'.repeat(40), stateSha256: priceReviewStateSha256(previous) }
+        : { revision: null, stateSha256: null },
+      artifact: { name: 'cny-upstream-check-31-1' },
     });
     const beforeCoverage = JSON.parse(readFileSync(join(root, 'before/coverage.json'), 'utf8'));
     const afterCoverage = JSON.parse(readFileSync(join(root, 'after/coverage.json'), 'utf8'));
     const previousObservation = observePriceReview(null, beforeCoverage.models, observationContext(before, '2026-12-01T01:00:00Z', 'before'));
-    write('after/price-review-observation.json', observePriceReview(previousObservation, afterCoverage.models, observationContext(after, '2026-12-01T02:00:00Z', 'after')));
+    write('before/price-review-previous.json', previousObservation);
+    write('after/price-review-observation.json', observePriceReview(previousObservation, afterCoverage.models, observationContext(after, '2026-12-01T02:00:00Z', 'after', previousObservation)));
     return spawnSync(
       process.execPath,
       [
         'scripts/report-upstream-sync.mjs',
-        ...['preparation.json', 'before', 'after', 'site', 'after/price-review-observation.json'].map((part) => join(root, part)),
+        ...['preparation.json', 'before', 'after', 'site', 'after/price-review-observation.json', 'before/price-review-previous.json'].map((part) => join(root, part)),
       ],
       { encoding: 'utf8' },
     );

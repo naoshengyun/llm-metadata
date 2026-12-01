@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   observePriceReview,
+  priceReviewStateSha256,
   priceReviewSummary,
   validatePriceReviewObservation,
 } from '../scripts/upstream-price-review.mjs';
@@ -18,7 +19,7 @@ const qwen = (status = 'missing', reason = 'missing-original-CNY') => ({
   upstreamPrice: { endpoint: ENDPOINT, sourceCurrency: 'USD' },
   quoteIds: ['aggregated-official-quote-a', 'aggregated-upstream-quote-b'],
 });
-const context = (observedAt) => ({
+const context = (observedAt, previous = null, revision = '0'.repeat(40)) => ({
   observedAt,
   source: {
     candidateId: '1'.repeat(64),
@@ -31,6 +32,10 @@ const context = (observedAt) => ({
     runId: '31',
     attempt: '1',
   },
+  ledger: previous
+    ? { revision, stateSha256: priceReviewStateSha256(previous) }
+    : { revision: null, stateSha256: null },
+  artifact: { name: 'cny-upstream-check-31-1' },
 });
 
 test('persistent observations distinguish bootstrap, ongoing, closed and reopened without repeated events', () => {
@@ -42,7 +47,7 @@ test('persistent observations distinguish bootstrap, ongoing, closed and reopene
   assert.equal(first.closed.length, 0);
   assert.equal(validatePriceReviewObservation(first), first);
 
-  const repeated = observePriceReview(first, [qwen()], context('2026-12-01T02:00:00Z'));
+  const repeated = observePriceReview(first, [qwen()], context('2026-12-01T02:00:00Z', first));
   assert.deepEqual(repeated.summary, { open: 1, new: 0, reopened: 0, closed: 0 });
   assert.equal(repeated.open[0].transition, 'ongoing');
   assert.equal(repeated.open[0].since, first.open[0].since);
@@ -51,7 +56,7 @@ test('persistent observations distinguish bootstrap, ongoing, closed and reopene
   const resolved = observePriceReview(
     repeated,
     [qwen('deferred', 'approved-deferred-model')],
-    context('2026-12-01T03:00:00Z'),
+    context('2026-12-01T03:00:00Z', repeated),
   );
   assert.deepEqual(resolved.summary, { open: 0, new: 0, reopened: 0, closed: 1 });
   assert.equal(resolved.closed[0].resolution, 'deferred');
@@ -60,12 +65,12 @@ test('persistent observations distinguish bootstrap, ongoing, closed and reopene
   const settled = observePriceReview(
     resolved,
     [qwen('deferred', 'approved-deferred-model')],
-    context('2026-12-01T04:00:00Z'),
+    context('2026-12-01T04:00:00Z', resolved),
   );
   assert.deepEqual(settled.summary, { open: 0, new: 0, reopened: 0, closed: 0 });
   assert.equal(settled.closed.length, 1);
 
-  const reopened = observePriceReview(settled, [qwen()], context('2026-12-01T05:00:00Z'));
+  const reopened = observePriceReview(settled, [qwen()], context('2026-12-01T05:00:00Z', settled));
   assert.deepEqual(reopened.summary, { open: 1, new: 0, reopened: 1, closed: 0 });
   assert.equal(reopened.open[0].transition, 'reopened');
   assert.equal(reopened.open[0].reopened, true);
@@ -79,7 +84,7 @@ test('malformed coverage and duplicate tuples fail before an old gap can be misc
       observePriceReview(
         previous,
         [{ modelId: 'qwen4-max', status: 'missing' }],
-        context('2026-12-01T02:00:00Z'),
+        context('2026-12-01T02:00:00Z', previous),
       ),
     /providerId/,
   );
@@ -88,17 +93,21 @@ test('malformed coverage and duplicate tuples fail before an old gap can be misc
       observePriceReview(
         previous,
         [{ id: 'legacy-incomplete-row' }],
-        context('2026-12-01T02:00:00Z'),
+        context('2026-12-01T02:00:00Z', previous),
       ),
     /providerId/,
   );
   assert.throws(
-    () => observePriceReview(previous, [qwen(), qwen()], context('2026-12-01T02:00:00Z')),
+    () => observePriceReview(previous, [qwen(), qwen()], context('2026-12-01T02:00:00Z', previous)),
     /Duplicate price review identity/,
   );
   assert.throws(
     () =>
-      observePriceReview(previous, [{ ...qwen(), endpoint: 7 }], context('2026-12-01T02:00:00Z')),
+      observePriceReview(
+        previous,
+        [{ ...qwen(), endpoint: 7 }],
+        context('2026-12-01T02:00:00Z', previous),
+      ),
     /endpoint/,
   );
   const malformedPrevious = {
@@ -106,8 +115,53 @@ test('malformed coverage and duplicate tuples fail before an old gap can be misc
     open: [{ ...previous.open[0], providerId: '' }],
   };
   assert.throws(
-    () => observePriceReview(malformedPrevious, [], context('2026-12-01T02:00:00Z')),
+    () => observePriceReview(malformedPrevious, [], context('2026-12-01T02:00:00Z', previous)),
     /providerId/,
+  );
+});
+
+test('unknown statuses and inconsistent transition collections are rejected', () => {
+  const previous = observePriceReview(null, [qwen()], context('2026-12-01T01:00:00Z'));
+  assert.throws(
+    () =>
+      observePriceReview(
+        previous,
+        [{ ...qwen(), status: 'misssing' }],
+        context('2026-12-01T02:00:00Z', previous),
+      ),
+    /status/,
+  );
+
+  const ongoing = observePriceReview(previous, [qwen()], context('2026-12-01T02:00:00Z', previous));
+  const wrongNew = structuredClone(ongoing);
+  wrongNew.changes.new = [structuredClone(wrongNew.open[0])];
+  wrongNew.summary.new = 1;
+  assert.throws(() => validatePriceReviewObservation(wrongNew), /changes\.new|transition|summary/);
+
+  const omittedNew = structuredClone(previous);
+  omittedNew.changes.new = [];
+  omittedNew.summary.new = 0;
+  assert.throws(
+    () => validatePriceReviewObservation(omittedNew),
+    /changes\.new|transition|summary/,
+  );
+
+  const extraClosed = structuredClone(previous);
+  extraClosed.changes.closed = [
+    structuredClone(
+      extraClosed.closed[0] ?? {
+        ...extraClosed.open[0],
+        previousReason: extraClosed.open[0].reason,
+        resolution: 'deferred',
+        reason: 'approved',
+        closedAt: extraClosed.observedAt,
+      },
+    ),
+  ];
+  extraClosed.summary.closed = 1;
+  assert.throws(
+    () => validatePriceReviewObservation(extraClosed),
+    /changes\.closed|closed|summary/,
   );
 });
 
