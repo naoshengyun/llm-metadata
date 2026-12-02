@@ -4,19 +4,18 @@ import { createRemoteReader, retryDelay } from '../scripts/cny-pages-remote.mjs'
 
 const NOW = Date.parse('2026-11-30T08:38:28Z');
 
-test('Retry-After parsing clamps seconds and HTTP dates without zero-delay retries', () => {
-  for (const value of [null, '', 'invalid', '-1']) {
-    assert.equal(retryDelay(value, 1, NOW).waitMs, 500, String(value));
-    assert.equal(retryDelay(value, 2, NOW).waitMs, 1000, String(value));
-    assert.equal(retryDelay(value, 3, NOW).waitMs, 1500, String(value));
+test('Retry-After is honored as a minimum and missing hints back off exponentially', () => {
+  for (const value of [null, '', 'invalid', '-1', '0']) {
+    assert.equal(retryDelay(value, 1, NOW).waitMs, 1000, String(value));
+    assert.equal(retryDelay(value, 2, NOW).waitMs, 2000, String(value));
+    assert.equal(retryDelay(value, 3, NOW).waitMs, 4000, String(value));
+    assert.equal(retryDelay(value, 6, NOW).waitMs, 16_000, String(value));
   }
-  assert.equal(retryDelay('0', 1, NOW).waitMs, 500);
   assert.equal(retryDelay('1', 1, NOW).waitMs, 1000);
-  assert.equal(retryDelay('2', 1, NOW).waitMs, 2000);
-  assert.equal(retryDelay('3', 1, NOW).waitMs, 2000);
-  assert.equal(retryDelay(new Date(NOW + 1250).toUTCString(), 1, NOW).waitMs, 1000);
-  assert.equal(retryDelay(new Date(NOW - 5000).toUTCString(), 1, NOW).waitMs, 500);
-  assert.equal(retryDelay(new Date(NOW + 5000).toUTCString(), 1, NOW).waitMs, 2000);
+  assert.equal(retryDelay('5', 1, NOW).waitMs, 5000);
+  assert.equal(retryDelay('120', 1, NOW).waitMs, 30_000);
+  assert.equal(retryDelay(new Date(NOW + 7250).toUTCString(), 1, NOW).waitMs, 7000);
+  assert.equal(retryDelay(new Date(NOW - 5000).toUTCString(), 2, NOW).waitMs, 2000);
 });
 
 function response(status, retryAfter = null, body = 'ok') {
@@ -36,9 +35,12 @@ function controlled({ statuses, budgetMs = 10_000 }) {
   const diagnostics = [];
   const read = createRemoteReader({
     now: () => now,
+    // Overlapping sleeps end at their own deadline, as concurrent timers do.
     sleep: async (ms) => {
       waits.push(ms);
-      now += ms;
+      const start = now;
+      await Promise.resolve();
+      now = Math.max(now, start + ms);
     },
     fetch: async (url) => {
       calls.push({ path: new URL(url).pathname, at: now });
@@ -55,7 +57,7 @@ function controlled({ statuses, budgetMs = 10_000 }) {
   return { read, calls, waits, diagnostics, now: () => now };
 }
 
-test('429 recovery waits with bounded backoff and records only safe retry diagnostics', async () => {
+test('429 recovery waits with backoff and records only safe retry diagnostics', async () => {
   const fixture = controlled({
     statuses: (_path, call) =>
       call === 1
@@ -68,9 +70,9 @@ test('429 recovery waits with bounded backoff and records only safe retry diagno
   assert.equal(bytes.toString(), 'verified');
   assert.deepEqual(
     fixture.calls.map((call) => call.at),
-    [0, 500, 1500],
+    [0, 1000, 3000],
   );
-  assert.deepEqual(fixture.waits, [500, 1000]);
+  assert.deepEqual(fixture.waits, [1000, 2000]);
   assert.deepEqual(
     fixture.diagnostics
       .filter((entry) => entry.waitMs !== undefined)
@@ -82,14 +84,14 @@ test('429 recovery waits with bounded backoff and records only safe retry diagno
         retryAfter: entry.retryAfter,
       })),
     [
-      { path: 'current.json', status: 429, attempt: 1, waitMs: 500, retryAfter: '0' },
-      { path: 'current.json', status: 429, attempt: 2, waitMs: 1000, retryAfter: null },
+      { path: 'current.json', status: 429, attempt: 1, waitMs: 1000, retryAfter: '0' },
+      { path: 'current.json', status: 429, attempt: 2, waitMs: 2000, retryAfter: null },
     ],
   );
   assert.ok(!JSON.stringify(fixture.diagnostics).includes('authorization'));
 });
 
-test('concurrent 429 retries are serialized instead of immediately amplifying', async () => {
+test('concurrent 429s share one pause instead of compounding the backoff', async () => {
   const seen = new Map();
   const fixture = controlled({
     statuses: (path) => {
@@ -98,21 +100,39 @@ test('concurrent 429 retries are serialized instead of immediately amplifying', 
       return count === 1 ? response(429, '0') : response(200, null, path);
     },
   });
-  const [a, b] = await Promise.all([
-    fixture.read('https://example.invalid/', 'a.json'),
-    fixture.read('https://example.invalid/', 'b.json'),
-  ]);
-  assert.equal(a.toString(), '/a.json');
-  assert.equal(b.toString(), '/b.json');
+  const [a, b, c] = await Promise.all(
+    ['a.json', 'b.json', 'c.json'].map((path) => fixture.read('https://example.invalid/', path)),
+  );
+  assert.deepEqual([a, b, c].map(String), ['/a.json', '/b.json', '/c.json']);
   const retries = fixture.calls.filter((call) => call.at > 0);
+  // All three waited for the same single pause, which a lone throttle would also have used.
   assert.deepEqual(
     retries.map((call) => call.at),
-    [500, 1000],
+    [1000, 1000, 1000],
+  );
+});
+
+test('a throttle pauses reads that had not yet been throttled', async () => {
+  let throttled = false;
+  const fixture = controlled({
+    statuses: (path) => {
+      if (path === '/a.json' && !throttled) {
+        throttled = true;
+        return response(429, '3');
+      }
+      return response(200, null, path);
+    },
+  });
+  await fixture.read('https://example.invalid/', 'a.json');
+  await fixture.read('https://example.invalid/', 'b.json');
+  assert.deepEqual(
+    fixture.calls.map((call) => [call.path, call.at]),
+    [['/a.json', 0], ['/a.json', 3000], ['/b.json', 3000]],
   );
 });
 
 test('429 exhaustion and the shared time budget remain bounded with a controlled clock', async () => {
-  const exhausted = controlled({ statuses: () => response(429, '0') });
+  const exhausted = controlled({ statuses: () => response(429, '0'), budgetMs: 60_000 });
   await assert.rejects(
     exhausted.read('https://example.invalid/', 'current.json'),
     (error) => {
@@ -121,14 +141,14 @@ test('429 exhaustion and the shared time budget remain bounded with a controlled
       return true;
     },
   );
-  assert.equal(exhausted.calls.length, 3);
-  assert.deepEqual(exhausted.waits, [500, 500]);
+  assert.equal(exhausted.calls.length, 6);
+  assert.deepEqual(exhausted.waits, [1000, 2000, 4000, 8000, 16_000]);
 
   const budget = controlled({ statuses: () => response(503), budgetMs: 750 });
   await assert.rejects(
     budget.read('https://example.invalid/', 'current.json'),
     /budget exhausted.*current\.json/,
   );
-  assert.equal(budget.calls.length, 2);
-  assert.deepEqual(budget.waits, [500, 250]);
+  assert.equal(budget.calls.length, 1);
+  assert.deepEqual(budget.waits, [750]);
 });

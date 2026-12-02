@@ -146,7 +146,6 @@ if (unified) {
     modelSource: fixedBase + priceFile,
     modelSourceSha256: manifest.files[priceFile].sha256,
     sourceSha: manifest.sourceSha,
-    complete: false,
     previousRelease: previous.releaseId,
   });
   put(
@@ -177,9 +176,9 @@ const identity = unified
       manifestSha256: snapshot.manifestSha256,
       upstreamSha: request.upstreamSha,
     };
+// Verification is recorded outside the site; the deployed inventory makes no completion claim.
 put('site-manifest.json', {
   ...identity,
-  complete: false,
   files: Object.fromEntries(
     walk(out)
       .filter((p) => p !== 'site-manifest.json')

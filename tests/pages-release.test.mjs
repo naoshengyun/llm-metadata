@@ -50,14 +50,12 @@ function release(marker) {
       fixedBase,
       modelSource,
       modelSourceSha256: sha(prices),
-      complete: false,
     }),
   };
   files['site-manifest.json'] = json({
     sourceSha,
     releaseId,
     manifestSha256,
-    complete: false,
     files: Object.fromEntries(
       Object.entries(files).map(([path, body]) => [
         path,
@@ -108,7 +106,7 @@ async function serve(t, initial) {
 }
 
 async function sealedCandidate(t, marker = 'b') {
-  const dir = mkdtempSync(join(tmpdir(), 'pages-two-phase-'));
+  const dir = mkdtempSync(join(tmpdir(), 'pages-release-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const previous = release('a');
   const candidate = release(marker);
@@ -124,31 +122,21 @@ async function sealedCandidate(t, marker = 'b') {
   return { dir, previous, candidate, site, sealedPath, sealed };
 }
 
-async function completedCandidate(t) {
-  const staged = await sealedCandidate(t);
-  const initialFiles = diskFiles(staged.site);
-  const proof = JSON.parse(
-    (await run('verify-local', staged.site, staged.candidate.sourceSha, staged.sealed.siteManifestSha256))
-      .stdout,
-  );
-  const proofPath = join(staged.dir, 'convergence-proof.json');
-  writeFileSync(proofPath, json({ ...proof, runId: '12345', runAttempt: '2' }));
-  const promoted = JSON.parse(
-    (await run('promote', staged.site, staged.sealedPath, proofPath, '12345', '2')).stdout,
-  );
-  return {
-    ...staged,
-    initialFiles,
-    previousFiles: staged.previous.files,
-    promoted,
-    promotedFiles: diskFiles(staged.site),
-  };
-}
-
 const convergenceEnv = {
-  CNY_PAGES_CONVERGENCE_BUDGET_MS: '200',
+  CNY_PAGES_CONVERGENCE_BUDGET_MS: '2000',
   CNY_PAGES_CONVERGENCE_BACKOFF_MS: '5',
 };
+
+// The most polls convergence can make before its budget ends, mirroring its capped backoff.
+function maxConvergencePolls(budgetMs, backoffMs) {
+  let waited = 0;
+  let polls = 1;
+  while (waited < budgetMs) {
+    waited += Math.min(backoffMs * 2 ** Math.min(polls - 1, 5), 30_000);
+    polls += 1;
+  }
+  return polls;
+}
 
 function rootFiles(site) {
   return Object.fromEntries(
@@ -240,7 +228,6 @@ test('a verified Pages backup can recover a failed publication without replacing
     releaseId: 'b'.repeat(64),
     siteManifestSha256: candidate.manifestHash,
     pointerSha256: candidate.pointerHash,
-    complete: false,
   });
 
   served = { ...candidate.files, 'app/js/site.js': 'corrupt' };
@@ -275,263 +262,373 @@ function diskFiles(root, prefix = '') {
   );
 }
 
-test('two-phase promotion binds the exact candidate and changes only three mutable root files', async (t) => {
+async function publishedCandidate(t) {
   const staged = await sealedCandidate(t);
-  const initialFiles = diskFiles(staged.site);
-  const server = await serve(t, initialFiles);
-  await run(
-    'guard-candidate',
-    server.origin,
-    staged.candidate.sourceSha,
-    staged.sealed.pointerSha256,
-  );
-  const proof = await run(
-    'verify-candidate',
-    server.origin,
-    staged.candidate.sourceSha,
-    staged.sealed.siteManifestSha256,
-    '12345',
-    '2',
-  );
-  const candidateProof = JSON.parse(proof.stdout);
-  assert.equal(candidateProof.complete, false);
-  assert.equal(candidateProof.runId, '12345');
-  assert.equal(candidateProof.runAttempt, '2');
-  await assert.rejects(
-    run(
-      'verify-complete',
-      server.origin,
-      staged.candidate.sourceSha,
-      staged.sealed.siteManifestSha256,
-      '12345',
-      '2',
+  return {
+    ...staged,
+    files: diskFiles(staged.site),
+    previousFiles: staged.previous.files,
+    verifiedManifest: join(staged.dir, 'previous', 'site-manifest.json'),
+  };
+}
+
+const releaseArgs = (origin, staged, extra = []) => [
+  'verify-release',
+  origin,
+  staged.candidate.sourceSha,
+  staged.sealed.siteManifestSha256,
+  '12345',
+  '2',
+  staged.verifiedManifest,
+  staged.previous.manifestHash,
+  ...extra,
+];
+
+function recordingServer(t, files) {
+  const reads = [];
+  let served = files;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    reads.push(path);
+    const bytes = typeof served === 'function' ? served(path, reads) : served[path];
+    response.writeHead(bytes === undefined ? 404 : 200).end(bytes);
+  });
+  t.after(() => server.close());
+  return new Promise((resolve) =>
+    server.listen(0, '127.0.0.1', () =>
+      resolve({
+        origin: 'http://127.0.0.1:' + server.address().port + '/',
+        reads,
+        update(next) { served = next; },
+      }),
     ),
-    /requires complete=true/,
   );
-  const proofPath = join(staged.dir, 'public-proof.json');
-  writeFileSync(proofPath, proof.stdout);
-  const beforeRoot = rootFiles(staged.site);
-  const promoted = JSON.parse(
-    (await run('promote', staged.site, staged.sealedPath, proofPath, '12345', '2')).stdout,
-  );
-  const afterRoot = rootFiles(staged.site);
-  assert.deepEqual(
-    [...new Set([...Object.keys(beforeRoot), ...Object.keys(afterRoot)])]
-      .filter((path) => beforeRoot[path] !== afterRoot[path])
-      .sort(),
-    ['completion-receipt.json', 'current.json', 'site-manifest.json'],
-  );
-  for (const path of Object.keys(staged.candidate.files).filter((path) => path.startsWith('versions/'))) {
-    assert.ok(readFileSync(join(staged.site, path)).equals(initialFiles[path]), path);
-  }
-  for (const path of [
-    'api/newapi/ratio_config.json',
-    JSON.parse(staged.candidate.files['current.json']).modelSource,
-  ]) {
-    assert.ok(readFileSync(join(staged.site, path)).equals(initialFiles[path]), path);
-  }
-  const receipt = JSON.parse(afterRoot['completion-receipt.json']);
-  assert.deepEqual(receipt, {
+}
+
+// A site from the retired two-phase flow, whose root pointer carried a completion receipt.
+function completedLegacy(rel) {
+  const pointer = JSON.parse(rel.files['current.json']);
+  const receipt = json({
     schemaVersion: 1,
+    sourceSha: pointer.sourceSha,
+    releaseId: pointer.releaseId,
+    initialSiteManifestSha256: '1'.repeat(64),
+    initialPublicationReceiptSha256: '2'.repeat(64),
+    initialPointerSha256: '3'.repeat(64),
+    runId: '7',
+    runAttempt: '1',
+  });
+  const files = {
+    ...rel.files,
+    'completion-receipt.json': receipt,
+    'current.json': json({ ...pointer, complete: true, completionReceiptSha256: sha(receipt) }),
+  };
+  delete files['site-manifest.json'];
+  files['site-manifest.json'] = json({
+    ...JSON.parse(rel.files['site-manifest.json']),
+    complete: true,
+    completionReceiptSha256: sha(receipt),
+    files: Object.fromEntries(
+      Object.entries(files).map(([path, body]) => [path, { sha256: sha(body), bytes: Buffer.byteLength(body) }]),
+    ),
+  });
+  return {
+    files,
+    sourceSha: rel.sourceSha,
+    releaseId: rel.releaseId,
+    manifestHash: sha(files['site-manifest.json']),
+    pointerHash: sha(files['current.json']),
+  };
+}
+
+test('the local package check covers retained history and rejects unlisted files', async (t) => {
+  const staged = await sealedCandidate(t);
+  const check = () =>
+    run('verify-package', staged.site, staged.candidate.sourceSha, staged.sealed.siteManifestSha256);
+  const listedFiles = Object.keys(JSON.parse(readFileSync(join(staged.site, 'site-manifest.json'))).files);
+  assert.equal(JSON.parse((await check()).stdout).files, listedFiles.length + 1);
+  const retained = `versions/${'a'.repeat(64)}/manifest.json`;
+  assert.ok(listedFiles.includes(retained));
+  const original = readFileSync(join(staged.site, retained));
+  writeFileSync(join(staged.site, retained), 'changed');
+  await assert.rejects(check(), /manifest.json (byte length|hash)/);
+  writeFileSync(join(staged.site, retained), original);
+  writeFileSync(join(staged.site, 'stray.txt'), 'not in the inventory');
+  await assert.rejects(check(), /outside its inventory/);
+});
+
+test('sealing refuses a release that claims completion inside the site', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pages-seal-claim-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const candidate = release('b');
+  writeFiles(join(dir, 'site'), {
+    ...candidate.files,
+    'current.json': json({ ...JSON.parse(candidate.files['current.json']), complete: false }),
+  });
+  writeFiles(join(dir, 'previous'), release('a').files);
+  await assert.rejects(run('seal', join(dir, 'site'), join(dir, 'previous')), /must not claim completion/);
+});
+
+test('release read-back reads every mutable entry and new file but skips unchanged retained history', async (t) => {
+  const staged = await publishedCandidate(t);
+  const server = await recordingServer(t, staged.files);
+  const receipt = JSON.parse((await run(...releaseArgs(server.origin, staged))).stdout);
+  const inventory = Object.keys(JSON.parse(staged.files['site-manifest.json']).files);
+  const unchanged = inventory.filter((path) => path.startsWith(`versions/${'a'.repeat(64)}/`));
+  assert.ok(unchanged.length > 0);
+  assert.deepEqual(receipt, {
     sourceSha: staged.candidate.sourceSha,
     releaseId: staged.candidate.releaseId,
-    initialSiteManifestSha256: staged.sealed.siteManifestSha256,
-    initialPublicationReceiptSha256: sha(readFileSync(staged.sealedPath)),
-    initialPointerSha256: staged.sealed.pointerSha256,
+    siteManifestSha256: staged.sealed.siteManifestSha256,
+    pointerSha256: staged.sealed.pointerSha256,
     runId: '12345',
     runAttempt: '2',
+    previousSiteManifestSha256: staged.previous.manifestHash,
+    readback: {
+      inventory: inventory.length,
+      required: inventory.length - unchanged.length,
+      read: inventory.length - unchanged.length,
+      resumed: 0,
+      exempt: unchanged.length,
+    },
   });
-  assert.equal(receipt.finalSiteManifestSha256, undefined);
-  assert.equal(receipt.finalPointerSha256, undefined);
-  server.update(diskFiles(staged.site));
-  const final = JSON.parse(
-    (
-      await run(
-        'verify-complete',
-        server.origin,
-        staged.candidate.sourceSha,
-        promoted.siteManifestSha256,
-        '12345',
-        '2',
-      )
-    ).stdout,
-  );
-  assert.equal(final.complete, true);
-  assert.equal(final.pointerSha256, promoted.pointerSha256);
-  await assert.rejects(
-    run(
-      'verify-complete',
-      server.origin,
-      staged.candidate.sourceSha,
-      promoted.siteManifestSha256,
-      '12345',
-      '3',
-    ),
-    /Completion run attempt/,
-  );
-  await assert.rejects(
-    run('verify-candidate', server.origin, staged.candidate.sourceSha, promoted.siteManifestSha256, '12345', '2'),
-    /requires complete=false/,
-  );
-  server.update({
-    ...diskFiles(staged.site),
-    'completion-receipt.json': json({ ...receipt, runId: '99999' }),
+  for (const path of unchanged) assert.ok(!server.reads.includes(path), path);
+  for (const path of inventory.filter((entry) => !unchanged.includes(entry)))
+    assert.ok(server.reads.includes(path), path);
+  // Identity is read at the start and confirmed again at the end.
+  assert.ok(server.reads.filter((path) => path === 'site-manifest.json').length >= 2);
+});
+
+test('a retained file whose bytes differ from the last verified release is read back', async (t) => {
+  const staged = await publishedCandidate(t);
+  const retained = `versions/${'a'.repeat(64)}/manifest.json`;
+  const verified = JSON.parse(readFileSync(staged.verifiedManifest));
+  verified.files[retained] = { sha256: '0'.repeat(64), bytes: 1 };
+  writeFileSync(staged.verifiedManifest, json(verified));
+  const verifiedHash = sha(readFileSync(staged.verifiedManifest));
+  const args = (origin) => {
+    const list = releaseArgs(origin, staged);
+    list[list.length - 1] = verifiedHash;
+    return list;
+  };
+  const server = await recordingServer(t, staged.files);
+  const receipt = JSON.parse((await run(...args(server.origin))).stdout);
+  assert.ok(server.reads.includes(retained));
+  assert.equal(receipt.readback.exempt, receipt.readback.inventory - receipt.readback.required);
+  server.update({ ...staged.files, [retained]: 'changed on the public site' });
+  await assert.rejects(run(...args(server.origin)), /manifest.json (byte length|hash)/);
+});
+
+test('release verification rejects reads that span two deployments', async (t) => {
+  const staged = await publishedCandidate(t);
+  const newer = release('c').files;
+  let manifestReads = 0;
+  const server = await recordingServer(t, (path) => {
+    if (path === 'site-manifest.json' && ++manifestReads >= 3) return newer[path];
+    return staged.files[path];
   });
-  await assert.rejects(
-    run(
-      'verify-complete',
-      server.origin,
-      staged.candidate.sourceSha,
-      promoted.siteManifestSha256,
-      '12345',
-      '2',
-    ),
-    /completion-receipt.json (byte length|hash)/,
+  await assert.rejects(run(...releaseArgs(server.origin, staged)), /Site inventory changed during verification/);
+});
+
+test('release verification needs the exact last verified inventory and no completion claim', async (t) => {
+  const staged = await publishedCandidate(t);
+  const server = await recordingServer(t, staged.files);
+  const wrong = releaseArgs(server.origin, staged);
+  wrong[wrong.length - 1] = 'f'.repeat(64);
+  await assert.rejects(run(...wrong), /Last verified site inventory hash/);
+  const claimed = completedLegacy(release('b'));
+  server.update(claimed.files);
+  const list = releaseArgs(server.origin, staged);
+  list[3] = claimed.manifestHash;
+  await assert.rejects(run(...list), /must not claim completion/);
+});
+
+test('a resumed read-back only fetches files no earlier attempt verified for this deployment', async (t) => {
+  const staged = await publishedCandidate(t);
+  const inventory = Object.keys(JSON.parse(staged.files['site-manifest.json']).files);
+  const mutable = inventory.filter((path) => !path.startsWith('versions/'));
+  const [done, stale] = [mutable.slice(0, 2), mutable.slice(2, 3)];
+  const progress = join(staged.dir, 'progress.ndjson');
+  const entry = (path, siteManifestSha256) =>
+    JSON.stringify({ siteManifestSha256, pointerSha256: staged.sealed.pointerSha256, path }) + '\n';
+  writeFileSync(
+    progress,
+    done.map((path) => entry(path, staged.sealed.siteManifestSha256)).join('') +
+      stale.map((path) => entry(path, 'f'.repeat(64))).join('') +
+      'not json\n',
+  );
+  const server = await recordingServer(t, staged.files);
+  const receipt = JSON.parse((await run(...releaseArgs(server.origin, staged, [progress]))).stdout);
+  assert.equal(receipt.readback.resumed, done.length);
+  assert.equal(receipt.readback.read, receipt.readback.required - done.length);
+  for (const path of done.filter((path) => !['current.json', 'api/newapi/ratio_config.json'].includes(path)))
+    assert.ok(!server.reads.includes(path), path);
+  for (const path of stale) assert.ok(server.reads.includes(path), path);
+  const recorded = readFileSync(progress, 'utf8').split('\n').filter((line) => line.startsWith('{'));
+  assert.equal(
+    new Set(
+      recorded
+        .map((line) => JSON.parse(line))
+        .filter((line) => line.siteManifestSha256 === staged.sealed.siteManifestSha256)
+        .map((line) => line.path),
+    ).size,
+    receipt.readback.required,
   );
 });
 
-test('deployment convergence waits for a previous release before candidate verification', async (t) => {
-  const staged = await completedCandidate(t);
-  let served = staged.previousFiles;
-  let manifestReads = 0;
-  const server = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    if (path === 'site-manifest.json' && ++manifestReads === 2) served = staged.initialFiles;
-    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
+test('the retry wrapper resumes a release read-back after a failed attempt', async (t) => {
+  const staged = await publishedCandidate(t);
+  let failed = false;
+  const server = await recordingServer(t, (path) => {
+    if (path === 'app/js/site.js' && !failed) {
+      failed = true;
+      return 'corrupt once';
+    }
+    return staged.files[path];
   });
-  t.after(() => server.close());
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const result = await runWithEnv(
-    convergenceEnv,
-    'verify-candidate',
-    `http://127.0.0.1:${server.address().port}/`,
-    staged.candidate.sourceSha,
-    staged.sealed.siteManifestSha256,
-    '12345',
-    '2',
-    staged.previous.manifestHash,
+  const dir = mkdtempSync(join(tmpdir(), 'pages-retry-resume-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const result = await runRetry(
+    ...releaseArgs(server.origin, staged),
+    '--attempts=2',
+    '--sleep-ms=0',
+    '--log=' + dir,
   );
-  assert.equal(JSON.parse(result.stdout).complete, false);
-  assert.equal(manifestReads >= 2, true);
+  const receipt = JSON.parse(result.stdout);
+  assert.ok(receipt.readback.resumed > 0, JSON.stringify(receipt.readback));
+  assert.ok(receipt.readback.read < receipt.readback.required);
+  assert.equal(server.reads.filter((path) => path === 'app/js/site.js').length, 2);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'outcome.json'))).result, 'verified');
 });
 
-test('deployment convergence waits for the initial release before final verification', async (t) => {
-  const staged = await completedCandidate(t);
-  let served = staged.initialFiles;
-  let manifestReads = 0;
-  const server = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    if (path === 'site-manifest.json' && ++manifestReads === 2) served = staged.promotedFiles;
-    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
-  });
-  t.after(() => server.close());
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const result = await runWithEnv(
-    convergenceEnv,
-    'verify-complete',
-    `http://127.0.0.1:${server.address().port}/`,
-    staged.candidate.sourceSha,
-    staged.promoted.siteManifestSha256,
-    '12345',
-    '2',
-    staged.sealed.siteManifestSha256,
-    staged.previous.manifestHash,
+test('the retry wrapper reports a deadline instead of starting an attempt it cannot finish', async (t) => {
+  const staged = await publishedCandidate(t);
+  const server = await recordingServer(t, staged.files);
+  const dir = mkdtempSync(join(tmpdir(), 'pages-retry-deadline-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  await assert.rejects(
+    runRetry(...releaseArgs(server.origin, staged), `--deadline=${Date.now() + 1000}`, '--log=' + dir),
+    /deadline reached after 0 attempts/,
   );
-  assert.equal(JSON.parse(result.stdout).complete, true);
-  assert.equal(manifestReads >= 2, true);
+  assert.equal(server.reads.length, 0);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'outcome.json'))).result, 'timeout');
+
+  const slow = createServer(() => {});
+  t.after(() => {
+    slow.closeAllConnections();
+    slow.close();
+  });
+  await new Promise((resolve) => slow.listen(0, '127.0.0.1', resolve));
+  const slowLog = join(dir, 'slow');
+  const started = Date.now();
+  await assert.rejects(
+    runRetry(
+      ...releaseArgs('http://127.0.0.1:' + slow.address().port + '/', staged),
+      `--deadline=${Date.now() + 6000}`,
+      '--kill-grace-ms=500',
+      '--sleep-ms=0',
+      '--log=' + slowLog,
+    ),
+    /deadline reached/,
+  );
+  assert.ok(Date.now() - started < 9000, 'the deadline bounds the attempt');
+  assert.equal(JSON.parse(readFileSync(join(slowLog, 'outcome.json'))).result, 'timeout');
+});
+
+test('legacy completion states remain readable as predecessors and are not carried forward', async (t) => {
+  const legacy = completedLegacy(release('a'));
+  const server = await serve(t, legacy.files);
+  const receipt = JSON.parse((await run('verify', server.origin, legacy.sourceSha, legacy.manifestHash)).stdout);
+  assert.equal(receipt.complete, true);
+  assert.equal(receipt.completionReceipt.runId, '7');
+  const dir = mkdtempSync(join(tmpdir(), 'pages-legacy-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  await run('snapshot', server.origin, join(dir, 'prior'), legacy.sourceSha, 'backup', legacy.manifestHash);
+  await run('verify-local', join(dir, 'prior'), legacy.sourceSha, legacy.manifestHash);
+  const candidate = release('b');
+  writeFiles(join(dir, 'site'), candidate.files);
+  const sealed = JSON.parse((await run('seal', join(dir, 'site'), join(dir, 'prior'))).stdout);
+  assert.equal(sealed.previousPointerSha256, legacy.pointerHash);
+  assert.ok(!existsSync(join(dir, 'site', 'completion-receipt.json')));
+  const pointer = JSON.parse(readFileSync(join(dir, 'site', 'current.json')));
+  assert.equal(pointer.complete, undefined);
+  assert.equal(pointer.completionReceiptSha256, undefined);
+
+  const incomplete = release('c');
+  const falsePointer = { ...incomplete.files };
+  falsePointer['current.json'] = json({ ...JSON.parse(falsePointer['current.json']), complete: false });
+  delete falsePointer['site-manifest.json'];
+  falsePointer['site-manifest.json'] = json({
+    ...JSON.parse(incomplete.files['site-manifest.json']),
+    complete: false,
+    files: Object.fromEntries(
+      Object.entries(falsePointer).map(([path, body]) => [path, { sha256: sha(body), bytes: Buffer.byteLength(body) }]),
+    ),
+  });
+  server.update(falsePointer);
+  const ordinary = JSON.parse(
+    (await run('verify', server.origin, incomplete.sourceSha, sha(falsePointer['site-manifest.json']))).stdout,
+  );
+  assert.equal(ordinary.complete, false);
+});
+
+test('deployment convergence waits for the last verified release before release verification', async (t) => {
+  const staged = await publishedCandidate(t);
+  let manifestReads = 0;
+  const server = await recordingServer(t, (path) => {
+    if (path === 'site-manifest.json') manifestReads += 1;
+    return (manifestReads < 2 ? staged.previousFiles : staged.files)[path];
+  });
+  const result = await runWithEnv(convergenceEnv, ...releaseArgs(server.origin, staged));
+  assert.equal(JSON.parse(result.stdout).siteManifestSha256, staged.sealed.siteManifestSha256);
+  assert.ok(manifestReads >= 2);
 });
 
 test('deployment convergence exhausts its budget without reading a full stale inventory', async (t) => {
-  const staged = await completedCandidate(t);
-  let manifestReads = 0;
-  let inventoryReads = 0;
-  const server = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    if (path === 'site-manifest.json') manifestReads += 1;
-    if (path === 'app/js/site.js') inventoryReads += 1;
-    response.writeHead(staged.initialFiles[path] === undefined ? 404 : 200).end(staged.initialFiles[path]);
-  });
-  t.after(() => server.close());
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const staged = await publishedCandidate(t);
+  const server = await recordingServer(t, staged.previousFiles);
+  const budgetMs = 1500;
   await assert.rejects(
     runWithEnv(
-      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '60' },
-      'verify-complete',
-      `http://127.0.0.1:${server.address().port}/`,
-      staged.candidate.sourceSha,
-      staged.promoted.siteManifestSha256,
-      '12345',
-      '2',
-      staged.sealed.siteManifestSha256,
-      staged.previous.manifestHash,
+      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: String(budgetMs) },
+      ...releaseArgs(server.origin, staged),
     ),
     /convergence budget exhausted/,
   );
-  assert.ok(manifestReads > 1 && manifestReads < 20, String(manifestReads));
-  assert.equal(inventoryReads, 0);
+  // It kept polling only the head, and never more often than its backoff allows.
+  const manifestReads = server.reads.filter((path) => path === 'site-manifest.json').length;
+  const ceiling = maxConvergencePolls(budgetMs, Number(convergenceEnv.CNY_PAGES_CONVERGENCE_BACKOFF_MS));
+  assert.ok(manifestReads >= 2 && manifestReads <= ceiling, `${manifestReads} reads, ceiling ${ceiling}`);
+  assert.equal(server.reads.filter((path) => path === 'app/js/site.js').length, 0);
 });
 
 test('deployment convergence rejects mixed, unknown and corrupt deployments immediately', async (t) => {
-  const staged = await completedCandidate(t);
+  const staged = await publishedCandidate(t);
+  const inventory = JSON.parse(staged.files['site-manifest.json']);
   for (const [name, files, expected] of [
-    ['mixed', { ...staged.promotedFiles, 'current.json': staged.initialFiles['current.json'] }, /current.json (hash|byte length)/],
+    ['mixed', { ...staged.files, 'current.json': staged.previousFiles['current.json'] }, /current.json (hash|byte length)/],
     ['unknown', {
-      ...staged.initialFiles,
+      ...staged.files,
       'site-manifest.json': json({
-        ...JSON.parse(staged.initialFiles['site-manifest.json']),
-        files: {
-          ...JSON.parse(staged.initialFiles['site-manifest.json']).files,
-          'app/js/site.js': { sha256: '0'.repeat(64), bytes: 1 },
-        },
+        ...inventory,
+        files: { ...inventory.files, 'app/js/site.js': { sha256: '0'.repeat(64), bytes: 1 } },
       }),
     }, /Public site inventory hash/],
-    ['corrupt', { ...staged.initialFiles, 'site-manifest.json': '{broken' }, /Unexpected token|JSON/],
+    ['corrupt', { ...staged.files, 'site-manifest.json': '{broken' }, /Unexpected token|JSON/],
   ]) {
-    const server = createServer(({ url }, response) => {
-      const path = new URL(url, 'http://localhost').pathname.slice(1);
-      response.writeHead(files[path] === undefined ? 404 : 200).end(files[path]);
-    });
-    t.after(() => server.close());
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    await assert.rejects(
-      runWithEnv(
-        convergenceEnv,
-        'verify-complete',
-        `http://127.0.0.1:${server.address().port}/`,
-        staged.candidate.sourceSha,
-        staged.promoted.siteManifestSha256,
-        '12345',
-        '2',
-        staged.sealed.siteManifestSha256,
-        staged.previous.manifestHash,
-      ),
-      expected,
-      name,
-    );
+    const server = await recordingServer(t, files);
+    await assert.rejects(runWithEnv(convergenceEnv, ...releaseArgs(server.origin, staged)), expected, name);
   }
 });
 
 test('deployment convergence rejects persistent HTTP 200 bodies containing retry status text', async (t) => {
-  const staged = await completedCandidate(t);
+  const staged = await publishedCandidate(t);
   for (const body of ['HTTP 429 Too Many Requests', 'HTTP 503 Service Unavailable']) {
-    let requests = 0;
-    const server = createServer((request, response) => {
-      requests += 1;
-      response.writeHead(200).end(body);
-    });
-    t.after(() => server.close());
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const server = await recordingServer(t, () => body);
     await assert.rejects(
       runWithEnv(
         { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '1000' },
-        'verify-complete',
-        `http://127.0.0.1:${server.address().port}/`,
-        staged.candidate.sourceSha,
-        staged.promoted.siteManifestSha256,
-        '12345',
-        '2',
-        staged.sealed.siteManifestSha256,
-        staged.previous.manifestHash,
+        ...releaseArgs(server.origin, staged),
       ),
       (error) => {
         assert.match(error.message, /Unexpected token|JSON/);
@@ -540,70 +637,47 @@ test('deployment convergence rejects persistent HTTP 200 bodies containing retry
       },
       body,
     );
-    assert.equal(requests, 1, body);
+    assert.equal(server.reads.length, 1, body);
   }
 });
 
 test('deployment convergence rejects an initial corrupt HTTP 200 response even if it later improves', async (t) => {
-  const staged = await completedCandidate(t);
+  const staged = await publishedCandidate(t);
   let manifestReads = 0;
-  let inventoryReads = 0;
-  const server = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    if (path === 'app/js/site.js') inventoryReads += 1;
-    if (path === 'site-manifest.json' && ++manifestReads === 1) {
-      response.writeHead(200).end('HTTP 503 Service Unavailable');
-      return;
-    }
-    response.writeHead(staged.promotedFiles[path] === undefined ? 404 : 200).end(staged.promotedFiles[path]);
+  const server = await recordingServer(t, (path) => {
+    if (path === 'site-manifest.json' && ++manifestReads === 1) return 'HTTP 503 Service Unavailable';
+    return staged.files[path];
   });
-  t.after(() => server.close());
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   await assert.rejects(
-    runWithEnv(
-      convergenceEnv,
-      'verify-complete',
-      `http://127.0.0.1:${server.address().port}/`,
-      staged.candidate.sourceSha,
-      staged.promoted.siteManifestSha256,
-      '12345',
-      '2',
-      staged.sealed.siteManifestSha256,
-      staged.previous.manifestHash,
-    ),
+    runWithEnv(convergenceEnv, ...releaseArgs(server.origin, staged)),
     /Unexpected token|JSON/,
   );
   assert.equal(manifestReads, 1);
-  assert.equal(inventoryReads, 0);
+  assert.equal(server.reads.filter((path) => path === 'app/js/site.js').length, 0);
 });
 
 test('deployment convergence applies the same bounded waiting to recovery', async (t) => {
-  const staged = await completedCandidate(t);
-  let served = staged.promotedFiles;
+  const staged = await publishedCandidate(t);
   let manifestReads = 0;
-  const server = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    if (path === 'site-manifest.json' && ++manifestReads === 2) served = staged.previousFiles;
-    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
+  const server = await recordingServer(t, (path) => {
+    if (path === 'site-manifest.json') manifestReads += 1;
+    return (manifestReads < 2 ? staged.files : staged.previousFiles)[path];
   });
-  t.after(() => server.close());
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const result = await runWithEnv(
     convergenceEnv,
     'verify',
-    `http://127.0.0.1:${server.address().port}/`,
+    server.origin,
     staged.previous.sourceSha,
     staged.previous.manifestHash,
     staged.sealed.siteManifestSha256,
-    staged.promoted.siteManifestSha256,
   );
   assert.equal(JSON.parse(result.stdout).siteManifestSha256, staged.previous.manifestHash);
 });
 
 test('deployment convergence handles transient statuses within the same total budget', async (t) => {
-  const staged = await completedCandidate(t);
+  const staged = await publishedCandidate(t);
   let manifestReads = 0;
-  let served = staged.initialFiles;
+  let served = staged.previousFiles;
   const server = createServer(({ url }, response) => {
     const path = new URL(url, 'http://localhost').pathname.slice(1);
     if (path === 'site-manifest.json') {
@@ -612,29 +686,23 @@ test('deployment convergence handles transient statuses within the same total bu
         response.writeHead(manifestReads === 1 ? 429 : 503, { 'Retry-After': '0' }).end();
         return;
       }
-      served = staged.promotedFiles;
+      served = staged.files;
     }
     response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
   });
   t.after(() => server.close());
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  // Two throttles back off 1s then 2s; the shared budget leaves room for both.
   const result = await runWithEnv(
-    { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '2000' },
-    'verify-complete',
-    `http://127.0.0.1:${server.address().port}/`,
-    staged.candidate.sourceSha,
-    staged.promoted.siteManifestSha256,
-    '12345',
-    '2',
-    staged.sealed.siteManifestSha256,
-    staged.previous.manifestHash,
+    { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '6000' },
+    ...releaseArgs(`http://127.0.0.1:${server.address().port}/`, staged),
   );
-  assert.equal(JSON.parse(result.stdout).complete, true);
-  assert.equal(manifestReads >= 3, true);
+  assert.equal(JSON.parse(result.stdout).siteManifestSha256, staged.sealed.siteManifestSha256);
+  assert.ok(manifestReads >= 3);
 });
 
 test('deployment convergence bounds persistent 429 responses by the total budget', async (t) => {
-  const staged = await completedCandidate(t);
+  const staged = await publishedCandidate(t);
   let requests = 0;
   const server = createServer((request, response) => {
     requests += 1;
@@ -645,230 +713,11 @@ test('deployment convergence bounds persistent 429 responses by the total budget
   await assert.rejects(
     runWithEnv(
       { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '60' },
-      'verify-complete',
-      `http://127.0.0.1:${server.address().port}/`,
-      staged.candidate.sourceSha,
-      staged.promoted.siteManifestSha256,
-      '12345',
-      '2',
-      staged.sealed.siteManifestSha256,
-      staged.previous.manifestHash,
+      ...releaseArgs(`http://127.0.0.1:${server.address().port}/`, staged),
     ),
     /budget exhausted/,
   );
   assert.equal(requests, 1);
-});
-
-test('a changed immutable historical manifest blocks promotion before any root write', async (t) => {
-  const staged = await sealedCandidate(t);
-  const server = await serve(t, diskFiles(staged.site));
-  const proofPath = join(staged.dir, 'proof.json');
-  writeFileSync(
-    proofPath,
-    (
-      await run(
-        'verify-candidate',
-        server.origin,
-        staged.candidate.sourceSha,
-        staged.sealed.siteManifestSha256,
-        '123',
-        '1',
-      )
-    ).stdout,
-  );
-  const fixedManifest = JSON.parse(staged.candidate.files['current.json']).fixedBase + 'manifest.json';
-  const before = rootFiles(staged.site);
-  writeFileSync(join(staged.site, fixedManifest), '{"candidateId":"rewritten"}\n');
-  await assert.rejects(
-    run('promote', staged.site, staged.sealedPath, proofPath, '123', '1'),
-    /manifest.json (byte length|hash)/,
-  );
-  assert.deepEqual(rootFiles(staged.site), before);
-});
-
-test('candidate proof completion and run identity are mandatory before any promotion write', async (t) => {
-  for (const [name, mutate] of [
-    ['missing complete', (proof) => delete proof.complete],
-    ['complete true', (proof) => { proof.complete = true; }],
-    ['cross-run proof', (proof) => { proof.runId = '111'; proof.runAttempt = '1'; }],
-    ['cross-attempt proof', (proof) => { proof.runId = '222'; proof.runAttempt = '1'; }],
-    ['missing run ID', (proof) => { delete proof.runId; }],
-    ['missing run attempt', (proof) => { proof.runId = '222'; delete proof.runAttempt; }],
-    ['numeric run ID', (proof) => { proof.runId = 222; proof.runAttempt = '2'; }],
-    ['numeric run attempt', (proof) => { proof.runId = '222'; proof.runAttempt = 2; }],
-  ]) {
-    await t.test(name, async (t) => {
-      const staged = await sealedCandidate(t);
-      const server = await serve(t, diskFiles(staged.site));
-      const proof = JSON.parse(
-        (
-          await run(
-            'verify-candidate',
-            server.origin,
-            staged.candidate.sourceSha,
-            staged.sealed.siteManifestSha256,
-            '111',
-            '1',
-          )
-        ).stdout,
-      );
-      proof.runId = '222';
-      proof.runAttempt = '2';
-      mutate(proof);
-      const proofPath = join(staged.dir, 'proof.json');
-      writeFileSync(proofPath, JSON.stringify(proof));
-      const before = diskFiles(staged.site);
-      await assert.rejects(
-        run('promote', staged.site, staged.sealedPath, proofPath, '222', '2'),
-        /proof complete|proof runId|proof runAttempt/,
-      );
-      assert.deepEqual(diskFiles(staged.site), before, 'rejection must not partially write any file');
-    });
-  }
-});
-
-test('premature true and mismatched public or sealed receipts cannot promote', async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'pages-premature-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const premature = release('b');
-  const prematurePointer = JSON.parse(premature.files['current.json']);
-  prematurePointer.complete = true;
-  premature.files['current.json'] = json(prematurePointer);
-  const prematureManifest = JSON.parse(premature.files['site-manifest.json']);
-  prematureManifest.complete = true;
-  premature.files['site-manifest.json'] = json(prematureManifest);
-  writeFiles(join(dir, 'site'), premature.files);
-  writeFiles(join(dir, 'previous'), release('a').files);
-  await assert.rejects(run('seal', join(dir, 'site'), join(dir, 'previous')), /must be incomplete/);
-
-  const staged = await sealedCandidate(t, 'c');
-  const server = await serve(t, diskFiles(staged.site));
-  const proofPath = join(staged.dir, 'proof.json');
-  const proof = JSON.parse(
-    (
-      await run(
-        'verify-candidate',
-        server.origin,
-        staged.candidate.sourceSha,
-        staged.sealed.siteManifestSha256,
-        '123',
-        '1',
-      )
-    ).stdout,
-  );
-  proof.siteManifestSha256 = '0'.repeat(64);
-  writeFileSync(proofPath, JSON.stringify(proof));
-  const before = rootFiles(staged.site);
-  await assert.rejects(
-    run('promote', staged.site, staged.sealedPath, proofPath, '123', '1'),
-    /Initial public proof siteManifestSha256/,
-  );
-  assert.deepEqual(rootFiles(staged.site), before);
-  proof.siteManifestSha256 = staged.sealed.siteManifestSha256;
-  writeFileSync(proofPath, JSON.stringify(proof));
-  const sealed = JSON.parse(readFileSync(staged.sealedPath));
-  sealed.releaseId = '0'.repeat(64);
-  writeFileSync(staged.sealedPath, JSON.stringify(sealed));
-  await assert.rejects(
-    run('promote', staged.site, staged.sealedPath, proofPath, '123', '1'),
-    /Sealed publication receipt releaseId/,
-  );
-  assert.deepEqual(rootFiles(staged.site), before);
-});
-
-test('promotion guards reject stale sources, unknown pointers, and concurrent replacement', async (t) => {
-  const staged = await sealedCandidate(t);
-  const files = diskFiles(staged.site);
-  const server = await serve(t, files);
-  await assert.rejects(
-    run('guard-candidate', server.origin, 'c'.repeat(40), staged.sealed.pointerSha256),
-    /Candidate source changed/,
-  );
-  server.update({ ...files, 'current.json': release('c').files['current.json'] });
-  await assert.rejects(
-    run('guard-candidate', server.origin, staged.candidate.sourceSha, staged.sealed.pointerSha256),
-    /Candidate pointer changed before promotion/,
-  );
-  let reads = 0;
-  const concurrent = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    const body = path === 'current.json' && ++reads > 1 ? release('a').files[path] : files[path];
-    response.writeHead(body === undefined ? 404 : 200).end(body);
-  });
-  t.after(() => concurrent.close());
-  await new Promise((resolve) => concurrent.listen(0, '127.0.0.1', resolve));
-  await assert.rejects(
-    run(
-      'guard-candidate',
-      'http://127.0.0.1:' + concurrent.address().port + '/',
-      staged.candidate.sourceSha,
-      staged.sealed.pointerSha256,
-    ),
-    /Candidate pointer changed during promotion guard/,
-  );
-});
-
-test('recovery accepts initial and promoted failure pointers but never an unknown pointer', async (t) => {
-  const staged = await sealedCandidate(t);
-  const server = await serve(t, diskFiles(staged.site));
-  const promotedPointer = JSON.parse(readFileSync(join(staged.site, 'current.json'), 'utf8'));
-  promotedPointer.complete = true;
-  promotedPointer.completionReceiptSha256 = 'd'.repeat(64);
-  const promotedBytes = json(promotedPointer);
-  const promotedHash = sha(promotedBytes);
-  const restore = () =>
-    run(
-      'guard-restore',
-      server.origin,
-      staged.previous.sourceSha,
-      staged.previous.manifestHash,
-      staged.previous.pointerHash,
-      staged.sealed.pointerSha256,
-      promotedHash,
-    );
-  assert.equal((await restore()).stdout.trim(), 'restore');
-  server.update({ ...diskFiles(staged.site), 'current.json': promotedBytes });
-  assert.equal((await restore()).stdout.trim(), 'restore');
-  server.update(release('c').files);
-  await assert.rejects(restore(), /newer or unknown publication/);
-  server.update(diskFiles(join(staged.dir, 'previous')));
-  assert.equal((await restore()).stdout.trim(), 'already-verified');
-});
-
-test('legacy false or missing complete pointers remain compatible but are not final completions', async (t) => {
-  for (const missing of [false, true]) {
-    const candidate = release(missing ? 'c' : 'b');
-    if (missing) {
-      const pointer = JSON.parse(candidate.files['current.json']);
-      const manifest = JSON.parse(candidate.files['site-manifest.json']);
-      delete pointer.complete;
-      delete manifest.complete;
-      candidate.files['current.json'] = json(pointer);
-      manifest.files['current.json'] = {
-        sha256: sha(candidate.files['current.json']),
-        bytes: Buffer.byteLength(candidate.files['current.json']),
-      };
-      candidate.files['site-manifest.json'] = json(manifest);
-      candidate.manifestHash = sha(candidate.files['site-manifest.json']);
-    }
-    const dir = mkdtempSync(join(tmpdir(), 'pages-legacy-current-'));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const server = await serve(t, candidate.files);
-    const ordinary = JSON.parse(
-      (await run('verify', server.origin, candidate.sourceSha, candidate.manifestHash)).stdout,
-    );
-    assert.equal(ordinary.complete, missing ? undefined : false);
-    await run('snapshot', server.origin, join(dir, 'backup'), candidate.sourceSha, 'backup', candidate.manifestHash);
-    await assert.rejects(
-      run('verify-complete', server.origin, candidate.sourceSha, candidate.manifestHash, '1', '1'),
-      /requires complete=true/,
-    );
-    if (missing)
-      await assert.rejects(
-        run('verify-candidate', server.origin, candidate.sourceSha, candidate.manifestHash, '1', '1'),
-        /requires complete=false/,
-      );
-  }
 });
 
 test('verification retry records slow timeouts and passes the same valid inventory with a sufficient budget', async (t) => {
@@ -883,7 +732,7 @@ test('verification retry records slow timeouts and passes the same valid invento
   const dir = mkdtempSync(join(tmpdir(), 'pages-retry-slow-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const args = [
-    'verify-candidate', origin, candidate.sourceSha, candidate.manifestHash, '123', '1',
+    'verify', origin, candidate.sourceSha, candidate.manifestHash,
     '--attempts=2', '--attempt-timeout-ms=100', '--sleep-ms=0', '--log=' + join(dir, 'slow'),
   ];
   await assert.rejects(runRetry(...args), /Verification failed after 2 attempts/);
@@ -899,13 +748,13 @@ test('verification retry records slow timeouts and passes the same valid invento
     assert.ok(attempt.lastDiagnostic);
     assert.ok(readFileSync(join(dir, 'slow', `attempt-${index + 1}.stderr.log`), 'utf8').length > 0);
   }
-  const direct = await run('verify-candidate', origin, candidate.sourceSha, candidate.manifestHash, '123', '1');
-  assert.equal(JSON.parse(direct.stdout).complete, false);
+  const direct = await run('verify', origin, candidate.sourceSha, candidate.manifestHash);
+  assert.equal(JSON.parse(direct.stdout).siteManifestSha256, candidate.manifestHash);
   const verified = await runRetry(
-    'verify-candidate', origin, candidate.sourceSha, candidate.manifestHash, '123', '1',
+    'verify', origin, candidate.sourceSha, candidate.manifestHash,
     '--attempts=1', '--attempt-timeout-ms=2000', '--sleep-ms=0', '--log=' + join(dir, 'valid'),
   );
-  assert.equal(JSON.parse(verified.stdout).complete, false);
+  assert.equal(JSON.parse(verified.stdout).siteManifestSha256, candidate.manifestHash);
 });
 
 test('verification retry recovers from CDN inconsistency but exhausts on a real hash mismatch', async (t) => {
@@ -926,17 +775,17 @@ test('verification retry recovers from CDN inconsistency but exhausts on a real 
   const dir = mkdtempSync(join(tmpdir(), 'pages-retry-mismatch-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const recovered = await runRetry(
-    'verify-candidate', origin, candidate.sourceSha, candidate.manifestHash, '123', '1',
+    'verify', origin, candidate.sourceSha, candidate.manifestHash,
     '--attempts=2', '--attempt-timeout-ms=2000', '--sleep-ms=0', '--log=' + join(dir, 'recovered'),
   );
-  assert.equal(JSON.parse(recovered.stdout).complete, false);
+  assert.equal(JSON.parse(recovered.stdout).siteManifestSha256, candidate.manifestHash);
   const recoveryAttempts = readFileSync(join(dir, 'recovered', 'attempts.ndjson'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.deepEqual(recoveryAttempts.map((attempt) => attempt.exitCode), [1, 0]);
   assert.match(recoveryAttempts[0].lastDiagnostic, /current.json|preceding deployment/);
   corrupt = true;
   await assert.rejects(
     runRetry(
-      'verify-candidate', origin, candidate.sourceSha, candidate.manifestHash, '123', '1',
+      'verify', origin, candidate.sourceSha, candidate.manifestHash,
       '--attempts=2', '--attempt-timeout-ms=2000', '--sleep-ms=0', '--log=' + join(dir, 'corrupt'),
     ),
     /Verification failed after 2 attempts/,
@@ -961,8 +810,8 @@ test('remote verification retries HTTP 429 and still verifies the exact bytes', 
   t.after(() => server.close());
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port + '/';
-  const result = await run('verify-candidate', origin, candidate.sourceSha, candidate.manifestHash, '123', '1');
-  assert.equal(JSON.parse(result.stdout).complete, false);
+  const result = await run('verify', origin, candidate.sourceSha, candidate.manifestHash);
+  assert.equal(JSON.parse(result.stdout).siteManifestSha256, candidate.manifestHash);
   assert.equal(attempts, 3);
 });
 
@@ -1018,8 +867,8 @@ test('wrapper cancellation persists running diagnostics and reaps an unresponsiv
   const wrapper = spawn(
     process.execPath,
     [
-      'scripts/cny-pages-verify-with-retry.mjs', 'verify-candidate',
-      'http://127.0.0.1:' + server.address().port + '/', candidate.sourceSha, candidate.manifestHash, '123', '1',
+      'scripts/cny-pages-verify-with-retry.mjs', 'verify',
+      'http://127.0.0.1:' + server.address().port + '/', candidate.sourceSha, candidate.manifestHash,
       '--attempts=2', '--attempt-timeout-ms=10000', '--kill-grace-ms=50', '--log=' + log,
     ],
     {
@@ -1072,7 +921,7 @@ test('wrapper cancellation persists running diagnostics and reaps an unresponsiv
 });
 
 test('convergence cancellation reaps a waiting child promptly', async (t) => {
-  const staged = await completedCandidate(t);
+  const staged = await publishedCandidate(t);
   const dir = mkdtempSync(join(tmpdir(), 'pages-convergence-sigterm-'));
   let manifestReads = 0;
   let announceWait;
@@ -1080,18 +929,17 @@ test('convergence cancellation reaps a waiting child promptly', async (t) => {
   const server = createServer(({ url }, response) => {
     const path = new URL(url, 'http://localhost').pathname.slice(1);
     if (path === 'site-manifest.json' && ++manifestReads === 2) announceWait();
-    response.writeHead(staged.initialFiles[path] === undefined ? 404 : 200).end(staged.initialFiles[path]);
+    response.writeHead(staged.previousFiles[path] === undefined ? 404 : 200).end(staged.previousFiles[path]);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const log = join(dir, 'diagnostics');
   const wrapper = spawn(
     process.execPath,
     [
-      'scripts/cny-pages-verify-with-retry.mjs', 'verify-complete',
-      `http://127.0.0.1:${server.address().port}/`, staged.candidate.sourceSha,
-      staged.promoted.siteManifestSha256, '12345', '2', staged.sealed.siteManifestSha256,
-      staged.previous.manifestHash, '--attempts=2', '--attempt-timeout-ms=10000',
-      '--kill-grace-ms=50', '--log=' + log,
+      'scripts/cny-pages-verify-with-retry.mjs',
+      ...releaseArgs(`http://127.0.0.1:${server.address().port}/`, staged),
+      '--attempts=2', '--attempt-timeout-ms=10000',
+      '--kill-grace-ms=500', '--log=' + log,
     ],
     {
       env: {
@@ -1137,7 +985,11 @@ test('attempt timeouts escalate after a bounded grace period and retain every re
   const ignore = join(dir, 'ignore-sigterm.cjs');
   writeFileSync(
     ignore,
-    "if (process.argv[1]?.endsWith('cny-pages-release.mjs')) process.on('SIGTERM', () => {});\n",
+    // The child stays alive past its own read budget, so only the wrapper's escalation can end it.
+    "if (process.argv[1]?.endsWith('cny-pages-release.mjs')) {\n" +
+      "  for (const event of ['SIGTERM', 'uncaughtException', 'unhandledRejection']) process.on(event, () => {});\n" +
+      '  setInterval(() => {}, 1000);\n' +
+      '}\n',
   );
   const server = createServer((request, response) => {
     setTimeout(() => {
@@ -1222,56 +1074,52 @@ test('retry backoff exits promptly on SIGTERM and SIGINT without another attempt
   }
 });
 
-test('workflow retry budgets fit job deadlines and upload per-attempt diagnostics', () => {
+test('the publication workflow deploys once and keeps retry budgets inside its deadline', () => {
   const workflow = readFileSync('.github/workflows/naoshengyun-pages.yml', 'utf8');
   const retry = readFileSync('scripts/cny-pages-verify-with-retry.mjs', 'utf8');
   assert.match(retry, /DEFAULT_ATTEMPTS = 3/);
-  assert.match(retry, /DEFAULT_ATTEMPT_TIMEOUT_MS = 480_000/);
-  assert.match(retry, /DEFAULT_SLEEP_MS = 45_000/);
+  assert.match(retry, /DEFAULT_SLEEP_MS = 5000/);
   assert.match(retry, /DEFAULT_KILL_GRACE_MS = 5000/);
-  const measuredFiles = 4805;
-  const measuredMs = 249_007;
-  const candidateFiles = 4924;
-  const candidateProjectionMs = measuredMs * candidateFiles / measuredFiles;
-  const growthAndNetworkBudgetMs = candidateProjectionMs * 1.5 * 1.2;
-  assert.ok(growthAndNetworkBudgetMs < 480_000, '480 seconds covers the measured full inventory, 50% growth, and 20% network margin');
-  const retryBudgetMs = 3 * (480_000 + 5000) + 2 * 45_000;
-  assert.equal(retryBudgetMs, 1_545_000);
-  assert.ok(retryBudgetMs + 9 * 60_000 < 35 * 60_000, 'candidate/final retries and setup fit 35-minute jobs');
-  assert.ok(retryBudgetMs + 20 * 60_000 < 50 * 60_000, 'recovery retries, deployment, and setup fit its 50-minute job');
-  const convergenceRetryMs = 3 * 120_000 + 2 * 45_000;
-  assert.equal(convergenceRetryMs, 450_000);
-  assert.ok(convergenceRetryMs < 600_000, 'default persistent-stale waiting does not cover 600 seconds');
-  assert.ok(120_000 + 73_000 < 480_000, 'convergence and measured full verification fit one wrapper attempt');
-  assert.ok(convergenceRetryMs + 9 * 60_000 < 35 * 60_000, 'bounded convergence needs no workflow timeout increase');
-  assert.match(workflow, /INITIAL_SITE_HASH: \$\{\{ needs\.build\.outputs\.site_hash \}\}/);
-  assert.match(workflow, /PREVIOUS_SITE_HASH: \$\{\{ needs\.build\.outputs\.prior_site_hash \}\}/);
-  assert.match(workflow, /FAILED_SITE_HASH: \$\{\{ needs\.build\.outputs\.site_hash \}\}/);
   const job = (name) => workflow.split('\n  ' + name + ':\n')[1].split(/\n  [a-z][a-z0-9-]*:\n/)[0];
-  assert.match(job('verify-candidate'), /timeout-minutes: 35/);
-  assert.match(job('verify-publication'), /timeout-minutes: 35/);
-  assert.match(job('restore'), /timeout-minutes: 50/);
-  assert.equal((workflow.match(/cny-pages-verify-with-retry\.mjs/g) ?? []).length, 3);
-  assert.equal((workflow.match(/attempts\.ndjson/g) ?? []).length, 3);
-  assert.equal((workflow.match(/attempt-\*\.json/g) ?? []).length, 3);
-  assert.doesNotMatch(workflow, /timeout 60s/);
+  const jobs = [...workflow.split('\njobs:\n')[1].matchAll(/(?:^|\n)  ([a-z][a-z0-9-]*):\n/g)].map((match) => match[1]);
+  assert.deepEqual(jobs, ['build', 'deploy', 'verify', 'restore']);
+  assert.equal((workflow.match(/actions\/deploy-pages@/g) ?? []).length, 2, 'one publication and one recovery deployment');
+  // Only the backup lookup still names the last two-phase artifact, to read it as a predecessor.
+  assert.doesNotMatch(workflow, /cny-pages-release\.mjs promote|candidate-verified|completion-receipt|verify-complete|guard-candidate/);
+  assert.equal((workflow.match(/github-pages-promoted-/g) ?? []).length, 2);
+  // The merge-to-verified deadline is ten minutes, counted from the merge or a rerun's start.
+  assert.match(job('build'), /deadline="\$\(\( \(from \+ 600\) \* 1000 \)\)"/);
+  assert.match(job('verify'), /verify-release "\$PAGES_ORIGIN" "\$GITHUB_SHA" "\$SITE_HASH" "\$GITHUB_RUN_ID" "\$GITHUB_RUN_ATTEMPT" "\$RUNNER_TEMP\/evidence\/verified-site-manifest\.json" "\$PREVIOUS_SITE_HASH" --deadline="\$DEADLINE"/);
+  assert.match(job('deploy'), /expired=true/);
+  assert.match(job('verify'), /timeout-minutes: 12/);
+  assert.match(job('restore'), /timeout-minutes: 30/);
+  assert.match(job('restore'), /FAILED_SITE_HASH: \$\{\{ needs\.build\.outputs\.site_hash \}\}/);
+  assert.equal((workflow.match(/cny-pages-verify-with-retry\.mjs/g) ?? []).length, 2);
+  assert.equal((workflow.match(/attempts\.ndjson/g) ?? []).length, 2);
+  assert.equal((workflow.match(/outcome\.json/g) ?? []).length, 3);
 });
 
-test('workflow separates candidate proof from final verified status and keeps pinned Actions', () => {
+test('the publication build reuses the merged PR review build instead of rerunning its tests', () => {
   const workflow = readFileSync('.github/workflows/naoshengyun-pages.yml', 'utf8');
-  assert.equal((workflow.match(/context=cny-pages\/candidate-verified/g) ?? []).length, 1);
-  assert.equal((workflow.match(/context=cny-pages\/verified/g) ?? []).length, 1);
+  const build = workflow.split('\n  build:\n')[1].split('\n  deploy:\n')[0];
+  assert.match(build, /node scripts\/check-reviewed-build\.mjs "\$GITHUB_REPOSITORY" "\$RUNNER_TEMP\/merged-pr\.json" "\$GITHUB_SHA"/);
+  assert.doesNotMatch(build, /test:cny|playwright|check-unified-site/);
+  assert.match(build, /npm ci --ignore-scripts/);
+  assert.match(build, /build-reviewed-cny\.mjs "\$RUNNER_TEMP" --check-base/);
+  assert.match(build, /verify-package "\$RUNNER_TEMP\/site"/);
+  // The review build reuse must precede any build output.
+  assert.ok(build.indexOf('check-reviewed-build.mjs') < build.indexOf('build-reviewed-cny.mjs'));
+});
+
+test('only verified releases become predecessors and Actions stay pinned', () => {
+  const workflow = readFileSync('.github/workflows/naoshengyun-pages.yml', 'utf8');
+  assert.equal((workflow.match(/-f state=success -f context=cny-pages\/verified/g) ?? []).length, 1);
   assert.deepEqual(
     [...workflow.matchAll(/\.context == "([^"]+)"/g)].map((match) => match[1]),
     ['cny-pages/verified'],
-    'only final verified releases can become publication predecessors',
+    'only verified releases can become publication predecessors',
   );
-  assert.match(workflow, /needs: \[build, deploy, verify-candidate, promote, deploy-promoted\]/);
-  assert.match(
-    workflow,
-    /verify-candidate "\$PAGES_ORIGIN" "\$GITHUB_SHA" "\$SITE_HASH" "\$GITHUB_RUN_ID" "\$GITHUB_RUN_ATTEMPT"/,
-  );
-  assert.equal((workflow.match(/guard-candidate/g) ?? []).length, 2);
+  assert.match(workflow, /\.state == "success"/);
   const allowed = new Set([
     'actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
     'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020',

@@ -14,19 +14,23 @@ jobs:
   build:
     if: github.repository == 'naoshengyun/llm-metadata'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
       statuses: read
       pull-requests: read
+      actions: read
     outputs:
       prior_pointer_hash: ${{ steps.seal.outputs.prior_pointer_hash }}
       pointer_hash: ${{ steps.seal.outputs.pointer_hash }}
       prior_source: ${{ steps.predecessor.outputs.source }}
       prior_site_hash: ${{ steps.predecessor.outputs.site_hash }}
       pages_artifact: ${{ steps.seal.outputs.pages_artifact }}
-      restore_artifact: ${{ steps.seal.outputs.restore_artifact }}
+      restore_run: ${{ steps.backup.outputs.restore_run }}
+      restore_artifact: ${{ steps.backup.outputs.restore_artifact }}
       site_hash: ${{ steps.seal.outputs.site_hash }}
+      merged_at: ${{ steps.deadline.outputs.merged_at }}
+      deadline: ${{ steps.deadline.outputs.deadline }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -60,9 +64,31 @@ jobs:
               group_by(.user.login) | map(max_by(.id)) |
               any(.[]; .state == "APPROVED" and .commit_id == $head)
             '
+      - name: Set the publication deadline from the merge or this attempt
+        id: deadline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          merged_at="$(jq -er .merged_at "$RUNNER_TEMP/merged-pr.json")"
+          started_at="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" --jq .run_started_at)"
+          # A rerun restarts the clock; the first attempt counts from the merge, queueing included.
+          from="$(( $(date -d "$merged_at" +%s) > $(date -d "$started_at" +%s) ? $(date -d "$merged_at" +%s) : $(date -d "$started_at" +%s) ))"
+          deadline="$(( (from + 600) * 1000 ))"
+          printf 'merged_at=%s\ndeadline=%s\n' "$merged_at" "$deadline" >> "$GITHUB_OUTPUT"
+          printf 'Merged at `%s`; this attempt must verify by `%s`.\n' "$merged_at" "$(date -u -d "@$((deadline / 1000))" +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Require the PR's review build on the same code tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/evidence"
+          node scripts/check-reviewed-build.mjs "$GITHUB_REPOSITORY" "$RUNNER_TEMP/merged-pr.json" "$GITHUB_SHA" > "$RUNNER_TEMP/evidence/reviewed-build.json"
+          jq -r '"Reused review build: PR #\(.pullRequest), head `\(.headSha)`, tested `\(.testedSha)`, tree `\(.tree)`, \(.jobUrl)"' \
+            "$RUNNER_TEMP/evidence/reviewed-build.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Resolve the last independently verified public release
         id: predecessor
         env:
@@ -72,60 +98,103 @@ jobs:
           bootstrap="$(node scripts/cny-pages-release.mjs bootstrap)"
           source="$(jq -er .sourceSha <<< "$bootstrap")"
           site_hash="$(jq -er .siteManifestSha256 <<< "$bootstrap")"
+          verified_run=""
           git merge-base --is-ancestor "$source" "$GITHUB_SHA"
           git rev-list --first-parent "$GITHUB_SHA" "^$source" > "$RUNNER_TEMP/publication-ancestors"
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/"
           while read -r sha; do
             gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$sha/statuses?per_page=100" > "$RUNNER_TEMP/commit-statuses.json"
-            verified="$(jq -r --arg run_url "$run_url" '
+            verified="$(jq -c --arg run_url "$run_url" '
               add | map(select(.context == "cny-pages/verified" and .state == "success" and
                 .creator.login == "github-actions[bot]" and .creator.type == "Bot" and
                 ((.description // "") | test("^[0-9a-f]{64}$")) and
                 ((.target_url // "") | startswith($run_url) and
                   (ltrimstr($run_url) | test("^[0-9]+/attempts/[0-9]+$"))))) |
-              .[0].description // empty
+              .[0] // empty | {hash: .description, run: (.target_url | ltrimstr($run_url))}
             ' "$RUNNER_TEMP/commit-statuses.json")"
             if [ -n "$verified" ]; then
               test "$sha" != "$GITHUB_SHA"
               source="$sha"
-              site_hash="$verified"
+              site_hash="$(jq -er .hash <<< "$verified")"
+              verified_run="$(jq -er .run <<< "$verified")"
               break
             fi
           done < "$RUNNER_TEMP/publication-ancestors"
-          printf 'source=%s\nsite_hash=%s\n' "$source" "$site_hash" >> "$GITHUB_OUTPUT"
+          printf 'source=%s\nsite_hash=%s\nrun=%s\n' "$source" "$site_hash" "${verified_run%%/*}" >> "$GITHUB_OUTPUT"
+          printf 'attempt=%s\n' "${verified_run##*/}" >> "$GITHUB_OUTPUT"
       - name: Reject a future review cutoff
         run: node scripts/check-cny-effective-time.mjs
       - name: Install the locked dependencies
         run: |
           npm ci --ignore-scripts
           npm --prefix web ci --ignore-scripts
-      - name: Verify and preserve every file in the previous public snapshot
+      - name: Load the last verified release from its run, or from Pages
+        id: backup
         env:
+          GH_TOKEN: ${{ github.token }}
           PRIOR_SHA: ${{ steps.predecessor.outputs.source }}
           PRIOR_SITE_HASH: ${{ steps.predecessor.outputs.site_hash }}
+          PRIOR_RUN: ${{ steps.predecessor.outputs.run }}
+          PRIOR_ATTEMPT: ${{ steps.predecessor.outputs.attempt }}
         run: |
           set -euo pipefail
-          node scripts/cny-pages-release.mjs snapshot "$PAGES_ORIGIN" "$RUNNER_TEMP/prior" "$PRIOR_SHA" backup "$PRIOR_SITE_HASH"
-          mkdir "$RUNNER_TEMP/recovery-artifact"
-          tar --directory "$RUNNER_TEMP/prior" -cf "$RUNNER_TEMP/recovery-artifact/artifact.tar" .
-      - name: Build and regression-test the exact merge commit
+          loaded=""
+          if [ -n "$PRIOR_RUN" ]; then
+            # A two-phase run's verified site is github-pages-promoted-*; a single-deploy run publishes github-pages-*.
+            for name in "github-pages-promoted-$PRIOR_RUN-$PRIOR_ATTEMPT" "github-pages-$PRIOR_RUN-$PRIOR_ATTEMPT"; do
+              rm -rf "$RUNNER_TEMP/prior" "$RUNNER_TEMP/prior-download"
+              if gh run download "$PRIOR_RUN" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$RUNNER_TEMP/prior-download" 2>/dev/null; then
+                mkdir "$RUNNER_TEMP/prior"
+                # Each Pages artifact holds exactly one tar; two-phase runs named it promoted-artifact.tar.
+                archive="$(find "$RUNNER_TEMP/prior-download" -maxdepth 1 -type f -name '*.tar')"
+                test -n "$archive" && test "$(wc -l <<< "$archive")" -eq 1
+                tar -xf "$archive" -C "$RUNNER_TEMP/prior"
+                if node scripts/cny-pages-release.mjs verify-local "$RUNNER_TEMP/prior" "$PRIOR_SHA" "$PRIOR_SITE_HASH" > /dev/null; then
+                  loaded="$name"
+                  printf 'restore_run=%s\nrestore_artifact=%s\n' "$PRIOR_RUN" "$name" >> "$GITHUB_OUTPUT"
+                  break
+                fi
+              fi
+            done
+          fi
+          if [ -z "$loaded" ]; then
+            rm -rf "$RUNNER_TEMP/prior"
+            node scripts/cny-pages-release.mjs snapshot "$PAGES_ORIGIN" "$RUNNER_TEMP/prior" "$PRIOR_SHA" backup "$PRIOR_SITE_HASH"
+            node scripts/cny-pages-release.mjs verify-local "$RUNNER_TEMP/prior" "$PRIOR_SHA" "$PRIOR_SITE_HASH" > /dev/null
+            mkdir "$RUNNER_TEMP/recovery-artifact"
+            tar --directory "$RUNNER_TEMP/prior" -cf "$RUNNER_TEMP/recovery-artifact/artifact.tar" .
+            printf 'restore_run=%s\nrestore_artifact=cny-pages-restore-%s-%s\nupload=true\n' \
+              "$GITHUB_RUN_ID" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+            loaded="Pages"
+          fi
+          cp "$RUNNER_TEMP/prior/site-manifest.json" "$RUNNER_TEMP/evidence/verified-site-manifest.json"
+          printf 'Last verified release `%s` loaded from %s.\n' "$PRIOR_SITE_HASH" "$loaded" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.backup.outputs.upload == 'true'
+        with:
+          name: ${{ steps.backup.outputs.restore_artifact }}
+          path: ${{ runner.temp }}/recovery-artifact/artifact.tar
+          if-no-files-found: error
+      - name: Build the exact merge commit from its locked inputs
         run: |
           set -euo pipefail
-          npm run test:cny
           node scripts/build-reviewed-cny.mjs "$RUNNER_TEMP" --check-base
-          npm --prefix "$RUNNER_TEMP/browser" install --ignore-scripts --no-audit --no-fund playwright@1.56.1
-          node scripts/check-unified-site.mjs "$RUNNER_TEMP/site" "$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" "$RUNNER_TEMP/browser-evidence"
           test "$(git status --porcelain --untracked-files=all)" = ''
-      - name: Retain previously published files and bind the artifact
+      - name: Retain published files, bind the artifact and check every packaged file
         id: seal
         run: |
           set -euo pipefail
-          node scripts/cny-pages-release.mjs seal "$RUNNER_TEMP/site" "$RUNNER_TEMP/prior" > "$RUNNER_TEMP/publication-receipt.json"
-          test "$(jq -er .sourceSha "$RUNNER_TEMP/publication-receipt.json")" = "$GITHUB_SHA"
-          jq -r '"site_hash=\(.siteManifestSha256)", "prior_pointer_hash=\(.previousPointerSha256)", "pointer_hash=\(.pointerSha256)"' "$RUNNER_TEMP/publication-receipt.json" >> "$GITHUB_OUTPUT"
-          printf 'pages_artifact=github-pages-%s-%s\nrestore_artifact=cny-pages-restore-%s-%s\n' \
-            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          node scripts/cny-pages-release.mjs seal "$RUNNER_TEMP/site" "$RUNNER_TEMP/prior" > "$RUNNER_TEMP/evidence/publication-receipt.json"
+          receipt="$RUNNER_TEMP/evidence/publication-receipt.json"
+          test "$(jq -er .sourceSha "$receipt")" = "$GITHUB_SHA"
+          node scripts/cny-pages-release.mjs verify-package "$RUNNER_TEMP/site" "$GITHUB_SHA" "$(jq -er .siteManifestSha256 "$receipt")" > "$RUNNER_TEMP/evidence/package-check.json"
+          jq -r '"site_hash=\(.siteManifestSha256)", "prior_pointer_hash=\(.previousPointerSha256)", "pointer_hash=\(.pointerSha256)"' "$receipt" >> "$GITHUB_OUTPUT"
+          printf 'pages_artifact=github-pages-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          cp "$RUNNER_TEMP/site/site-manifest.json" "$RUNNER_TEMP/candidate/manifest.json" "$RUNNER_TEMP/evidence/"
           tar --directory "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/artifact.tar" .
+          printf 'Package: %s files, %s bytes, %s retained releases.\n' \
+            "$(jq -er .files "$RUNNER_TEMP/evidence/package-check.json")" "$(stat -c %s "$RUNNER_TEMP/artifact.tar")" \
+            "$(jq -er '.retainedReleases | length' "$receipt")" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ steps.seal.outputs.pages_artifact }}
@@ -133,22 +202,13 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ${{ steps.seal.outputs.restore_artifact }}
-          path: ${{ runner.temp }}/recovery-artifact/artifact.tar
-          if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
           name: cny-pages-evidence-${{ github.sha }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/publication-receipt.json
-            ${{ runner.temp }}/site/site-manifest.json
-            ${{ runner.temp }}/candidate/manifest.json
-            ${{ runner.temp }}/browser-evidence
+          path: ${{ runner.temp }}/evidence
           if-no-files-found: error
   deploy:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: write
@@ -156,6 +216,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      expired: ${{ steps.deadline.outputs.expired }}
+      deployment: ${{ steps.deployment.outcome }}
     steps:
       - name: Reject a stale source or changed public pointer immediately before deployment
         env:
@@ -168,15 +231,32 @@ jobs:
             "${PAGES_ORIGIN}current.json?cny-release-check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$(date +%s)" \
             --output "$RUNNER_TEMP/current.json"
           printf '%s  %s\n' "$PRIOR_POINTER_HASH" "$RUNNER_TEMP/current.json" | sha256sum --check
+      - name: Skip deployment once the publication deadline has passed
+        id: deadline
+        env:
+          DEADLINE: ${{ needs.build.outputs.deadline }}
+        run: |
+          set -euo pipefail
+          if [ "$(( $(date +%s) * 1000 ))" -ge "$DEADLINE" ]; then
+            echo "expired=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "expired=false" >> "$GITHUB_OUTPUT"
+          fi
       - id: deployment
+        if: steps.deadline.outputs.expired != 'true'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: ${{ needs.build.outputs.pages_artifact }}
-  verify-candidate:
+      - name: Report a deadline reached before deployment
+        if: steps.deadline.outputs.expired == 'true'
+        run: |
+          echo "Publication unconfirmed (timeout): the deadline passed before deployment, so Pages was not changed." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+  verify:
     if: always() && github.repository == 'naoshengyun/llm-metadata'
     needs: [build, deploy]
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 12
     permissions:
       contents: read
       statuses: write
@@ -185,21 +265,28 @@ jobs:
     steps:
       - name: Check for a built artifact and an attempted deployment
         env:
+          GH_TOKEN: ${{ github.token }}
           BUILD_RESULT: ${{ needs.build.result }}
-          DEPLOY_RESULT: ${{ needs.deploy.result }}
           SITE_HASH: ${{ needs.build.outputs.site_hash }}
+          EXPIRED: ${{ needs.deploy.outputs.expired }}
+          DEPLOYMENT: ${{ needs.deploy.outputs.deployment }}
         run: |
           set -euo pipefail
           if [ "$BUILD_RESULT" != success ] || ! [[ "$SITE_HASH" =~ ^[0-9a-f]{64}$ ]]; then
             echo "No valid publication artifact for $GITHUB_SHA (build=$BUILD_RESULT)." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          case "$DEPLOY_RESULT" in
+          case "$DEPLOYMENT" in
             success|failure)
-              echo "Checking the public artifact for $GITHUB_SHA (deploy=$DEPLOY_RESULT)." >> "$GITHUB_STEP_SUMMARY"
+              echo "Checking the public release for $GITHUB_SHA (deployment=$DEPLOYMENT)." >> "$GITHUB_STEP_SUMMARY"
               ;;
             *)
-              echo "Publication unconfirmed for $GITHUB_SHA (deploy=$DEPLOY_RESULT)." >> "$GITHUB_STEP_SUMMARY"
+              if [ "$EXPIRED" = true ]; then
+                gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+                  -f state=failure -f context=cny-pages/verified -f description="unconfirmed: timeout before deployment" \
+                  -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+              fi
+              echo "Publication unconfirmed for $GITHUB_SHA (deployment=${DEPLOYMENT:-not attempted})." >> "$GITHUB_STEP_SUMMARY"
               exit 1
               ;;
           esac
@@ -210,215 +297,40 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Verify the incomplete candidate inventory, page, pointer, and every file
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: cny-pages-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence
+      - name: Verify every mutable entry and every new or changed file
         id: http-verification
         env:
           SITE_HASH: ${{ needs.build.outputs.site_hash }}
           PREVIOUS_SITE_HASH: ${{ needs.build.outputs.prior_site_hash }}
+          DEADLINE: ${{ needs.build.outputs.deadline }}
         run: |
           set -euo pipefail
-          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-candidate "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PREVIOUS_SITE_HASH" --log="$RUNNER_TEMP/candidate-verification")"; then
+          log="$RUNNER_TEMP/release-verification"
+          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-release "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/evidence/verified-site-manifest.json" "$PREVIOUS_SITE_HASH" --deadline="$DEADLINE" --log="$log")"; then
             printf 'Verified public release: `%s`\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' "$receipt" > "$RUNNER_TEMP/verified-release.json"
             echo "result=verified" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "Publication unconfirmed for $GITHUB_SHA. Public read-back never matched the exact artifact." >> "$GITHUB_STEP_SUMMARY"
+          outcome="$(jq -r '.result // "failed"' "$log/outcome.json" 2>/dev/null || echo failed)"
+          echo "result=$outcome" >> "$GITHUB_OUTPUT"
+          echo "Publication unconfirmed ($outcome) for $GITHUB_SHA. Public read-back did not match the exact artifact before the deadline." >> "$GITHUB_STEP_SUMMARY"
           exit 1
       - if: always()
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cny-pages-candidate-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          name: cny-pages-verify-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/candidate-verification/attempts.ndjson
-            ${{ runner.temp }}/candidate-verification/attempt-*.json
-            ${{ runner.temp }}/candidate-verification/attempt-*.stdout.log
-            ${{ runner.temp }}/candidate-verification/attempt-*.stderr.log
-          if-no-files-found: warn
-          retention-days: 90
-      - continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: cny-pages-candidate-verified-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/verified-release.json
-          if-no-files-found: error
-          retention-days: 90
-      - name: Record the candidate public inventory on the exact source commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          site_hash="$(jq -er '.siteManifestSha256 | select(test("^[0-9a-f]{64}$"))' "$RUNNER_TEMP/verified-release.json")"
-          test "$(jq -er .sourceSha "$RUNNER_TEMP/verified-release.json")" = "$GITHUB_SHA"
-          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
-            -f state=success -f context=cny-pages/candidate-verified -f description="$site_hash" \
-            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
-  promote:
-    if: >-
-      always() && needs.build.result == 'success' &&
-      needs.verify-candidate.result == 'success' &&
-      needs.verify-candidate.outputs.public_readback == 'verified'
-    needs: [build, deploy, verify-candidate]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    outputs:
-      pointer_hash: ${{ steps.completion.outputs.pointer_hash }}
-      site_hash: ${{ steps.completion.outputs.site_hash }}
-      receipt_hash: ${{ steps.completion.outputs.receipt_hash }}
-      pages_artifact: ${{ steps.completion.outputs.pages_artifact }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ${{ needs.build.outputs.pages_artifact }}
-          path: ${{ runner.temp }}/initial-artifact
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: cny-pages-evidence-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/build-evidence
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: cny-pages-candidate-verified-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate-proof
-      - name: Reject stale or concurrent promotion and bind the completion receipt
-        id: completion
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INITIAL_POINTER_HASH: ${{ needs.build.outputs.pointer_hash }}
-        run: |
-          set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/naoshengyun" --jq .object.sha)" = "$GITHUB_SHA"
-          node scripts/cny-pages-release.mjs guard-candidate "$PAGES_ORIGIN" "$GITHUB_SHA" "$INITIAL_POINTER_HASH"
-          mkdir "$RUNNER_TEMP/promoted-site"
-          tar -xf "$RUNNER_TEMP/initial-artifact/artifact.tar" -C "$RUNNER_TEMP/promoted-site"
-          node scripts/cny-pages-release.mjs promote \
-            "$RUNNER_TEMP/promoted-site" \
-            "$RUNNER_TEMP/build-evidence/publication-receipt.json" \
-            "$RUNNER_TEMP/candidate-proof/verified-release.json" \
-            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/completion-receipt.json"
-          jq -r '"site_hash=\(.siteManifestSha256)", "pointer_hash=\(.pointerSha256)", "receipt_hash=\(.completionReceiptSha256)"' \
-            "$RUNNER_TEMP/completion-receipt.json" >> "$GITHUB_OUTPUT"
-          printf 'pages_artifact=github-pages-promoted-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          tar --directory "$RUNNER_TEMP/promoted-site" -cf "$RUNNER_TEMP/promoted-artifact.tar" .
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: ${{ steps.completion.outputs.pages_artifact }}
-          path: ${{ runner.temp }}/promoted-artifact.tar
-          if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: cny-pages-completion-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/completion-receipt.json
-            ${{ runner.temp }}/promoted-site/completion-receipt.json
-            ${{ runner.temp }}/promoted-site/site-manifest.json
-            ${{ runner.temp }}/promoted-site/current.json
-          if-no-files-found: error
-          retention-days: 90
-  deploy-promoted:
-    needs: [build, promote]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '22'
-      - name: Recheck the exact source and initial pointer immediately before completion deployment
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INITIAL_POINTER_HASH: ${{ needs.build.outputs.pointer_hash }}
-        run: |
-          set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/naoshengyun" --jq .object.sha)" = "$GITHUB_SHA"
-          node scripts/cny-pages-release.mjs guard-candidate "$PAGES_ORIGIN" "$GITHUB_SHA" "$INITIAL_POINTER_HASH"
-      - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
-        with:
-          artifact_name: ${{ needs.promote.outputs.pages_artifact }}
-  verify-publication:
-    if: always() && github.repository == 'naoshengyun/llm-metadata'
-    needs: [build, deploy, verify-candidate, promote, deploy-promoted]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      statuses: write
-    outputs:
-      public_readback: ${{ steps.http-verification.outputs.result }}
-    steps:
-      - name: Check for a completion receipt and an attempted second deployment
-        env:
-          PROMOTE_RESULT: ${{ needs.promote.result }}
-          DEPLOY_RESULT: ${{ needs.deploy-promoted.result }}
-          SITE_HASH: ${{ needs.promote.outputs.site_hash }}
-        run: |
-          set -euo pipefail
-          if [ "$PROMOTE_RESULT" != success ] || ! [[ "$SITE_HASH" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "No verified completion artifact for $GITHUB_SHA (promote=$PROMOTE_RESULT)." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          case "$DEPLOY_RESULT" in
-            success|failure)
-              echo "Checking the completed public artifact for $GITHUB_SHA (deploy=$DEPLOY_RESULT)." >> "$GITHUB_STEP_SUMMARY"
-              ;;
-            *)
-              echo "Completion unconfirmed for $GITHUB_SHA (deploy=$DEPLOY_RESULT)." >> "$GITHUB_STEP_SUMMARY"
-              exit 1
-              ;;
-          esac
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '22'
-      - name: Verify the completed pointer, receipt, inventory, page, and every file
-        id: http-verification
-        env:
-          SITE_HASH: ${{ needs.promote.outputs.site_hash }}
-          INITIAL_SITE_HASH: ${{ needs.build.outputs.site_hash }}
-          PREVIOUS_SITE_HASH: ${{ needs.build.outputs.prior_site_hash }}
-        run: |
-          set -euo pipefail
-          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-complete "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$INITIAL_SITE_HASH" "$PREVIOUS_SITE_HASH" --log="$RUNNER_TEMP/final-verification")"; then
-            printf 'Verified completed public release: `%s`\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
-            printf '%s\n' "$receipt" > "$RUNNER_TEMP/verified-release.json"
-            echo "result=verified" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "Completion unconfirmed for $GITHUB_SHA. Public read-back never matched the exact completed artifact." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
-      - if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: cny-pages-final-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/final-verification/attempts.ndjson
-            ${{ runner.temp }}/final-verification/attempt-*.json
-            ${{ runner.temp }}/final-verification/attempt-*.stdout.log
-            ${{ runner.temp }}/final-verification/attempt-*.stderr.log
+            ${{ runner.temp }}/release-verification/attempts.ndjson
+            ${{ runner.temp }}/release-verification/outcome.json
+            ${{ runner.temp }}/release-verification/attempt-*.json
+            ${{ runner.temp }}/release-verification/attempt-*.stdout.log
+            ${{ runner.temp }}/release-verification/attempt-*.stderr.log
           if-no-files-found: warn
           retention-days: 90
       - continue-on-error: true
@@ -428,30 +340,43 @@ jobs:
           path: ${{ runner.temp }}/verified-release.json
           if-no-files-found: error
           retention-days: 90
-      - name: Record the final verified public inventory on the exact source commit
+      - name: Record the verified public release on the exact source commit
         env:
           GH_TOKEN: ${{ github.token }}
+          MERGED_AT: ${{ needs.build.outputs.merged_at }}
         run: |
           set -euo pipefail
           site_hash="$(jq -er '.siteManifestSha256 | select(test("^[0-9a-f]{64}$"))' "$RUNNER_TEMP/verified-release.json")"
           test "$(jq -er .sourceSha "$RUNNER_TEMP/verified-release.json")" = "$GITHUB_SHA"
-          test "$(jq -er .complete "$RUNNER_TEMP/verified-release.json")" = true
+          test "$(jq -er .runId "$RUNNER_TEMP/verified-release.json")" = "$GITHUB_RUN_ID"
+          test "$(jq -er .runAttempt "$RUNNER_TEMP/verified-release.json")" = "$GITHUB_RUN_ATTEMPT"
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
             -f state=success -f context=cny-pages/verified -f description="$site_hash" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          printf 'Merge to verified: %ss.\n' "$(( $(date +%s) - $(date -d "$MERGED_AT" +%s) ))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record an unconfirmed publication
+        if: failure() && steps.http-verification.outputs.result != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ steps.http-verification.outputs.result }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=failure -f context=cny-pages/verified -f description="unconfirmed: $RESULT" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
   restore:
     if: >-
       always() && needs.build.result == 'success' &&
-      (needs.deploy.result == 'success' || needs.deploy.result == 'failure') &&
-      needs.verify-publication.result == 'failure' &&
-      needs.verify-publication.outputs.public_readback != 'verified'
-    needs: [build, deploy, verify-candidate, promote, deploy-promoted, verify-publication]
+      (needs.deploy.outputs.deployment == 'success' || needs.deploy.outputs.deployment == 'failure') &&
+      needs.verify.result == 'failure' &&
+      needs.verify.outputs.public_readback != 'verified'
+    needs: [build, deploy, verify]
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 30
     permissions:
       contents: read
       pages: write
       id-token: write
+      actions: read
     environment:
       name: github-pages
     env:
@@ -459,9 +384,7 @@ jobs:
       PRIOR_SITE_HASH: ${{ needs.build.outputs.prior_site_hash }}
       PRIOR_POINTER_HASH: ${{ needs.build.outputs.prior_pointer_hash }}
       FAILED_POINTER_HASH: ${{ needs.build.outputs.pointer_hash }}
-      PROMOTED_POINTER_HASH: ${{ needs.promote.outputs.pointer_hash }}
       FAILED_SITE_HASH: ${{ needs.build.outputs.site_hash }}
-      PROMOTED_SITE_HASH: ${{ needs.promote.outputs.site_hash }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -470,33 +393,46 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ${{ needs.build.outputs.restore_artifact }}
-          path: ${{ runner.temp }}/restore
       - name: Validate the recovery bytes and reject a newer or unknown release
         id: recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESTORE_RUN: ${{ needs.build.outputs.restore_run }}
+          RESTORE_ARTIFACT: ${{ needs.build.outputs.restore_artifact }}
         run: |
           set -euo pipefail
-          mkdir "$RUNNER_TEMP/recover-site"
-          tar -xf "$RUNNER_TEMP/restore/artifact.tar" -C "$RUNNER_TEMP/recover-site"
+          date +%s > "$RUNNER_TEMP/recovery-started"
+          gh run download "$RESTORE_RUN" --repo "$GITHUB_REPOSITORY" --name "$RESTORE_ARTIFACT" --dir "$RUNNER_TEMP/restore"
+          mkdir "$RUNNER_TEMP/recover-site" "$RUNNER_TEMP/recovery-artifact"
+          archive="$(find "$RUNNER_TEMP/restore" -maxdepth 1 -type f -name '*.tar')"
+          test -n "$archive" && test "$(wc -l <<< "$archive")" -eq 1
+          mv "$archive" "$RUNNER_TEMP/recovery-artifact/artifact.tar"
+          tar -xf "$RUNNER_TEMP/recovery-artifact/artifact.tar" -C "$RUNNER_TEMP/recover-site"
           node scripts/cny-pages-release.mjs verify-local "$RUNNER_TEMP/recover-site" "$PRIOR_SHA" "$PRIOR_SITE_HASH"
-          state="$(node scripts/cny-pages-release.mjs guard-restore "$PAGES_ORIGIN" "$PRIOR_SHA" "$PRIOR_SITE_HASH" "$PRIOR_POINTER_HASH" "$FAILED_POINTER_HASH" "$PROMOTED_POINTER_HASH")"
+          state="$(node scripts/cny-pages-release.mjs guard-restore "$PAGES_ORIGIN" "$PRIOR_SHA" "$PRIOR_SITE_HASH" "$PRIOR_POINTER_HASH" "$FAILED_POINTER_HASH")"
           printf 'state=%s\n' "$state" >> "$GITHUB_OUTPUT"
+          printf 'artifact=cny-pages-recovery-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           if [ "$state" = already-verified ]; then
             echo "The previous Pages release still verifies. No recovery deployment was needed." >> "$GITHUB_STEP_SUMMARY"
           fi
+      - if: steps.recovery.outputs.state == 'restore'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ steps.recovery.outputs.artifact }}
+          path: ${{ runner.temp }}/recovery-artifact/artifact.tar
+          if-no-files-found: error
       - name: Restore the last verified Pages release
         if: steps.recovery.outputs.state == 'restore'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
-          artifact_name: ${{ needs.build.outputs.restore_artifact }}
+          artifact_name: ${{ steps.recovery.outputs.artifact }}
       - name: Verify every restored public file
         if: steps.recovery.outputs.state == 'restore'
         run: |
           set -euo pipefail
-          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify "$PAGES_ORIGIN" "$PRIOR_SHA" "$PRIOR_SITE_HASH" "$FAILED_SITE_HASH" "$PROMOTED_SITE_HASH" --log="$RUNNER_TEMP/recovery-verification")"; then
+          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify "$PAGES_ORIGIN" "$PRIOR_SHA" "$PRIOR_SITE_HASH" "$FAILED_SITE_HASH" --log="$RUNNER_TEMP/recovery-verification")"; then
             printf 'Restored and verified public release: `%s`\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Recovery took %ss.\n' "$(( $(date +%s) - $(cat "$RUNNER_TEMP/recovery-started") ))" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           exit 1
@@ -507,6 +443,7 @@ jobs:
           name: cny-pages-recovery-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/recovery-verification/attempts.ndjson
+            ${{ runner.temp }}/recovery-verification/outcome.json
             ${{ runner.temp }}/recovery-verification/attempt-*.json
             ${{ runner.temp }}/recovery-verification/attempt-*.stdout.log
             ${{ runner.temp }}/recovery-verification/attempt-*.stderr.log
