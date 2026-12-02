@@ -1283,3 +1283,73 @@ test('workflow separates candidate proof from final verified status and keeps pi
     assert.ok(allowed.has(match[1]), 'Unpinned or unauthorized Action: ' + match[1]);
   }
 });
+
+function chainedPriorSite(root, count) {
+  // Each fixed manifest names its predecessor's manifest hash, as unified candidates do.
+  const ids = [];
+  let previousManifest;
+  for (let n = 1; n <= count; n++) {
+    const id = n.toString(16).padStart(64, '0');
+    const fixed = json({
+      candidateId: id,
+      sourceSha: n.toString(16).padStart(40, '0'),
+      inputs: previousManifest ? { 'previous/manifest.json': previousManifest } : {},
+    });
+    writeFiles(root, {
+      [`versions/${id}/manifest.json`]: fixed,
+      [`versions/${id}/api/all.json`]: json({ release: n }),
+    });
+    previousManifest = sha(fixed);
+    ids.push(id);
+  }
+  writeFiles(root, { 'current.json': json({ schemaVersion: 3, releaseId: ids.at(-1) }) });
+  return ids;
+}
+
+const listed = (site) =>
+  new Set(
+    Object.keys(JSON.parse(readFileSync(join(site, 'site-manifest.json'))).files)
+      .filter((path) => path.startsWith('versions/'))
+      .map((path) => path.split('/')[1]),
+  );
+
+test('sealing keeps the new release and the six releases before it', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pages-retention-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const previous = join(dir, 'previous');
+  const prior = chainedPriorSite(previous, 9);
+  const regenerated = 'e'.repeat(64);
+  const orphan = 'd'.repeat(64);
+  const firstRelease = { [`versions/${regenerated}/ratio_config.json`]: json({ first: true }) };
+  writeFiles(previous, { ...firstRelease, [`versions/${orphan}/manifest.json`]: json({}) });
+  const candidate = release('c');
+  const site = join(dir, 'site');
+  writeFiles(site, { ...candidate.files, ...firstRelease });
+
+  const sealed = JSON.parse((await run('seal', site, previous)).stdout);
+
+  const expected = [candidate.releaseId, ...prior.slice(3).reverse()];
+  assert.deepEqual(sealed.retainedReleases, expected);
+  assert.deepEqual(sealed.droppedReleases, [...prior.slice(0, 3), orphan].sort());
+  assert.deepEqual([...listed(site)].sort(), [...expected, regenerated].sort());
+  assert.deepEqual(readdirSync(join(site, 'versions')).sort(), [...expected, regenerated].sort());
+  assert.equal(sealed.siteManifestSha256, sha(readFileSync(join(site, 'site-manifest.json'))));
+});
+
+test('rebuilding the published release still keeps its six predecessors', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pages-retention-rebuild-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const previous = join(dir, 'previous');
+  const prior = chainedPriorSite(previous, 9);
+  const current = prior.at(-1);
+  const candidate = release('c');
+  const site = join(dir, 'site');
+  writeFiles(site, candidate.files);
+  const pointer = JSON.parse(candidate.files['current.json']);
+  writeFiles(site, { 'current.json': json({ ...pointer, releaseId: current }) });
+
+  const sealed = JSON.parse((await run('seal', site, previous)).stdout);
+
+  assert.deepEqual(sealed.retainedReleases, prior.slice(2).reverse());
+  assert.deepEqual(sealed.droppedReleases, prior.slice(0, 2));
+});

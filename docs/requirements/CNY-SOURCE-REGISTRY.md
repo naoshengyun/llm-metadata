@@ -172,3 +172,7 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 固定上游从 [`469531fd`](https://github.com/basellm/llm-metadata/blob/469531fd20f31c50748cbe5c1a72c99e648fdb45/dist/api/all.json) 到 [`b7c82ea6`](https://github.com/basellm/llm-metadata/blob/b7c82ea684863bca9d24d3a094b55204629b0ece/dist/api/all.json) 时，`alibaba-cn` 新增 `qwen3.5-122b-a10b`、`qwen3.5-27b`、`qwen3.5-35b-a3b`、`qwen3.6-27b`、`qwen3.6-35b-a3b` 的同名目录身份。五个原有 `alibaba` 国际站报价仍存在、原始费用不变且保持 eligible；新国内行的 `cost` 未提供原始 CNY 币种，继续以 `missing-original-CNY` 保留缺口，不猜测币种，也不构成等价迁移或国内 replacement 证据。
 
 `upstreamSelection` 分别显式固定为五项既有 `upstream:alibaba:<model>:USD`，只防止缺源国内目录身份把当前已审核选价挤出自动候选池，不改变 provider、国际站 endpoint、原始金额、CNY 换算或计费表达式。旧快照中有无这些显式 pin 的选择和 New API 输出必须一致；新快照中五项旧 quote/source/费用/表达式也必须保持一致。显式 pin 不得复活缺失、失效或 unsupported 报价，也不得覆盖正式撤价；continuity、withdrawal 和其它生命周期守卫继续执行。来源除上述两块固定快照外，还包括既有候选的选择与覆盖账本；通用[模型目录来源](https://www.alibabacloud.com/help/en/model-studio/models)不作为新国内费用的完整官方证据。
+
+### 2026-12-02 Pages 只保留最近 7 个固定版本
+
+用户确认，脑生云 mass 平台仍在构建中，尚未应用任何固定版本；Pages 只需保留最近 7 个版本。保留范围包括当前发布及版本链上之前的 6 个，构建时重新生成的首发和上游快照目录不计入其中。版本保留期间内容仍不可变。此决定取代 ADR 0004 中"旧 fixed 永久保留"的表述，规则见 [ADR 0008](../adr/0008-pages-retain-recent-releases.md)。本项只调整版本保留，不改变发布校验、价格或实例应用。
