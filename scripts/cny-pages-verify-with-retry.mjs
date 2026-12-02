@@ -53,6 +53,8 @@ function diagnostic(stderr, progress) {
     try {
       const entry = JSON.parse(line);
       if (entry.kind === 'cny-pages-verify-progress') progress = entry;
+      if (entry.kind === 'cny-pages-convergence')
+        last = `${entry.status}: ${entry.actualSiteManifestSha256} -> ${entry.expectedSiteManifestSha256}`;
       if (entry.kind === 'cny-pages-verify-error')
         last = entry.path ? `${entry.path}: ${entry.error}` : entry.error;
       continue;

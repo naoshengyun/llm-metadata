@@ -66,12 +66,14 @@ export function createRemoteReader(options = {}) {
   const deadline = now() + budgetMs;
   let retryChain = Promise.resolve();
 
-  return async function remote(origin, path) {
+  return async function remote(origin, path, options = {}) {
     assert.ok(validPath(path), 'Invalid site path: ' + path);
     const url = new URL(path, origin);
     assert.ok(url.protocol === 'https:' || url.hostname === '127.0.0.1', 'Use HTTPS for Pages');
+    const remainingMs = () =>
+      Math.min(deadline - now(), (options.deadline ?? Number.POSITIVE_INFINITY) - now());
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const remaining = deadline - now();
+      const remaining = remainingMs();
       assert.ok(remaining > 0, `Pages verification budget exhausted for ${path}`);
       url.searchParams.set('cny-release-check', randomUUID());
       let response;
@@ -89,7 +91,7 @@ export function createRemoteReader(options = {}) {
         await response.body?.cancel();
         const retry = retryDelay(response.headers.get('retry-after'), attempt, now());
         const pending = retryChain.then(async () => {
-          const waitMs = Math.max(0, Math.min(retry.waitMs, deadline - now()));
+          const waitMs = Math.max(0, Math.min(retry.waitMs, remainingMs()));
           report({
             kind: 'cny-pages-verify-error',
             path,
@@ -114,7 +116,12 @@ export function createRemoteReader(options = {}) {
           attempt,
           error: `HTTP ${response.status}`,
         });
-      assert.ok(response.ok, `HTTP ${response.status} for ${path}`);
+      if (!response.ok) {
+        const error = Object.assign(new Error(`HTTP ${response.status} for ${path}`), {
+          status: response.status,
+        });
+        throw error;
+      }
       try {
         return Buffer.from(await response.arrayBuffer());
       } catch (error) {

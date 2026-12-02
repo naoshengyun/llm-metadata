@@ -13,6 +13,12 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const json = (value) => JSON.stringify(value) + '\n';
 const run = (...args) =>
   promisify(execFile)(process.execPath, ['scripts/cny-pages-release.mjs', ...args]);
+const runWithEnv = (env, ...args) =>
+  promisify(execFile)(
+    process.execPath,
+    ['scripts/cny-pages-release.mjs', ...args],
+    { env: { ...process.env, ...env } },
+  );
 const runRetry = (...args) =>
   promisify(execFile)(process.execPath, ['scripts/cny-pages-verify-with-retry.mjs', ...args]);
 const runRetryWithEnv = (env, ...args) =>
@@ -117,6 +123,32 @@ async function sealedCandidate(t, marker = 'b') {
   const sealed = JSON.parse(readFileSync(sealedPath));
   return { dir, previous, candidate, site, sealedPath, sealed };
 }
+
+async function completedCandidate(t) {
+  const staged = await sealedCandidate(t);
+  const initialFiles = diskFiles(staged.site);
+  const proof = JSON.parse(
+    (await run('verify-local', staged.site, staged.candidate.sourceSha, staged.sealed.siteManifestSha256))
+      .stdout,
+  );
+  const proofPath = join(staged.dir, 'convergence-proof.json');
+  writeFileSync(proofPath, json({ ...proof, runId: '12345', runAttempt: '2' }));
+  const promoted = JSON.parse(
+    (await run('promote', staged.site, staged.sealedPath, proofPath, '12345', '2')).stdout,
+  );
+  return {
+    ...staged,
+    initialFiles,
+    previousFiles: staged.previous.files,
+    promoted,
+    promotedFiles: diskFiles(staged.site),
+  };
+}
+
+const convergenceEnv = {
+  CNY_PAGES_CONVERGENCE_BUDGET_MS: '200',
+  CNY_PAGES_CONVERGENCE_BACKOFF_MS: '5',
+};
 
 function rootFiles(site) {
   return Object.fromEntries(
@@ -356,6 +388,275 @@ test('two-phase promotion binds the exact candidate and changes only three mutab
     ),
     /completion-receipt.json (byte length|hash)/,
   );
+});
+
+test('deployment convergence waits for a previous release before candidate verification', async (t) => {
+  const staged = await completedCandidate(t);
+  let served = staged.previousFiles;
+  let manifestReads = 0;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'site-manifest.json' && ++manifestReads === 2) served = staged.initialFiles;
+    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const result = await runWithEnv(
+    convergenceEnv,
+    'verify-candidate',
+    `http://127.0.0.1:${server.address().port}/`,
+    staged.candidate.sourceSha,
+    staged.sealed.siteManifestSha256,
+    '12345',
+    '2',
+    staged.previous.manifestHash,
+  );
+  assert.equal(JSON.parse(result.stdout).complete, false);
+  assert.equal(manifestReads >= 2, true);
+});
+
+test('deployment convergence waits for the initial release before final verification', async (t) => {
+  const staged = await completedCandidate(t);
+  let served = staged.initialFiles;
+  let manifestReads = 0;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'site-manifest.json' && ++manifestReads === 2) served = staged.promotedFiles;
+    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const result = await runWithEnv(
+    convergenceEnv,
+    'verify-complete',
+    `http://127.0.0.1:${server.address().port}/`,
+    staged.candidate.sourceSha,
+    staged.promoted.siteManifestSha256,
+    '12345',
+    '2',
+    staged.sealed.siteManifestSha256,
+    staged.previous.manifestHash,
+  );
+  assert.equal(JSON.parse(result.stdout).complete, true);
+  assert.equal(manifestReads >= 2, true);
+});
+
+test('deployment convergence exhausts its budget without reading a full stale inventory', async (t) => {
+  const staged = await completedCandidate(t);
+  let manifestReads = 0;
+  let inventoryReads = 0;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'site-manifest.json') manifestReads += 1;
+    if (path === 'app/js/site.js') inventoryReads += 1;
+    response.writeHead(staged.initialFiles[path] === undefined ? 404 : 200).end(staged.initialFiles[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await assert.rejects(
+    runWithEnv(
+      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '60' },
+      'verify-complete',
+      `http://127.0.0.1:${server.address().port}/`,
+      staged.candidate.sourceSha,
+      staged.promoted.siteManifestSha256,
+      '12345',
+      '2',
+      staged.sealed.siteManifestSha256,
+      staged.previous.manifestHash,
+    ),
+    /convergence budget exhausted/,
+  );
+  assert.ok(manifestReads > 1 && manifestReads < 20, String(manifestReads));
+  assert.equal(inventoryReads, 0);
+});
+
+test('deployment convergence rejects mixed, unknown and corrupt deployments immediately', async (t) => {
+  const staged = await completedCandidate(t);
+  for (const [name, files, expected] of [
+    ['mixed', { ...staged.promotedFiles, 'current.json': staged.initialFiles['current.json'] }, /current.json (hash|byte length)/],
+    ['unknown', {
+      ...staged.initialFiles,
+      'site-manifest.json': json({
+        ...JSON.parse(staged.initialFiles['site-manifest.json']),
+        files: {
+          ...JSON.parse(staged.initialFiles['site-manifest.json']).files,
+          'app/js/site.js': { sha256: '0'.repeat(64), bytes: 1 },
+        },
+      }),
+    }, /Public site inventory hash/],
+    ['corrupt', { ...staged.initialFiles, 'site-manifest.json': '{broken' }, /Unexpected token|JSON/],
+  ]) {
+    const server = createServer(({ url }, response) => {
+      const path = new URL(url, 'http://localhost').pathname.slice(1);
+      response.writeHead(files[path] === undefined ? 404 : 200).end(files[path]);
+    });
+    t.after(() => server.close());
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await assert.rejects(
+      runWithEnv(
+        convergenceEnv,
+        'verify-complete',
+        `http://127.0.0.1:${server.address().port}/`,
+        staged.candidate.sourceSha,
+        staged.promoted.siteManifestSha256,
+        '12345',
+        '2',
+        staged.sealed.siteManifestSha256,
+        staged.previous.manifestHash,
+      ),
+      expected,
+      name,
+    );
+  }
+});
+
+test('deployment convergence rejects persistent HTTP 200 bodies containing retry status text', async (t) => {
+  const staged = await completedCandidate(t);
+  for (const body of ['HTTP 429 Too Many Requests', 'HTTP 503 Service Unavailable']) {
+    let requests = 0;
+    const server = createServer((request, response) => {
+      requests += 1;
+      response.writeHead(200).end(body);
+    });
+    t.after(() => server.close());
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await assert.rejects(
+      runWithEnv(
+        { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '1000' },
+        'verify-complete',
+        `http://127.0.0.1:${server.address().port}/`,
+        staged.candidate.sourceSha,
+        staged.promoted.siteManifestSha256,
+        '12345',
+        '2',
+        staged.sealed.siteManifestSha256,
+        staged.previous.manifestHash,
+      ),
+      (error) => {
+        assert.match(error.message, /Unexpected token|JSON/);
+        assert.doesNotMatch(error.message, /convergence budget exhausted/);
+        return true;
+      },
+      body,
+    );
+    assert.equal(requests, 1, body);
+  }
+});
+
+test('deployment convergence rejects an initial corrupt HTTP 200 response even if it later improves', async (t) => {
+  const staged = await completedCandidate(t);
+  let manifestReads = 0;
+  let inventoryReads = 0;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'app/js/site.js') inventoryReads += 1;
+    if (path === 'site-manifest.json' && ++manifestReads === 1) {
+      response.writeHead(200).end('HTTP 503 Service Unavailable');
+      return;
+    }
+    response.writeHead(staged.promotedFiles[path] === undefined ? 404 : 200).end(staged.promotedFiles[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await assert.rejects(
+    runWithEnv(
+      convergenceEnv,
+      'verify-complete',
+      `http://127.0.0.1:${server.address().port}/`,
+      staged.candidate.sourceSha,
+      staged.promoted.siteManifestSha256,
+      '12345',
+      '2',
+      staged.sealed.siteManifestSha256,
+      staged.previous.manifestHash,
+    ),
+    /Unexpected token|JSON/,
+  );
+  assert.equal(manifestReads, 1);
+  assert.equal(inventoryReads, 0);
+});
+
+test('deployment convergence applies the same bounded waiting to recovery', async (t) => {
+  const staged = await completedCandidate(t);
+  let served = staged.promotedFiles;
+  let manifestReads = 0;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'site-manifest.json' && ++manifestReads === 2) served = staged.previousFiles;
+    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const result = await runWithEnv(
+    convergenceEnv,
+    'verify',
+    `http://127.0.0.1:${server.address().port}/`,
+    staged.previous.sourceSha,
+    staged.previous.manifestHash,
+    staged.sealed.siteManifestSha256,
+    staged.promoted.siteManifestSha256,
+  );
+  assert.equal(JSON.parse(result.stdout).siteManifestSha256, staged.previous.manifestHash);
+});
+
+test('deployment convergence handles transient statuses within the same total budget', async (t) => {
+  const staged = await completedCandidate(t);
+  let manifestReads = 0;
+  let served = staged.initialFiles;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'site-manifest.json') {
+      manifestReads += 1;
+      if (manifestReads <= 2) {
+        response.writeHead(manifestReads === 1 ? 429 : 503, { 'Retry-After': '0' }).end();
+        return;
+      }
+      served = staged.promotedFiles;
+    }
+    response.writeHead(served[path] === undefined ? 404 : 200).end(served[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const result = await runWithEnv(
+    { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '2000' },
+    'verify-complete',
+    `http://127.0.0.1:${server.address().port}/`,
+    staged.candidate.sourceSha,
+    staged.promoted.siteManifestSha256,
+    '12345',
+    '2',
+    staged.sealed.siteManifestSha256,
+    staged.previous.manifestHash,
+  );
+  assert.equal(JSON.parse(result.stdout).complete, true);
+  assert.equal(manifestReads >= 3, true);
+});
+
+test('deployment convergence bounds persistent 429 responses by the total budget', async (t) => {
+  const staged = await completedCandidate(t);
+  let requests = 0;
+  const server = createServer((request, response) => {
+    requests += 1;
+    response.writeHead(429, { 'Retry-After': '0' }).end();
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await assert.rejects(
+    runWithEnv(
+      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '60' },
+      'verify-complete',
+      `http://127.0.0.1:${server.address().port}/`,
+      staged.candidate.sourceSha,
+      staged.promoted.siteManifestSha256,
+      '12345',
+      '2',
+      staged.sealed.siteManifestSha256,
+      staged.previous.manifestHash,
+    ),
+    /budget exhausted/,
+  );
+  assert.equal(requests, 1);
 });
 
 test('a changed immutable historical manifest blocks promotion before any root write', async (t) => {
@@ -770,6 +1071,67 @@ test('wrapper cancellation persists running diagnostics and reaps an unresponsiv
   assert.ok(existsSync(join(log, 'attempt-1.stderr.log')));
 });
 
+test('convergence cancellation reaps a waiting child promptly', async (t) => {
+  const staged = await completedCandidate(t);
+  const dir = mkdtempSync(join(tmpdir(), 'pages-convergence-sigterm-'));
+  let manifestReads = 0;
+  let announceWait;
+  const waiting = new Promise((resolve) => { announceWait = resolve; });
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'site-manifest.json' && ++manifestReads === 2) announceWait();
+    response.writeHead(staged.initialFiles[path] === undefined ? 404 : 200).end(staged.initialFiles[path]);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const log = join(dir, 'diagnostics');
+  const wrapper = spawn(
+    process.execPath,
+    [
+      'scripts/cny-pages-verify-with-retry.mjs', 'verify-complete',
+      `http://127.0.0.1:${server.address().port}/`, staged.candidate.sourceSha,
+      staged.promoted.siteManifestSha256, '12345', '2', staged.sealed.siteManifestSha256,
+      staged.previous.manifestHash, '--attempts=2', '--attempt-timeout-ms=10000',
+      '--kill-grace-ms=50', '--log=' + log,
+    ],
+    {
+      env: {
+        ...process.env,
+        CNY_PAGES_CONVERGENCE_BUDGET_MS: '60000',
+        CNY_PAGES_CONVERGENCE_BACKOFF_MS: '5000',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
+  let children = [];
+  t.after(() => {
+    if (wrapper.exitCode === null && wrapper.signalCode === null) wrapper.kill('SIGKILL');
+    for (const pid of children) {
+      try { process.kill(Number(pid), 'SIGKILL'); } catch {}
+    }
+    server.closeAllConnections();
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  await waiting;
+  children = execFileSync('pgrep', ['-P', String(wrapper.pid)], { encoding: 'utf8' }).trim().split('\n');
+  assert.equal(children.length, 1);
+  wrapper.kill('SIGTERM');
+  const [exitCode, signal] = await Promise.race([
+    new Promise((resolve) => wrapper.on('close', (...args) => resolve(args))),
+    delay(3000).then(() => { throw new Error('convergence wrapper did not exit after SIGTERM'); }),
+  ]);
+  assert.equal(exitCode, null);
+  assert.equal(signal, 'SIGTERM');
+  await delay(100);
+  for (const pid of children)
+    assert.throws(() => process.kill(Number(pid), 0), { code: 'ESRCH' });
+  const attempts = readFileSync(join(log, 'attempts.ndjson'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(attempts.length, 1);
+  assert.equal(attempts[0].interruptedBy, 'SIGTERM');
+  assert.equal(attempts[0].escalated, false);
+  assert.equal(attempts[0].status, 'finished');
+});
+
 test('attempt timeouts escalate after a bounded grace period and retain every retry', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'pages-timeout-escalation-'));
   const ignore = join(dir, 'ignore-sigterm.cjs');
@@ -877,6 +1239,14 @@ test('workflow retry budgets fit job deadlines and upload per-attempt diagnostic
   assert.equal(retryBudgetMs, 1_545_000);
   assert.ok(retryBudgetMs + 9 * 60_000 < 35 * 60_000, 'candidate/final retries and setup fit 35-minute jobs');
   assert.ok(retryBudgetMs + 20 * 60_000 < 50 * 60_000, 'recovery retries, deployment, and setup fit its 50-minute job');
+  const convergenceRetryMs = 3 * 120_000 + 2 * 45_000;
+  assert.equal(convergenceRetryMs, 450_000);
+  assert.ok(convergenceRetryMs < 600_000, 'default persistent-stale waiting does not cover 600 seconds');
+  assert.ok(120_000 + 73_000 < 480_000, 'convergence and measured full verification fit one wrapper attempt');
+  assert.ok(convergenceRetryMs + 9 * 60_000 < 35 * 60_000, 'bounded convergence needs no workflow timeout increase');
+  assert.match(workflow, /INITIAL_SITE_HASH: \$\{\{ needs\.build\.outputs\.site_hash \}\}/);
+  assert.match(workflow, /PREVIOUS_SITE_HASH: \$\{\{ needs\.build\.outputs\.prior_site_hash \}\}/);
+  assert.match(workflow, /FAILED_SITE_HASH: \$\{\{ needs\.build\.outputs\.site_hash \}\}/);
   const job = (name) => workflow.split('\n  ' + name + ':\n')[1].split(/\n  [a-z][a-z0-9-]*:\n/)[0];
   assert.match(job('verify-candidate'), /timeout-minutes: 35/);
   assert.match(job('verify-publication'), /timeout-minutes: 35/);
