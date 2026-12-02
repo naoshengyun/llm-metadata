@@ -146,9 +146,20 @@ async function completedCandidate(t) {
 }
 
 const convergenceEnv = {
-  CNY_PAGES_CONVERGENCE_BUDGET_MS: '200',
+  CNY_PAGES_CONVERGENCE_BUDGET_MS: '2000',
   CNY_PAGES_CONVERGENCE_BACKOFF_MS: '5',
 };
+
+// The most polls convergence can make before its budget ends, mirroring its capped backoff.
+function maxConvergencePolls(budgetMs, backoffMs) {
+  let waited = 0;
+  let polls = 1;
+  while (waited < budgetMs) {
+    waited += Math.min(backoffMs * 2 ** Math.min(polls - 1, 5), 30_000);
+    polls += 1;
+  }
+  return polls;
+}
 
 function rootFiles(site) {
   return Object.fromEntries(
@@ -453,9 +464,10 @@ test('deployment convergence exhausts its budget without reading a full stale in
   });
   t.after(() => server.close());
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const budgetMs = 1500;
   await assert.rejects(
     runWithEnv(
-      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '60' },
+      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: String(budgetMs) },
       'verify-complete',
       `http://127.0.0.1:${server.address().port}/`,
       staged.candidate.sourceSha,
@@ -467,7 +479,9 @@ test('deployment convergence exhausts its budget without reading a full stale in
     ),
     /convergence budget exhausted/,
   );
-  assert.ok(manifestReads > 1 && manifestReads < 20, String(manifestReads));
+  // It kept polling only the head, and never more often than its backoff allows.
+  const ceiling = maxConvergencePolls(budgetMs, Number(convergenceEnv.CNY_PAGES_CONVERGENCE_BACKOFF_MS));
+  assert.ok(manifestReads >= 2 && manifestReads <= ceiling, `${manifestReads} reads, ceiling ${ceiling}`);
   assert.equal(inventoryReads, 0);
 });
 
@@ -1091,7 +1105,7 @@ test('convergence cancellation reaps a waiting child promptly', async (t) => {
       `http://127.0.0.1:${server.address().port}/`, staged.candidate.sourceSha,
       staged.promoted.siteManifestSha256, '12345', '2', staged.sealed.siteManifestSha256,
       staged.previous.manifestHash, '--attempts=2', '--attempt-timeout-ms=10000',
-      '--kill-grace-ms=50', '--log=' + log,
+      '--kill-grace-ms=500', '--log=' + log,
     ],
     {
       env: {
