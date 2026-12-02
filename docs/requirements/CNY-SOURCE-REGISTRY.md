@@ -1,5 +1,7 @@
 # 统一 CNY：需求、决定与证据的唯一来源
 
+业务阅读入口见 [领域导航](../domain/README.md)；行情列表、详情与三语展示约定见 [报价展示契约](CNY-PRICE-DISPLAY.md)。[历史索引](../domain/DECISION-HISTORY.md)链接后续决定与固定验收，不把历史运行状态当作实时状态。
+
 现行增量以 [GitHub 规范 #34](https://github.com/naoshengyun/llm-metadata/issues/34) 为准。下方 v0.12 和 #29 材料保留各自的历史适用范围。需求记录：[需求记录：统一 CNY 官方价格源已批准基线与来源追溯](https://github.com/naoshengyun/llm-metadata/issues/5)；决策索引：[决策地图：统一 CNY 价格源的已确认选择与后续验收边界](https://github.com/naoshengyun/llm-metadata/issues/6)。本轮是既有批准的文档补充，不重访谈、不重造Spec、不重新派发T1—T7，也不改变业务选择。
 
 ## 历史 v0.12 维护来源与优先级
@@ -38,7 +40,7 @@
 | `cyknpwluwegdvceuplxa3j59` / 2026-11-16T10:25:57.076Z（宿主核实用户委派） | 按审查与规则集成原PR，独立配置，先审受控测试/候选CI；stg只准备方案 | [PR2](https://github.com/naoshengyun/llm-metadata/pull/2)、[PR3](https://github.com/naoshengyun/llm-metadata/pull/3)、[PR4](https://github.com/naoshengyun/llm-metadata/pull/4)；不部署/改价/付费调用 |
 | `dkt89g3kod44n3jzkiwc1wja` / 2026-11-16T14:38:27.629Z | “如果PR审查没问题，就可以合并了” | 审查版本一致且规则满足可合并；不扩大为部署、价格发布/应用或付费调用授权 |
 
-## 当前实现/证据核对点
+## 2026-11-16 实现/证据核对点（历史）
 
 - 业务分支基线`f3ec5b79121b6f165355b34da2d2865536abd9f3`，PR1—4均已合并；纯镜像main仍`d9f6cf3d1b643ac186f1be82dfcab754505a9343`。本次文档使用独立分支，不更改这些运行配置。
 - 原D开发独立审查、原价维护及实际远程PR审查通过绑定各自固定版本，报告不外推新commit。62条可表达原价及53候选范围核验，不是116排除资料穷尽事实认证、全136可售或141差5已解释。
@@ -178,6 +180,16 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 ### 2026-12-02 Pages 只保留最近 7 个固定版本
 
 用户确认，脑生云 mass 平台仍在构建中，尚未应用任何固定版本；Pages 只需保留最近 7 个版本。保留范围包括当前发布及版本链上之前的 6 个，构建时重新生成的首发和上游快照目录不计入其中。版本保留期间内容仍不可变。此决定取代 ADR 0004 中"旧 fixed 永久保留"的表述，规则见 [ADR 0008](../adr/0008-pages-retain-recent-releases.md)。本项只调整版本保留，不改变发布校验、价格或实例应用。
+
+### 2026-12-02 PR111 报价审核与发布范围
+
+实施线程中，用户要求“PR111 的 6 项新增和 10 项变价你审一下，没问题就直接合”，并在发布失败后明确要求“重新发布”。这次批准用于原 PR111 的固定候选及完成该次发布所需的已审修复，不是自动批准所有未来上游报价或实例写入。
+
+独立价审将新加坡 `alibaba/qwen3-vl-30b-a3b` 无后缀身份排除于当前选价：官方精确 ID 查询返回 `MODEL_NOT_FOUND / 10110400`，不能把历史 `-instruct` 和 `-thinking` 拼成一个受认可的新 ID，也不据此宣称无后缀型号已官方退役。延期只作用于精确供应商/地区端点/型号；不同 provider 的同名条目独立核查，同 provider 的端点漂移拒绝。证据与最终守卫见 [PR111 固定复审](https://github.com/naoshengyun/llm-metadata/pull/111#pullrequestreview-6145312260)。
+
+最终批准的五项新增均是阿里云百炼国际站新加坡报价：`ZHIPU/GLM-5.2`、`ZHIPU/GLM-5.3`、`qwen-flash-character`、`qwen-mt-flash`、`qwen-mt-lite`；10项 changed 实际仅来源链接变化。GLM 两项属于 Z.AI 提供推理的完整前缀身份，不与其它平台或小写同名服务混价。固定发布及来源链接见[历史验收快照](../domain/DECISION-HISTORY.md#2026-12-02-已验收发布快照)。此处的“新增”指报价集新增，不是厂商新模型发布公告。
+
+本轮将已有业务词义、展示约定及决策关系整理为[领域导航](../domain/README.md)、[展示契约](CNY-PRICE-DISPLAY.md)和 [ADR 0009](../adr/0009-separate-quotation-and-usage-compatibility.md)。知识图谱只索引这些来源，不产生新的选价、授权或运行结论。
 
 ### 2026-12-02 Pages 单次部署与增量公网读回
 
