@@ -286,7 +286,7 @@ async function convergeDeployment(readPath, expectedHash, knownStaleHashes) {
           error.name === 'AbortError')
       )
         continue;
-      if (!/HTTP (429|503)/.test(error.message)) throw error;
+      if (![429, 503].includes(error.status)) throw error;
       last = error.message;
     }
     const waitMs = Math.min(

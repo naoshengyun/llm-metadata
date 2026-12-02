@@ -511,6 +511,72 @@ test('deployment convergence rejects mixed, unknown and corrupt deployments imme
   }
 });
 
+test('deployment convergence rejects persistent HTTP 200 bodies containing retry status text', async (t) => {
+  const staged = await completedCandidate(t);
+  for (const body of ['HTTP 429 Too Many Requests', 'HTTP 503 Service Unavailable']) {
+    let requests = 0;
+    const server = createServer((request, response) => {
+      requests += 1;
+      response.writeHead(200).end(body);
+    });
+    t.after(() => server.close());
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await assert.rejects(
+      runWithEnv(
+        { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '1000' },
+        'verify-complete',
+        `http://127.0.0.1:${server.address().port}/`,
+        staged.candidate.sourceSha,
+        staged.promoted.siteManifestSha256,
+        '12345',
+        '2',
+        staged.sealed.siteManifestSha256,
+        staged.previous.manifestHash,
+      ),
+      (error) => {
+        assert.match(error.message, /Unexpected token|JSON/);
+        assert.doesNotMatch(error.message, /convergence budget exhausted/);
+        return true;
+      },
+      body,
+    );
+    assert.equal(requests, 1, body);
+  }
+});
+
+test('deployment convergence rejects an initial corrupt HTTP 200 response even if it later improves', async (t) => {
+  const staged = await completedCandidate(t);
+  let manifestReads = 0;
+  let inventoryReads = 0;
+  const server = createServer(({ url }, response) => {
+    const path = new URL(url, 'http://localhost').pathname.slice(1);
+    if (path === 'app/js/site.js') inventoryReads += 1;
+    if (path === 'site-manifest.json' && ++manifestReads === 1) {
+      response.writeHead(200).end('HTTP 503 Service Unavailable');
+      return;
+    }
+    response.writeHead(staged.promotedFiles[path] === undefined ? 404 : 200).end(staged.promotedFiles[path]);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await assert.rejects(
+    runWithEnv(
+      convergenceEnv,
+      'verify-complete',
+      `http://127.0.0.1:${server.address().port}/`,
+      staged.candidate.sourceSha,
+      staged.promoted.siteManifestSha256,
+      '12345',
+      '2',
+      staged.sealed.siteManifestSha256,
+      staged.previous.manifestHash,
+    ),
+    /Unexpected token|JSON/,
+  );
+  assert.equal(manifestReads, 1);
+  assert.equal(inventoryReads, 0);
+});
+
 test('deployment convergence applies the same bounded waiting to recovery', async (t) => {
   const staged = await completedCandidate(t);
   let served = staged.promotedFiles;
@@ -1173,8 +1239,9 @@ test('workflow retry budgets fit job deadlines and upload per-attempt diagnostic
   assert.equal(retryBudgetMs, 1_545_000);
   assert.ok(retryBudgetMs + 9 * 60_000 < 35 * 60_000, 'candidate/final retries and setup fit 35-minute jobs');
   assert.ok(retryBudgetMs + 20 * 60_000 < 50 * 60_000, 'recovery retries, deployment, and setup fit its 50-minute job');
-  const convergenceRetryMs = 3 * (120_000 + 73_000) + 2 * 45_000;
-  assert.equal(convergenceRetryMs, 669_000);
+  const convergenceRetryMs = 3 * 120_000 + 2 * 45_000;
+  assert.equal(convergenceRetryMs, 450_000);
+  assert.ok(convergenceRetryMs < 600_000, 'default persistent-stale waiting does not cover 600 seconds');
   assert.ok(120_000 + 73_000 < 480_000, 'convergence and measured full verification fit one wrapper attempt');
   assert.ok(convergenceRetryMs + 9 * 60_000 < 35 * 60_000, 'bounded convergence needs no workflow timeout increase');
   assert.match(workflow, /INITIAL_SITE_HASH: \$\{\{ needs\.build\.outputs\.site_hash \}\}/);

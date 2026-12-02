@@ -116,7 +116,12 @@ export function createRemoteReader(options = {}) {
           attempt,
           error: `HTTP ${response.status}`,
         });
-      assert.ok(response.ok, `HTTP ${response.status} for ${path}`);
+      if (!response.ok) {
+        const error = Object.assign(new Error(`HTTP ${response.status} for ${path}`), {
+          status: response.status,
+        });
+        throw error;
+      }
       try {
         return Buffer.from(await response.arrayBuffer());
       } catch (error) {

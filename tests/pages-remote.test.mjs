@@ -115,7 +115,11 @@ test('429 exhaustion and the shared time budget remain bounded with a controlled
   const exhausted = controlled({ statuses: () => response(429, '0') });
   await assert.rejects(
     exhausted.read('https://example.invalid/', 'current.json'),
-    /HTTP 429 for current\.json/,
+    (error) => {
+      assert.equal(error.status, 429);
+      assert.match(error.message, /HTTP 429 for current\.json/);
+      return true;
+    },
   );
   assert.equal(exhausted.calls.length, 3);
   assert.deepEqual(exhausted.waits, [500, 500]);
