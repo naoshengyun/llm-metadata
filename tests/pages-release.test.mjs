@@ -1109,6 +1109,11 @@ test('the publication build reuses the merged PR review build instead of rerunni
   assert.match(build, /verify-package "\$RUNNER_TEMP\/site"/);
   // The review build reuse must precede any build output.
   assert.ok(build.indexOf('check-reviewed-build.mjs') < build.indexOf('build-reviewed-cny.mjs'));
+  // Without test:cny nothing else compiles the TypeScript the build scripts import from .cache.
+  const entry = readFileSync('scripts/build-reviewed-cny.mjs', 'utf8');
+  const compile = entry.indexOf("'tsc', '--outDir', '.cache/cny-build'");
+  assert.ok(compile > 0, 'the reviewed build compiles the CNY sources itself');
+  assert.ok(compile < entry.indexOf("run('scripts/"), 'compilation precedes every build script');
 });
 
 test('only verified releases become predecessors and Actions stay pinned', () => {
