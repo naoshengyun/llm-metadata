@@ -212,7 +212,7 @@ function priceReviewExcerpt({ open, closed, totalOpen, omittedOpen, omittedClose
   return lines;
 }
 
-function pullEvidence(preparation, validation, directories, env) {
+function pullEvidence(preparation, validation, directories, env, projection) {
   const { upstream, previousUpstream, candidate, business, quarantinedWorkflows } = preparation;
   const { candidateId, priceDiff, models, officialKeys, priceReviewGaps } = validation;
   const lines = [
@@ -223,6 +223,7 @@ function pullEvidence(preparation, validation, directories, env) {
     `| 本次上游 | \`${upstream}\` |`,
     `| 上次上游 | \`${previousUpstream}\` |`,
     `| 业务基线 | \`${business}\` |`,
+    ...(projection ? [`| 已核业务投影 | \`${projection}\` |`] : []),
     `| Git 候选提交 | \`${candidate}\` |`,
     `| 固定候选包 | \`${candidateId}\` |`,
     '| 变动目录 | ' + directories + ' |',
@@ -246,7 +247,11 @@ function pullEvidence(preparation, validation, directories, env) {
 
 function managedBody(evidence, refresh) {
   const lines = [EVIDENCE_START, evidence];
-  if (refresh) lines.push('<!-- cny-upstream-sync:refresh ' + [refresh.from, refresh.to, refresh.recorded].join(' ') + ' -->');
+  if (refresh) {
+    const identity = [refresh.from, refresh.to, refresh.recorded];
+    if (refresh.projection) identity.push(refresh.projection);
+    lines.push('<!-- cny-upstream-sync:refresh ' + identity.join(' ') + ' -->');
+  }
   lines.push(EVIDENCE_END);
   return lines.join('\n');
 }
@@ -262,13 +267,15 @@ function readManagedBody(body) {
   const evidence = body.slice(evidenceStart, end);
   const revision = /^\| Git 候选提交 \| \x60([a-f0-9]{40})\x60 \|$/m.exec(evidence)?.[1];
   const business = /^\| 业务基线 \| \x60([a-f0-9]{40})\x60 \|$/m.exec(evidence)?.[1];
+  const projection = /^\| 已核业务投影 \| \x60([a-f0-9]{40})\x60 \|$/m.exec(evidence)?.[1];
   if (!revision || !business) return null;
-  const marker = /\n<!-- cny-upstream-sync:refresh ([a-f0-9]{40}) ([a-f0-9]{40})(?: ([a-f0-9]{40}))? -->$/.exec(evidence);
+  const marker = /\n<!-- cny-upstream-sync:refresh ([a-f0-9]{40}) ([a-f0-9]{40})(?: ([a-f0-9]{40}))?(?: ([a-f0-9]{40}))? -->$/.exec(evidence);
   return {
     revision,
     business,
+    projection,
     evidence: marker ? evidence.slice(0, marker.index) : evidence,
-    refresh: marker ? { from: marker[1], to: marker[2], recorded: marker[3] ?? marker[1] } : null,
+    refresh: marker ? { from: marker[1], to: marker[2], recorded: marker[3] ?? marker[1], projection: marker[4] } : null,
     replace: (newEvidence, refresh) => body.slice(0, start) + managedBody(newEvidence, refresh) + body.slice(end + EVIDENCE_END.length + 1),
   };
 }
@@ -428,8 +435,8 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
     return response.object.sha;
   }
 
-  async function checkBase() {
-    assert(await readRef(BASE_REF) === business, 'Business branch moved after candidate validation');
+  async function checkBase(message = 'Business branch moved after candidate validation') {
+    assert(await readRef(BASE_REF) === business, message);
   }
 
   async function existingPull() {
@@ -447,8 +454,8 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
     }
   }
 
-  function evidence() {
-    return pullEvidence(preparation, validation, changedDirectories(git, business, candidate), env);
+  function evidence(projection) {
+    return pullEvidence(preparation, validation, changedDirectories(git, business, candidate), env, projection);
   }
 
   async function reuseResult(pull, headSha, managed = readManagedBody(pull.body)) {
@@ -480,22 +487,37 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
     if (!resume && !supersede && !start) return reuseResult(prior, headSha, managed);
 
     // After an interrupted push, the lease SHA and the SHA in the PR evidence may differ.
-    const refresh = resume ? previous : { from: headSha, to: candidate, recorded: managed.revision };
-    const nextEvidence = evidence();
     await checkBase();
-    // GitHub may retain the base projection from the previous candidate even though
-    // the live base ref has advanced. Accept only that recorded ancestor projection.
     const staleBase = isSha(prior.base.sha) && prior.base.sha !== business ? prior.base.sha : null;
+    assert(
+      !previous?.projection || !managed.projection || previous.projection === managed.projection,
+      'Managed pull request base projections disagree',
+    );
+    let verifiedBase = previous?.projection ?? managed.projection ?? null;
     if (staleBase) {
-      assert(
-        managed.business === staleBase || previous,
-        'Pull request base projection is not its recorded business predecessor',
-      );
+      let owned = managed.business === staleBase || verifiedBase === staleBase;
+      // Legacy markers have no projection. Migrate only when the old evidence or
+      // the recorded old candidate's sole parent proves ownership of this projection.
+      if (!owned && previous && previous.from === previous.recorded && !previous.projection && !managed.projection) {
+        const lineage = git(
+          ['rev-list', '--parents', '-n', '1', previous.recorded],
+          'Could not prove the legacy refresh base projection',
+        ).trim().split(' ');
+        owned = lineage.length === 2 && lineage[0] === previous.recorded && lineage[1] === staleBase;
+      }
+      assert(owned, 'Pull request base projection does not match its persisted evidence');
+      verifiedBase = staleBase;
+    }
+    if (verifiedBase) {
       git(
-        ['merge-base', '--is-ancestor', staleBase, business],
+        ['merge-base', '--is-ancestor', verifiedBase, business],
         'Pull request base projection is not an ancestor of the checked business base',
       );
     }
+    const refresh = resume
+      ? { ...previous, ...(verifiedBase ? { projection: verifiedBase } : {}) }
+      : { from: headSha, to: candidate, recorded: managed.revision, ...(verifiedBase ? { projection: verifiedBase } : {}) };
+    const nextEvidence = evidence(verifiedBase);
     const { number } = pullResult(prior, 'reused');
     const pullPath = API_REPO + '/pulls/' + number;
     assert(typeof prior.node_id === 'string' && prior.node_id.length > 0, 'GitHub returned an invalid pull request node ID');
@@ -520,7 +542,8 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
 
     function checkRefresh(section, expected) {
       const actual = section.refresh;
-      assert(actual?.from === expected.from && actual.to === expected.to && actual.recorded === expected.recorded,
+      assert(actual?.from === expected.from && actual.to === expected.to && actual.recorded === expected.recorded
+        && (actual.projection ?? null) === (expected.projection ?? null),
         'Managed pull request refresh marker changed');
     }
 
@@ -535,6 +558,11 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
       let { pull, section } = await readPull(headSha);
       checkBodySize(section.replace(nextEvidence, refresh));
       if (resume) {
+        checkRefresh(section, previous);
+        if ((section.refresh.projection ?? null) !== (refresh.projection ?? null)) {
+          await patchBody(pull, section.replace(section.evidence, refresh));
+          ({ pull, section } = await readPull(headSha));
+        }
         checkRefresh(section, refresh);
       } else {
         if (supersede) checkRefresh(section, previous);
@@ -579,6 +607,9 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
       checkRefresh(section, refresh);
       assert(pull.draft === false && section.revision === candidate && section.business === business,
         'Managed pull request is missing current evidence or has not been marked ready');
+      // This last read does not make the business and candidate refs atomic. On drift,
+      // leave the refresh marker and checked evidence for the next validated candidate.
+      await checkBase('Business branch moved after pull request became ready; refresh evidence retained');
       await patchBody(pull, section.replace(section.evidence));
       return { ...pullResult(pull, 'refreshed'), headSha: candidate, freshHead: true };
     });

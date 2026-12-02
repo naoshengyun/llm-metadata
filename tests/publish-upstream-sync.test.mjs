@@ -71,7 +71,7 @@ function fixture(t) {
 
 function github(f, {
   prior = null, head = null, baseSha, baseProjection = null, failOnceAfterPush = false, failOnceAt, moveBeforePush = null,
-  readPullOverride = null, externalBodyAfterMarker = false,
+  readPullOverride = null, externalBodyAfterMarker = false, onReady = null,
 } = {}) {
   let pushed = false;
   const requests = [];
@@ -93,7 +93,7 @@ function github(f, {
       ].join('\n'),
       user: { login, type: 'Bot' },
       head: { ref: branch, sha, repo: { full_name: repo } },
-      base: { ref: base, sha: baseProjection ?? businessTip(), repo: { full_name: repo } },
+      base: { ref: base, sha: (typeof baseProjection === 'function' ? baseProjection() : baseProjection) ?? businessTip(), repo: { full_name: repo } },
     };
   }
   async function fetchApi(raw, options) {
@@ -170,8 +170,13 @@ function github(f, {
       }
       prior.draft = mutation === 'convertPullRequestToDraft';
       transitions.push(prior.draft ? 'draft' : 'ready');
+      if (!prior.draft && onReady) {
+        const advance = onReady;
+        onReady = null;
+        advance();
+      }
       return response({ data: { [mutation]: { pullRequest: {
-        id: nodeId, isDraft: prior.draft, state: 'OPEN', headRefOid: head, baseRefOid: baseProjection ?? businessTip(),
+        id: nodeId, isDraft: prior.draft, state: 'OPEN', headRefOid: head, baseRefOid: (typeof baseProjection === 'function' ? baseProjection() : baseProjection) ?? businessTip(),
       } } } });
     }
     if (method === 'POST' && path === '/pulls') {
@@ -210,7 +215,7 @@ function github(f, {
     pushed = true;
   }
   const run = () => publishUpstreamSync(f.preparation, f.validation, { env, fetchApi, execGit });
-  return { run, get pushed() { return pushed; }, requests, pulls, transitions, get body() { return prior?.body; }, get draft() { return prior?.draft; } };
+  return { run, get pushed() { return pushed; }, requests, pulls, transitions, get body() { return prior?.body; }, set body(value) { prior.body = value; }, get draft() { return prior?.draft; } };
 }
 
 test('publishes a fixed candidate with separate GitHub credentials and review evidence', async (t) => {
@@ -487,6 +492,85 @@ test('resumes an interrupted refresh while the stale recorded base projection re
   assert.deepEqual(await remote.run(), {
     status: 'reused', number: 42, url, headSha: f.candidate, freshHead: true,
   });
+});
+
+test('retains ready-time drift evidence and recovers with the next checked candidate', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const interruptedCandidate = f.candidate;
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+    onReady: () => advanceBusiness(f),
+  });
+  await assert.rejects(remote.run(), /Business branch moved after .*ready.*evidence retained/);
+  assert.equal(remote.draft, false);
+  assert.deepEqual(remote.transitions, ['draft', 'push', 'ready']);
+  assert.match(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(interruptedCandidate));
+
+  assert.deepEqual(await remote.run(), {
+    status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+  assert.deepEqual(remote.transitions, ['draft', 'push', 'ready', 'draft', 'push', 'ready']);
+  assert.doesNotMatch(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(f.business));
+  assert.ok(remote.body.includes(f.candidate));
+  assert.ok(!remote.body.includes(interruptedCandidate));
+});
+
+for (const [window, options] of [
+  ['draft', { failOnceAt: 'before draft' }],
+  ['push', { failOnceAfterPush: true }],
+  ['ready', { failOnceAt: 'after ready' }],
+]) {
+  test('rejects an unknown ancestor projection while recovering after ' + window, async (t) => {
+    const f = fixture(t);
+    const unknown = f.business;
+    advanceBusiness(f);
+    const oldHead = f.candidate;
+    const recorded = f.business;
+    advanceBusiness(f);
+    let projection = recorded;
+    const remote = github(f, {
+      prior: { state: 'open', sha: oldHead, business: recorded },
+      head: oldHead,
+      baseProjection: () => projection,
+      ...options,
+    });
+    await assert.rejects(remote.run(), /HTTP 500/);
+    const writes = [...remote.transitions];
+    projection = unknown;
+    await assert.rejects(remote.run(), /base projection does not match its persisted evidence/);
+    assert.deepEqual(remote.transitions, writes);
+    assert.match(remote.body, /cny-upstream-sync:refresh/);
+  });
+}
+
+test('migrates a legacy ready marker only through the recorded candidate parent', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+    failOnceAt: 'after ready',
+  });
+  await assert.rejects(remote.run(), /HTTP 500/);
+  remote.body = remote.body.replace(
+    /(cny-upstream-sync:refresh [a-f0-9]{40} [a-f0-9]{40} [a-f0-9]{40}) [a-f0-9]{40} -->/,
+    '$1 -->',
+  );
+  assert.deepEqual(await remote.run(), {
+    status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+  assert.doesNotMatch(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(f.candidate));
 });
 
 test('rejects a non-ancestor recorded base projection before any mutation', async (t) => {
