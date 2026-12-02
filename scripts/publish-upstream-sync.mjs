@@ -256,6 +256,17 @@ function managedBody(evidence, refresh) {
   return lines.join('\n');
 }
 
+function writeProjection(evidence, projection) {
+  const pattern = /^\| 已核业务投影 \| \x60[a-f0-9]{40}\x60 \|\n?/m;
+  if (!projection) return evidence.replace(pattern, '');
+  assert(isSha(projection), 'Invalid verified pull request base projection');
+  const row = '| 已核业务投影 | `' + projection + '` |';
+  if (pattern.test(evidence)) return evidence.replace(pattern, row + '\n');
+  const business = /^\| 业务基线 \| \x60[a-f0-9]{40}\x60 \|$/m.exec(evidence);
+  assert(business, 'Managed evidence has no business identity for its projection');
+  return evidence.replace(business[0], business[0] + '\n' + row);
+}
+
 function readManagedBody(body) {
   if (typeof body !== 'string') return null;
   const start = body.indexOf(EVIDENCE_START + '\n');
@@ -276,7 +287,10 @@ function readManagedBody(body) {
     projection,
     evidence: marker ? evidence.slice(0, marker.index) : evidence,
     refresh: marker ? { from: marker[1], to: marker[2], recorded: marker[3] ?? marker[1], projection: marker[4] } : null,
-    replace: (newEvidence, refresh) => body.slice(0, start) + managedBody(newEvidence, refresh) + body.slice(end + EVIDENCE_END.length + 1),
+    replace: (newEvidence, refresh, projection = refresh?.projection) => {
+      const checked = writeProjection(newEvidence, projection);
+      return body.slice(0, start) + managedBody(checked, refresh) + body.slice(end + EVIDENCE_END.length + 1);
+    },
   };
 }
 
@@ -610,7 +624,7 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
       // This last read does not make the business and candidate refs atomic. On drift,
       // leave the refresh marker and checked evidence for the next validated candidate.
       await checkBase('Business branch moved after pull request became ready; refresh evidence retained');
-      await patchBody(pull, section.replace(section.evidence));
+      await patchBody(pull, section.replace(section.evidence, undefined, verifiedBase));
       return { ...pullResult(pull, 'refreshed'), headSha: candidate, freshHead: true };
     });
   }

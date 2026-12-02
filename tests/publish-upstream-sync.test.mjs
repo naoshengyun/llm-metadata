@@ -471,6 +471,38 @@ test('refreshes real pinned candidates when GitHub retains the recorded ancestor
   });
 });
 
+test('synchronizes a caught-up projection and marker in one retryable body write', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const first = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+  });
+  assert.equal((await first.run()).status, 'refreshed');
+  const firstCandidate = f.candidate;
+  const previousBusiness = f.business;
+  advanceBusiness(f);
+  const second = github(f, {
+    prior: { state: 'open', sha: firstCandidate, body: first.body, draft: false },
+    head: firstCandidate,
+    baseProjection: previousBusiness,
+    failOnceAt: 'before draft',
+  });
+  assert.notEqual(previousBusiness, f.business);
+  assert.equal(second.draft, false);
+  await assert.rejects(second.run(), /HTTP 500/);
+  const projection = /\| 已核业务投影 \| `([a-f0-9]{40})` \|/.exec(second.body)?.[1];
+  assert.equal(projection, previousBusiness);
+  assert.match(second.body, new RegExp('cny-upstream-sync:refresh [a-f0-9]{40} [a-f0-9]{40} [a-f0-9]{40} ' + previousBusiness));
+  assert.match(second.body, /请保留人工评审备注/);
+  assert.equal((await second.run()).status, 'refreshed');
+  advanceBusiness(f);
+  assert.equal((await second.run()).status, 'refreshed');
+});
+
 test('resumes an interrupted refresh while the stale recorded base projection remains', async (t) => {
   const f = fixture(t);
   const oldHead = f.candidate;
@@ -566,10 +598,16 @@ test('migrates a legacy ready marker only through the recorded candidate parent'
     /(cny-upstream-sync:refresh [a-f0-9]{40} [a-f0-9]{40} [a-f0-9]{40}) [a-f0-9]{40} -->/,
     '$1 -->',
   );
+  remote.body = remote.body.split('\n').filter((line) => !line.includes('已核业务投影')).join('\n');
   assert.deepEqual(await remote.run(), {
     status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
   });
   assert.doesNotMatch(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(f.candidate));
+  assert.ok(remote.body.includes('| 已核业务投影 | `' + oldBusiness + '` |'));
+  assert.match(remote.body, /请保留人工评审备注/);
+  advanceBusiness(f);
+  assert.equal((await remote.run()).status, 'refreshed');
   assert.ok(remote.body.includes(f.candidate));
 });
 
