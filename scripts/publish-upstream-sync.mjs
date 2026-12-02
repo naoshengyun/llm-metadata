@@ -397,7 +397,8 @@ async function changeDraft(appApi, pull, draft, business, head) {
   const updated = response?.data?.[operation]?.pullRequest;
   assert(
     !response?.errors?.length && updated?.id === pull.node_id && updated.state === 'OPEN'
-      && updated.isDraft === draft && updated.headRefOid === head && updated.baseRefOid === business,
+      && updated.isDraft === draft && updated.headRefOid === head
+      && (updated.baseRefOid === business || updated.baseRefOid === pull.base.sha),
     'GitHub did not confirm the expected pull request draft transition',
   );
 }
@@ -482,6 +483,19 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
     const refresh = resume ? previous : { from: headSha, to: candidate, recorded: managed.revision };
     const nextEvidence = evidence();
     await checkBase();
+    // GitHub may retain the base projection from the previous candidate even though
+    // the live base ref has advanced. Accept only that recorded ancestor projection.
+    const staleBase = isSha(prior.base.sha) && prior.base.sha !== business ? prior.base.sha : null;
+    if (staleBase) {
+      assert(
+        managed.business === staleBase || previous,
+        'Pull request base projection is not its recorded business predecessor',
+      );
+      git(
+        ['merge-base', '--is-ancestor', staleBase, business],
+        'Pull request base projection is not an ancestor of the checked business base',
+      );
+    }
     const { number } = pullResult(prior, 'reused');
     const pullPath = API_REPO + '/pulls/' + number;
     assert(typeof prior.node_id === 'string' && prior.node_id.length > 0, 'GitHub returned an invalid pull request node ID');
@@ -489,7 +503,8 @@ export async function publishUpstreamSync(preparationPath, validationPath, {
     function checkPull(pull, expectedHead) {
       assert(
         exactPull(pull, head) && authoredByApp(pull) && pull.number === number && pull.node_id === prior.node_id
-          && pull.state === 'open' && pull.head.sha === expectedHead && pull.base.sha === business,
+          && pull.state === 'open' && pull.head.sha === expectedHead
+          && (pull.base.sha === business || (staleBase !== null && pull.base.sha === staleBase)),
         'Managed pull request changed during refresh',
       );
     }
