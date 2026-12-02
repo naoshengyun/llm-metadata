@@ -176,6 +176,31 @@ async function snapshot(origin, destination, source, mode, expectedHash) {
   console.log(JSON.stringify(pointer));
 }
 
+// Pages keeps the current release and the releases immediately before it, not every release.
+const RETAINED_RELEASES = 7;
+
+// Walk back from the published pointer through each fixed manifest's previous-manifest input.
+function retainedReleases(previous, releaseId, previousReleaseId) {
+  const prior = new Set(readdirSync(join(previous, 'versions')));
+  const manifestPath = (id) => `versions/${id}/manifest.json`;
+  const byManifest = new Map(
+    [...prior]
+      .filter((id) => existsSync(join(previous, manifestPath(id))))
+      .map((id) => [sha(read(previous, manifestPath(id))), id]),
+  );
+  const kept = [releaseId];
+  const seen = new Set();
+  for (let id = previousReleaseId; id && prior.has(id) && !seen.has(id); ) {
+    seen.add(id);
+    if (kept.length >= RETAINED_RELEASES) break;
+    if (!kept.includes(id)) kept.push(id);
+    const path = manifestPath(id);
+    const inputs = existsSync(join(previous, path)) ? decode(read(previous, path)).inputs : null;
+    id = byManifest.get(inputs?.['previous/manifest.json']);
+  }
+  return kept;
+}
+
 function seal(site, previous) {
   const manifest = decode(read(site, 'site-manifest.json'));
   const pointer = decode(read(site, 'current.json'));
@@ -188,8 +213,17 @@ function seal(site, previous) {
       const relative = path + '/' + entry.name;
       return entry.isDirectory() ? walk(relative) : [relative];
     });
+  const kept = retainedReleases(previous, pointer.releaseId, old.releaseId);
+  // Directories the site generator recreates (such as the first release) stay and are compared.
+  const retained = (id) => kept.includes(id) || existsSync(join(site, 'versions', id));
+  const dropped = new Set();
   // Compare bytes even when the initial site generator already recreated the old directory.
   for (const path of walk('versions')) {
+    const id = path.split('/')[1];
+    if (!retained(id)) {
+      dropped.add(id);
+      continue;
+    }
     const bytes = read(previous, path);
     if (existsSync(join(site, path)))
       assert.ok(read(site, path).equals(bytes), 'Immutable Pages file changed: ' + path);
@@ -211,6 +245,8 @@ function seal(site, previous) {
       previousRelease: old.releaseId,
       previousPointerSha256: sha(oldPointerBytes),
       pointerSha256: sha(pointerBytes),
+      retainedReleases: kept,
+      droppedReleases: [...dropped].sort(),
     }),
   );
 }
