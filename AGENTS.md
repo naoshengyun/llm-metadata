@@ -21,3 +21,7 @@ Use the single-context layout. Before codebase exploration or changing domain te
 ### CNY requirements and decisions
 
 Before interpreting CNY scope, acceptance criteria or decision status, read `docs/requirements/CNY-SOURCE-REGISTRY.md`. Use its fixed source hashes and tracker links; historical tickets are not a new implementation queue.
+
+### Business context and quotation display
+
+For business onboarding, read `docs/domain/README.md`; for historical decisions and superseded rules, follow `docs/domain/DECISION-HISTORY.md`. Before changing price lists, detail cards, currency labels or unavailable states, read `docs/requirements/CNY-PRICE-DISPLAY.md`. Use the knowledge graph as a navigation index and verify conclusions against its linked source documents.
