@@ -14,6 +14,10 @@ const previous = prior?.schemaVersion === 3 ? resolve(work, 'prior', prior.fixed
 const run = (script, args = []) =>
   execFileSync(process.execPath, [script, ...args], { stdio: 'inherit' });
 
+// Publication no longer runs test:cny first, so compile the CNY sources the build scripts import.
+execFileSync('npm', ['exec', '--no', '--', 'tsc', '--outDir', '.cache/cny-build'], {
+  stdio: 'inherit',
+});
 run('scripts/check-cny-effective-time.mjs');
 const policyPath = 'data/cny/unified-policy.json';
 const candidateArgs = (directory, baseline, repository = '.') => [
