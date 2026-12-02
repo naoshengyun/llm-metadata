@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { remote, validPath } from './cny-pages-remote.mjs';
 
 const bootstrap = {
@@ -76,12 +77,12 @@ function verifyPredecessor(pointer, source, releaseId) {
   );
 }
 
-async function siteSnapshot(readPath, expectedSource) {
+async function deploymentHead(readPath, expectedSource) {
   const manifestBytes = await readPath('site-manifest.json');
   const manifest = decode(manifestBytes);
-  const load = async (path) => {
+  const load = async (path, options) => {
     assert.ok(validPath(path), 'Invalid site path: ' + path);
-    return checked(await readPath(path), manifest.files[path], path);
+    return checked(await readPath(path, options), manifest.files[path], path);
   };
   const pointerBytes = await load('current.json');
   const pointer = decode(pointerBytes);
@@ -95,6 +96,16 @@ async function siteSnapshot(readPath, expectedSource) {
   assert.equal(manifest.sourceSha, pointer.sourceSha);
   assert.equal(manifest.releaseId, pointer.releaseId);
   assert.equal(manifest.manifestSha256, pointer.manifestSha256);
+  assert.ok(pointer.complete === undefined || typeof pointer.complete === 'boolean');
+  assert.equal(manifest.complete === true, pointer.complete === true);
+  return { manifest, manifestBytes, pointer, pointerBytes, load };
+}
+
+async function siteSnapshot(readPath, expectedSource) {
+  const { manifest, manifestBytes, pointer, pointerBytes, load } = await deploymentHead(
+    readPath,
+    expectedSource,
+  );
   const fixedBytes = await load(pointer.fixedBase + 'manifest.json');
   assert.equal(sha(fixedBytes), pointer.manifestSha256);
   const fixedManifest = decode(fixedBytes);
@@ -102,8 +113,6 @@ async function siteSnapshot(readPath, expectedSource) {
   assert.equal(sha(await load('api/newapi/ratio_config.json')), pointer.modelSourceSha256);
   assert.equal(sha(await load(pointer.modelSource)), pointer.modelSourceSha256);
   if (pointer.schemaVersion === 3) assert.equal(fixedManifest.sourceSha, pointer.sourceSha);
-  assert.ok(pointer.complete === undefined || typeof pointer.complete === 'boolean');
-  assert.equal(manifest.complete === true, pointer.complete === true);
   let completionReceipt;
   if (pointer.complete === true) {
     const receiptBytes = await load('completion-receipt.json');
@@ -206,8 +215,92 @@ function seal(site, previous) {
   );
 }
 
-async function verify(readPath, source, expectedHash) {
+function convergenceSetting(name, fallback, maximum) {
+  const value = Number(process.env[name] ?? fallback);
+  assert.ok(Number.isSafeInteger(value) && value >= 1 && value <= maximum, 'Invalid ' + name);
+  return value;
+}
+
+async function convergeDeployment(readPath, expectedHash, knownStaleHashes) {
+  const known = new Set(knownStaleHashes.filter(Boolean));
+  if (!known.size) return;
+  for (const hash of known) assert.match(hash, digest, 'Known stale site inventory hash');
+  const budgetMs = convergenceSetting('CNY_PAGES_CONVERGENCE_BUDGET_MS', 120_000, 180_000);
+  const backoffMs = convergenceSetting('CNY_PAGES_CONVERGENCE_BACKOFF_MS', 1000, 30_000);
+  const deadline = Date.now() + budgetMs;
+  let poll = 0;
+  let last = 'initial';
+  for (;;) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0)
+      throw Error(
+        `Pages deployment convergence budget exhausted after ${budgetMs}ms; last=${last}; expected=${expectedHash}`,
+      );
+    poll += 1;
+    try {
+      const { manifestBytes } = await deploymentHead(
+        (path) => readPath(path, { deadline }),
+      );
+      const actual = sha(manifestBytes);
+      if (actual === expectedHash) {
+        console.error(
+          JSON.stringify({
+            kind: 'cny-pages-convergence',
+            status: 'converged',
+            poll,
+            actualSiteManifestSha256: actual,
+            expectedSiteManifestSha256: expectedHash,
+          }),
+        );
+        return;
+      }
+      if (!known.has(actual)) {
+        console.error(
+          JSON.stringify({
+            kind: 'cny-pages-convergence',
+            status: 'unknown',
+            poll,
+            actualSiteManifestSha256: actual,
+            expectedSiteManifestSha256: expectedHash,
+          }),
+        );
+        assert.equal(actual, expectedHash, 'Public site inventory hash');
+      }
+      last = actual;
+      console.error(
+        JSON.stringify({
+          kind: 'cny-pages-convergence',
+          status: 'stale',
+          poll,
+          actualSiteManifestSha256: actual,
+          expectedSiteManifestSha256: expectedHash,
+        }),
+      );
+    } catch (error) {
+      if (
+        Date.now() >= deadline &&
+        (/^Pages verification budget exhausted for (?:site-manifest\.json|current\.json)$/.test(
+          error.message,
+        ) ||
+          error.name === 'TimeoutError' ||
+          error.name === 'AbortError')
+      )
+        continue;
+      if (!/HTTP (429|503)/.test(error.message)) throw error;
+      last = error.message;
+    }
+    const waitMs = Math.min(
+      backoffMs * 2 ** Math.min(poll - 1, 5),
+      30_000,
+      Math.max(0, deadline - Date.now()),
+    );
+    if (waitMs) await delay(waitMs);
+  }
+}
+
+async function verify(readPath, source, expectedHash, knownStaleHashes = []) {
   assert.match(expectedHash, digest);
+  await convergeDeployment(readPath, expectedHash, knownStaleHashes);
   const { manifest, manifestBytes, pointer, pointerBytes, load, completionReceipt } =
     await siteSnapshot(readPath, source);
   assert.equal(sha(manifestBytes), expectedHash, 'Public site inventory hash');
@@ -226,16 +319,21 @@ async function verify(readPath, source, expectedHash) {
   };
 }
 
-async function verifyCandidate(readPath, source, expectedHash, runId, runAttempt) {
+async function verifyCandidate(readPath, source, expectedHash, runId, runAttempt, previousSiteHash) {
   assert.match(runId, /^[1-9][0-9]*$/, 'Candidate proof runId');
   assert.match(runAttempt, /^[1-9][0-9]*$/, 'Candidate proof runAttempt');
-  const result = await verify(readPath, source, expectedHash);
+  const result = await verify(readPath, source, expectedHash, previousSiteHash ? [previousSiteHash] : []);
   assert.equal(result.complete, false, 'Candidate verification requires complete=false');
   return { ...result, runId, runAttempt };
 }
 
-async function verifyComplete(readPath, source, expectedHash, runId, runAttempt) {
-  const result = await verify(readPath, source, expectedHash);
+async function verifyComplete(readPath, source, expectedHash, runId, runAttempt, initialSiteHash, previousSiteHash) {
+  const result = await verify(
+    readPath,
+    source,
+    expectedHash,
+    [initialSiteHash, previousSiteHash].filter(Boolean),
+  );
   assert.equal(result.complete, true, 'Final verification requires complete=true');
   assert.equal(result.completionReceipt.runId, runId, 'Completion run ID');
   assert.equal(result.completionReceipt.runAttempt, runAttempt, 'Completion run attempt');
@@ -366,15 +464,17 @@ else if (command === 'guard') {
 } else if (command === 'guard-restore') {
   console.log(await guardRestore(...args));
 } else if (['verify', 'verify-local', 'verify-candidate', 'verify-complete'].includes(command)) {
-  const [location, source, siteHash, runId, runAttempt] = args;
+  const [location, source, siteHash, runId, runAttempt, ...knownStale] = args;
   const readPath =
-    command === 'verify-local' ? (path) => read(location, path) : (path) => remote(location, path);
+    command === 'verify-local'
+      ? (path) => read(location, path)
+      : (path, options) => remote(location, path, options);
   const result =
     command === 'verify-candidate'
-      ? await verifyCandidate(readPath, source, siteHash, runId, runAttempt)
+      ? await verifyCandidate(readPath, source, siteHash, runId, runAttempt, knownStale[0])
       : command === 'verify-complete'
-        ? await verifyComplete(readPath, source, siteHash, runId, runAttempt)
-        : await verify(readPath, source, siteHash);
+        ? await verifyComplete(readPath, source, siteHash, runId, runAttempt, knownStale[0], knownStale[1])
+        : await verify(readPath, source, siteHash, [runId, runAttempt].filter(Boolean));
   console.log(JSON.stringify(result));
 } else
   throw Error(

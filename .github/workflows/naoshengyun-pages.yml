@@ -214,9 +214,10 @@ jobs:
         id: http-verification
         env:
           SITE_HASH: ${{ needs.build.outputs.site_hash }}
+          PREVIOUS_SITE_HASH: ${{ needs.build.outputs.prior_site_hash }}
         run: |
           set -euo pipefail
-          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-candidate "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" --log="$RUNNER_TEMP/candidate-verification")"; then
+          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-candidate "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PREVIOUS_SITE_HASH" --log="$RUNNER_TEMP/candidate-verification")"; then
             printf 'Verified public release: `%s`\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' "$receipt" > "$RUNNER_TEMP/verified-release.json"
             echo "result=verified" >> "$GITHUB_OUTPUT"
@@ -396,9 +397,11 @@ jobs:
         id: http-verification
         env:
           SITE_HASH: ${{ needs.promote.outputs.site_hash }}
+          INITIAL_SITE_HASH: ${{ needs.build.outputs.site_hash }}
+          PREVIOUS_SITE_HASH: ${{ needs.build.outputs.prior_site_hash }}
         run: |
           set -euo pipefail
-          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-complete "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" --log="$RUNNER_TEMP/final-verification")"; then
+          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify-complete "$PAGES_ORIGIN" "$GITHUB_SHA" "$SITE_HASH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$INITIAL_SITE_HASH" "$PREVIOUS_SITE_HASH" --log="$RUNNER_TEMP/final-verification")"; then
             printf 'Verified completed public release: `%s`\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
             printf '%s\n' "$receipt" > "$RUNNER_TEMP/verified-release.json"
             echo "result=verified" >> "$GITHUB_OUTPUT"
@@ -457,6 +460,8 @@ jobs:
       PRIOR_POINTER_HASH: ${{ needs.build.outputs.prior_pointer_hash }}
       FAILED_POINTER_HASH: ${{ needs.build.outputs.pointer_hash }}
       PROMOTED_POINTER_HASH: ${{ needs.promote.outputs.pointer_hash }}
+      FAILED_SITE_HASH: ${{ needs.build.outputs.site_hash }}
+      PROMOTED_SITE_HASH: ${{ needs.promote.outputs.site_hash }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -490,7 +495,7 @@ jobs:
         if: steps.recovery.outputs.state == 'restore'
         run: |
           set -euo pipefail
-          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify "$PAGES_ORIGIN" "$PRIOR_SHA" "$PRIOR_SITE_HASH" --log="$RUNNER_TEMP/recovery-verification")"; then
+          if receipt="$(node scripts/cny-pages-verify-with-retry.mjs verify "$PAGES_ORIGIN" "$PRIOR_SHA" "$PRIOR_SITE_HASH" "$FAILED_SITE_HASH" "$PROMOTED_SITE_HASH" --log="$RUNNER_TEMP/recovery-verification")"; then
             printf 'Restored and verified public release: `%s`\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
