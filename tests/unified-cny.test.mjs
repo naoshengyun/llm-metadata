@@ -795,6 +795,61 @@ test('an incomplete domestic official quote blocks an automatic international fa
   assert.equal(build('explicit', 'reviewed')('selection.json')[model], international);
 });
 
+test('an unverified unsuffixed Singapore quote cannot replace a removed domestic identity', (t) => {
+  const { policy, build, upstream } = fixture(t, true);
+  const model = 'qwen3-vl-30b-a3b';
+  const quoteId = 'upstream:alibaba:' + model + ':USD';
+  const addMissingDomestic = (catalog) => {
+    catalog['alibaba-cn'].models[model] = {
+      ...structuredClone(catalog.alibaba.models[model]),
+      canonical_model_id: 'alibaba/' + model,
+    };
+  };
+  upstream(addMissingDomestic);
+  const domestic = build('domestic-missing');
+  assert.ok(!Object.hasOwn(domestic('selection.json'), model));
+  assert.ok(!Object.hasOwn(domestic('api/newapi/ratio_config.json').data.billing_expr, model));
+
+  upstream((catalog) => {
+    delete catalog['alibaba-cn'].models[model];
+  });
+  const candidate = build('domestic-removed', 'domestic-missing');
+  assert.ok(!Object.hasOwn(candidate('selection.json'), model));
+  const config = candidate('api/newapi/ratio_config.json').data;
+  assert.ok(!Object.hasOwn(config.billing_expr, model));
+  assert.ok(!Object.hasOwn(config.billing_mode, model));
+  assert.ok(!candidate('price-diff.json').changes.some((row) => row.nativeKey === model));
+
+  const row = candidate('coverage.json').models.find(
+    (entry) => entry.providerId === 'alibaba' && entry.modelId === model,
+  );
+  assert.equal(row.status, 'deferred');
+  assert.equal(row.reason, 'approved-deferred-model');
+  assert.equal(row.selected, false);
+  assert.equal(row.syncable, false);
+  assert.equal(row.upstreamPrice.quoteId, quoteId);
+  assert.equal(row.upstreamPrice.endpoint, 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1');
+  assert.equal(row.upstreamPrice.billing_expr, undefined);
+  assert.equal(row.upstreamPrice.tariffEvidence.sha256, 'bf4dbadddac8ea3ce37948a0a100b2d9159583ccd42baf28fe95c86182c94da6');
+  assert.equal(row.upstreamPrice.conditions.modelMarketStatus, 'MODEL_NOT_FOUND');
+  assert.ok(policy.deferredModels.alibaba.includes(model));
+
+  for (const locale of ['en', 'zh', 'ja']) {
+    const prefix = locale === 'en' ? 'api/' : 'api/i18n/' + locale + '/';
+    const detail = candidate(prefix + 'all.json').alibaba.models[model];
+    assert.equal(detail.cnyPrice.status, 'deferred');
+    assert.equal(detail.cnyPrice.exported, false);
+    assert.equal(detail.pricing_view.status, 'deferred');
+    assert.equal(detail.pricing_view.selectedQuoteId, null);
+    assert.equal(detail.pricing_view.summary.kind, 'unavailable');
+    assert.ok(
+      detail.pricing_view.groups.every((group) =>
+        group.quotes.every((quote) => !quote.syncable && quote.displayRows.length === 0),
+      ),
+    );
+  }
+});
+
 test('unselected official models and providers stay searchable in every locale without exporting a price', (t) => {
   const { catalog, build } = fixture(t);
   const template = catalog.records.find((row) => row.id === 'cn-zhipu-glm-5.3-standard');

@@ -644,8 +644,9 @@ test('fixed current official responses confirm separately metered Gemini image o
 test('Alibaba International uses the Singapore service scope and preserves mode tariffs', async () => {
   const report = await run();
   const rows = report.results.filter(({ sourceId }) => sourceId === 'alibaba-international');
-  assert.equal(rows.length, 33);
+  assert.equal(rows.length, 32);
   const id = (model) => rows.find(({ nativeKey }) => nativeKey === model);
+  assert.equal(id('qwen3-vl-30b-a3b'), undefined);
   assert.equal(id('qwen3.6-35b-a3b').observed.sourcePrice.input, 0.375);
   assert.equal(id('qwen3.6-35b-a3b').observed.cnyCost.output, 15.75);
   assert.equal(id('qwen-plus-character-ja').observed.sourcePrice.input, 0.5);
