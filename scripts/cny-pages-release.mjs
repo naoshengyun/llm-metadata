@@ -1,7 +1,7 @@
-/** Read and verify the published Pages snapshot and retain its immutable files. */
+/** Read and verify the published Pages snapshot, retain its immutable files and check a release. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { remote, validPath } from './cny-pages-remote.mjs';
@@ -29,20 +29,38 @@ function checked(bytes, entry, path) {
   }
 }
 
-async function collect(paths, readPath) {
+// Bounded reads: a fixed number of workers, so a throttled origin is never hit with a burst.
+const READ_CONCURRENCY = 8;
+
+async function collect(paths, readPath, onRead = () => {}) {
   const entries = Object.entries(paths);
-  for (let i = 0; i < entries.length; i += 16) {
-    const batch = entries.slice(i, i + 16);
-    await Promise.all(batch.map(([path, entry]) => readPath(path, entry)));
-    console.error(
-      JSON.stringify({
-        kind: 'cny-pages-verify-progress',
-        completed: Math.min(i + 16, entries.length),
-        total: entries.length,
-        lastPath: batch.at(-1)[0],
-      }),
-    );
-  }
+  let next = 0;
+  let completed = 0;
+  const worker = async () => {
+    while (next < entries.length) {
+      const [path, entry] = entries[next++];
+      await readPath(path, entry);
+      onRead(path);
+      completed += 1;
+      if (completed % 16 === 0 || completed === entries.length)
+        console.error(
+          JSON.stringify({
+            kind: 'cny-pages-verify-progress',
+            completed,
+            total: entries.length,
+            lastPath: path,
+          }),
+        );
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(READ_CONCURRENCY, entries.length) }, worker));
+}
+
+function walkFiles(root, prefix = '') {
+  return readdirSync(join(root, prefix), { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? prefix + '/' + entry.name : entry.name;
+    return entry.isDirectory() ? walkFiles(root, relative) : [relative];
+  });
 }
 
 function write(root, path, bytes, flag = 'wx') {
@@ -204,8 +222,9 @@ function retainedReleases(previous, releaseId, previousReleaseId) {
 function seal(site, previous) {
   const manifest = decode(read(site, 'site-manifest.json'));
   const pointer = decode(read(site, 'current.json'));
-  assert.equal(pointer.complete, false, 'Initial publication pointer must be incomplete');
-  assert.equal(manifest.complete, false, 'Initial site inventory must be incomplete');
+  // Completion lives in the cny-pages/verified status, never in the deployed files.
+  assert.equal(pointer.complete, undefined, 'A release pointer must not claim completion');
+  assert.equal(manifest.complete, undefined, 'A release inventory must not claim completion');
   const oldPointerBytes = read(previous, 'current.json');
   const old = decode(oldPointerBytes);
   const walk = (path) =>
@@ -355,120 +374,125 @@ async function verify(readPath, source, expectedHash, knownStaleHashes = []) {
   };
 }
 
-async function verifyCandidate(readPath, source, expectedHash, runId, runAttempt, previousSiteHash) {
-  assert.match(runId, /^[1-9][0-9]*$/, 'Candidate proof runId');
-  assert.match(runAttempt, /^[1-9][0-9]*$/, 'Candidate proof runAttempt');
-  const result = await verify(readPath, source, expectedHash, previousSiteHash ? [previousSiteHash] : []);
-  assert.equal(result.complete, false, 'Candidate verification requires complete=false');
-  return { ...result, runId, runAttempt };
+// Before deployment: every listed file, retained history included, and nothing unlisted.
+async function verifyPackage(site, source, expectedHash) {
+  const result = await verify((path) => read(site, path), source, expectedHash);
+  assert.equal(result.complete, undefined, 'A release pointer must not claim completion');
+  const listed = new Set([
+    ...Object.keys(decode(read(site, 'site-manifest.json')).files),
+    'site-manifest.json',
+  ]);
+  const unlisted = walkFiles(site).filter((path) => !listed.has(path));
+  assert.deepEqual(unlisted, [], 'Deployment package contains files outside its inventory');
+  return { ...result, files: listed.size };
 }
 
-async function verifyComplete(readPath, source, expectedHash, runId, runAttempt, initialSiteHash, previousSiteHash) {
-  const result = await verify(
+/**
+ * Which files the public read-back must fetch. Only an immutable fixed-version file that the last
+ * verified release already listed with the same bytes is exempt; every mutable entry is read.
+ */
+function readbackPlan(files, verifiedFiles) {
+  const required = {};
+  let exempt = 0;
+  for (const [path, entry] of Object.entries(files)) {
+    const verified = verifiedFiles[path];
+    if (
+      path.startsWith('versions/') &&
+      verified?.sha256 === entry.sha256 &&
+      verified?.bytes === entry.bytes
+    )
+      exempt += 1;
+    else required[path] = entry;
+  }
+  return { required, exempt };
+}
+
+// Paths an earlier attempt already read back for this exact deployment.
+function resumed(progressPath, siteHash, pointerHash) {
+  if (!progressPath || !existsSync(progressPath)) return new Set();
+  const entries = readFileSync(progressPath, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      try {
+        return JSON.parse(line);
+      } catch {
+        return null;
+      }
+    });
+  return new Set(
+    entries
+      .filter((entry) => entry?.siteManifestSha256 === siteHash && entry.pointerSha256 === pointerHash)
+      .map((entry) => entry.path),
+  );
+}
+
+async function verifyRelease(
+  readPath,
+  source,
+  expectedHash,
+  runId,
+  runAttempt,
+  verifiedManifestPath,
+  verifiedSiteHash,
+  progressPath,
+) {
+  assert.match(runId, /^[1-9][0-9]*$/, 'Release verification runId');
+  assert.match(runAttempt, /^[1-9][0-9]*$/, 'Release verification runAttempt');
+  assert.match(expectedHash, digest);
+  assert.match(verifiedSiteHash ?? '', digest, 'Last verified site inventory hash');
+  const verifiedBytes = readFileSync(verifiedManifestPath);
+  assert.equal(sha(verifiedBytes), verifiedSiteHash, 'Last verified site inventory hash');
+  const verifiedFiles = decode(verifiedBytes).files;
+  await convergeDeployment(readPath, expectedHash, [verifiedSiteHash]);
+  const { manifest, manifestBytes, pointer, pointerBytes, load } = await siteSnapshot(
     readPath,
     source,
-    expectedHash,
-    [initialSiteHash, previousSiteHash].filter(Boolean),
   );
-  assert.equal(result.complete, true, 'Final verification requires complete=true');
-  assert.equal(result.completionReceipt.runId, runId, 'Completion run ID');
-  assert.equal(result.completionReceipt.runAttempt, runAttempt, 'Completion run attempt');
-  return result;
-}
-
-async function promote(site, sealedReceiptPath, publicProofPath, runId, runAttempt) {
-  assert.match(runId, /^[1-9][0-9]*$/, 'Completion run ID');
-  assert.match(runAttempt, /^[1-9][0-9]*$/, 'Completion run attempt');
-  const sealedBytes = readFileSync(sealedReceiptPath);
-  const sealed = decode(sealedBytes);
-  const publicProof = decode(readFileSync(publicProofPath));
-  assert.equal(publicProof.complete, false, 'Initial public proof complete');
-  assert.equal(publicProof.runId, runId, 'Initial public proof runId');
-  assert.equal(publicProof.runAttempt, runAttempt, 'Initial public proof runAttempt');
-  const initial = await verifyCandidate(
-    (path) => read(site, path),
-    sealed.sourceSha,
-    sealed.siteManifestSha256,
+  assert.equal(sha(manifestBytes), expectedHash, 'Public site inventory hash');
+  assert.equal(pointer.complete, undefined, 'A release pointer must not claim completion');
+  const pointerHash = sha(pointerBytes);
+  const { required, exempt } = readbackPlan(manifest.files, verifiedFiles);
+  const done = resumed(progressPath, expectedHash, pointerHash);
+  const pending = Object.fromEntries(Object.entries(required).filter(([path]) => !done.has(path)));
+  await collect(pending, load, (path) => {
+    if (progressPath)
+      appendFileSync(
+        progressPath,
+        JSON.stringify({ siteManifestSha256: expectedHash, pointerSha256: pointerHash, path }) + '\n',
+      );
+  });
+  // The same deployment must still be served at the end, or reads from two releases were mixed.
+  assert.ok(
+    (await readPath('site-manifest.json')).equals(manifestBytes),
+    'Site inventory changed during verification',
+  );
+  assert.ok((await load('current.json')).equals(pointerBytes), 'Site pointer changed during verification');
+  return {
+    sourceSha: source,
+    releaseId: pointer.releaseId,
+    siteManifestSha256: expectedHash,
+    pointerSha256: pointerHash,
     runId,
     runAttempt,
-  );
-  for (const field of ['sourceSha', 'releaseId', 'siteManifestSha256', 'pointerSha256']) {
-    assert.equal(publicProof[field], initial[field], 'Initial public proof ' + field);
-    assert.equal(sealed[field], initial[field], 'Sealed publication receipt ' + field);
-  }
-  const receiptBytes = Buffer.from(
-    json({
-      schemaVersion: 1,
-      sourceSha: initial.sourceSha,
-      releaseId: initial.releaseId,
-      initialSiteManifestSha256: initial.siteManifestSha256,
-      initialPublicationReceiptSha256: sha(sealedBytes),
-      initialPointerSha256: initial.pointerSha256,
-      runId,
-      runAttempt,
-    }),
-  );
-  const receiptHash = sha(receiptBytes);
-  const manifest = decode(read(site, 'site-manifest.json'));
-  const pointer = decode(read(site, 'current.json'));
-  pointer.complete = true;
-  pointer.completionReceiptSha256 = receiptHash;
-  manifest.complete = true;
-  manifest.completionReceiptSha256 = receiptHash;
-  const pointerBytes = Buffer.from(json(pointer));
-  manifest.files['current.json'] = { sha256: sha(pointerBytes), bytes: pointerBytes.length };
-  manifest.files['completion-receipt.json'] = {
-    sha256: receiptHash,
-    bytes: receiptBytes.length,
+    previousSiteManifestSha256: verifiedSiteHash,
+    readback: {
+      inventory: Object.keys(manifest.files).length,
+      required: Object.keys(required).length,
+      read: Object.keys(pending).length,
+      resumed: Object.keys(required).length - Object.keys(pending).length,
+      exempt,
+    },
   };
-  const manifestBytes = Buffer.from(json(manifest));
-  write(site, 'current.json', pointerBytes, 'w');
-  write(site, 'completion-receipt.json', receiptBytes);
-  write(site, 'site-manifest.json', manifestBytes, 'w');
-  console.log(
-    JSON.stringify({
-      sourceSha: initial.sourceSha,
-      releaseId: initial.releaseId,
-      siteManifestSha256: sha(manifestBytes),
-      pointerSha256: sha(pointerBytes),
-      completionReceiptSha256: receiptHash,
-    }),
-  );
 }
 
-async function guardCandidate(origin, source, expectedPointerHash) {
-  assert.match(source, /^[0-9a-f]{40}$/);
-  assert.match(expectedPointerHash, digest);
-  const bytes = await remote(origin, 'current.json');
-  assert.equal(sha(bytes), expectedPointerHash, 'Candidate pointer changed before promotion');
-  const pointer = decode(bytes);
-  validatePointer(pointer);
-  assert.equal(pointer.sourceSha, source, 'Candidate source changed before promotion');
-  assert.equal(pointer.complete, false, 'Promotion requires the initial incomplete pointer');
-  assert.equal(
-    sha(await remote(origin, 'current.json')),
-    expectedPointerHash,
-    'Candidate pointer changed during promotion guard',
-  );
-  return { sourceSha: source, releaseId: pointer.releaseId, pointerSha256: expectedPointerHash };
-}
-
-async function guardRestore(
-  origin,
-  source,
-  siteHash,
-  previousPointerHash,
-  initialFailedPointerHash,
-  promotedFailedPointerHash,
-) {
+async function guardRestore(origin, source, siteHash, previousPointerHash, failedPointerHash) {
   assert.match(previousPointerHash, digest);
-  assert.match(initialFailedPointerHash, digest);
-  if (promotedFailedPointerHash) assert.match(promotedFailedPointerHash, digest);
-  const knownFailedPointers = [initialFailedPointerHash, promotedFailedPointerHash].filter(Boolean);
+  assert.match(failedPointerHash, digest);
   const readPath = (path) => remote(origin, path);
   const pointerHash = sha(await readPath('current.json'));
   assert.ok(
-    pointerHash === previousPointerHash || knownFailedPointers.includes(pointerHash),
+    pointerHash === previousPointerHash || pointerHash === failedPointerHash,
     'Refusing to restore over a newer or unknown publication',
   );
   if (pointerHash === previousPointerHash) {
@@ -490,29 +514,26 @@ async function guardRestore(
 const [command, ...args] = process.argv.slice(2);
 if (command === 'snapshot') await snapshot(...args);
 else if (command === 'seal') seal(...args);
-else if (command === 'promote') await promote(...args);
 else if (command === 'bootstrap') console.log(JSON.stringify(bootstrap));
 else if (command === 'guard') {
   const [origin, source, release] = args;
   verifyPredecessor(decode(await remote(origin, 'current.json')), source, release);
-} else if (command === 'guard-candidate') {
-  console.log(JSON.stringify(await guardCandidate(...args)));
 } else if (command === 'guard-restore') {
   console.log(await guardRestore(...args));
-} else if (['verify', 'verify-local', 'verify-candidate', 'verify-complete'].includes(command)) {
-  const [location, source, siteHash, runId, runAttempt, ...knownStale] = args;
+} else if (command === 'verify-package') {
+  console.log(JSON.stringify(await verifyPackage(...args)));
+} else if (command === 'verify-release') {
+  const [origin, ...rest] = args;
+  const readPath = (path, options) => remote(origin, path, options);
+  console.log(JSON.stringify(await verifyRelease(readPath, ...rest)));
+} else if (['verify', 'verify-local'].includes(command)) {
+  const [location, source, siteHash, ...knownStale] = args;
   const readPath =
     command === 'verify-local'
       ? (path) => read(location, path)
       : (path, options) => remote(location, path, options);
-  const result =
-    command === 'verify-candidate'
-      ? await verifyCandidate(readPath, source, siteHash, runId, runAttempt, knownStale[0])
-      : command === 'verify-complete'
-        ? await verifyComplete(readPath, source, siteHash, runId, runAttempt, knownStale[0], knownStale[1])
-        : await verify(readPath, source, siteHash, [runId, runAttempt].filter(Boolean));
-  console.log(JSON.stringify(result));
+  console.log(JSON.stringify(await verify(readPath, source, siteHash, knownStale.filter(Boolean))));
 } else
   throw Error(
-    'Use snapshot, seal, promote, bootstrap, guard, guard-candidate, guard-restore, verify, verify-local, verify-candidate, or verify-complete',
+    'Use snapshot, seal, bootstrap, guard, guard-restore, verify, verify-local, verify-package, or verify-release',
   );

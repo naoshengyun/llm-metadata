@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Retry full public verification with bounded attempts and durable per-attempt diagnostics. */
+/** Retry public verification within one deadline, resuming reads, with durable per-attempt diagnostics. */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import {
@@ -15,8 +15,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const DEFAULT_ATTEMPTS = 3;
 const DEFAULT_ATTEMPT_TIMEOUT_MS = 480_000;
-const DEFAULT_SLEEP_MS = 45_000;
+// Throttling already pauses inside an attempt; the gap between attempts only absorbs a stalled run.
+const DEFAULT_SLEEP_MS = 5000;
 const DEFAULT_KILL_GRACE_MS = 5000;
+// Starting an attempt with less time than this cannot finish; report the deadline instead.
+const MIN_ATTEMPT_MS = 5000;
+const DEFAULT_CONVERGENCE_BUDGET_MS = 120_000;
 
 function options(argv) {
   const positional = [];
@@ -25,6 +29,7 @@ function options(argv) {
     timeout: DEFAULT_ATTEMPT_TIMEOUT_MS,
     sleep: DEFAULT_SLEEP_MS,
     killGrace: DEFAULT_KILL_GRACE_MS,
+    deadline: 0,
     log: '',
   };
   for (const argument of argv) {
@@ -33,15 +38,17 @@ function options(argv) {
     else if (argument.startsWith('--attempt-timeout-ms=')) values.timeout = Number(argument.slice(21));
     else if (argument.startsWith('--sleep-ms=')) values.sleep = Number(argument.slice(11));
     else if (argument.startsWith('--kill-grace-ms=')) values.killGrace = Number(argument.slice(16));
+    else if (argument.startsWith('--deadline=')) values.deadline = Number(argument.slice(11));
     else if (argument.startsWith('--log=')) values.log = argument.slice(6);
     else throw new Error('Unknown option: ' + argument);
   }
   const [command, ...commandArgs] = positional;
-  assert.ok(['verify', 'verify-candidate', 'verify-complete'].includes(command), 'Public verify command required');
+  assert.ok(['verify', 'verify-release'].includes(command), 'Public verify command required');
   assert.ok(Number.isSafeInteger(values.attempts) && values.attempts >= 1 && values.attempts <= 20, 'Invalid attempts');
   assert.ok(Number.isSafeInteger(values.timeout) && values.timeout >= 1 && values.timeout <= 600_000, 'Invalid attempt timeout');
   assert.ok(Number.isSafeInteger(values.sleep) && values.sleep >= 0 && values.sleep <= 300_000, 'Invalid retry sleep');
   assert.ok(Number.isSafeInteger(values.killGrace) && values.killGrace >= 1 && values.killGrace <= 30_000, 'Invalid kill grace');
+  assert.ok(Number.isSafeInteger(values.deadline) && values.deadline >= 0, 'Invalid deadline');
   assert.ok(values.log, 'A diagnostic log directory is required');
   return { command, commandArgs, ...values };
 }
@@ -71,7 +78,7 @@ let activeAttempt;
 let interruptedBy;
 const sleepController = new AbortController();
 
-async function attempt(command, commandArgs, timeout, killGrace, number, log) {
+async function attempt(command, commandArgs, timeout, killGrace, number, log, env) {
   const startedAt = new Date();
   const record = {
     kind: 'cny-pages-verify-attempt',
@@ -101,7 +108,7 @@ async function attempt(command, commandArgs, timeout, killGrace, number, log) {
   const child = spawn(
     process.execPath,
     [resolve('scripts/cny-pages-release.mjs'), command, ...commandArgs],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
+    { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env } },
   );
   record.childPid = child.pid ?? null;
   persist();
@@ -191,29 +198,73 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
   });
 }
 
-const { command, commandArgs, attempts, timeout, sleep, killGrace, log } = options(process.argv.slice(2));
+const { command, commandArgs, attempts, timeout, sleep, killGrace, deadline, log } = options(
+  process.argv.slice(2),
+);
 mkdirSync(log, { recursive: true });
-let verified = false;
+const deadlineAt = deadline || Number.POSITIVE_INFINITY;
+// Every attempt of a release check shares one read-back progress file, so retries only fill gaps.
+const args =
+  command === 'verify-release' ? [...commandArgs, join(resolve(log), 'progress.ndjson')] : commandArgs;
+const budget = (name, fallback, limit) =>
+  String(Math.max(1, Math.min(Number(process.env[name] ?? fallback), limit)));
+let result = 'failed';
+let attempted = 0;
 for (let number = 1; number <= attempts && !interruptedBy; number += 1) {
-  const result = await attempt(command, commandArgs, timeout, killGrace, number, log);
+  const left = deadlineAt - Date.now();
+  if (left < MIN_ATTEMPT_MS) {
+    result = 'timeout';
+    break;
+  }
+  const attemptTimeout = Math.min(timeout, left);
+  attempted = number;
+  const run = await attempt(command, args, attemptTimeout, killGrace, number, log, {
+    CNY_PAGES_VERIFY_BUDGET_MS: budget('CNY_PAGES_VERIFY_BUDGET_MS', 480_000, attemptTimeout),
+    CNY_PAGES_CONVERGENCE_BUDGET_MS: budget(
+      'CNY_PAGES_CONVERGENCE_BUDGET_MS',
+      DEFAULT_CONVERGENCE_BUDGET_MS,
+      Math.min(attemptTimeout, 180_000),
+    ),
+  });
   if (interruptedBy) break;
-  if (result.exitCode === 0) {
-    const receipt = JSON.parse(result.stdout);
+  if (run.exitCode === 0) {
+    const receipt = JSON.parse(run.stdout);
     process.stdout.write(JSON.stringify(receipt) + '\n');
-    verified = true;
+    result = 'verified';
+    break;
+  }
+  if (Date.now() >= deadlineAt) {
+    result = 'timeout';
     break;
   }
   if (number < attempts && !interruptedBy) {
     try {
-      await delay(sleep, undefined, { signal: sleepController.signal });
+      await delay(Math.max(0, Math.min(sleep, deadlineAt - Date.now())), undefined, {
+        signal: sleepController.signal,
+      });
     } catch (error) {
       if (!interruptedBy) throw error;
     }
   }
 }
+if (interruptedBy) result = 'interrupted';
+writeFileSync(
+  join(log, 'outcome.json'),
+  JSON.stringify({
+    kind: 'cny-pages-verify-outcome',
+    command,
+    result,
+    attempts: attempted,
+    deadline: Number.isFinite(deadlineAt) ? new Date(deadlineAt).toISOString() : null,
+    finishedAt: new Date().toISOString(),
+  }) + '\n',
+);
 for (const signal of ['SIGTERM', 'SIGINT']) process.removeAllListeners(signal);
 if (interruptedBy) process.kill(process.pid, interruptedBy);
-else if (!verified) {
-  console.error(`Verification failed after ${attempts} attempts; see ${join(log, 'attempts.ndjson')}`);
+else if (result === 'timeout') {
+  console.error(`Verification deadline reached after ${attempted} attempts; see ${join(log, 'attempts.ndjson')}`);
+  process.exitCode = 1;
+} else if (result !== 'verified') {
+  console.error(`Verification failed after ${attempted} attempts; see ${join(log, 'attempts.ndjson')}`);
   process.exitCode = 1;
 }
