@@ -24,6 +24,27 @@ const catalog = () => ({
   },
 });
 
+const missingRow = (providerId, modelId, reason = 'missing-original-CNY') => ({
+  providerId,
+  modelId,
+  status: 'missing',
+  reason,
+});
+const missingCatalog = () => {
+  const current = catalog();
+  current.openai.models['gpt-current'] = {
+    id: 'gpt-current',
+    cnyPrice: { status: 'missing', reason: 'missing-original-CNY' },
+    pricing_view: {
+      providerId: 'openai',
+      modelId: 'gpt-current',
+      status: 'missing',
+      reason: 'missing-original-CNY',
+    },
+  };
+  return current;
+};
+
 test('selected upstream browser expectations reject omissions and wrong replacements', () => {
   const selected = { 'gpt-test': quoteId };
   assert.deepEqual(
@@ -54,20 +75,11 @@ test('selected upstream browser expectations reject omissions and wrong replacem
 });
 
 test('missing-original-CNY browser selection uses independent coverage and current directory identity', () => {
-  const current = catalog();
-  current.alibaba = { id: 'alibaba', models: {} };
-  current.openai.models['gpt-current'] = { id: 'gpt-current' };
-  const row = (providerId, modelId, reason = 'missing-original-CNY') => ({
-    providerId,
-    modelId,
-    status: 'missing',
-    reason,
-  });
+  const current = missingCatalog();
   const coverage = {
     models: [
-      row('openai', 'gpt-removed'),
-      row('openai', 'gpt-current', 'approved-deferred-evidence'),
-      row('openai', 'gpt-current'),
+      missingRow('openai', 'gpt-deferred', 'approved-deferred-evidence'),
+      missingRow('openai', 'gpt-current'),
     ],
   };
   assert.deepEqual(selectMissingOriginalCnyDisplayEntry(current, coverage), {
@@ -75,6 +87,39 @@ test('missing-original-CNY browser selection uses independent coverage and curre
     modelId: 'gpt-current',
     controlled: false,
   });
+});
+
+test('all real missing-original-CNY rows must bind to the localized directory', () => {
+  const current = missingCatalog();
+  const coverage = {
+    models: Array.from({ length: 42 }, (_, index) => {
+      const modelId = `gpt-${index}`;
+      current.openai.models[modelId] = {
+        ...structuredClone(current.openai.models['gpt-current']),
+        id: modelId,
+      };
+      current.openai.models[modelId].pricing_view.modelId = modelId;
+      return missingRow('openai', modelId);
+    }),
+  };
+  for (const { modelId } of coverage.models) delete current.openai.models[modelId];
+  assert.throws(
+    () => selectMissingOriginalCnyDisplayEntry(current, coverage),
+    /openai.*gpt-0.*model/,
+  );
+});
+
+test('a real directory identity cannot change its missing-price reason', () => {
+  const current = missingCatalog();
+  current.openai.models['gpt-current'].cnyPrice.reason = 'missing-source-price';
+  current.openai.models['gpt-current'].pricing_view.reason = 'missing-source-price';
+  assert.throws(
+    () =>
+      selectMissingOriginalCnyDisplayEntry(current, {
+        models: [missingRow('openai', 'gpt-current')],
+      }),
+    /openai.*gpt-current.*reason/,
+  );
 });
 
 test('missing-original-CNY browser selection supplies a controlled fixture when the real catalog has none', () => {
