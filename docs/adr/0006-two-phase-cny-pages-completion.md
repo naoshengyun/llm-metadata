@@ -1,8 +1,11 @@
 ---
-status: accepted
+status: superseded
 recorded_at: 2026-11-24
+superseded_by: 0010-single-deploy-incremental-pages-verification
 scope: cny-pages / two-phase-completion
 ---
+
+> 2026-12-02 起由 [ADR 0010](0010-single-deploy-incremental-pages-verification.md) 取代：改为单次部署、复用 PR 检查和增量公网读回。下文保留原决定，供阅读旧发布记录时参考。
 
 # 公网读回后提升 CNY Pages 完成状态
 

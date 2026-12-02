@@ -34,28 +34,33 @@ required="$(sed -nE 's/^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+([^[:space:
 LC_ALL=C comm -23 <(LC_ALL=C sort -u <<< "$required") <(LC_ALL=C sort -u <<< "$allowed")
 ```
 
-恢复作业需要允许 `actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093`，它从当次运行下载已验证的上一版恢复包。2026-11-19，仓库缺少这个精确条目，合并 PR #53 后的发布在创建作业前失败。补齐该条目后，GitHub 仍拒绝重试这次运行。公网继续提供上一版。遇到同类不可重试的启动失败时，修复并读回仓库配置，再通过下一次受保护的人工合并触发发布，并按下节验收新合并提交。[失败运行](https://github.com/naoshengyun/llm-metadata/actions/runs/44448259707)
+校验作业需要允许 `actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093`，用它下载当次运行的构建证据。上一已验证发布的包用 `gh run download` 读取，因此不再需要额外的 Action。2026-11-19，仓库缺少这个精确条目，合并 PR #53 后的发布在创建作业前失败。补齐该条目后，GitHub 仍拒绝重试这次运行。公网继续提供上一版。遇到同类不可重试的启动失败时，修复并读回仓库配置，再通过下一次受保护的人工合并触发发布，并按下节验收新合并提交。[失败运行](https://github.com/naoshengyun/llm-metadata/actions/runs/44448259707)
 
 ## 发布结果
 
-业务分支 push 发布同一提交构建的 Pages 包。构建只读已提交并校验的价格和上游资料，前一已发布快照用于撤价/恢复连续性及固定文件留存；留存只包括新版本及版本链上之前的 6 个版本，以及构建时重新生成的首发目录，更早的版本不再发布（见 [ADR 0008](../adr/0008-pages-retain-recent-releases.md)）。当前业务基线领先于已发布快照时，检验也会基于精确的前一业务提交运行，保留已审核但仍待发布的生命周期和收费条件。提交中的 `asOf` 有明确时区，须已到生效时间。待生效报价可作为资料保留，选中的未来价会阻断检查。构建、提升和部署使用不同权限，只有固定的部署步骤持有 Pages/OIDC 权限。发布前再次核对业务分支和已验证的当前指针。工作流串行执行，过期任务不能提升当前版本。
+业务分支 push 会触发一次发布，用同一提交构建 Pages 包，流程为：构建并封版 → 部署一次 → 公网校验 → 写入 `cny-pages/verified`。规则见 [ADR 0010](../adr/0010-single-deploy-incremental-pages-verification.md)，它取代了 [ADR 0006](../adr/0006-two-phase-cny-pages-completion.md) 的两阶段发布。工作流串行执行。从合并开始计时，正常发布应在 5 分钟内完成；到 10 分钟仍未完成，就记为"发布未确认/超时"。
 
-初始包和根 `current.json` 均为 `complete:false`。初次部署后的独立 job 按初始 `site-manifest.json` 校验首页、资源、当前指针、稳定 HTTP JSON、固定版本及全部保留文件，成功时只记录 `cny-pages/candidate-verified`。提升命令同时核验封版收据和这份公网证明，生成绑定源码、release、初始站点/收据/pointer 哈希及 run ID/attempt 的 `completion-receipt.json`。提升只改根 `current.json`、根 `site-manifest.json` 并添加完成收据，不修改 `versions/` 或原生价格 JSON；收据不记录最终哈希，避免循环依赖。
+**构建。** 先核对实际规则、唯一的已合并 PR 以及独立人类批准，再用 `scripts/check-reviewed-build.mjs` 确认合并前的 `CNY reviewed build` 已在该 PR 最终 head 上执行成功：回归测试、构建和浏览器检查都实际运行，且被测的模拟合并提交与本次合并提交的代码树相同。找不到这份证据时，发布直接阻断，不再重跑 `test:cny` 和 Playwright。
 
-提升和第二次部署前都重新核对业务分支与初始 pointer。第二次部署后的最终 job 按提升后的新站点哈希验证 `complete:true`、完成收据、run ID/attempt 和全部文件，只有成功才记录 `cny-pages/verified`。后续发布只把 final verified 当作 predecessor，候选状态不能成为前驱。失败或未确认记录在 Actions 概要；同一提交不会创建新的候选重发。运营仍通过既有流程自行应用价格，发布完成不等于覆盖完整、实例已应用或可售验收。两阶段边界及用户接受的短暂可见窗口见 [ADR 0006](../adr/0006-two-phase-cny-pages-completion.md)。
+确认后，构建只读取已提交且校验过的价格和上游资料，并保留锁定依赖、`--check-base`、价格连续性和封版检查。最近一次已验证发布的完整包优先从它所在运行的 artifact 读取；拿不到时，再从 Pages 读取并按记录的哈希核对。封版后，`verify-package` 在本地逐个核对部署包里的每个文件，包括保留的历史版本，并拒绝清单之外的文件。版本保留范围见 [ADR 0008](../adr/0008-pages-retain-recent-releases.md)。
+
+**部署。** 只有固定的部署步骤持有 Pages/OIDC 权限。部署前会再次核对业务分支、公网上的上一已验证指针和截止时间；部署前就已超时的，不部署也不恢复。新发布的 `current.json` 和 `site-manifest.json` 不再写 `complete`，也不生成 `completion-receipt.json`。
+
+**公网校验。** `verify-release` 先等公网切到本次发布，然后读回所有可变入口（`versions/` 之外的文件）和新增或有变化的文件。最近一次已验证发布里路径、长度和哈希都相同的固定版本文件不再读回。校验开始和结束时都核对 `site-manifest.json` 和 `current.json`。读取的并发数有上限，遇到 429/503 时共同暂停并遵守 `Retry-After`，所有尝试共用同一个截止时间。重试只补读未通过的文件。
+
+校验成功后，才在源码提交上写入绑定站点清单哈希和 run/attempt 的 `cny-pages/verified`，验证回执作为 artifact 保留 90 天；后续发布只以它作为前驱。失败或超时会写入失败状态和诊断，部署已经发生的则进入恢复。
 
 ```sh
 gh run view <run-id> --repo naoshengyun/llm-metadata \
   --json headSha,event,conclusion,jobs,url
-node scripts/cny-pages-release.mjs verify-candidate \
-  https://naoshengyun.github.io/llm-metadata/ <merged-source-sha> <initial-site-manifest-sha256> <run-id> <attempt>
-node scripts/cny-pages-release.mjs verify-complete \
-  https://naoshengyun.github.io/llm-metadata/ <merged-source-sha> <final-site-manifest-sha256> <run-id> <attempt>
+node scripts/cny-pages-release.mjs verify-release \
+  https://naoshengyun.github.io/llm-metadata/ <merged-source-sha> <site-manifest-sha256> <run-id> <attempt> \
+  <last-verified-site-manifest.json> <last-verified-site-manifest-sha256>
 ```
 
-恢复接受旧 predecessor、已知初始失败 pointer 和已知提升后失败 pointer；未知或更新 pointer 会拒绝覆写。恢复仍须验证恢复包和恢复后的公网文件，失败时明确报告，不能声称整个第二次部署和恢复过程绝对原子。普通 `verify`/`snapshot` 继续兼容旧 `complete:false` 或缺少 `complete` 的当前指针，候选验证则严格要求初始 `false`。
+**恢复。** 只接受两种公网指针：上一已验证发布的指针，或本次失败发布的指针；遇到未知或更新的指针时拒绝覆写。恢复包要先通过本地校验，恢复部署后再对恢复站点做全量公网读回，恢复耗时单独记录。整个部署和恢复过程不是原子的，失败时会如实报告。读取旧站点时，仍兼容 `complete:false`、缺少 `complete`，以及带完成收据的 `complete:true`。
 
-暂时不可达或 CDN 切换期间只报告已知事实，保留最后验证的固定版本链接。以记录中的收据为准，确认实际公开版本前不要把 GitHub 部署 API 返回成功当作公网读回。
+**覆盖的减少。** 历史固定版本的 URL 不再在每次发布时逐个文件读回。它们在首次发布时已经读回，此后只由部署前的本地校验确认字节。在公网暂时不可达或 CDN 切换期间，只报告已知事实；确认实际公开的版本之前，不要把部署 API 返回成功当作公网读回成功。发布完成不代表覆盖完整、价格已应用到实例或可售验收。
 
 ## 隔离复验
 
@@ -68,4 +73,4 @@ node scripts/build-reviewed-cny.mjs "$work"
 node scripts/check-unified-site.mjs "$work/site" "$playwright_module" "$work/browser"
 ```
 
-如需验证固定版本留存，在构建前用 `scripts/cny-pages-release.mjs snapshot <HTTPS 或本机 HTTP 站点> "$work/prior" <前一已发布源码 SHA> retain` 读取前一固定站点。构建后运行 `scripts/cny-pages-release.mjs seal "$work/site" "$work/prior"`，在本机 HTTP 提供该站点并用 `verify-candidate` 核对初始收据。`promote` 只接受匹配的封版收据、候选公网证明及 run ID/attempt，随后用 `verify-complete` 核对提升结果。`tests/pages-release.test.mjs` 通过本机 HTTP 演练成功、提前完成、证明不符、过期/并发、两类失败恢复、未知指针、固定文件保护和旧指针兼容。独立本地演练只产生隔离产物，实际 PR 检查、规则拒绝、人工合并及公网结果分别以 GitHub 和 HTTP 的响应为证。
+如需验证固定版本留存，在构建前用 `scripts/cny-pages-release.mjs snapshot <HTTPS 或本机 HTTP 站点> "$work/prior" <前一已发布源码 SHA> backup <前一站点清单哈希>` 读取前一已验证站点，构建后依次运行 `seal "$work/site" "$work/prior"` 和 `verify-package`。在本机用 HTTP 提供该站点，再用 `verify-release` 和 `$work/prior/site-manifest.json` 核对增量读回。`tests/pages-release.test.mjs` 通过本机 HTTP 演练以下场景：成功发布、增量范围、跨部署读取、断点续读、截止时间、过期/并发、失败恢复、未知指针、固定文件保护和旧完成状态兼容。`tests/reviewed-build.test.mjs` 覆盖 PR 检查复用证据。独立的本地演练只产生隔离产物；实际 PR 检查、规则拒绝、人工合并和公网结果，分别以 GitHub 和 HTTP 的响应为准。
