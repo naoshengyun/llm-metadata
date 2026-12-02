@@ -70,7 +70,8 @@ function fixture(t) {
 }
 
 function github(f, {
-  prior = null, head = null, baseSha, failOnceAfterPush = false, failOnceAt, moveBeforePush = null,
+  prior = null, head = null, baseSha, baseProjection = null, failOnceAfterPush = false, failOnceAt, moveBeforePush = null,
+  readPullOverride = null, externalBodyAfterMarker = false, onReady = null,
 } = {}) {
   let pushed = false;
   const requests = [];
@@ -92,7 +93,7 @@ function github(f, {
       ].join('\n'),
       user: { login, type: 'Bot' },
       head: { ref: branch, sha, repo: { full_name: repo } },
-      base: { ref: base, sha: businessTip(), repo: { full_name: repo } },
+      base: { ref: base, sha: (typeof baseProjection === 'function' ? baseProjection() : baseProjection) ?? businessTip(), repo: { full_name: repo } },
     };
   }
   async function fetchApi(raw, options) {
@@ -138,7 +139,8 @@ function github(f, {
     }
     if (path === '/pulls/42' && method === 'GET') {
       assert.equal(auth, 'Bearer ' + env.GH_TOKEN);
-      return response(pull(prior.state, head, prior.login, prior.recorded ?? prior.sha));
+      const current = pull(prior.state, head, prior.login, prior.recorded ?? prior.sha);
+      return response(readPullOverride ? readPullOverride(current) : current);
     }
     if (path === '/pulls/42' && method === 'PATCH') {
       assert.equal(auth, 'Bearer fake-installation-token');
@@ -150,6 +152,10 @@ function github(f, {
       const request = JSON.parse(options.body);
       assert.deepEqual(Object.keys(request), ['body']);
       prior.body = request.body;
+      if (externalBodyAfterMarker) {
+        prior.body = prior.body.replace('请保留人工评审备注。', 'Concurrent human edit');
+        externalBodyAfterMarker = false;
+      }
       return response(pull(prior.state, head, prior.login));
     }
     if (path === '/graphql' && method === 'POST') {
@@ -164,8 +170,13 @@ function github(f, {
       }
       prior.draft = mutation === 'convertPullRequestToDraft';
       transitions.push(prior.draft ? 'draft' : 'ready');
+      if (!prior.draft && onReady) {
+        const advance = onReady;
+        onReady = null;
+        advance();
+      }
       return response({ data: { [mutation]: { pullRequest: {
-        id: nodeId, isDraft: prior.draft, state: 'OPEN', headRefOid: head, baseRefOid: businessTip(),
+        id: nodeId, isDraft: prior.draft, state: 'OPEN', headRefOid: head, baseRefOid: (typeof baseProjection === 'function' ? baseProjection() : baseProjection) ?? businessTip(),
       } } } });
     }
     if (method === 'POST' && path === '/pulls') {
@@ -204,7 +215,7 @@ function github(f, {
     pushed = true;
   }
   const run = () => publishUpstreamSync(f.preparation, f.validation, { env, fetchApi, execGit });
-  return { run, get pushed() { return pushed; }, requests, pulls, transitions, get body() { return prior?.body; }, get draft() { return prior?.draft; } };
+  return { run, get pushed() { return pushed; }, requests, pulls, transitions, get body() { return prior?.body; }, set body(value) { prior.body = value; }, get draft() { return prior?.draft; } };
 }
 
 test('publishes a fixed candidate with separate GitHub credentials and review evidence', async (t) => {
@@ -434,6 +445,227 @@ function advanceBusiness(f) {
   f.validationReport.priceReviewGaps.source.sourceSha = f.candidate;
   f.writeReports();
 }
+
+test('refreshes real pinned candidates when GitHub retains the recorded ancestor base projection', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseSha: f.business,
+    baseProjection: oldBusiness,
+  });
+  assert.deepEqual(await remote.run(), {
+    status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+  assert.deepEqual(remote.transitions, ['draft', 'push', 'ready']);
+  assert.match(remote.body, /请保留人工评审备注/);
+  assert.ok(remote.body.includes(f.business));
+  assert.ok(remote.body.includes(f.candidate));
+  assert.ok(!remote.body.includes(oldHead));
+  assert.equal(remote.draft, false);
+  assert.deepEqual(await remote.run(), {
+    status: 'reused', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+});
+
+test('synchronizes a caught-up projection and marker in one retryable body write', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const first = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+  });
+  assert.equal((await first.run()).status, 'refreshed');
+  const firstCandidate = f.candidate;
+  const previousBusiness = f.business;
+  advanceBusiness(f);
+  const second = github(f, {
+    prior: { state: 'open', sha: firstCandidate, body: first.body, draft: false },
+    head: firstCandidate,
+    baseProjection: previousBusiness,
+    failOnceAt: 'before draft',
+  });
+  assert.notEqual(previousBusiness, f.business);
+  assert.equal(second.draft, false);
+  await assert.rejects(second.run(), /HTTP 500/);
+  const projection = /\| 已核业务投影 \| `([a-f0-9]{40})` \|/.exec(second.body)?.[1];
+  assert.equal(projection, previousBusiness);
+  assert.match(second.body, new RegExp('cny-upstream-sync:refresh [a-f0-9]{40} [a-f0-9]{40} [a-f0-9]{40} ' + previousBusiness));
+  assert.match(second.body, /请保留人工评审备注/);
+  assert.equal((await second.run()).status, 'refreshed');
+  advanceBusiness(f);
+  assert.equal((await second.run()).status, 'refreshed');
+});
+
+test('resumes an interrupted refresh while the stale recorded base projection remains', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+    failOnceAfterPush: true,
+  });
+  await assert.rejects(remote.run(), /HTTP 500/);
+  assert.equal(remote.draft, true);
+  assert.deepEqual(remote.transitions, ['draft', 'push']);
+  assert.deepEqual(await remote.run(), {
+    status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+  assert.deepEqual(remote.transitions, ['draft', 'push', 'ready']);
+  assert.deepEqual(await remote.run(), {
+    status: 'reused', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+});
+
+test('retains ready-time drift evidence and recovers with the next checked candidate', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const interruptedCandidate = f.candidate;
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+    onReady: () => advanceBusiness(f),
+  });
+  await assert.rejects(remote.run(), /Business branch moved after .*ready.*evidence retained/);
+  assert.equal(remote.draft, false);
+  assert.deepEqual(remote.transitions, ['draft', 'push', 'ready']);
+  assert.match(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(interruptedCandidate));
+
+  assert.deepEqual(await remote.run(), {
+    status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+  assert.deepEqual(remote.transitions, ['draft', 'push', 'ready', 'draft', 'push', 'ready']);
+  assert.doesNotMatch(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(f.business));
+  assert.ok(remote.body.includes(f.candidate));
+  assert.ok(!remote.body.includes(interruptedCandidate));
+});
+
+for (const [window, options] of [
+  ['draft', { failOnceAt: 'before draft' }],
+  ['push', { failOnceAfterPush: true }],
+  ['ready', { failOnceAt: 'after ready' }],
+]) {
+  test('rejects an unknown ancestor projection while recovering after ' + window, async (t) => {
+    const f = fixture(t);
+    const unknown = f.business;
+    advanceBusiness(f);
+    const oldHead = f.candidate;
+    const recorded = f.business;
+    advanceBusiness(f);
+    let projection = recorded;
+    const remote = github(f, {
+      prior: { state: 'open', sha: oldHead, business: recorded },
+      head: oldHead,
+      baseProjection: () => projection,
+      ...options,
+    });
+    await assert.rejects(remote.run(), /HTTP 500/);
+    const writes = [...remote.transitions];
+    projection = unknown;
+    await assert.rejects(remote.run(), /base projection does not match its persisted evidence/);
+    assert.deepEqual(remote.transitions, writes);
+    assert.match(remote.body, /cny-upstream-sync:refresh/);
+  });
+}
+
+test('migrates a legacy ready marker only through the recorded candidate parent', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+    failOnceAt: 'after ready',
+  });
+  await assert.rejects(remote.run(), /HTTP 500/);
+  remote.body = remote.body.replace(
+    /(cny-upstream-sync:refresh [a-f0-9]{40} [a-f0-9]{40} [a-f0-9]{40}) [a-f0-9]{40} -->/,
+    '$1 -->',
+  );
+  remote.body = remote.body.split('\n').filter((line) => !line.includes('已核业务投影')).join('\n');
+  assert.deepEqual(await remote.run(), {
+    status: 'refreshed', number: 42, url, headSha: f.candidate, freshHead: true,
+  });
+  assert.doesNotMatch(remote.body, /cny-upstream-sync:refresh/);
+  assert.ok(remote.body.includes(f.candidate));
+  assert.ok(remote.body.includes('| 已核业务投影 | `' + oldBusiness + '` |'));
+  assert.match(remote.body, /请保留人工评审备注/);
+  advanceBusiness(f);
+  assert.equal((await remote.run()).status, 'refreshed');
+  assert.ok(remote.body.includes(f.candidate));
+});
+
+test('rejects a non-ancestor recorded base projection before any mutation', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  advanceBusiness(f);
+  const unrelated = f.git('commit-tree', f.git('rev-parse', oldHead + '^{tree}'), '-m', 'Unrelated');
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: unrelated },
+    head: oldHead,
+    baseProjection: unrelated,
+  });
+  await assert.rejects(remote.run(), /not an ancestor of the checked business base/);
+  assert.equal(remote.pushed, false);
+  assert.deepEqual(remote.transitions, []);
+  assert.equal(remote.pulls.length, 0);
+});
+
+for (const [name, override] of [
+  ['head repository', (pull) => ({ ...pull, head: { ...pull.head, repo: { full_name: 'other/repo' } } })],
+  ['head ref', (pull) => ({ ...pull, head: { ...pull.head, ref: 'other/ref' } })],
+  ['base repository', (pull) => ({ ...pull, base: { ...pull.base, repo: { full_name: 'other/repo' } } })],
+  ['base ref', (pull) => ({ ...pull, base: { ...pull.base, ref: 'main' } })],
+]) {
+  test('rejects a changed ' + name + ' during stale-base refresh', async (t) => {
+    const f = fixture(t);
+    const oldHead = f.candidate;
+    const oldBusiness = f.business;
+    advanceBusiness(f);
+    const remote = github(f, {
+      prior: { state: 'open', sha: oldHead, business: oldBusiness },
+      head: oldHead,
+      baseProjection: oldBusiness,
+      readPullOverride: override,
+    });
+    await assert.rejects(remote.run(), /Managed pull request changed during refresh/);
+    assert.equal(remote.pushed, false);
+    assert.deepEqual(remote.transitions, []);
+    assert.equal(remote.pulls.length, 0);
+  });
+}
+
+test('rejects external body drift before drafting or pushing a stale-base candidate', async (t) => {
+  const f = fixture(t);
+  const oldHead = f.candidate;
+  const oldBusiness = f.business;
+  advanceBusiness(f);
+  const remote = github(f, {
+    prior: { state: 'open', sha: oldHead, business: oldBusiness },
+    head: oldHead,
+    baseProjection: oldBusiness,
+    externalBodyAfterMarker: true,
+  });
+  await assert.rejects(remote.run(), /did not confirm updated pull request evidence/);
+  assert.equal(remote.pushed, false);
+  assert.deepEqual(remote.transitions, []);
+});
 
 test('supersedes an interrupted bot draft when the business branch advances again', async (t) => {
   const f = fixture(t);
