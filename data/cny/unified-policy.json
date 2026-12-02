@@ -118,7 +118,7 @@
     "text-embedding-ada-002"
   ],
   "deferredModels": {
-    "alibaba": ["qwen3-asr-flash", "qwen3-omni-flash", "qwen3.8-omni-flash"],
+    "alibaba": ["qwen3-asr-flash", "qwen3-omni-flash", "qwen3-vl-30b-a3b", "qwen3.8-omni-flash"],
     "sensenova": ["sensenova-6.8-flash-lite"],
     "bailing": ["Ling-3.0-tiny", "Ling-3.2-flash"],
     "longcat": ["LongCat-2.5-Preview"],
@@ -995,6 +995,21 @@
         "cacheHitRenewsTtl": true,
         "cacheWriteIncludedInInput": false
       }
+    },
+    "qwen3-vl-30b-a3b": {
+      "providerId": "alibaba",
+      "matchOnly": true,
+      "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "source": {
+        "url": "https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen3-vl-30b-a3b",
+        "sha256": "bf4dbadddac8ea3ce37948a0a100b2d9159583ccd42baf28fe95c86182c94da6",
+        "checkedAt": "2026-12-02"
+      },
+      "conditions": {
+        "modelMarketStatus": "MODEL_NOT_FOUND",
+        "modelMarketCode": "10110400",
+        "identityScope": "Exact unsuffixed model ID; distinct -instruct and -thinking models cannot establish its price"
+      }
     }
   },
   "upstreamSelection": {
@@ -1482,7 +1497,7 @@
       }
     ]
   },
-  "upstreamDirectory": "data/upstream/151cde31",
+  "upstreamDirectory": "data/upstream/e9e32eaa",
   "fixedEvidence": {
     "cn-moonshot-kimi-k3.1-pro-standard": {
       "recordSha256": "f6a0a0e7180789de355e241629a65a501ed9725aee49b4083b474ef221a55b3b",

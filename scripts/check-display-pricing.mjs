@@ -938,6 +938,7 @@ export async function checkPricingReviewFindings({
       ['thinkingmachines', 'thinkingmachines/Inkling-2-Mini'],
       ['cohere', 'north-mini-code-1.0'],
       ['openai', 'gpt-6.2-astra-healthcare'],
+      ['alibaba', 'qwen3-vl-30b-a3b'],
       ['mistral', 'ministral-14b-latest'],
     ]) {
       await visit(provider, model);

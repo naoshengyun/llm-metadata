@@ -2,6 +2,7 @@
 export function upstreamTariffEvidence(policy, modelId, providerId, endpoint) {
   const evidence = policy.upstreamTariffEvidence?.[modelId];
   if (!evidence) return null;
+  if (evidence.providerId !== providerId && evidence.matchOnly === true) return null;
   if (evidence.providerId !== providerId || evidence.endpoint !== endpoint)
     throw Error('Upstream tariff evidence identity changed: ' + modelId);
   if (
