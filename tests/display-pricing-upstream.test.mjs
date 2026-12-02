@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectedUpstreamDisplayEntries } from '../scripts/check-display-pricing.mjs';
+import {
+  selectMissingOriginalCnyDisplayEntry,
+  selectedUpstreamDisplayEntries,
+} from '../scripts/check-display-pricing.mjs';
 
 const quoteId = 'upstream:openai:gpt-test:USD';
 const replacementId = 'upstream:openai:gpt-wrong:USD';
@@ -12,6 +15,7 @@ const entry = (id = quoteId) => ({
 });
 const catalog = () => ({
   openai: {
+    id: 'openai',
     models: {
       'gpt-test': {
         pricing_view: { groups: [{ quotes: [entry()] }] },
@@ -47,4 +51,47 @@ test('selected upstream browser expectations reject omissions and wrong replacem
   const unselected = catalog();
   unselected.openai.models['gpt-test'].pricing_view.groups[0].quotes[0].selected = false;
   assert.throws(() => selectedUpstreamDisplayEntries(unselected, selected), /Selected|Syncable/);
+});
+
+test('missing-original-CNY browser selection uses independent coverage and current directory identity', () => {
+  const current = catalog();
+  current.alibaba = { id: 'alibaba', models: {} };
+  current.openai.models['gpt-current'] = { id: 'gpt-current' };
+  const row = (providerId, modelId, reason = 'missing-original-CNY') => ({
+    providerId,
+    modelId,
+    status: 'missing',
+    reason,
+  });
+  const coverage = {
+    models: [
+      row('openai', 'gpt-removed'),
+      row('openai', 'gpt-current', 'approved-deferred-evidence'),
+      row('openai', 'gpt-current'),
+    ],
+  };
+  assert.deepEqual(selectMissingOriginalCnyDisplayEntry(current, coverage), {
+    providerId: 'openai',
+    modelId: 'gpt-current',
+    controlled: false,
+  });
+});
+
+test('missing-original-CNY browser selection supplies a controlled fixture when the real catalog has none', () => {
+  const current = catalog();
+  const coverage = {
+    models: [
+      {
+        providerId: 'openai',
+        modelId: 'gpt-test',
+        status: 'missing',
+        reason: 'approved-deferred-evidence',
+      },
+    ],
+  };
+  assert.deepEqual(selectMissingOriginalCnyDisplayEntry(current, coverage), {
+    providerId: 'openai',
+    modelId: 'controlled-missing-original-cny',
+    controlled: true,
+  });
 });
