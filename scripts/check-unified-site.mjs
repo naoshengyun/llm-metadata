@@ -676,6 +676,7 @@ try {
         select,
         current,
         catalog,
+        coverage,
         selection,
         locale,
         mobile,

@@ -53,6 +53,74 @@ const sampleModels = [
 const keyFor = (providerId, modelId) => JSON.stringify([providerId, modelId]);
 const quoteAt = (page, id) => page.locator(`[data-quote-id="${id}"]`);
 
+function assertMissingOriginalCnyBinding(
+  provider,
+  { providerId, modelId, status = 'missing', reason = 'missing-original-CNY' },
+  source,
+) {
+  const identity = `${source} ${providerId}/${modelId}`;
+  assert.equal(provider?.id, providerId, identity + ' provider');
+  const model = provider?.models?.[modelId];
+  assert.ok(model, identity + ' model is missing');
+  assert.equal(model.id, modelId, identity + ' model identity');
+  assert.equal(model.pricing_view?.providerId, providerId, identity + ' view provider');
+  assert.equal(model.pricing_view?.modelId, modelId, identity + ' view model');
+  assert.equal(model.pricing_view?.status, status, identity + ' view status');
+  assert.equal(model.pricing_view?.reason, reason, identity + ' view reason');
+  assert.equal(model.cnyPrice?.status, status, identity + ' notice status');
+  assert.equal(model.cnyPrice?.reason, reason, identity + ' notice reason');
+}
+
+export function selectMissingOriginalCnyDisplayEntry(catalog, coverage) {
+  const actual = coverage.models
+    .filter(
+      ({ status, reason }) => status === 'missing' && reason === 'missing-original-CNY',
+    )
+    .sort((a, b) => keyFor(a.providerId, a.modelId).localeCompare(keyFor(b.providerId, b.modelId)));
+  if (actual.length) {
+    for (const row of actual) assertMissingOriginalCnyBinding(catalog[row.providerId], row, 'Directory');
+    const { providerId, modelId } = actual[0];
+    return { providerId, modelId, controlled: false };
+  }
+
+  // Only a genuinely empty real selection may use the controlled public-DOM fixture.
+  const providerId = Object.keys(catalog)
+    .filter((id) => catalog[id]?.id === id && Object.keys(catalog[id].models ?? {}).length)
+    .sort()[0];
+  assert.ok(providerId, 'A provider is required for the controlled missing-price fixture');
+  return { providerId, modelId: 'controlled-missing-original-cny', controlled: true };
+}
+
+function controlledMissingOriginalCnyModel(catalog, providerId, modelId) {
+  const template = Object.values(catalog[providerId].models)[0];
+  assert.ok(template, 'Controlled missing-price fixture requires a model template');
+  return {
+    ...structuredClone(template),
+    id: modelId,
+    name: 'Controlled missing original CNY fixture',
+    cost: { currency: 'CNY' },
+    sourceCost: {},
+    cnyPrice: {
+      status: 'missing',
+      reason: 'missing-original-CNY',
+      exported: false,
+      outputKind: 'model',
+      selectedQuoteId: null,
+      quotes: [],
+    },
+    pricing_view: {
+      schemaVersion: 1,
+      providerId,
+      modelId,
+      status: 'missing',
+      reason: 'missing-original-CNY',
+      selectedQuoteId: null,
+      summary: { kind: 'unavailable', status: 'missing' },
+      groups: [],
+    },
+  };
+}
+
 export function selectedUpstreamDisplayEntries(catalog, selection) {
   const expected = Object.values(selection)
     .filter((quoteId) => quoteId.startsWith('upstream:'))
@@ -607,6 +675,7 @@ export async function checkPricingReviewFindings({
   select,
   current,
   catalog,
+  coverage,
   selection,
   locale,
   mobile,
@@ -623,6 +692,7 @@ export async function checkPricingReviewFindings({
   };
   const row = (quote, id) => quote.locator(`[data-pricing-row="${id}"]`);
   const findings = [];
+  const missingOriginalCny = selectMissingOriginalCnyDisplayEntry(catalog, coverage);
   const verify = async (name, check) => {
     try {
       await check();
@@ -921,9 +991,59 @@ export async function checkPricingReviewFindings({
   await verify(
     'Price explanations are readable and technical originals stay in audit details',
     async () => {
-      await visit('alibaba-cn', 'qwen-math-turbo');
-      assert.equal(await page.locator('article[data-quote-id]').count(), 0);
-      assert.doesNotMatch(await page.locator('body').innerText(), /missing-original-CNY/);
+      const { providerId, modelId, controlled } = missingOriginalCny;
+      const providerPath = `api/${locale === 'en' ? '' : `i18n/${locale}/`}providers/${providerId}.json`;
+      const routePattern = `**/${providerPath}`;
+      const fixtureRoute = async (route) => {
+        const response = await route.fetch();
+        const provider = await response.json();
+        provider.models[modelId] = controlledMissingOriginalCnyModel(
+          catalog,
+          providerId,
+          modelId,
+        );
+        await route.fulfill({ response, json: provider });
+      };
+      if (controlled) await page.route(routePattern, fixtureRoute);
+      const serviceResponse = page.waitForResponse(
+        (response) => new URL(response.url()).pathname.endsWith('/' + providerPath),
+      ).then((response) => ({ response }), (error) => ({ error }));
+      // Reset the locale's provider cache and capture the actual localized service response.
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      try {
+        await visit(providerId, modelId);
+        const service = await serviceResponse;
+        assert.ok(
+          service.response,
+          `${providerId}/${modelId} service response: ${service.error?.message}`,
+        );
+        assert.ok(service.response.ok(), `${providerId}/${modelId} service response status`);
+        assertMissingOriginalCnyBinding(
+          await service.response.json(),
+          missingOriginalCny,
+          'Service response',
+        );
+        assert.equal(await page.locator('article[data-quote-id]').count(), 0, modelId);
+        const summary = page.locator(
+          `[data-pricing-summary="unavailable"][data-pricing-provider="${providerId}"][data-pricing-model="${modelId}"]`,
+        );
+        assert.equal(await summary.count(), 1, modelId + ' summary identity');
+        assert.ok(await summary.isVisible(), modelId + ' summary visibility');
+        const expected = { en: 'No current price', zh: '暂无现行价格', ja: '現在の料金なし' }[locale];
+        assert.equal(await summary.innerText(), expected, modelId + ' summary translation');
+        const detail = page.locator('main').filter({ has: summary });
+        const notice = detail.locator('[data-price-status="missing"]');
+        assert.equal(await notice.count(), 1, modelId + ' notice identity');
+        assert.ok(await notice.isVisible(), modelId + ' notice visibility');
+        assert.equal(await notice.innerText(), expected, modelId + ' notice translation');
+        assert.doesNotMatch(
+          await page.locator('body').innerText(),
+          /missing-original-CNY/,
+          modelId,
+        );
+      } finally {
+        if (controlled) await page.unroute(routePattern, fixtureRoute);
+      }
       await visit('inception', 'mercury-2');
       assert.equal(await page.locator('article[data-quote-id]').count(), 0);
       assert.doesNotMatch(
@@ -1723,5 +1843,5 @@ export async function checkPricingReviewFindings({
     assert.equal(await rendered.getAttribute('data-syncable'), 'true', quote.quoteId);
   }
   assert.deepEqual(findings, [], findings.join('\n'));
-  return { findings: 28, passed: true };
+  return { findings: 28, passed: true, missingOriginalCny };
 }
