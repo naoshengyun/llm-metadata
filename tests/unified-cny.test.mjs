@@ -848,6 +848,16 @@ test('an unverified unsuffixed Singapore quote cannot replace a removed domestic
       ),
     );
   }
+
+  upstream((catalog) => {
+    catalog.alibaba.api = 'https://different-region.example/compatible-mode/v1';
+    for (const [id, evidence] of Object.entries(policy.upstreamTariffEvidence))
+      if (id !== model && evidence.providerId === 'alibaba') delete catalog.alibaba.models[id];
+  });
+  assert.throws(
+    () => build('endpoint-drift'),
+    /Upstream tariff evidence identity changed: qwen3-vl-30b-a3b/,
+  );
 });
 
 test('unselected official models and providers stay searchable in every locale without exporting a price', (t) => {
