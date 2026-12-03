@@ -11,7 +11,7 @@ import {
 const provider = 'zhipuai';
 const endpoint = 'https://open.bigmodel.cn/api/paas/v4';
 const standard = 'BigModel China standard API pay-as-you-go';
-const displayModels = new Set(['glm-5.3', 'glm-5.3-flash', 'glm-5.3-flashx']);
+const displayModels = new Set(['glm-5.4', 'glm-5.3', 'glm-5.3-flash', 'glm-5.3-flashx']);
 const bandedModels = new Set(['glm-5.1', 'glm-5', 'glm-5v-turbo', 'glm-4.6v', 'glm-4.5v']);
 const models = [
   ...displayModels,

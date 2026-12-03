@@ -81,6 +81,12 @@ const descriptions: Record<string, readonly [string, string, string]> = {
       '标准 API 价，不含 Coding Plan 和资源包；推理按输出计费。缓存存储暂时免费，未公布结束日期或后续价格。不额外推定缓存写入费或 Flash 促销折扣。',
       '標準API料金で、Coding Plan・リソースパックは対象外。推論は出力課金です。キャッシュ保存は一時無料で、終了日・以降の料金は未公表。個別の書込料やFlashの追加割引は推定していません。',
     ],
+  'Published standard API list, excluding GLM Coding Plan and resource packs. Reasoning tokens count as output.':
+    [
+      'Standard API rates, excluding Coding Plan and resource packs. Reasoning is billed as output.',
+      '标准 API 价，不含 Coding Plan 和资源包；推理按输出计费。',
+      '標準API料金で、Coding Plan・リソースパックは対象外。推論は出力課金です。',
+    ],
   'Beijing online original list; 8-fold promotional discount for Plus is intentionally not applied. Cache mode is an explicit price-list scope, not automatic selection. Inputs and reasoning+answer output have same output rate. Maximum input 1,000,000. Tools are separate optional meters; see optionalToolFees.':
     [
       'Beijing online rates without the Plus 20% promotional discount. Cache modes are separate tariffs. Reasoning and answer output share the output rate; maximum input is 1,000,000 tokens. Optional tools are charged separately.',

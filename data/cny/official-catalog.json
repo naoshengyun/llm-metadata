@@ -8226,6 +8226,41 @@
       }
     },
     {
+      "id": "cn-zhipu-glm-5.4-standard",
+      "provider": "zhipuai",
+      "model": "glm-5.4",
+      "priceList": "BigModel China standard API pay-as-you-go",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 8,
+        "output": 28,
+        "cache_read": 2
+      },
+      "description": "Published standard API list, excluding GLM Coding Plan and resource packs. Reasoning tokens count as output.",
+      "officialRegion": "China mainland domestic API",
+      "unit": "per_million_tokens",
+      "conditions": {
+        "context": "1M",
+        "inputModalities": [
+          "图片",
+          "视频",
+          "文件",
+          "文本"
+        ]
+      }
+    },
+    {
       "id": "cn-zhipu-glm-5.1-standard",
       "provider": "zhipuai",
       "model": "glm-5.1",
