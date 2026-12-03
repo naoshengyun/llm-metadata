@@ -20,11 +20,12 @@ const targets = ['Ling-3.0-flash', 'Ling-3.0-flash-VL', 'Ling-3.1-flash'].map((m
   ),
 );
 
-function currentPrice({ content, text }) {
+// Naoshengyun quotes the official undiscounted price; a crossed-out amount is that list price.
+function listPrice({ content, text }) {
   const matches = [...content.matchAll(/<del\b[^>]*>([^]*?)<\/del>/gi)];
   if (matches.length === 0) return number(text, '¥');
-  const [crossedOutPrice] = only(matches, 'Bailing crossed-out price markup');
-  return number(htmlText(content.replace(crossedOutPrice, '')), '¥');
+  const [, crossedOutPrice] = only(matches, 'Bailing crossed-out price markup');
+  return number(htmlText(crossedOutPrice), '¥');
 }
 
 export const adapter = {
@@ -62,9 +63,9 @@ export const adapter = {
           tariff(
             target,
             {
-              input: currentPrice(row[2]),
-              output: currentPrice(row[4]),
-              cache_read: currentPrice(row[6]),
+              input: listPrice(row[2]),
+              output: listPrice(row[4]),
+              cache_read: listPrice(row[6]),
             },
             { scope: 'first-party API' },
           ),

@@ -287,10 +287,10 @@ const releaseArgs = (origin, staged, extra = []) => [
 function recordingServer(t, files) {
   const reads = [];
   let served = files;
-  const server = createServer(({ url }, response) => {
+  const server = createServer(async ({ url }, response) => {
     const path = new URL(url, 'http://localhost').pathname.slice(1);
     reads.push(path);
-    const bytes = typeof served === 'function' ? served(path, reads) : served[path];
+    const bytes = await (typeof served === 'function' ? served(path, reads) : served[path]);
     response.writeHead(bytes === undefined ? 404 : 200).end(bytes);
   });
   t.after(() => server.close());
@@ -478,16 +478,20 @@ test('a resumed read-back only fetches files no earlier attempt verified for thi
 
 test('the retry wrapper resumes a release read-back after a failed attempt', async (t) => {
   const staged = await publishedCandidate(t);
+  const dir = mkdtempSync(join(tmpdir(), 'pages-retry-resume-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const progress = join(dir, 'progress.ndjson');
   let failed = false;
-  const server = await recordingServer(t, (path) => {
+  const server = await recordingServer(t, async (path) => {
     if (path === 'app/js/site.js' && !failed) {
       failed = true;
+      // Fail only after the first attempt has recorded a verified file, so there is something to resume.
+      while (!existsSync(progress) || readFileSync(progress, 'utf8').trim() === '')
+        await new Promise((resolve) => setTimeout(resolve, 10));
       return 'corrupt once';
     }
     return staged.files[path];
   });
-  const dir = mkdtempSync(join(tmpdir(), 'pages-retry-resume-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const result = await runRetry(
     ...releaseArgs(server.origin, staged),
     '--attempts=2',
@@ -710,32 +714,48 @@ test('deployment convergence bounds persistent 429 responses by the total budget
   });
   t.after(() => server.close());
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  // 1.5s leaves a loaded CI runner time to send the first read. However late the process runs,
+  // every throttled read pauses all reads for at least 500ms, which bounds the requests.
+  const budgetMs = 1500;
+  const minimumPauseMs = 500;
   await assert.rejects(
     runWithEnv(
-      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: '60' },
+      { ...convergenceEnv, CNY_PAGES_CONVERGENCE_BUDGET_MS: String(budgetMs) },
       ...releaseArgs(`http://127.0.0.1:${server.address().port}/`, staged),
     ),
     /budget exhausted/,
   );
-  assert.equal(requests, 1);
+  assert.ok(requests >= 1, 'at least one read reaches the server');
+  assert.ok(requests <= 1 + budgetMs / minimumPauseMs, `requests=${requests}`);
 });
 
 test('verification retry records slow timeouts and passes the same valid inventory with a sufficient budget', async (t) => {
   const candidate = release('b');
-  const server = createServer(({ url }, response) => {
-    const path = new URL(url, 'http://localhost').pathname.slice(1);
-    setTimeout(() => response.writeHead(candidate.files[path] === undefined ? 404 : 200).end(candidate.files[path]), 50);
+  const serve = (delayMs) =>
+    createServer(({ url }, response) => {
+      const path = new URL(url, 'http://localhost').pathname.slice(1);
+      const body = candidate.files[path];
+      setTimeout(() => response.writeHead(body === undefined ? 404 : 200).end(body), delayMs);
+    });
+  // Every slow read takes 1.5s, so a 1s attempt always times out however fast the runner is.
+  const slow = serve(1500);
+  const prompt = serve(0);
+  t.after(() => {
+    slow.closeAllConnections();
+    slow.close();
+    prompt.close();
   });
-  t.after(() => server.close());
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const origin = 'http://127.0.0.1:' + server.address().port + '/';
+  await Promise.all([slow, prompt].map((server) => new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))));
+  const origin = (server) => 'http://127.0.0.1:' + server.address().port + '/';
   const dir = mkdtempSync(join(tmpdir(), 'pages-retry-slow-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const args = [
-    'verify', origin, candidate.sourceSha, candidate.manifestHash,
-    '--attempts=2', '--attempt-timeout-ms=100', '--sleep-ms=0', '--log=' + join(dir, 'slow'),
-  ];
-  await assert.rejects(runRetry(...args), /Verification failed after 2 attempts/);
+  await assert.rejects(
+    runRetry(
+      'verify', origin(slow), candidate.sourceSha, candidate.manifestHash,
+      '--attempts=2', '--attempt-timeout-ms=1000', '--sleep-ms=0', '--log=' + join(dir, 'slow'),
+    ),
+    /Verification failed after 2 attempts/,
+  );
   const attempts = readFileSync(join(dir, 'slow', 'attempts.ndjson'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.equal(attempts.length, 2);
   for (const [index, attempt] of attempts.entries()) {
@@ -743,16 +763,17 @@ test('verification retry records slow timeouts and passes the same valid invento
     assert.equal(attempt.exitCode, null);
     assert.equal(attempt.signal, 'SIGTERM');
     assert.equal(attempt.timedOut, true);
-    assert.ok(attempt.durationMs >= 90);
+    assert.ok(attempt.durationMs >= 900);
     assert.ok(attempt.progress);
     assert.ok(attempt.lastDiagnostic);
     assert.ok(readFileSync(join(dir, 'slow', `attempt-${index + 1}.stderr.log`), 'utf8').length > 0);
   }
-  const direct = await run('verify', origin, candidate.sourceSha, candidate.manifestHash);
+  // The same inventory verifies once the origin answers within the attempt.
+  const direct = await run('verify', origin(prompt), candidate.sourceSha, candidate.manifestHash);
   assert.equal(JSON.parse(direct.stdout).siteManifestSha256, candidate.manifestHash);
   const verified = await runRetry(
-    'verify', origin, candidate.sourceSha, candidate.manifestHash,
-    '--attempts=1', '--attempt-timeout-ms=2000', '--sleep-ms=0', '--log=' + join(dir, 'valid'),
+    'verify', origin(prompt), candidate.sourceSha, candidate.manifestHash,
+    '--attempts=1', '--attempt-timeout-ms=10000', '--sleep-ms=0', '--log=' + join(dir, 'valid'),
   );
   assert.equal(JSON.parse(verified.stdout).siteManifestSha256, candidate.manifestHash);
 });
@@ -854,13 +875,14 @@ test('wrapper cancellation persists running diagnostics and reaps an unresponsiv
   const candidate = release('b');
   let announceRequest;
   const requested = new Promise((resolve) => { announceRequest = resolve; });
+  // Only the site script hangs: the identity reads and the other listed files answer, so the child
+  // is still reading, with progress recorded, when the wrapper is cancelled.
+  const hanging = 'app/js/site.js';
   const server = createServer(({ url }, response) => {
     announceRequest();
     const path = new URL(url, 'http://localhost').pathname.slice(1);
     const body = candidate.files[path];
-    setTimeout(() => {
-      if (!response.destroyed) response.writeHead(body === undefined ? 404 : 200).end(body);
-    }, 200);
+    if (path !== hanging) response.writeHead(body === undefined ? 404 : 200).end(body);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const log = join(dir, 'diagnostics');
@@ -1006,7 +1028,9 @@ test('attempt timeouts escalate after a bounded grace period and retain every re
     runRetryWithEnv(
       { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require=${ignore}`.trim() },
       'verify', 'http://127.0.0.1:' + server.address().port + '/', 'b'.repeat(40), 'b'.repeat(64),
-      '--attempts=2', '--attempt-timeout-ms=100', '--kill-grace-ms=50', '--sleep-ms=0', '--log=' + dir,
+      // 1s lets a loaded runner start the child and install its SIGTERM handler before the
+      // timeout; the server still answers far later, so every attempt times out.
+      '--attempts=2', '--attempt-timeout-ms=1000', '--kill-grace-ms=50', '--sleep-ms=0', '--log=' + dir,
     ),
     /Verification failed after 2 attempts/,
   );
@@ -1016,7 +1040,7 @@ test('attempt timeouts escalate after a bounded grace period and retain every re
     assert.equal(attempt.timedOut, true);
     assert.equal(attempt.signal, 'SIGKILL');
     assert.equal(attempt.escalated, true);
-    assert.match(attempt.lastDiagnostic, /exceeded 100ms/);
+    assert.match(attempt.lastDiagnostic, /exceeded 1000ms/);
     assert.throws(() => process.kill(attempt.childPid, 0), { code: 'ESRCH' });
   }
 });

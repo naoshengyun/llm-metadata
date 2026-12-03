@@ -114,13 +114,15 @@ test('Xiaomi uses the domestic real-time tariff and preserves separate cache-wri
   assert.equal(data.billing_expr['mimo-v2.6-pro'], 'tier("standard", p * 3 + cr * 0.025 + c * 6)');
 });
 
-test('Bailing and LongCat use the current public RMB rates from the exact first-party tables', async () => {
+test('Bailing and LongCat take the undiscounted RMB list price from the exact first-party tables', async () => {
   const bailing = resultFor(await check('bailing'), 'cn-bailing-Ling-3.1-flash-standard');
   const longcat = resultFor(await check('longcat'), 'cn-longcat-LongCat-2.0-standard');
-  assert.equal(bailing?.status, 'unchanged');
-  assert.equal(longcat?.status, 'unchanged');
-  assert.deepEqual(bailing.observed.sourcePrice, { input: 0.5, output: 1.5, cache_read: 0.1 });
-  assert.deepEqual(longcat.observed.sourcePrice, { input: 2, output: 8, cache_read: 0.04 });
+  // Both pages show limited-time discounts; the catalog's published rates were those discounts.
+  assert.equal(bailing?.status, 'changed', bailing?.reason);
+  assert.equal(longcat?.status, 'changed', longcat?.reason);
+  // Bailing's crossed-out amounts and LongCat's "原价" column are the list prices.
+  assert.deepEqual(bailing.observed.sourcePrice, { input: 2, output: 6, cache_read: 0.4 });
+  assert.deepEqual(longcat.observed.sourcePrice, { input: 5, output: 20, cache_read: 0.1 });
 });
 
 test('BigModel China reads cache storage and model modalities as conditions alongside CNY charges', async () => {
@@ -258,7 +260,10 @@ test('DeepSeek weekly exception preserves official holiday evidence without inve
   const deepseek = await check('deepseek');
   const flash = resultFor(deepseek, 'upstream:deepseek:deepseek-v4-flash-vision-exp:CNY');
   assert.equal(flash.status, 'unchanged');
-  assert.equal(flash.reason, 'user-approved-weekday-schedule-ignores-chinese-legal-holidays-and-adjusted-workdays');
+  assert.equal(
+    flash.reason,
+    'user-approved-weekday-schedule-ignores-chinese-legal-holidays-and-adjusted-workdays',
+  );
   assert.equal(flash.observed.conditions.billedAsModel, 'deepseek-flash');
   assert.equal(flash.observed.conditions.chineseLegalHolidays, 'off_peak');
   assert.equal(flash.observed.conditions.scheduleApplicability, undefined);
@@ -280,10 +285,12 @@ test('DeepSeek weekly exception preserves official holiday evidence without inve
 test('a real DeepSeek rate change is reported independently of the approved holiday deviation', async () => {
   const report = await check('deepseek', (body) =>
     Buffer.from(
-      body.toString().replace(
-        '<td>高峰时段</td><td>2元</td><td>9.0元</td>',
-        '<td>高峰时段</td><td>2.5元</td><td>9.0元</td>',
-      ),
+      body
+        .toString()
+        .replace(
+          '<td>高峰时段</td><td>2元</td><td>9.0元</td>',
+          '<td>高峰时段</td><td>2.5元</td><td>9.0元</td>',
+        ),
     ),
   );
   for (const modelId of ['deepseek-flash', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp']) {
@@ -294,7 +301,8 @@ test('a real DeepSeek rate change is reported independently of the approved holi
     assert.equal(result.observed.conditions.scheduleApplicability, undefined);
     assert.equal(result.difference.chargingConditions, undefined);
     assert.equal(
-      report.changes.find((change) => change.id === result.id)?.candidate.record.cost.schedule.windows[0].input,
+      report.changes.find((change) => change.id === result.id)?.candidate.record.cost.schedule
+        .windows[0].input,
       2.5,
     );
   }
@@ -341,29 +349,31 @@ test('StepFun verifies ASR when the CNY token table is missing', async () => {
 test('MiniMax uses the current public standard M3 bands and confirms the M3.1 prompt-cache meter', async () => {
   const report = await check('minimax');
   const m3 = resultFor(report, 'cn-minimax-MiniMax-M3-standard');
-  assert.equal(m3?.status, 'unchanged', m3?.reason);
-  assert.equal(m3.observed.sourcePrice.input, 2.1);
+  // "永久五折 ~~4.20~~ 2.10": the struck-through amount is the undiscounted list price.
+  assert.equal(m3?.status, 'changed', m3?.reason);
+  assert.equal(m3.observed.sourcePrice.input, 4.2);
   assert.equal(m3.observed.sourcePrice.tiers[0].tier.size, 512000);
-  assert.equal(m3.observed.sourcePrice.tiers[0].output, 16.8);
+  assert.equal(m3.observed.sourcePrice.tiers[0].output, 33.6);
   const flash = resultFor(report, 'cn-minimax-MiniMax-M3.1-Flash-standard');
   assert.equal(flash?.status, 'unchanged', flash?.reason);
   assert.deepEqual(flash.observed.sourcePrice, { input: 1, output: 4, cache_read: 0.1 });
   assert.equal(flash.observed.conditions.cacheMinimumInputTokens, 512);
 });
 
-test('MiniMax China tolerates a promotion deadline or an unlabeled current tariff', async () => {
+test('MiniMax China keeps the list price across promotion wording and reads an unlabeled tariff as the list price', async () => {
   const id = 'cn-minimax-MiniMax-M3-standard';
-  for (const note of [' 优惠至 2026-12-07', '']) {
-    const report = await check('minimax', (body) => {
-      const page = body.toString().replaceAll(' 永久五折', note);
-      return Buffer.from(note ? page : page.replace(/~~[^~]+~~ +/g, ''));
-    });
-    const result = resultFor(report, id);
-    assert.equal(result.status, 'unchanged', result.reason);
-    assert.equal(result.observed.sourcePrice.cache_read, 0.42);
-    assert.equal(result.observed.sourcePrice.tiers[0].cache_read, 0.84);
-    assert.ok(!report.changes.some((change) => change.id === id));
-  }
+  const read = async (mutate) =>
+    resultFor(await check('minimax', (body) => Buffer.from(mutate(body.toString()))), id);
+  const deadline = await read((page) => page.replaceAll(' 永久五折', ' 优惠至 2026-12-07'));
+  assert.equal(deadline.observed.sourcePrice.cache_read, 0.84);
+  assert.equal(deadline.observed.sourcePrice.tiers[0].cache_read, 1.68);
+  // Without a struck-through amount, the only published figure is the list price.
+  const unlabeled = await read((page) =>
+    page.replaceAll(' 永久五折', '').replace(/~~[^~]+~~ +/g, ''),
+  );
+  assert.equal(unlabeled.status, 'unchanged', unlabeled.reason);
+  assert.equal(unlabeled.observed.sourcePrice.cache_read, 0.42);
+  assert.equal(unlabeled.observed.sourcePrice.tiers[0].cache_read, 0.84);
 });
 
 test('MiniMax China rejects unrecognized request conditions and formal future prices', async () => {
@@ -392,9 +402,9 @@ test('MiniMax China rejects unrecognized request conditions and formal future pr
   }
 });
 
-test('a missing active LongCat price cannot fall back to the comparison amount', async () => {
+test('a missing LongCat list price cannot fall back to the discounted amount', async () => {
   const result = resultFor(
-    await check('longcat', (body) => Buffer.from(body.toString().replace('¥0.04</td>', '—</td>'))),
+    await check('longcat', (body) => Buffer.from(body.toString().replace('¥0.10</td>', '—</td>'))),
     'cn-longcat-LongCat-2.0-standard',
   );
   assert.equal(result.status, 'failed', result.reason);

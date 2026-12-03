@@ -56,12 +56,7 @@ function target(modelId, image) {
     currency: 'USD',
     baselineIdentity: { endpoint: null },
     group: image ? 'direct-images' : 'flagship-standard',
-    baselineConditions: image
-      ? imageConditions
-      : {
-          ...textConditions,
-          ...(modelId === 'gpt-5.6-sol' && { advertisedPromotionThrough: 'November 30, 2026' }),
-        },
+    baselineConditions: image ? imageConditions : textConditions,
   };
 }
 
@@ -99,16 +94,17 @@ function flagship(text, cacheGuide) {
       Object.fromEntries(charges.map((key, index) => [key, usd(prices[index])])),
     );
     const conditions = { ...textConditions };
-    if (modelId === 'gpt-5.6-sol') {
-      const date =
-        /^GPT-5\.6 Sol’s promotional pricing is available until ([A-Za-z]+ \d{1,2}, \d{4})\.$/;
-      const notice = text
-        .split(/(?<=[.!?])\s+/)
-        .map((sentence) => date.exec(sentence))
-        .filter(Boolean);
-      if (notice.length !== 1) throw Error('Missing or ambiguous GPT-5.6 Sol promotional scope');
-      conditions.advertisedPromotionThrough = notice[0][1];
-    }
+    // Naoshengyun quotes the official undiscounted price. While the page still advertises a
+    // promotion for this row (e.g. "GPT-5.6 Sol’s promotional pricing is available until ..."),
+    // its Standard figures are the promotion and the list price is not published.
+    const label = modelId
+      .replace(/^gpt-/, 'GPT-')
+      .replace(/-(sol|astra)$/, (_, tier) => ' ' + tier[0].toUpperCase() + tier.slice(1));
+    if (text.includes(label + '’s promotional pricing'))
+      throw Object.assign(
+        Error('Standard price is an advertised promotion, not the list price: ' + modelId),
+        { scope: 'quote' },
+      );
     return {
       conditions,
       sourcePrice: { ...low, tiers: [{ tier: { type: 'input', size }, ...high }] },
@@ -176,7 +172,7 @@ function parse({ body, supplemental }) {
             ...row(modelId),
           });
         } catch (error) {
-          results.set(quoteId, { error: error.message });
+          results.set(quoteId, { error: error.message, scope: error.scope });
         }
       }
     } catch (error) {

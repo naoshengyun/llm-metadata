@@ -120,7 +120,11 @@ function textPrice(text, modelId) {
   }
   const [base, long] = [low, high].map((row) =>
     Object.fromEntries(
-      charges.map((key, index) => [key, usdAmount(row[index + 1].replace(/^~~[^~]+~~\s+/, ''))]),
+      // Naoshengyun quotes the official undiscounted price; a struck-through amount is that list price.
+      charges.map((key, index) => {
+        const struck = /^~~([^~]+)~~\s+\S+$/.exec(row[index + 1]);
+        return [key, usdAmount(struck ? struck[1] : row[index + 1])];
+      }),
     ),
   );
   return {

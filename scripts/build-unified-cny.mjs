@@ -343,6 +343,20 @@ function upstreamRows(providers, policy, source) {
   return records;
 }
 
+// An announced price may leave the quote once the quote's own rate equals the announced amount:
+// either the announcement took effect, or the undiscounted price was adopted ahead of it.
+function announcedPriceInEffect(previous, quote, path) {
+  const match = /^conditions\.announcedPrices\.([^.]+)\.[^.]+$/.exec(path);
+  if (!match) return false;
+  const announced = previous.conditions.announcedPrices[match[1]];
+  return (
+    announced.currency === quote.currency &&
+    Number.isFinite(announced.amount) &&
+    quote.cost?.[match[1]] === announced.amount &&
+    quote.conditions?.announcedPrices?.[match[1]] === undefined
+  );
+}
+
 function requiredShape(quote) {
   const fees = new Set(quote.required ?? []);
   addConditionFields(quote.conditions, 'conditions');
@@ -541,7 +555,7 @@ function officialRows(
           throw Error('Selected quote changed identity field ' + field + ': ' + quote.id);
       const required = requiredShape(quote);
       for (const path of requiredShape(previous))
-        if (!required.has(path))
+        if (!required.has(path) && !announcedPriceInEffect(previous, quote, path))
           throw Error('Selected quote dropped charge or condition: ' + quote.id + ' ' + path);
     }
     if (tool) continue;

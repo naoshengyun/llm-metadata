@@ -130,11 +130,18 @@ test('verifies precise OpenAI Standard and direct image quotes, Claude global qu
         (sourceId !== 'anthropic-global' || result.id.startsWith('us-anthropic-')),
     );
     assert.equal(scoped.length, count, sourceId);
+    // The November page advertised GPT-5.6 Sol's Standard row as a promotion and gave no list price.
+    const promoted = sourceId === 'openai-standard' ? ['us-openai-gpt-5.6-sol-standard'] : [];
     assert.equal(
       scoped.filter(({ status }) => status === 'unchanged').length,
-      count,
+      count - promoted.length,
       JSON.stringify(scoped.filter(({ status }) => status !== 'unchanged')),
     );
+    for (const id of promoted) {
+      const row = scoped.find((result) => result.id === id);
+      assert.equal(row.status, 'failed');
+      assert.match(row.reason, /advertised promotion, not the list price/);
+    }
   }
   const price = (id) => report.results.find((row) => row.id === id).observed;
   const openai = price('us-openai-gpt-6.1-terra-standard');
@@ -302,16 +309,17 @@ test('Z.AI explicit Free rows are distinct from limited-time free storage and mi
   assert.match(rows.find(({ nativeKey }) => nativeKey === 'glm-5-turbo').reason, /Exact price row/);
 });
 
-test('Google Developer API preserves Standard modality prices, context tiers and announced future prices separately', async () => {
+test('Google Developer API takes the undiscounted rate from a dated discount and keeps modality prices and context tiers', async () => {
   const report = await run();
   const rows = report.results.filter(({ sourceId }) => sourceId === 'gemini-developer');
   assert.equal(rows.length, 36);
   const get = (id) => rows.find(({ nativeKey }) => nativeKey === id);
   assert.match(get('gemini-4-neon').reason, /Exact model ID absent/);
   const carbon = get('gemini-4-carbon');
-  assert.equal(carbon.observed.sourcePrice.input, 2);
-  assert.equal(carbon.observed.cnyCost.output, 70);
-  assert.equal(carbon.observed.conditions.announcedPrices.output.amount, 20);
+  // "$2.00 through November 30, 2026. $4.00 starting December 1, 2026." is a temporary discount.
+  assert.equal(carbon.observed.sourcePrice.input, 4);
+  assert.equal(carbon.observed.cnyCost.output, 140);
+  assert.equal(carbon.observed.conditions.announcedPrices, undefined);
   const pro = get('gemini-3.1-pro-preview');
   assert.equal(pro.observed.sourcePrice.tiers[0].tier.size, 200000);
   assert.equal(pro.observed.conditions.explicitCacheStorage.amount, 4.5);
@@ -386,17 +394,18 @@ test('Google records routed Standard tariffs as reference evidence for the exact
     assert.equal(row.observed.identity.modelId, requested);
     assert.equal(row.observed.identity.endpoint, 'https://generativelanguage.googleapis.com');
     assert.equal(row.observed.identity.currency, 'USD');
+    // Rates "through December 31, 2026" before higher ones "starting January 1, 2027" are a discount.
     assert.deepEqual(row.observed.sourcePrice, {
-      input: 0.75,
-      input_audio: 0.75,
-      output: 3.75,
-      cache_read: 0.075,
+      input: 1.5,
+      input_audio: 1.5,
+      output: 7.5,
+      cache_read: 0.15,
     });
     assert.equal(row.observed.cnyCost, undefined);
     assert.equal(row.observed.conditions.routedModelId, routed);
-    assert.equal(row.observed.conditions.explicitCacheStorage.amount, 0.5);
-    assert.equal(row.observed.conditions.announcedPrices.output.amount, 7.5);
-    assert.equal(row.observed.conditions.announcedPrices.output.starts, 'January 1, 2027');
+    assert.equal(row.observed.conditions.explicitCacheStorage.amount, 1);
+    assert.equal(row.observed.conditions.explicitCacheStorage.announcedPrice, undefined);
+    assert.equal(row.observed.conditions.announcedPrices, undefined);
     assert.match(row.evidence.supplemental.deprecations.sha256, /^[0-9a-f]{64}$/);
     assert.ok(!report.changes.some((change) => change.id === id));
   }
@@ -483,7 +492,9 @@ test('MiniMax international preserves the Standard threshold and charges H3 only
   const row = (id) => report.results.find(({ id: resultId }) => resultId === id);
   const llm = row('upstream:minimax:MiniMax-M3:USD');
   assert.equal(llm.observed.sourcePrice.tiers[0].tier.size, 512000);
-  assert.equal(llm.observed.sourcePrice.input, 0.3);
+  // "~~$0.60~~ $0.30 Permanent 50% off": the struck-through $0.60 is the undiscounted list price.
+  assert.equal(llm.observed.sourcePrice.input, 0.6);
+  assert.equal(llm.observed.sourcePrice.tiers[0].input, 1.2);
   assert.deepEqual(llm.observed.conditions, {});
   const video = row('us-minimax-minimax-h3-global-video');
   assert.equal(video.status, 'unchanged', video.reason);
@@ -505,20 +516,24 @@ test('MiniMax international preserves the Standard threshold and charges H3 only
   assert.equal(change.difference.amounts, undefined);
 });
 
-test('MiniMax international tolerates a promotion deadline or an unlabeled current tariff', async () => {
+test('MiniMax international keeps the list price across promotion wording and reads an unlabeled tariff as the list price', async () => {
   const id = 'upstream:minimax:MiniMax-M3:USD';
-  const original = (await run()).results.find((result) => result.id === id);
-  for (const note of [' Offer through Dec 7', '']) {
-    const report = await run((body, source) => {
-      if (source !== 'minimax-international') return body;
-      const page = body.toString().replaceAll(' Permanent 50% off', note);
-      return Buffer.from(note ? page : page.replace(/~~[^~]+~~ +/g, ''));
-    });
-    const result = report.results.find((result) => result.id === id);
-    assert.equal(result.status, 'unchanged', result.reason);
-    assert.deepEqual(result.observed, original.observed);
-    assert.ok(!report.changes.some((change) => change.id === id));
-  }
+  const observed = async (mutate) =>
+    (
+      await run((body, source) =>
+        source === 'minimax-international' ? Buffer.from(mutate(body.toString())) : body,
+      )
+    ).results.find((result) => result.id === id).observed;
+  const original = await observed((page) => page);
+  const deadline = await observed((page) =>
+    page.replaceAll(' Permanent 50% off', ' Offer through Dec 7'),
+  );
+  assert.deepEqual(deadline, original);
+  const unlabeled = await observed((page) =>
+    page.replaceAll(' Permanent 50% off', '').replace(/~~[^~]+~~ +/g, ''),
+  );
+  assert.equal(original.sourcePrice.input, 0.6);
+  assert.equal(unlabeled.sourcePrice.input, 0.3);
 });
 
 test('MiniMax international rejects unrecognized request conditions and formal future prices', async () => {
@@ -959,4 +974,76 @@ test('Gemini verifies the complete official text tariff link for the image model
     assert.match(result.reason, /Gemini image text tariff reference/);
     assert.equal(result.observed, undefined);
   }
+});
+
+function geminiCarbon(body, from, to) {
+  const page = body.toString();
+  const start = page.indexOf('## Gemini 4 Carbon ');
+  const end = page.indexOf('\n## ', start + 3);
+  const section = page.slice(start, end);
+  assert.ok(section.includes(from));
+  return Buffer.from(page.slice(0, start) + section.replace(from, to) + page.slice(end));
+}
+
+test('a dated Gemini price cut keeps the current list price and records the cut as announced', async () => {
+  const report = await run((body, id) =>
+    id === 'gemini-developer'
+      ? geminiCarbon(body, '$2.00 through November 30, 2026.', '$6.00 through November 30, 2026.')
+      : body,
+  );
+  const carbon = report.results.find(
+    ({ nativeKey, sourceId }) => sourceId === 'gemini-developer' && nativeKey === 'gemini-4-carbon',
+  ).observed;
+  // $6.00 falling to $4.00 is a future cut: the current $6.00 stays the list price until then.
+  assert.equal(carbon.sourcePrice.input, 6);
+  assert.deepEqual(carbon.conditions.announcedPrices.input, {
+    amount: 4,
+    currency: 'USD',
+    through: 'November 30, 2026',
+    starts: 'December 1, 2026',
+  });
+  // The output's lower-then-higher schedule is still a discount, so its later rate is the list price.
+  assert.equal(carbon.sourcePrice.output, 20);
+  assert.equal(carbon.conditions.announcedPrices.output, undefined);
+});
+
+function buildWithCandidate(record, name) {
+  const catalog = JSON.parse(readFileSync('data/cny/official-catalog.json'));
+  catalog.records = catalog.records.map((entry) => (entry.id === record.id ? record : entry));
+  const path = join(directory, name + '-catalog.json');
+  writeFileSync(path, JSON.stringify(catalog));
+  return execFileSync(
+    process.execPath,
+    [
+      'scripts/build-unified-cny.mjs',
+      join(directory, name + '-candidate'),
+      adapterPolicy,
+      path,
+      'data/cny/proposed-selection.json',
+      policy.upstreamDirectory,
+      baseline,
+    ],
+    { stdio: 'pipe' },
+  );
+}
+
+test('the undiscounted Gemini rate replaces a satisfied announcement without dropping a condition', async () => {
+  const report = await run();
+  const id = 'us-google-gemini-4-carbon-developer-standard';
+  const change = report.changes.find((entry) => entry.id === id);
+  assert.equal(change.observed.sourcePrice.input, 4);
+  assert.equal(change.candidate.record.conditions.announcedPrices, undefined);
+  // Before the guard accepted it, this rebuild failed with
+  // "Selected quote dropped charge or condition: ... conditions.announcedPrices.input.amount".
+  buildWithCandidate(change.candidate.record, 'gemini-satisfied');
+
+  const unrelated = structuredClone(change.candidate.record);
+  unrelated.cost.input = 5;
+  assert.throws(
+    () => buildWithCandidate(unrelated, 'gemini-unsatisfied'),
+    (error) =>
+      /Selected quote dropped charge or condition: .*conditions\.announcedPrices\.input\./.test(
+        error.stderr.toString(),
+      ),
+  );
 });

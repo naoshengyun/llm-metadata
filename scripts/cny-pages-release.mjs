@@ -42,7 +42,8 @@ async function collect(paths, readPath, onRead = () => {}) {
       await readPath(path, entry);
       onRead(path);
       completed += 1;
-      if (completed % 16 === 0 || completed === entries.length)
+      // Report the first read too, so a stalled read-back is visible before sixteen files arrive.
+      if (completed === 1 || completed % 16 === 0 || completed === entries.length)
         console.error(
           JSON.stringify({
             kind: 'cny-pages-verify-progress',
