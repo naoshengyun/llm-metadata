@@ -29,14 +29,11 @@ const crossTargets = [...crossModels].map((model) =>
   standardTarget(provider, endpoint, model, standard, 'cn-zhipu-' + model + '-standard', model),
 );
 
-const cacheTerms = {
-  cacheStorage: 'limited-time-free',
-  cacheStorageUnit: 'per_million_token_hours',
-};
-
 function rates(row) {
   if (![6, 7].includes(row.length)) throw Error('Incomplete BigModel tariff row');
   const [, context, input, output, storage, hit, modalities] = row.map(({ text }) => text);
+  // Limited-time-free cache storage costs nothing, so it is neither recorded nor shown. Any other
+  // wording means storage may now be charged, and the row fails until that charge is reviewed.
   if (storage !== '限时免费') throw Error('Unrecognized BigModel cache-storage condition');
   const cells = [input, output, hit];
   const free = cells.every((field) => field === '免费');
@@ -69,7 +66,7 @@ function parseModel(target, rows) {
     const result = tariff(
       target,
       { ...base.amounts, tiers: [{ tier: { size: cutoff }, ...high.amounts }] },
-      { ...cacheTerms, inputBands: [base.context, high.context] },
+      { inputBands: [base.context, high.context] },
     );
     result.required = Object.keys(base.amounts).concat(
       Object.keys(high.amounts).map((key) => 'tiers.0.' + key),
@@ -83,7 +80,6 @@ function parseModel(target, rows) {
   )
     throw Error('Unrecognized BigModel context or modalities');
   return tariff(target, amounts, {
-    ...cacheTerms,
     context,
     ...(modalities && { inputModalities: modalities.split('、') }),
     ...(free && { tokenTariff: 'official-free' }),
@@ -116,7 +112,7 @@ function parseCrossTariff(target, rows) {
       short_output: { maxInput, maxOutput, ...low.amounts },
       tiers: [{ tier: { size: maxInput }, ...wide.amounts }],
     },
-    { ...cacheTerms, inputOutputBands: [low.context, regular.context, wide.context] },
+    { inputOutputBands: [low.context, regular.context, wide.context] },
   );
   result.required = Object.keys(regular.amounts).flatMap((key) => [
     key,

@@ -123,7 +123,10 @@ test('unified candidate covers the researched catalog and exports every selected
     assert.ok(!Object.hasOwn(billing_expr, id), id);
     const model = english[price.providerId].models[id];
     if (!model) {
-      assert.ok(!coverage.models.some((row) => row.providerId === price.providerId && row.modelId === id), id);
+      assert.ok(
+        !coverage.models.some((row) => row.providerId === price.providerId && row.modelId === id),
+        id,
+      );
       continue;
     }
     const notOffered = notOfferedModels.includes(id);
@@ -501,13 +504,26 @@ test('a changed selected quote cannot drop required prices, currencies or native
 test('an existing selected quote cannot lose official charging conditions', (t) => {
   const { catalog, build } = fixture(t);
   const quote = catalog.records.find(({ id }) => id === 'cn-moonshot-kimi-k3.1-pro-standard');
-  quote.conditions = { cacheStorage: 'limited-time-free' };
+  quote.conditions = { cacheStorage: 'per-hour', cacheStorageUnit: 'per_million_token_hours' };
   build('baseline');
   delete quote.conditions;
   assert.throws(
     () => build('missing-conditions', 'baseline'),
     /Selected quote dropped charge or condition.*conditions\.cacheStorage/,
   );
+});
+
+test('a selected quote may drop limited-time-free cache storage and writes', (t) => {
+  const { catalog, build } = fixture(t);
+  const quote = catalog.records.find(({ id }) => id === 'cn-moonshot-kimi-k3.1-pro-standard');
+  quote.conditions = {
+    cacheStorage: 'limited-time-free',
+    cacheStorageUnit: 'per_million_token_hours',
+    cacheWrite: 'limited-time-free',
+  };
+  build('baseline');
+  delete quote.conditions;
+  build('free-terms-dropped', 'baseline');
 });
 
 test('a default cache TTL change appears in the price diff even with the same expression', (t) => {
@@ -729,16 +745,18 @@ test('explicit pins preserve five eligible Qwen prices when missing domestic ide
   );
 
   upstream(addMissingDomestic);
-  policy.lifecycle[first] = [{
-    state: 'withdrawn',
-    quoteId: QWEN_CURRENT_UPSTREAM_SELECTION[first],
-    at: policy.asOf,
-    evidence: {
-      url: 'https://www.alibabacloud.com/help/en/model-studio/models',
-      checkedAt: '2026-11-19',
-      sha256: '6'.repeat(64),
+  policy.lifecycle[first] = [
+    {
+      state: 'withdrawn',
+      quoteId: QWEN_CURRENT_UPSTREAM_SELECTION[first],
+      at: policy.asOf,
+      evidence: {
+        url: 'https://www.alibabacloud.com/help/en/model-studio/models',
+        checkedAt: '2026-11-19',
+        sha256: '6'.repeat(64),
+      },
     },
-  }];
+  ];
   const withdrawn = build('pin-does-not-override-withdrawal', 'preserved');
   assert.ok(!Object.hasOwn(withdrawn('selection.json'), first));
   assert.ok(!Object.hasOwn(withdrawn('api/newapi/ratio_config.json').data.billing_expr, first));
@@ -828,9 +846,15 @@ test('an unverified unsuffixed Singapore quote cannot replace a removed domestic
   assert.equal(row.selected, false);
   assert.equal(row.syncable, false);
   assert.equal(row.upstreamPrice.quoteId, quoteId);
-  assert.equal(row.upstreamPrice.endpoint, 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1');
+  assert.equal(
+    row.upstreamPrice.endpoint,
+    'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+  );
   assert.equal(row.upstreamPrice.billing_expr, undefined);
-  assert.equal(row.upstreamPrice.tariffEvidence.sha256, 'bf4dbadddac8ea3ce37948a0a100b2d9159583ccd42baf28fe95c86182c94da6');
+  assert.equal(
+    row.upstreamPrice.tariffEvidence.sha256,
+    'bf4dbadddac8ea3ce37948a0a100b2d9159583ccd42baf28fe95c86182c94da6',
+  );
   assert.equal(row.upstreamPrice.conditions.modelMarketStatus, 'MODEL_NOT_FOUND');
   assert.ok(policy.deferredModels.alibaba.includes(model));
 
