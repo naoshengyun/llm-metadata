@@ -138,8 +138,11 @@ export const cacheTermsByRecord = new Map([
   // Exact Standard records verified against openai-upstream-2026-11-19.gz:
   // pricing.md SHA256 427698a0c4f1cf4abb2569cb0f9a4ca7fcacfa2f45d61a75f221f0b590ac5114,
   // both short/long-context columns explicitly say “30m write”.
+  // us-openai-gpt-5.6-global-standard after the 2026-12-03 list-price review, verified against
+  // pricing.md SHA256 ce428a9782c1cfb18aa269b49e918199863fb4d398687b49854666b33beac903, whose
+  // Standard table still labels both context columns “30m write”.
   [
-    '0bb9242db844b2351de64c366ea1b6d08a7eaa04f9adb62fab74b8832f654b94',
+    'be1a18a27ce2f40b19cd53b339d1c415111321dfbd229cb5cb436fbb21079726',
     [{ usageKey: 'cache_write', retentionMinutes: 30 }],
   ],
   [

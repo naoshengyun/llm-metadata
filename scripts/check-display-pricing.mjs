@@ -551,14 +551,24 @@ async function exactRepresentativePrices(page, locale, providerId, modelId, view
     assert.equal(await selected.locator('[data-pricing-row="cost:cache_write"]').count(), 0);
     assert.match(await bandText(selected.locator('[data-pricing-row="cost:input"]')), /31999/);
   } else if (modelId === 'gemini-3.8-flash') {
-    const labels = {
-      en: ['Effective from', 'Valid through', 'Announced rates', 'Cache read'],
-      zh: ['生效时间', '有效期截至', '已公布费率', '缓存读取'],
-      ja: ['適用開始', '有効期限', '発表済み料金', 'キャッシュ読み取り'],
-    };
-    for (const [index, key] of ['starts', 'through', 'announcedPrices', 'cache_read'].entries()) {
-      const node = selected.locator(`[data-condition="${key}"]`).first();
-      assert.equal(await node.locator('span').first().innerText(), labels[locale][index]);
+    // Announced rates only exist while the official page publishes a dated future price cut.
+    const quote = view.groups
+      .flatMap(({ quotes }) => quotes)
+      .find(({ quoteId }) => quoteId === view.selectedQuoteId);
+    const conditions = ['starts', 'through', 'announcedPrices'];
+    if (quote.originalQuote.conditions.announcedPrices) {
+      const labels = {
+        en: ['Effective from', 'Valid through', 'Announced rates', 'Cache read'],
+        zh: ['生效时间', '有效期截至', '已公布费率', '缓存读取'],
+        ja: ['適用開始', '有効期限', '発表済み料金', 'キャッシュ読み取り'],
+      };
+      for (const [index, key] of [...conditions, 'cache_read'].entries()) {
+        const node = selected.locator(`[data-condition="${key}"]`).first();
+        assert.equal(await node.locator('span').first().innerText(), labels[locale][index]);
+      }
+    } else {
+      for (const key of conditions)
+        assert.equal(await selected.locator(`[data-condition="${key}"]`).count(), 0, key);
     }
   } else if (modelId === 'MiniMax-H3') {
     assert.match(await viewSummary.innerText(), new RegExp(messages[locale].multi));
@@ -1772,18 +1782,32 @@ export async function checkPricingReviewFindings({
 
     await visit('google', 'gemini-3.8-flash');
     const flash = page.locator('[data-syncable="true"]');
+    const flashView = models('google', 'gemini-3.8-flash').pricing_view;
+    const storage = flashView.groups
+      .flatMap(({ quotes }) => quotes)
+      .find(({ quoteId }) => quoteId === flashView.selectedQuoteId)
+      .originalQuote.conditions.explicitCacheStorage;
     const currentFee = row(flash, 'condition-fee:explicitCacheStorage');
     const announcedFee = row(flash, 'condition-fee:explicitCacheStorage:next');
-    assert.equal(await currentFee.getAttribute('data-cny-amount'), '3.5');
-    assert.match(
-      await currentFee.locator('[data-condition="validThrough"]').innerText(),
-      /December 31, 2026/,
-    );
-    assert.equal(await announcedFee.getAttribute('data-cny-amount'), '7');
-    assert.match(
-      await announcedFee.locator('[data-condition="effectiveAt"]').innerText(),
-      /January 1, 2027/,
-    );
+    assert.equal(await currentFee.getAttribute('data-cny-amount'), String(storage.amount * 7));
+    if (storage.announcedPrice) {
+      assert.match(
+        await currentFee.locator('[data-condition="validThrough"]').innerText(),
+        new RegExp(storage.announcedPrice.through),
+      );
+      assert.equal(
+        await announcedFee.getAttribute('data-cny-amount'),
+        String(storage.announcedPrice.amount * 7),
+      );
+      assert.match(
+        await announcedFee.locator('[data-condition="effectiveAt"]').innerText(),
+        new RegExp(storage.announcedPrice.starts),
+      );
+    } else {
+      // The undiscounted storage rate is a single fee with no validity window.
+      assert.equal(await announcedFee.count(), 0);
+      assert.equal(await currentFee.locator('[data-condition="validThrough"]').count(), 0);
+    }
   });
   await verify(
     'Gemini image context and cache limits remain visible with audit closed',

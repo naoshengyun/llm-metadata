@@ -267,49 +267,23 @@
         "cache_read"
       ],
       "cost": {
-        "input": 0.75,
-        "input_audio": 0.75,
-        "output": 3.75,
-        "cache_read": 0.075
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5,
+        "cache_read": 0.15
       },
       "conditions": {
-        "announcedPrices": {
-          "input": {
-            "amount": 1.5,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          },
-          "output": {
-            "amount": 7.5,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          },
-          "cache_read": {
-            "amount": 0.15,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          }
-        },
         "explicitCacheStorage": {
-          "amount": 0.5,
+          "amount": 1,
           "currency": "USD",
-          "unit": "per_million_tokens_per_hour",
-          "announcedPrice": {
-            "amount": 1,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          }
+          "unit": "per_million_tokens_per_hour"
         }
       },
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7b94a677b643ebbbf7a6ffcb31dfe7b4da5561034e3bb54c4fead6e1c8a8037a",
+        "checkedAt": "2026-12-03"
       }
     },
     {
@@ -327,49 +301,23 @@
         "cache_read"
       ],
       "cost": {
-        "input": 0.75,
-        "input_audio": 0.75,
-        "output": 3.75,
-        "cache_read": 0.075
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5,
+        "cache_read": 0.15
       },
       "conditions": {
-        "announcedPrices": {
-          "input": {
-            "amount": 1.5,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          },
-          "output": {
-            "amount": 7.5,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          },
-          "cache_read": {
-            "amount": 0.15,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          }
-        },
         "explicitCacheStorage": {
-          "amount": 0.5,
+          "amount": 1,
           "currency": "USD",
-          "unit": "per_million_tokens_per_hour",
-          "announcedPrice": {
-            "amount": 1,
-            "currency": "USD",
-            "through": "December 31, 2026",
-            "starts": "January 1, 2027"
-          }
+          "unit": "per_million_tokens_per_hour"
         }
       },
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7b94a677b643ebbbf7a6ffcb31dfe7b4da5561034e3bb54c4fead6e1c8a8037a",
+        "checkedAt": "2026-12-03"
       }
     },
     {
@@ -387,39 +335,19 @@
         "cache_read"
       ],
       "cost": {
-        "input": 2,
-        "input_audio": 2,
-        "output": 10,
-        "cache_read": 0.1
+        "input": 4,
+        "input_audio": 4,
+        "output": 20,
+        "cache_read": 0.2
       },
       "conditions": {
-        "announcedPrices": {
-          "input": {
-            "amount": 4,
-            "currency": "USD",
-            "through": "November 30, 2026",
-            "starts": "December 1, 2026"
-          },
-          "output": {
-            "amount": 20,
-            "currency": "USD",
-            "through": "November 30, 2026",
-            "starts": "December 1, 2026"
-          },
-          "cache_read": {
-            "amount": 0.2,
-            "currency": "USD",
-            "through": "November 30, 2026",
-            "starts": "December 1, 2026"
-          }
-        },
         "cacheMode": "implicit-only"
       },
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7b94a677b643ebbbf7a6ffcb31dfe7b4da5561034e3bb54c4fead6e1c8a8037a",
+        "checkedAt": "2026-12-03"
       }
     },
     {
@@ -437,39 +365,19 @@
         "cache_read"
       ],
       "cost": {
-        "input": 2,
-        "input_audio": 2,
-        "output": 10,
-        "cache_read": 0.1
+        "input": 4,
+        "input_audio": 4,
+        "output": 20,
+        "cache_read": 0.2
       },
       "conditions": {
-        "announcedPrices": {
-          "input": {
-            "amount": 4,
-            "currency": "USD",
-            "through": "November 30, 2026",
-            "starts": "December 1, 2026"
-          },
-          "output": {
-            "amount": 20,
-            "currency": "USD",
-            "through": "November 30, 2026",
-            "starts": "December 1, 2026"
-          },
-          "cache_read": {
-            "amount": 0.2,
-            "currency": "USD",
-            "through": "November 30, 2026",
-            "starts": "December 1, 2026"
-          }
-        },
         "cacheMode": "implicit-only"
       },
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7b94a677b643ebbbf7a6ffcb31dfe7b4da5561034e3bb54c4fead6e1c8a8037a",
+        "checkedAt": "2026-12-03"
       }
     },
     {
@@ -557,16 +465,16 @@
         "tiers.0.cache_write_12h"
       ],
       "cost": {
-        "input": 4,
-        "output": 20,
-        "cache_read": 0.4,
-        "cache_write": 5,
-        "cache_write_12h": 10,
+        "input": 5,
+        "output": 30,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "cache_write_12h": 12.5,
         "context_over_200k": {
-          "input": 8,
-          "output": 30,
-          "cache_read": 0.8,
-          "cache_write": 10
+          "input": 10,
+          "output": 45,
+          "cache_read": 1,
+          "cache_write": 12.5
         },
         "tiers": [
           {
@@ -574,11 +482,11 @@
               "size": 272000,
               "type": "context"
             },
-            "input": 8,
-            "output": 30,
-            "cache_read": 0.8,
-            "cache_write": 10,
-            "cache_write_12h": 20
+            "input": 10,
+            "output": 45,
+            "cache_read": 1,
+            "cache_write": 12.5,
+            "cache_write_12h": 25
           }
         ]
       },
@@ -586,68 +494,68 @@
       "unit": "per_million_tokens",
       "source": {
         "url": "https://developers.openai.com/api/docs/pricing.md",
-        "sha256": "427698a0c4f1cf4abb2569cb0f9a4ca7fcacfa2f45d61a75f221f0b590ac5114",
-        "checkedAt": "2026-11-19",
+        "sha256": "ce428a9782c1cfb18aa269b49e918199863fb4d398687b49854666b33beac903",
+        "checkedAt": "2026-12-03",
         "supplemental": [
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo.md",
             "sha256": "79aca5d4e7c5a75ada316c9b39198a3b40a0779a77dd7511718f266edfa3a816",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-4.md",
             "sha256": "d24bd9115e8af73b346485073f5c79d4c8e0d414937c1b3460d5560a14ec3252",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-4-turbo.md",
             "sha256": "c4f2ec72dacf6e38cd29153a33c91f71181b1473487828960eba900da712571b",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-4.1-nano.md",
             "sha256": "1ea6f18490e66d7a10f6cf5963474fa1af2f72075239029e4037fc2464a5ff3c",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-4o.md",
             "sha256": "c98d07da49edad494c7c945dbd70666f151d6acda57671802118c8515f3c0986",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol.md",
-            "sha256": "c0c7f9a635a572335cfe0ba4ea9b920d9b3d2b40aa1ba9f31f3adff203834637",
-            "checkedAt": "2026-11-19"
+            "sha256": "811be9b4d82372f7b16e2bfbcc8e27467f2e24dc33297d67e189f5d45832ab64",
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/o1.md",
             "sha256": "4691931cc034f2e001c0edb4347deb3e8d4d2358cc516e2b417e688ec9237105",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/o1-pro.md",
             "sha256": "e818d89baa5ed7693559a3703452b0170214c3cde6ea590011ad8f36ac7115ad",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/o3-mini.md",
             "sha256": "23d810d39bda7e60494d7c7e9b5eb72d09121706197b083ed5adbb47bba75bdc",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/o4-mini.md",
             "sha256": "c4e89653bfa6b1f0649cf7f2bf9a453d4cb95d102263a0df0038827db41bb1a0",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/gpt-image-1.5.md",
-            "sha256": "4bef0bcda731e0067f678e5629e29ea07d9773d17491c6c3fd6359981b703939",
-            "checkedAt": "2026-11-19"
+            "sha256": "cc460f918ca731a2e01a41bb927a9e24f55010904d00088412b5a138b8d66fcb",
+            "checkedAt": "2026-12-03"
           },
           {
             "url": "https://developers.openai.com/api/docs/models/chatgpt-image-latest.md",
-            "sha256": "6d50945ddd1515709ea037d61a3c70c2ed00ca3025546c5099722a871afd88e4",
-            "checkedAt": "2026-11-19"
+            "sha256": "cd5ed0f01009f8ddd395bb8449bb56f4d066f61266bf9b3f44c3744963d58660",
+            "checkedAt": "2026-12-03"
           }
         ]
       }
@@ -4992,8 +4900,26 @@
       "origin": "foreign",
       "currency": "USD",
       "source": {
-        "url": "https://developers.openai.com/api/docs/pricing",
-        "checkedAt": "2026-11-16"
+        "url": "https://developers.openai.com/api/docs/pricing.md",
+        "sha256": "ce428a9782c1cfb18aa269b49e918199863fb4d398687b49854666b33beac903",
+        "checkedAt": "2026-12-03",
+        "supplemental": [
+          {
+            "url": "https://developers.openai.com/api/docs/guides/chatgpt-api-credits.md",
+            "sha256": "9b67d001e3b6e7c49087b64e37eb223e61f6a332199e2cd432b17e80cecfe360",
+            "checkedAt": "2026-12-03"
+          },
+          {
+            "url": "https://developers.openai.com/api/docs/guides/prompt-caching.md",
+            "sha256": "3bf64f39b928469d39b246cf83d87e2e9e7e529712219c562a93a8fbd24f1698",
+            "checkedAt": "2026-12-03"
+          },
+          {
+            "url": "https://developers.openai.com/api/docs/guides/image-generation.md",
+            "sha256": "6debd2fee34639e8fb27eb876295b8f080d39789920681262cf9cdcc4d79aec5",
+            "checkedAt": "2026-12-03"
+          }
+        ]
       },
       "required": [
         "input",
@@ -5008,22 +4934,22 @@
         "tiers.0.cache_write_12h"
       ],
       "cost": {
-        "input": 4,
-        "output": 20,
-        "cache_read": 0.4,
-        "cache_write": 5,
-        "cache_write_12h": 10,
+        "input": 5,
+        "output": 30,
+        "cache_read": 0.5,
+        "cache_write": 6.25,
+        "cache_write_12h": 12.5,
         "tiers": [
           {
             "tier": {
-              "size": 272000,
-              "type": "input"
+              "type": "input",
+              "size": 272000
             },
-            "input": 8.0,
-            "output": 30.0,
-            "cache_read": 0.8,
-            "cache_write": 10.0,
-            "cache_write_12h": 20.0
+            "input": 10,
+            "output": 45,
+            "cache_read": 1,
+            "cache_write": 12.5,
+            "cache_write_12h": 25
           }
         ]
       },
@@ -5070,7 +4996,17 @@
           "status": "separately_quoted",
           "quoteGroup": "openai-conditional-tools"
         }
-      ]
+      ],
+      "conditions": {
+        "cacheWriteTtlSeconds": {
+          "cache_write": 1800,
+          "cache_write_12h": 43200
+        },
+        "longCacheWriteEndpoint": "Responses API",
+        "cacheWritesReplaceUncachedInput": true,
+        "reasoningBilledAsOutput": true
+      },
+      "unit": "per_million_tokens"
     },
     {
       "id": "us-openai-gpt-5.6-terra-standard",
@@ -7909,62 +7845,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://developer.ant-ling.com/zh-CN/docs/models/price/",
-        "sha256": "23e721f988f8b4b83dcc7ab6efe8d8eb68224827664d54c30ad5cc9e22edd54d",
-        "checkedAt": "2026-11-19"
-      },
-      "required": [
-        "input",
-        "output",
-        "cache_read"
-      ],
-      "cost": {
-        "input": 0.14,
-        "output": 0.42,
-        "cache_read": 0.028
-      },
-      "unit": "per_million_tokens",
-      "conditions": {
-        "scope": "first-party API"
-      }
-    },
-    {
-      "id": "cn-bailing-Ling-3.0-flash-VL-standard",
-      "provider": "bailing",
-      "model": "Ling-3.0-flash-VL",
-      "priceList": "Bailing first-party RMB base tariff",
-      "origin": "domestic",
-      "currency": "CNY",
-      "source": {
-        "url": "https://developer.ant-ling.com/zh-CN/docs/models/price/",
-        "sha256": "23e721f988f8b4b83dcc7ab6efe8d8eb68224827664d54c30ad5cc9e22edd54d",
-        "checkedAt": "2026-11-19"
-      },
-      "required": [
-        "input",
-        "output",
-        "cache_read"
-      ],
-      "cost": {
-        "input": 0.14,
-        "output": 0.42,
-        "cache_read": 0.028
-      },
-      "unit": "per_million_tokens",
-      "conditions": {
-        "scope": "first-party API"
-      }
-    },
-    {
-      "id": "cn-bailing-Ling-3.1-flash-standard",
-      "provider": "bailing",
-      "model": "Ling-3.1-flash",
-      "priceList": "Bailing first-party RMB base tariff",
-      "origin": "domestic",
-      "currency": "CNY",
-      "source": {
-        "url": "https://developer.ant-ling.com/zh-CN/docs/models/price/",
-        "sha256": "23e721f988f8b4b83dcc7ab6efe8d8eb68224827664d54c30ad5cc9e22edd54d",
-        "checkedAt": "2026-11-19"
+        "sha256": "0dc41ddb0febc0e20c162807ce0acdc6998a6bc1cdaf60574033a98f1e6dba34",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -7982,6 +7864,60 @@
       }
     },
     {
+      "id": "cn-bailing-Ling-3.0-flash-VL-standard",
+      "provider": "bailing",
+      "model": "Ling-3.0-flash-VL",
+      "priceList": "Bailing first-party RMB base tariff",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://developer.ant-ling.com/zh-CN/docs/models/price/",
+        "sha256": "0dc41ddb0febc0e20c162807ce0acdc6998a6bc1cdaf60574033a98f1e6dba34",
+        "checkedAt": "2026-12-03"
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 0.5,
+        "output": 1.5,
+        "cache_read": 0.1
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "scope": "first-party API"
+      }
+    },
+    {
+      "id": "cn-bailing-Ling-3.1-flash-standard",
+      "provider": "bailing",
+      "model": "Ling-3.1-flash",
+      "priceList": "Bailing first-party RMB base tariff",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://developer.ant-ling.com/zh-CN/docs/models/price/",
+        "sha256": "0dc41ddb0febc0e20c162807ce0acdc6998a6bc1cdaf60574033a98f1e6dba34",
+        "checkedAt": "2026-12-03"
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 2,
+        "output": 6,
+        "cache_read": 0.4
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "scope": "first-party API"
+      }
+    },
+    {
       "id": "cn-longcat-LongCat-2.0-standard",
       "provider": "longcat",
       "model": "LongCat-2.0",
@@ -7991,7 +7927,7 @@
       "source": {
         "url": "https://longcat.chat/platform/docs/zh/pricing/long-cat-2.0",
         "sha256": "a3db027207849bb7161a17f940eee945fe06ae0cefe6be8f273bc42d0ba3de4c",
-        "checkedAt": "2026-11-19"
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -7999,9 +7935,9 @@
         "cache_read"
       ],
       "cost": {
-        "input": 2,
-        "output": 8,
-        "cache_read": 0.04
+        "input": 5,
+        "output": 20,
+        "cache_read": 0.1
       },
       "unit": "per_million_tokens",
       "conditions": {
@@ -8187,13 +8123,18 @@
       "currency": "CNY",
       "source": {
         "url": "https://platform.minimax.cn/docs/pricing/overview.md",
-        "sha256": "0eb2be5257573c796b8a2aa3b9d581a2344693c75f8869b413c52f3dab3bb71d",
-        "checkedAt": "2026-11-19",
+        "sha256": "27173a027ea69cf5b1e73a2bf530be892ed269282a8d5e7f80436406572d2b6c",
+        "checkedAt": "2026-12-03",
         "supplemental": [
           {
             "url": "https://platform.minimax.cn/docs/api-reference/text-prompt-caching.md",
             "sha256": "57c21cc1354c8b52070b0526461b85cf32c63f937a3ecdb27c53736046c46e74",
-            "checkedAt": "2026-11-19"
+            "checkedAt": "2026-12-03"
+          },
+          {
+            "url": "https://platform.minimax.cn/docs/api-reference/video-generation-v2-create.md",
+            "sha256": "685b347f6fbf1fdda56c350275fe52c68de05e78e9d2d63d0a8d54cf8c2ed8ac",
+            "checkedAt": "2026-12-03"
           }
         ]
       },
@@ -8206,17 +8147,17 @@
         "tiers.0.cache_read"
       ],
       "cost": {
-        "input": 2.1,
-        "output": 8.4,
-        "cache_read": 0.42,
+        "input": 4.2,
+        "output": 16.8,
+        "cache_read": 0.84,
         "tiers": [
           {
             "tier": {
               "size": 512000
             },
-            "input": 4.2,
-            "output": 16.8,
-            "cache_read": 0.84
+            "input": 8.4,
+            "output": 33.6,
+            "cache_read": 1.68
           }
         ]
       },
@@ -12417,6 +12358,32 @@
             "checkedAt": "2026-11-28"
           }
         ]
+      }
+    },
+    {
+      "id": "us-sakana-namazu-pay-as-you-go",
+      "provider": "sakana",
+      "endpoint": "https://api.sakana.ai/v1",
+      "model": "sakana-namazu",
+      "priceList": "Sakana Namazu API / pay-as-you-go",
+      "origin": "foreign",
+      "currency": "USD",
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 1.9,
+        "output": 6,
+        "cache_read": 0.3
+      },
+      "conditions": {},
+      "unit": "per_million_tokens",
+      "source": {
+        "url": "https://sakana.ai/namazu/",
+        "sha256": "b09f746d781e82269290196f4eb19ef02e3d0d0936ddaab19519c254d07ff566",
+        "checkedAt": "2026-12-03"
       }
     }
   ],

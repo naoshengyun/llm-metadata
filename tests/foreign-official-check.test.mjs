@@ -641,18 +641,22 @@ test('fixed current official responses confirm separately metered Gemini image o
     assert.equal(row.observed.sourcePrice.output_image, rate);
     assert.ok(billing_expr[model].includes('img_o * ' + rate * 7));
   }
+  const records = JSON.parse(readFileSync('data/cny/official-catalog.json')).records;
   for (const [model, rate] of Object.entries({
     'gpt-5.6': 10,
     'gpt-6.2-astra': 20,
     'gpt-6.2-sol': 5,
   })) {
-    const row = report.results.find(({ id }) => id === 'us-openai-' + model + '-global-standard');
+    const id = 'us-openai-' + model + '-global-standard';
+    const row = report.results.find((result) => result.id === id);
     assert.equal(row.selected, true);
-    assert.equal(row.status, 'unchanged', row.reason);
+    // The 2026-11-19 page is a fixed snapshot; the catalog may have moved on to a later list price.
+    const listed = records.find((record) => record.id === id).cost.cache_write_12h;
+    assert.equal(row.status, rate === listed ? 'unchanged' : 'changed', row.reason);
     assert.equal(row.observed.sourcePrice.cache_write_12h, rate);
     assert.equal(row.observed.sourcePrice.tiers[0].cache_write_12h, rate * 2);
-    assert.ok(billing_expr[model].includes('cc12h * ' + rate * 7));
-    assert.ok(billing_expr[model].includes('cc12h * ' + rate * 14));
+    assert.ok(billing_expr[model].includes('cc12h * ' + listed * 7));
+    assert.ok(billing_expr[model].includes('cc12h * ' + listed * 14));
   }
 });
 
@@ -1007,41 +1011,72 @@ test('a dated Gemini price cut keeps the current list price and records the cut 
   assert.equal(carbon.conditions.announcedPrices.output, undefined);
 });
 
-function buildWithCandidate(records, name) {
+function writeCatalog(records, name) {
   const replaced = new Map([records].flat().map((record) => [record.id, record]));
   const catalog = JSON.parse(readFileSync('data/cny/official-catalog.json'));
   catalog.records = catalog.records.map((entry) => replaced.get(entry.id) ?? entry);
   const path = join(directory, name + '-catalog.json');
   writeFileSync(path, JSON.stringify(catalog));
-  return execFileSync(
+  return path;
+}
+
+function buildWithCandidate(records, name, previous = baseline) {
+  const output = join(directory, name + '-candidate');
+  execFileSync(
     process.execPath,
     [
       'scripts/build-unified-cny.mjs',
-      join(directory, name + '-candidate'),
+      output,
       adapterPolicy,
-      path,
+      writeCatalog(records, name),
       'data/cny/proposed-selection.json',
       policy.upstreamDirectory,
-      baseline,
+      ...(previous ? [previous] : []),
     ],
     { stdio: 'pipe' },
   );
+  return output;
 }
 
+const listRecord = (id) =>
+  structuredClone(
+    JSON.parse(readFileSync('data/cny/official-catalog.json')).records.find(
+      (record) => record.id === id,
+    ),
+  );
+const announcement = (amount, currency) => ({
+  amount,
+  currency,
+  through: 'December 31, 2026',
+  starts: 'January 1, 2027',
+});
+
 test('the undiscounted Gemini rate replaces a satisfied announcement without dropping a condition', async () => {
-  const report = await run();
   const id = 'us-google-gemini-4-carbon-developer-standard';
-  const change = report.changes.find((entry) => entry.id === id);
-  assert.equal(change.observed.sourcePrice.input, 4);
-  assert.equal(change.candidate.record.conditions.announcedPrices, undefined);
+  const observed = (await run()).results.find((result) => result.id === id).observed;
+  // The adapter takes the later, higher rate of a lower-then-higher schedule and announces nothing.
+  assert.equal(observed.sourcePrice.input, 4);
+  assert.equal(observed.conditions.announcedPrices, undefined);
+
+  // The release before the rule quoted the discount and announced the list price.
+  const list = listRecord(id);
+  Object.assign(list.cost, { input: 4, output: 20, cache_read: 0.2 });
+  delete list.conditions.announcedPrices;
+  const announced = structuredClone(list);
+  announced.conditions.announcedPrices = {};
+  for (const [key, discount] of Object.entries({ input: 2, output: 10, cache_read: 0.1 })) {
+    announced.conditions.announcedPrices[key] = announcement(list.cost[key], list.currency);
+    announced.cost[key] = discount;
+  }
+  const previous = buildWithCandidate(announced, 'gemini-announced', null);
   // Before the guard accepted it, this rebuild failed with
   // "Selected quote dropped charge or condition: ... conditions.announcedPrices.input.amount".
-  buildWithCandidate(change.candidate.record, 'gemini-satisfied');
+  buildWithCandidate(list, 'gemini-satisfied', previous);
 
-  const unrelated = structuredClone(change.candidate.record);
+  const unrelated = structuredClone(list);
   unrelated.cost.input = 5;
   assert.throws(
-    () => buildWithCandidate(unrelated, 'gemini-unsatisfied'),
+    () => buildWithCandidate(unrelated, 'gemini-unsatisfied', previous),
     (error) =>
       /Selected quote dropped charge or condition: .*conditions\.announcedPrices\.input\./.test(
         error.stderr.toString(),
@@ -1050,20 +1085,27 @@ test('the undiscounted Gemini rate replaces a satisfied announcement without dro
 });
 
 test('the undiscounted Gemini cache storage rate replaces its satisfied announcement', async () => {
-  const report = await run();
   const id = 'us-google-gemini-3.6-flash-developer-standard';
-  const change = report.changes.find((entry) => entry.id === id);
-  const storage = change.candidate.record.conditions.explicitCacheStorage;
-  assert.equal(storage.amount, 1);
-  assert.equal(storage.announcedPrice, undefined);
+  const observed = (await run()).results.find((result) => result.id === id).observed;
+  assert.equal(observed.conditions.explicitCacheStorage.amount, 1);
+  assert.equal(observed.conditions.explicitCacheStorage.announcedPrice, undefined);
+
+  const list = listRecord(id);
+  delete list.conditions.announcedPrices;
+  list.conditions.explicitCacheStorage = { ...list.conditions.explicitCacheStorage, amount: 1 };
+  delete list.conditions.explicitCacheStorage.announcedPrice;
+  const announced = structuredClone(list);
+  announced.conditions.explicitCacheStorage.amount = 0.5;
+  announced.conditions.explicitCacheStorage.announcedPrice = announcement(1, list.currency);
+  const previous = buildWithCandidate(announced, 'gemini-storage-announced', null);
   // Before the guard accepted it, the proposal build failed with
   // "Selected quote dropped charge or condition: ... conditions.explicitCacheStorage.announcedPrice.amount".
-  buildWithCandidate(change.candidate.record, 'gemini-storage-satisfied');
+  buildWithCandidate(list, 'gemini-storage-satisfied', previous);
 
-  const unrelated = structuredClone(change.candidate.record);
+  const unrelated = structuredClone(list);
   unrelated.conditions.explicitCacheStorage.amount = 0.75;
   assert.throws(
-    () => buildWithCandidate(unrelated, 'gemini-storage-unsatisfied'),
+    () => buildWithCandidate(unrelated, 'gemini-storage-unsatisfied', previous),
     (error) =>
       /Selected quote dropped charge or condition: .*conditions\.explicitCacheStorage\.announcedPrice\./.test(
         error.stderr.toString(),
