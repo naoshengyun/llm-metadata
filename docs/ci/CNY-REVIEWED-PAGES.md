@@ -1,6 +1,6 @@
 # 审核后发布 CNY 页面和价格源
 
-`naoshengyun` 是业务分支。PR 的 `CNY reviewed build` 检查运行 GitHub 生成的模拟合并提交，测试自有价目、币种、显式选择和完整收费条件，构建页面与原生 JSON，再用真实 Chrome 检查桌面、移动端、复制下载和固定文件。检查上传文件校验和、浏览器证据及报价语义差异。PR 检查仅持有只读内容权限。上游同步须保留业务工作流隔离，继承的工作流仍放在 `.github/upstream-workflows/`，自动维护分支使用仅限所需数据/API 的凭据。活动工作流及规则定义的改动必须作为明确的人审变更提交。
+`naoshengyun` 是业务分支。PR 的 `CNY reviewed build` 检查运行 GitHub 生成的模拟合并提交，测试自有价目、币种、显式选择和完整收费条件，构建页面与原生 JSON，再用真实 Chrome 检查桌面、移动端、复制下载和固定文件。检查上传文件校验和、浏览器证据及报价语义差异。PR 检查仅持有只读内容权限。上游同步须保留业务工作流隔离，继承的工作流仍放在 `.github/upstream-workflows/`，自动维护分支使用仅限所需数据/API 的凭据。活动工作流及规则定义的改动必须作为明确的审核变更提交。
 
 ## 配置和读回
 
@@ -19,7 +19,7 @@ gh api "repos/$repo/environments/github-pages/deployment-branch-policies"
 gh api "repos/$repo" --jq '{allow_auto_merge, allow_merge_commit}'
 ```
 
-启用后，新 PR 必须通过最新基线的检查，再由 PR 作者之外的账户批准。修改提交会取消旧批准。审核人核对来源、原币、价格条件、选择和差异，合并操作由人执行。合并策略使用 GitHub 的 merge commit。部署工作流还会核对实际规则、精确的已合并 PR、合并提交的第二个父提交以及当前 PR head 上独立人类批准的记录。
+启用后，新 PR 必须通过最新基线的 `CNY reviewed build`，再由 agent 核对来源、原币、价格条件、元数据、选择和差异。当前规则不要求固定数量的人类批准，新提交也不会自动取消旧批准；但 agent 必须审核最新提交。合并操作由 User 执行，策略使用 GitHub 的 merge commit。部署工作流核对实际规则、唯一且精确的已合并 PR、`merged_by.type == "User"`、合并提交的第二个父提交与 PR 最终 head 一致，以及该 head 上匹配代码树的成功检查。
 
 ### 核对发布工作流的 Action 允许列表
 
@@ -34,13 +34,13 @@ required="$(sed -nE 's/^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+([^[:space:
 LC_ALL=C comm -23 <(LC_ALL=C sort -u <<< "$required") <(LC_ALL=C sort -u <<< "$allowed")
 ```
 
-校验作业需要允许 `actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093`，用它下载当次运行的构建证据。上一已验证发布的包用 `gh run download` 读取，因此不再需要额外的 Action。2026-11-19，仓库缺少这个精确条目，合并 PR #53 后的发布在创建作业前失败。补齐该条目后，GitHub 仍拒绝重试这次运行。公网继续提供上一版。遇到同类不可重试的启动失败时，修复并读回仓库配置，再通过下一次受保护的人工合并触发发布，并按下节验收新合并提交。[失败运行](https://github.com/naoshengyun/llm-metadata/actions/runs/44448259707)
+校验作业需要允许 `actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093`，用它下载当次运行的构建证据。上一已验证发布的包用 `gh run download` 读取，因此不再需要额外的 Action。2026-11-19，仓库缺少这个精确条目，合并 PR #53 后的发布在创建作业前失败。补齐该条目后，GitHub 仍拒绝重试这次运行。公网继续提供上一版。遇到同类不可重试的启动失败时，修复并读回仓库配置，再通过下一次受保护的合并触发发布，并按下节验收新合并提交。[失败运行](https://github.com/naoshengyun/llm-metadata/actions/runs/44448259707)
 
 ## 发布结果
 
 业务分支 push 会触发一次发布，用同一提交构建 Pages 包，流程为：构建并封版 → 部署一次 → 公网校验 → 写入 `cny-pages/verified`。规则见 [ADR 0010](../adr/0010-single-deploy-incremental-pages-verification.md)，它取代了 [ADR 0006](../adr/0006-two-phase-cny-pages-completion.md) 的两阶段发布。工作流串行执行。从合并开始计时，正常发布应在 5 分钟内完成；到 10 分钟仍未完成，就记为"发布未确认/超时"。
 
-**构建。** 先核对实际规则、唯一的已合并 PR 以及独立人类批准，再用 `scripts/check-reviewed-build.mjs` 确认合并前的 `CNY reviewed build` 已在该 PR 最终 head 上执行成功：回归测试、构建和浏览器检查都实际运行，且被测的模拟合并提交与本次合并提交的代码树相同。找不到这份证据时，发布直接阻断，不再重跑 `test:cny` 和 Playwright。
+**构建。** 先核对实际规则、唯一且精确的已合并 PR 及 `merged_by.type == "User"`，再用 `scripts/check-reviewed-build.mjs` 确认合并前的 `CNY reviewed build` 已在该 PR 最终 head 上执行成功：回归测试、构建和浏览器检查都实际运行，且被测的模拟合并提交与本次合并提交的代码树相同。找不到这份证据时，发布直接阻断，不再重跑 `test:cny` 和 Playwright。
 
 确认后，构建只读取已提交且校验过的价格和上游资料，并保留锁定依赖、`--check-base`、价格连续性和封版检查。最近一次已验证发布的完整包优先从它所在运行的 artifact 读取；拿不到时，再从 Pages 读取并按记录的哈希核对。封版后，`verify-package` 在本地逐个核对部署包里的每个文件，包括保留的历史版本，并拒绝清单之外的文件。版本保留范围见 [ADR 0008](../adr/0008-pages-retain-recent-releases.md)。
 
@@ -73,4 +73,4 @@ node scripts/build-reviewed-cny.mjs "$work"
 node scripts/check-unified-site.mjs "$work/site" "$playwright_module" "$work/browser"
 ```
 
-如需验证固定版本留存，在构建前用 `scripts/cny-pages-release.mjs snapshot <HTTPS 或本机 HTTP 站点> "$work/prior" <前一已发布源码 SHA> backup <前一站点清单哈希>` 读取前一已验证站点，构建后依次运行 `seal "$work/site" "$work/prior"` 和 `verify-package`。在本机用 HTTP 提供该站点，再用 `verify-release` 和 `$work/prior/site-manifest.json` 核对增量读回。`tests/pages-release.test.mjs` 通过本机 HTTP 演练以下场景：成功发布、增量范围、跨部署读取、断点续读、截止时间、过期/并发、失败恢复、未知指针、固定文件保护和旧完成状态兼容。`tests/reviewed-build.test.mjs` 覆盖 PR 检查复用证据。独立的本地演练只产生隔离产物；实际 PR 检查、规则拒绝、人工合并和公网结果，分别以 GitHub 和 HTTP 的响应为准。
+如需验证固定版本留存，在构建前用 `scripts/cny-pages-release.mjs snapshot <HTTPS 或本机 HTTP 站点> "$work/prior" <前一已发布源码 SHA> backup <前一站点清单哈希>` 读取前一已验证站点，构建后依次运行 `seal "$work/site" "$work/prior"` 和 `verify-package`。在本机用 HTTP 提供该站点，再用 `verify-release` 和 `$work/prior/site-manifest.json` 核对增量读回。`tests/pages-release.test.mjs` 通过本机 HTTP 演练以下场景：成功发布、增量范围、跨部署读取、断点续读、截止时间、过期/并发、失败恢复、未知指针、固定文件保护和旧完成状态兼容。`tests/reviewed-build.test.mjs` 覆盖 PR 检查复用证据。独立的本地演练只产生隔离产物；实际 PR 检查、规则拒绝、合并和公网结果，分别以 GitHub 和 HTTP 的响应为准。
