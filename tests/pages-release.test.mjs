@@ -287,10 +287,10 @@ const releaseArgs = (origin, staged, extra = []) => [
 function recordingServer(t, files) {
   const reads = [];
   let served = files;
-  const server = createServer(({ url }, response) => {
+  const server = createServer(async ({ url }, response) => {
     const path = new URL(url, 'http://localhost').pathname.slice(1);
     reads.push(path);
-    const bytes = typeof served === 'function' ? served(path, reads) : served[path];
+    const bytes = await (typeof served === 'function' ? served(path, reads) : served[path]);
     response.writeHead(bytes === undefined ? 404 : 200).end(bytes);
   });
   t.after(() => server.close());
@@ -478,16 +478,20 @@ test('a resumed read-back only fetches files no earlier attempt verified for thi
 
 test('the retry wrapper resumes a release read-back after a failed attempt', async (t) => {
   const staged = await publishedCandidate(t);
+  const dir = mkdtempSync(join(tmpdir(), 'pages-retry-resume-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const progress = join(dir, 'progress.ndjson');
   let failed = false;
-  const server = await recordingServer(t, (path) => {
+  const server = await recordingServer(t, async (path) => {
     if (path === 'app/js/site.js' && !failed) {
       failed = true;
+      // Fail only after the first attempt has recorded a verified file, so there is something to resume.
+      while (!existsSync(progress) || readFileSync(progress, 'utf8').trim() === '')
+        await new Promise((resolve) => setTimeout(resolve, 10));
       return 'corrupt once';
     }
     return staged.files[path];
   });
-  const dir = mkdtempSync(join(tmpdir(), 'pages-retry-resume-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const result = await runRetry(
     ...releaseArgs(server.origin, staged),
     '--attempts=2',
