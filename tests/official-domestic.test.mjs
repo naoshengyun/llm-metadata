@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
@@ -102,6 +103,15 @@ function check(
   });
 }
 
+// Fixed pages are snapshots: whether a list price they show is a change depends on the catalog.
+const listedStatus = ({ quoteId, observed }) =>
+  isDeepStrictEqual(
+    currentCatalog.records.find((record) => record.id === quoteId).cost,
+    observed.sourcePrice,
+  )
+    ? 'unchanged'
+    : 'changed';
+
 const xiaomiId = 'cn-xiaomi-mimo-v2.6-pro-standard';
 const resultFor = (report, id = xiaomiId) => report.results.find(({ quoteId }) => quoteId === id);
 
@@ -117,9 +127,8 @@ test('Xiaomi uses the domestic real-time tariff and preserves separate cache-wri
 test('Bailing and LongCat take the undiscounted RMB list price from the exact first-party tables', async () => {
   const bailing = resultFor(await check('bailing'), 'cn-bailing-Ling-3.1-flash-standard');
   const longcat = resultFor(await check('longcat'), 'cn-longcat-LongCat-2.0-standard');
-  // Both pages show limited-time discounts; the catalog's published rates were those discounts.
-  assert.equal(bailing?.status, 'changed', bailing?.reason);
-  assert.equal(longcat?.status, 'changed', longcat?.reason);
+  assert.equal(bailing?.status, listedStatus(bailing), bailing?.reason);
+  assert.equal(longcat?.status, listedStatus(longcat), longcat?.reason);
   // Bailing's crossed-out amounts and LongCat's "原价" column are the list prices.
   assert.deepEqual(bailing.observed.sourcePrice, { input: 2, output: 6, cache_read: 0.4 });
   assert.deepEqual(longcat.observed.sourcePrice, { input: 5, output: 20, cache_read: 0.1 });
@@ -350,7 +359,7 @@ test('MiniMax uses the current public standard M3 bands and confirms the M3.1 pr
   const report = await check('minimax');
   const m3 = resultFor(report, 'cn-minimax-MiniMax-M3-standard');
   // "永久五折 ~~4.20~~ 2.10": the struck-through amount is the undiscounted list price.
-  assert.equal(m3?.status, 'changed', m3?.reason);
+  assert.equal(m3?.status, listedStatus(m3), m3?.reason);
   assert.equal(m3.observed.sourcePrice.input, 4.2);
   assert.equal(m3.observed.sourcePrice.tiers[0].tier.size, 512000);
   assert.equal(m3.observed.sourcePrice.tiers[0].output, 33.6);
@@ -371,7 +380,7 @@ test('MiniMax China keeps the list price across promotion wording and reads an u
   const unlabeled = await read((page) =>
     page.replaceAll(' 永久五折', '').replace(/~~[^~]+~~ +/g, ''),
   );
-  assert.equal(unlabeled.status, 'unchanged', unlabeled.reason);
+  assert.equal(unlabeled.status, listedStatus(unlabeled), unlabeled.reason);
   assert.equal(unlabeled.observed.sourcePrice.cache_read, 0.42);
   assert.equal(unlabeled.observed.sourcePrice.tiers[0].cache_read, 0.84);
 });
