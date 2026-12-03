@@ -344,16 +344,32 @@ function upstreamRows(providers, policy, source) {
 }
 
 // An announced price may leave the quote once the quote's own rate equals the announced amount:
-// either the announcement took effect, or the undiscounted price was adopted ahead of it.
+// either the announcement took effect, or the undiscounted price was adopted ahead of it. A charge
+// announces under conditions.announcedPrices.<charge>; a priced condition (such as explicit cache
+// storage) carries its own conditions.<condition>.announcedPrice.
 function announcedPriceInEffect(previous, quote, path) {
-  const match = /^conditions\.announcedPrices\.([^.]+)\.[^.]+$/.exec(path);
-  if (!match) return false;
-  const announced = previous.conditions.announcedPrices[match[1]];
+  const charge = /^conditions\.announcedPrices\.([^.]+)\.[^.]+$/.exec(path);
+  if (charge) {
+    const announced = previous.conditions.announcedPrices[charge[1]];
+    return (
+      announced.currency === quote.currency &&
+      Number.isFinite(announced.amount) &&
+      quote.cost?.[charge[1]] === announced.amount &&
+      quote.conditions?.announcedPrices?.[charge[1]] === undefined
+    );
+  }
+  const condition = /^conditions\.([^.]+)\.announcedPrice\.[^.]+$/.exec(path);
+  if (!condition) return false;
+  const before = previous.conditions[condition[1]];
+  const after = quote.conditions?.[condition[1]];
+  const announced = before.announcedPrice;
   return (
-    announced.currency === quote.currency &&
+    after !== undefined &&
+    announced.currency === after.currency &&
+    before.unit === after.unit &&
     Number.isFinite(announced.amount) &&
-    quote.cost?.[match[1]] === announced.amount &&
-    quote.conditions?.announcedPrices?.[match[1]] === undefined
+    after.amount === announced.amount &&
+    after.announcedPrice === undefined
   );
 }
 

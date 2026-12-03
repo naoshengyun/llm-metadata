@@ -1007,9 +1007,10 @@ test('a dated Gemini price cut keeps the current list price and records the cut 
   assert.equal(carbon.conditions.announcedPrices.output, undefined);
 });
 
-function buildWithCandidate(record, name) {
+function buildWithCandidate(records, name) {
+  const replaced = new Map([records].flat().map((record) => [record.id, record]));
   const catalog = JSON.parse(readFileSync('data/cny/official-catalog.json'));
-  catalog.records = catalog.records.map((entry) => (entry.id === record.id ? record : entry));
+  catalog.records = catalog.records.map((entry) => replaced.get(entry.id) ?? entry);
   const path = join(directory, name + '-catalog.json');
   writeFileSync(path, JSON.stringify(catalog));
   return execFileSync(
@@ -1045,5 +1046,35 @@ test('the undiscounted Gemini rate replaces a satisfied announcement without dro
       /Selected quote dropped charge or condition: .*conditions\.announcedPrices\.input\./.test(
         error.stderr.toString(),
       ),
+  );
+});
+
+test('the undiscounted Gemini cache storage rate replaces its satisfied announcement', async () => {
+  const report = await run();
+  const id = 'us-google-gemini-3.6-flash-developer-standard';
+  const change = report.changes.find((entry) => entry.id === id);
+  const storage = change.candidate.record.conditions.explicitCacheStorage;
+  assert.equal(storage.amount, 1);
+  assert.equal(storage.announcedPrice, undefined);
+  // Before the guard accepted it, the proposal build failed with
+  // "Selected quote dropped charge or condition: ... conditions.explicitCacheStorage.announcedPrice.amount".
+  buildWithCandidate(change.candidate.record, 'gemini-storage-satisfied');
+
+  const unrelated = structuredClone(change.candidate.record);
+  unrelated.conditions.explicitCacheStorage.amount = 0.75;
+  assert.throws(
+    () => buildWithCandidate(unrelated, 'gemini-storage-unsatisfied'),
+    (error) =>
+      /Selected quote dropped charge or condition: .*conditions\.explicitCacheStorage\.announcedPrice\./.test(
+        error.stderr.toString(),
+      ),
+  );
+});
+
+test('every proposed official change builds together, as the reconcile job applies them', async () => {
+  const report = await run();
+  buildWithCandidate(
+    report.changes.filter((entry) => entry.candidate).map((entry) => entry.candidate.record),
+    'all-changes',
   );
 });
