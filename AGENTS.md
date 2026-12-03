@@ -30,29 +30,28 @@ For business onboarding, read `docs/domain/README.md`; for historical decisions 
 
 **Process for adding new domestic models to the official CNY catalog:**
 
-1. **Verify official pricing source**
-   - Consult the official provider pricing page (e.g., https://docs.bigmodel.cn/cn/guide/start/pricing for Zhipu BigModel)
-   - Extract exact token prices in CNY
-   - Calculate or verify the SHA256 hash of the source page
+1. **Verify official pricing evidence**
+   - Consult the official provider pricing page (for example, https://docs.bigmodel.cn/cn/guide/start/pricing for Zhipu BigModel).
+   - Record the exact model ID, undiscounted source prices, currency, billing unit, modalities and applicable conditions. Promotional prices are reference-only; future prices require their effective date and a separate reviewed selection.
+   - Calculate the SHA-256 hash of the actual response bytes and set `checkedAt` to the actual verification date in YYYY-MM-DD format.
 
-2. **Add entry to `data/cny/official-catalog.json`**
-   - Create a new record following the established format (reference existing entries like GLM 5.3)
-   - Include: `id`, `provider`, `model`, `priceList`, `origin`, `currency`, `source` (with URL and SHA256), `required` fields, `cost`, `description`, `officialRegion`, `unit`
-   - Add `feeDeclarations` for any free or conditional services (e.g., cache storage)
-   - Set `checkedAt` to the verification date in YYYY-MM-DD format
+2. **Add the complete record to `data/cny/official-catalog.json`**
+   - Follow the established structure: `id`, `provider`, `model`, `priceList`, `origin`, `currency`, `source`, `required`, `cost`, `description`, `officialRegion`, `unit` and evidence-backed `conditions`.
+   - Do not add amounts, fee declarations, charging conditions or display text for limited-time-free cache storage or writes. The official-source adapter must still verify the free wording and fail for review if the source starts charging.
 
-3. **Create a feature branch and PR**
-   - Branch name: `add/<model>-official-price` (e.g., `add/glm-5.4-official-price`)
-   - Push to `naoshengyun` remote
-   - Use `gh pr create` to submit the PR with clear description of pricing and source
+3. **Wire up selection, localization and recurring checks**
+   - Add an explicit selection to `data/cny/proposed-selection.json` for a new official addition.
+   - Register the quote in the relevant `scripts/official-sources/` adapter and add fixed-response tests for normal, malformed and newly charged responses.
+   - Add reviewed English, Simplified Chinese and Japanese summaries for every new description in `web/src/lib/pricing-description.ts`.
 
-4. **Verify the build**
-   - Run `npm run build` to ensure the catalog generates correctly
-   - Check that output files appear in `dist/api/models/` with expected structure
-   - Confirm no new build warnings introduced
+4. **Verify the reviewed CNY candidate**
+   - Run `npm run test:cny`.
+   - Build into a new directory with `npm run cny:unified:build -- <new-candidate-dir>`.
+   - Run `npm run cny:official:check -- <new-candidate-dir> <new-official-check-dir>` when performing live official verification; the output directory must not exist.
+   - Inspect `coverage.json`, `price-diff.json` and `api/newapi/ratio_config.json`: the exact model must be selected and syncable, with the expected expression and no unrelated price changes.
 
-5. **Review and merge**
-   - PR is reviewed by agent following established approval process
-   - Merge via agent to maintain audit trail (do not use "Squash and merge")
+5. **Create and review the PR**
+   - Use branch `add/<model>-official-price`, push to the `naoshengyun` remote and submit with `gh pr create`.
+   - An agent reviews the fixed candidate and check evidence. Merge through the established approval process with a merge commit, not "Squash and merge".
 
-**Example:** Adding GLM 5.4 at 8/28/2 CNY per million tokens input/output/cache_read
+**Example:** GLM-5.4 uses the official undiscounted CNY rates 8/28/2 per million tokens for input/output/cache_read. Its limited-time-free cache storage is verified at the source but is not recorded as a charge or display condition.

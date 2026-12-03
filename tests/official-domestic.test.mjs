@@ -155,6 +155,52 @@ test('BigModel China reads model modalities as conditions and records no free ca
   }
 });
 
+test('BigModel China verifies GLM-5.4 list rates and exports the selected price', async () => {
+  const captureAt = '2026-12-03T13:40:00Z';
+  const quoteId = 'cn-zhipu-glm-5.4-standard';
+  const report = await check('zhipu', undefined, 200, 200, captureAt);
+  const result = resultFor(report, quoteId);
+  assert.equal(result?.status, 'unchanged', result?.reason);
+  assert.deepEqual(result.observed.sourcePrice, { input: 8, output: 28, cache_read: 2 });
+  assert.equal(result.observed.effectiveAt, undefined);
+  assert.deepEqual(result.observed.conditions, {
+    context: '1M',
+    inputModalities: ['图片', '视频', '文件', '文本'],
+  });
+  assert.equal(result.observed.conditions.cacheStorage, undefined);
+  assert.equal(result.observed.conditions.cacheStorageUnit, undefined);
+
+  const quote = currentCatalog.records.find((record) => record.id === quoteId);
+  assert.equal(quote.source.sha256, 'd50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa');
+  assert.equal(quote.source.checkedAt, '2026-12-03');
+  assert.equal(Object.hasOwn(quote, 'feeDeclarations'), false);
+  assert.doesNotMatch(quote.description, /cache storage|temporarily free/i);
+
+  const coverage = JSON.parse(readFileSync(join(baseline, 'coverage.json')));
+  const model = coverage.models.find(
+    (row) => row.providerId === 'zhipuai' && row.modelId === 'glm-5.4',
+  );
+  assert.equal(model?.status, 'selected');
+  assert.equal(model.selected, true);
+  assert.equal(model.syncable, true);
+  const { data } = JSON.parse(readFileSync(join(baseline, 'api/newapi/ratio_config.json')));
+  assert.equal(data.billing_expr['glm-5.4'], 'tier("standard", p * 8 + cr * 2 + c * 28)');
+  assert.equal(data.billing_mode['glm-5.4'], 'tiered_expr');
+
+  const charged = resultFor(
+    await check(
+      'zhipu',
+      (body) => Buffer.from(body.toString().replaceAll('限时免费', '¥1')),
+      200,
+      200,
+      captureAt,
+    ),
+    quoteId,
+  );
+  assert.equal(charged.status, 'failed');
+  assert.match(charged.reason, /Unrecognized BigModel cache-storage condition/);
+});
+
 test('Zhipu and Xiaomi fail once cache storage or writes are no longer limited-time free', async () => {
   const zhipu = resultFor(
     await check('zhipu', (body) => Buffer.from(body.toString().replaceAll('限时免费', '¥1'))),
