@@ -4487,11 +4487,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
+            "input": 2,
             "output": 7.5,
             "cache_read": 0.1,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -4575,11 +4575,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 4.0,
-            "output": 15.0,
+            "input": 4,
+            "output": 15,
             "cache_read": 0.2,
-            "cache_write": 5.0,
-            "cache_write_12h": 10.0
+            "cache_write": 5,
+            "cache_write_12h": 10
           }
         ]
       },
@@ -4663,11 +4663,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 20.0,
-            "output": 75.0,
-            "cache_read": 2.0,
-            "cache_write": 25.0,
-            "cache_write_12h": 50.0
+            "input": 20,
+            "output": 75,
+            "cache_read": 2,
+            "cache_write": 25,
+            "cache_write_12h": 50
           }
         ]
       },
@@ -4751,11 +4751,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 4.0,
-            "output": 15.0,
+            "input": 4,
+            "output": 15,
             "cache_read": 0.4,
-            "cache_write": 5.0,
-            "cache_write_12h": 10.0
+            "cache_write": 5,
+            "cache_write_12h": 10
           }
         ]
       },
@@ -5043,11 +5043,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 4.0,
-            "output": 18.0,
+            "input": 4,
+            "output": 18,
             "cache_read": 0.4,
-            "cache_write": 5.0,
-            "cache_write_12h": 10.0
+            "cache_write": 5,
+            "cache_write_12h": 10
           }
         ]
       },
@@ -5135,7 +5135,7 @@
             "output": 1.8,
             "cache_read": 0.04,
             "cache_write": 0.5,
-            "cache_write_12h": 1.0
+            "cache_write_12h": 1
           }
         ]
       },
@@ -6038,7 +6038,7 @@
         "input": 12,
         "output": 36,
         "cache_read": 1.2,
-        "cache_write": 15.0
+        "cache_write": 15
       },
       "description": "Beijing online original list; 8-fold promotional discount for Plus is intentionally not applied. Cache mode is an explicit price-list scope, not automatic selection. Inputs and reasoning+answer output have same output rate. Maximum input 1,000,000. Tools are separate optional meters; see optionalToolFees.",
       "feeDeclarations": [
@@ -8221,6 +8221,51 @@
           "图片",
           "视频",
           "文件",
+          "文本"
+        ]
+      }
+    },
+    {
+      "id": "cn-zhipu-glm-5.4-standard",
+      "provider": "zhipuai",
+      "model": "glm-5.4",
+      "priceList": "BigModel China standard API pay-as-you-go",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+        "sha256": "6efd5be84d93d3c38ec48bc18907d0d478d6ab1899c6382d32037165291f035b",
+        "checkedAt": "2026-12-04"
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 8,
+        "output": 28,
+        "cache_read": 2
+      },
+      "description": "Published standard API list, excluding GLM Coding Plan and resource packs. Reasoning tokens count as output; cache storage is temporarily free, with no post-promotion price or end date published.",
+      "officialRegion": "China mainland domestic API",
+      "unit": "per_million_tokens",
+      "feeDeclarations": [
+        {
+          "key": "cache_storage",
+          "price": 0,
+          "currency": "CNY",
+          "unit": "million-token-hour",
+          "conditions": "Temporarily free. Pricing page explicitly withholds post-free-period standard price. No expiry date published.",
+          "source": {
+            "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+            "checkedAt": "2026-12-04"
+          }
+        }
+      ],
+      "conditions": {
+        "context": "1M",
+        "inputModalities": [
           "文本"
         ]
       }
@@ -14120,11 +14165,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 4.0,
-        "output": 20.0,
+        "input": 4,
+        "output": 20,
         "cache_read": 0.1,
-        "cache_write": 5.0,
-        "cache_write_1h": 8.0
+        "cache_write": 5,
+        "cache_write_1h": 8
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14140,9 +14185,9 @@
       },
       "cost": {
         "input": 8.8,
-        "output": 44.0,
+        "output": 44,
         "cache_read": 0.22,
-        "cache_write": 11.0,
+        "cache_write": 11,
         "cache_write_1h": 17.6
       },
       "unit": "per_million_tokens",
@@ -14158,11 +14203,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 16.0,
-        "output": 80.0,
+        "input": 16,
+        "output": 80,
         "cache_read": 0.4,
-        "cache_write": 20.0,
-        "cache_write_1h": 32.0
+        "cache_write": 20,
+        "cache_write_1h": 32
       },
       "unit": "per_million_tokens",
       "reason": "Conditional Fast speed. Prompt-caching multipliers apply; US-only adds another1.1x where supported; Fast does not combine with Batch. Opus5 is research preview and Opus4.8 Fast deprecated."
@@ -14241,11 +14286,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 5.0,
+        "input": 1,
+        "output": 5,
         "cache_read": 0.05,
         "cache_write": 1.25,
-        "cache_write_1h": 2.0
+        "cache_write_1h": 2
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14261,7 +14306,7 @@
       },
       "cost": {
         "input": 2.2,
-        "output": 11.0,
+        "output": 11,
         "cache_read": 0.11,
         "cache_write": 2.75,
         "cache_write_1h": 4.4
@@ -14279,11 +14324,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 2.0,
-        "output": 10.0,
+        "input": 2,
+        "output": 10,
         "cache_read": 0.1,
         "cache_write": 2.5,
-        "cache_write_1h": 4.0
+        "cache_write_1h": 4
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14299,7 +14344,7 @@
       },
       "cost": {
         "input": 4.4,
-        "output": 22.0,
+        "output": 22,
         "cache_read": 0.22,
         "cache_write": 5.5,
         "cache_write_1h": 8.8
@@ -14317,11 +14362,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 8.0,
-        "output": 40.0,
+        "input": 8,
+        "output": 40,
         "cache_read": 0.4,
-        "cache_write": 10.0,
-        "cache_write_1h": 16.0
+        "cache_write": 10,
+        "cache_write_1h": 16
       },
       "unit": "per_million_tokens",
       "reason": "Conditional Fast speed. Prompt-caching multipliers apply; US-only adds another1.1x where supported; Fast does not combine with Batch. Opus5 is research preview and Opus4.8 Fast deprecated."
@@ -14336,11 +14381,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 5.0,
-        "output": 25.0,
+        "input": 5,
+        "output": 25,
         "cache_read": 0.125,
         "cache_write": 6.25,
-        "cache_write_1h": 10.0
+        "cache_write_1h": 10
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14355,11 +14400,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 11.0,
-        "output": 55.0,
+        "input": 11,
+        "output": 55,
         "cache_read": 0.275,
         "cache_write": 13.75,
-        "cache_write_1h": 22.0
+        "cache_write_1h": 22
       },
       "unit": "per_million_tokens",
       "reason": "Conditional US-only inference; 1.1x applies to all token categories, including high-context Haiku5.5. Global candidate must not be used for this request shape."
@@ -14374,11 +14419,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 5.0,
-        "output": 25.0,
+        "input": 5,
+        "output": 25,
         "cache_read": 0.5,
         "cache_write": 6.25,
-        "cache_write_1h": 10.0
+        "cache_write_1h": 10
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14393,11 +14438,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 11.0,
-        "output": 55.0,
+        "input": 11,
+        "output": 55,
         "cache_read": 1.1,
         "cache_write": 13.75,
-        "cache_write_1h": 22.0
+        "cache_write_1h": 22
       },
       "unit": "per_million_tokens",
       "reason": "Conditional US-only inference; 1.1x applies to all token categories, including high-context Haiku5.5. Global candidate must not be used for this request shape."
@@ -14416,7 +14461,7 @@
         "output": 12.5,
         "cache_read": 0.25,
         "cache_write": 3.125,
-        "cache_write_1h": 5.0
+        "cache_write_1h": 5
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14435,7 +14480,7 @@
         "output": 27.5,
         "cache_read": 0.55,
         "cache_write": 6.875,
-        "cache_write_1h": 11.0
+        "cache_write_1h": 11
       },
       "unit": "per_million_tokens",
       "reason": "Conditional US-only inference; 1.1x applies to all token categories, including high-context Haiku5.5. Global candidate must not be used for this request shape."
@@ -14450,11 +14495,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 10.0,
-        "output": 50.0,
-        "cache_read": 1.0,
+        "input": 10,
+        "output": 50,
+        "cache_read": 1,
         "cache_write": 12.5,
-        "cache_write_1h": 20.0
+        "cache_write_1h": 20
       },
       "unit": "per_million_tokens",
       "reason": "Conditional Fast speed. Prompt-caching multipliers apply; US-only adds another1.1x where supported; Fast does not combine with Batch. Opus5 is research preview and Opus4.8 Fast deprecated."
@@ -14469,11 +14514,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 5.0,
+        "input": 1,
+        "output": 5,
         "cache_read": 0.1,
         "cache_write": 1.25,
-        "cache_write_1h": 2.0
+        "cache_write_1h": 2
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14489,7 +14534,7 @@
       },
       "cost": {
         "input": 2.2,
-        "output": 11.0,
+        "output": 11,
         "cache_read": 0.22,
         "cache_write": 2.75,
         "cache_write_1h": 4.4
@@ -14511,7 +14556,7 @@
         "output": 12.5,
         "cache_read": 0.25,
         "cache_write": 3.125,
-        "cache_write_1h": 5.0
+        "cache_write_1h": 5
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14530,7 +14575,7 @@
         "output": 27.5,
         "cache_read": 0.55,
         "cache_write": 6.875,
-        "cache_write_1h": 11.0
+        "cache_write_1h": 11
       },
       "unit": "per_million_tokens",
       "reason": "Conditional US-only inference; 1.1x applies to all token categories, including high-context Haiku5.5. Global candidate must not be used for this request shape."
@@ -14545,11 +14590,11 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 10.0,
-        "output": 50.0,
-        "cache_read": 1.0,
+        "input": 10,
+        "output": 50,
+        "cache_read": 1,
         "cache_write": 12.5,
-        "cache_write_1h": 20.0
+        "cache_write_1h": 20
       },
       "unit": "per_million_tokens",
       "reason": "Conditional Fast speed. Prompt-caching multipliers apply; US-only adds another1.1x where supported; Fast does not combine with Batch. Opus5 is research preview and Opus4.8 Fast deprecated."
@@ -14568,7 +14613,7 @@
         "output": 12.5,
         "cache_read": 0.25,
         "cache_write": 3.125,
-        "cache_write_1h": 5.0
+        "cache_write_1h": 5
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14587,7 +14632,7 @@
         "output": 27.5,
         "cache_read": 0.55,
         "cache_write": 6.875,
-        "cache_write_1h": 11.0
+        "cache_write_1h": 11
       },
       "unit": "per_million_tokens",
       "reason": "Conditional US-only inference; 1.1x applies to all token categories, including high-context Haiku5.5. Global candidate must not be used for this request shape."
@@ -14606,7 +14651,7 @@
         "output": 12.5,
         "cache_read": 0.25,
         "cache_write": 3.125,
-        "cache_write_1h": 5.0
+        "cache_write_1h": 5
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14625,7 +14670,7 @@
         "output": 27.5,
         "cache_read": 0.55,
         "cache_write": 6.875,
-        "cache_write_1h": 11.0
+        "cache_write_1h": 11
       },
       "unit": "per_million_tokens",
       "reason": "Conditional US-only inference; 1.1x applies to all token categories, including high-context Haiku5.5. Global candidate must not be used for this request shape."
@@ -14644,7 +14689,7 @@
         "output": 7.5,
         "cache_read": 0.15,
         "cache_write": 1.875,
-        "cache_write_1h": 3.0
+        "cache_write_1h": 3
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14682,7 +14727,7 @@
         "output": 7.5,
         "cache_read": 0.15,
         "cache_write": 1.875,
-        "cache_write_1h": 3.0
+        "cache_write_1h": 3
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14701,7 +14746,7 @@
         "output": 7.5,
         "cache_read": 0.15,
         "cache_write": 1.875,
-        "cache_write_1h": 3.0
+        "cache_write_1h": 3
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14720,7 +14765,7 @@
         "output": 12.5,
         "cache_read": 0.25,
         "cache_write": 3.125,
-        "cache_write_1h": 5.0
+        "cache_write_1h": 5
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14739,7 +14784,7 @@
         "output": 2.5,
         "cache_read": 0.05,
         "cache_write": 0.625,
-        "cache_write_1h": 1.0
+        "cache_write_1h": 1
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -14758,7 +14803,7 @@
         "output": 2.5,
         "cache_read": 0.05,
         "cache_write": 0.625,
-        "cache_write_1h": 1.0
+        "cache_write_1h": 1
       },
       "unit": "per_million_tokens",
       "reason": "Separate explicitly selected asynchronous Batch list; not selected by this Standard candidate. Official caching multipliers stack with Batch discount."
@@ -15892,7 +15937,7 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 1.0,
+            "input": 1,
             "output": 3.75,
             "cache_read": 0.05,
             "cache_write": 1.25,
@@ -15924,7 +15969,7 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 1.0,
+            "input": 1,
             "output": 3.75,
             "cache_read": 0.05,
             "cache_write": 1.25,
@@ -15945,22 +15990,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 2.0,
-        "output": 10.0,
+        "input": 2,
+        "output": 10,
         "cache_read": 0.1,
         "cache_write": 2.5,
-        "cache_write_12h": 5.0,
+        "cache_write_12h": 5,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 4.0,
-            "output": 15.0,
+            "input": 4,
+            "output": 15,
             "cache_read": 0.2,
-            "cache_write": 5.0,
-            "cache_write_12h": 10.0
+            "cache_write": 5,
+            "cache_write_12h": 10
           }
         ]
       },
@@ -15977,8 +16022,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 5.0,
+        "input": 1,
+        "output": 5,
         "cache_read": 0.05,
         "cache_write": 1.25,
         "cache_write_12h": 2.5,
@@ -15988,11 +16033,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
+            "input": 2,
             "output": 7.5,
             "cache_read": 0.1,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -16009,8 +16054,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 5.0,
+        "input": 1,
+        "output": 5,
         "cache_read": 0.05,
         "cache_write": 1.25,
         "cache_write_12h": 2.5,
@@ -16020,11 +16065,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
+            "input": 2,
             "output": 7.5,
             "cache_read": 0.1,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -16041,22 +16086,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 4.0,
-        "output": 20.0,
+        "input": 4,
+        "output": 20,
         "cache_read": 0.2,
-        "cache_write": 5.0,
-        "cache_write_12h": 10.0,
+        "cache_write": 5,
+        "cache_write_12h": 10,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 8.0,
-            "output": 30.0,
+            "input": 8,
+            "output": 30,
             "cache_read": 0.4,
-            "cache_write": 10.0,
-            "cache_write_12h": 20.0
+            "cache_write": 10,
+            "cache_write_12h": 20
           }
         ]
       },
@@ -16073,22 +16118,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 12.0,
-        "output": 60.0,
+        "input": 12,
+        "output": 60,
         "cache_read": 0.6,
-        "cache_write": 15.0,
-        "cache_write_12h": 30.0,
+        "cache_write": 15,
+        "cache_write_12h": 30,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 24.0,
-            "output": 90.0,
+            "input": 24,
+            "output": 90,
             "cache_read": 1.2,
-            "cache_write": 30.0,
-            "cache_write_12h": 60.0
+            "cache_write": 30,
+            "cache_write_12h": 60
           }
         ]
       },
@@ -16105,8 +16150,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 5.0,
-        "output": 25.0,
+        "input": 5,
+        "output": 25,
         "cache_read": 0.5,
         "cache_write": 6.25,
         "cache_write_12h": 12.5,
@@ -16116,11 +16161,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 10.0,
+            "input": 10,
             "output": 37.5,
-            "cache_read": 1.0,
+            "cache_read": 1,
             "cache_write": 12.5,
-            "cache_write_12h": 25.0
+            "cache_write_12h": 25
           }
         ]
       },
@@ -16137,8 +16182,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 5.0,
-        "output": 25.0,
+        "input": 5,
+        "output": 25,
         "cache_read": 0.5,
         "cache_write": 6.25,
         "cache_write_12h": 12.5,
@@ -16148,11 +16193,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 10.0,
+            "input": 10,
             "output": 37.5,
-            "cache_read": 1.0,
+            "cache_read": 1,
             "cache_write": 12.5,
-            "cache_write_12h": 25.0
+            "cache_write_12h": 25
           }
         ]
       },
@@ -16169,22 +16214,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 20.0,
-        "output": 100.0,
-        "cache_read": 2.0,
-        "cache_write": 25.0,
-        "cache_write_12h": 50.0,
+        "input": 20,
+        "output": 100,
+        "cache_read": 2,
+        "cache_write": 25,
+        "cache_write_12h": 50,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 40.0,
-            "output": 150.0,
-            "cache_read": 4.0,
-            "cache_write": 50.0,
-            "cache_write_12h": 100.0
+            "input": 40,
+            "output": 150,
+            "cache_read": 4,
+            "cache_write": 50,
+            "cache_write_12h": 100
           }
         ]
       },
@@ -16201,22 +16246,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 60.0,
-        "output": 300.0,
-        "cache_read": 6.0,
-        "cache_write": 75.0,
-        "cache_write_12h": 150.0,
+        "input": 60,
+        "output": 300,
+        "cache_read": 6,
+        "cache_write": 75,
+        "cache_write_12h": 150,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 120.0,
-            "output": 450.0,
-            "cache_read": 12.0,
-            "cache_write": 150.0,
-            "cache_write_12h": 300.0
+            "input": 120,
+            "output": 450,
+            "cache_read": 12,
+            "cache_write": 150,
+            "cache_write_12h": 300
           }
         ]
       },
@@ -16233,8 +16278,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 5.0,
+        "input": 1,
+        "output": 5,
         "cache_read": 0.1,
         "cache_write": 1.25,
         "cache_write_12h": 2.5,
@@ -16244,11 +16289,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
+            "input": 2,
             "output": 7.5,
             "cache_read": 0.2,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -16265,8 +16310,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 5.0,
+        "input": 1,
+        "output": 5,
         "cache_read": 0.1,
         "cache_write": 1.25,
         "cache_write_12h": 2.5,
@@ -16276,11 +16321,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
+            "input": 2,
             "output": 7.5,
             "cache_read": 0.2,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -16297,22 +16342,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 4.0,
-        "output": 20.0,
+        "input": 4,
+        "output": 20,
         "cache_read": 0.4,
-        "cache_write": 5.0,
-        "cache_write_12h": 10.0,
+        "cache_write": 5,
+        "cache_write_12h": 10,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 8.0,
-            "output": 30.0,
+            "input": 8,
+            "output": 30,
             "cache_read": 0.8,
-            "cache_write": 10.0,
-            "cache_write_12h": 20.0
+            "cache_write": 10,
+            "cache_write_12h": 20
           }
         ]
       },
@@ -16394,7 +16439,7 @@
       },
       "cost": {
         "input": 0.2,
-        "output": 1.0,
+        "output": 1,
         "cache_read": 0.02,
         "cache_write": 0.25,
         "cache_write_12h": 0.5,
@@ -16408,7 +16453,7 @@
             "output": 1.5,
             "cache_read": 0.04,
             "cache_write": 0.5,
-            "cache_write_12h": 1.0
+            "cache_write_12h": 1
           }
         ]
       },
@@ -16425,22 +16470,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 2.0,
-        "output": 10.0,
+        "input": 2,
+        "output": 10,
         "cache_read": 0.2,
         "cache_write": 2.5,
-        "cache_write_12h": 5.0,
+        "cache_write_12h": 5,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 4.0,
-            "output": 15.0,
+            "input": 4,
+            "output": 15,
             "cache_read": 0.4,
-            "cache_write": 5.0,
-            "cache_write_12h": 10.0
+            "cache_write": 5,
+            "cache_write_12h": 10
           }
         ]
       },
@@ -16457,22 +16502,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 2.0,
-        "output": 10.0,
+        "input": 2,
+        "output": 10,
         "cache_read": 0.2,
         "cache_write": 2.5,
-        "cache_write_12h": 5.0,
+        "cache_write_12h": 5,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 4.0,
-            "output": 15.0,
+            "input": 4,
+            "output": 15,
             "cache_read": 0.4,
-            "cache_write": 5.0,
-            "cache_write_12h": 10.0
+            "cache_write": 5,
+            "cache_write_12h": 10
           }
         ]
       },
@@ -16489,22 +16534,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 8.0,
-        "output": 40.0,
+        "input": 8,
+        "output": 40,
         "cache_read": 0.8,
-        "cache_write": 10.0,
-        "cache_write_12h": 20.0,
+        "cache_write": 10,
+        "cache_write_12h": 20,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 16.0,
-            "output": 60.0,
+            "input": 16,
+            "output": 60,
             "cache_read": 1.6,
-            "cache_write": 20.0,
-            "cache_write_12h": 40.0
+            "cache_write": 20,
+            "cache_write_12h": 40
           }
         ]
       },
@@ -16521,8 +16566,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 6.0,
+        "input": 1,
+        "output": 6,
         "cache_read": 0.1,
         "cache_write": 1.25,
         "cache_write_12h": 2.5,
@@ -16532,11 +16577,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
-            "output": 9.0,
+            "input": 2,
+            "output": 9,
             "cache_read": 0.2,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -16553,8 +16598,8 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 1.0,
-        "output": 6.0,
+        "input": 1,
+        "output": 6,
         "cache_read": 0.1,
         "cache_write": 1.25,
         "cache_write_12h": 2.5,
@@ -16564,11 +16609,11 @@
               "size": 272000,
               "type": "input"
             },
-            "input": 2.0,
-            "output": 9.0,
+            "input": 2,
+            "output": 9,
             "cache_read": 0.2,
             "cache_write": 2.5,
-            "cache_write_12h": 5.0
+            "cache_write_12h": 5
           }
         ]
       },
@@ -16585,22 +16630,22 @@
         "checkedAt": "2026-11-16"
       },
       "cost": {
-        "input": 4.0,
-        "output": 24.0,
+        "input": 4,
+        "output": 24,
         "cache_read": 0.4,
-        "cache_write": 5.0,
-        "cache_write_12h": 10.0,
+        "cache_write": 5,
+        "cache_write_12h": 10,
         "tiers": [
           {
             "tier": {
               "size": 272000,
               "type": "input"
             },
-            "input": 8.0,
-            "output": 36.0,
+            "input": 8,
+            "output": 36,
             "cache_read": 0.8,
-            "cache_write": 10.0,
-            "cache_write_12h": 20.0
+            "cache_write": 10,
+            "cache_write_12h": 20
           }
         ]
       },
@@ -16685,7 +16730,7 @@
         "output": 2.4,
         "cache_read": 0.04,
         "cache_write": 0.5,
-        "cache_write_12h": 1.0,
+        "cache_write_12h": 1,
         "tiers": [
           {
             "tier": {
@@ -16695,8 +16740,8 @@
             "input": 0.8,
             "output": 3.6,
             "cache_read": 0.08,
-            "cache_write": 1.0,
-            "cache_write_12h": 2.0
+            "cache_write": 1,
+            "cache_write_12h": 2
           }
         ]
       },
@@ -16754,9 +16799,9 @@
       "cost": {
         "input": 2.5,
         "cache_read": 0.625,
-        "input_image": 4.0,
-        "cache_read_image": 1.0,
-        "output_image": 15.0
+        "input_image": 4,
+        "cache_read_image": 1,
+        "output_image": 15
       },
       "unit": "per_million_tokens",
       "status": "unsupported-shape",
@@ -16813,9 +16858,9 @@
       "cost": {
         "input": 2.5,
         "cache_read": 0.625,
-        "input_image": 4.0,
-        "cache_read_image": 1.0,
-        "output_image": 15.0
+        "input_image": 4,
+        "cache_read_image": 1,
+        "output_image": 15
       },
       "unit": "per_million_tokens",
       "status": "unsupported-shape",
@@ -16872,9 +16917,9 @@
       "cost": {
         "input": 2.5,
         "cache_read": 0.625,
-        "input_image": 4.0,
-        "cache_read_image": 1.0,
-        "output_image": 15.0
+        "input_image": 4,
+        "cache_read_image": 1,
+        "output_image": 15
       },
       "unit": "per_million_tokens",
       "status": "unsupported-shape",
@@ -16974,9 +17019,9 @@
       "cost": {
         "input": 2.5,
         "cache_read": 0.625,
-        "input_image": 4.0,
-        "cache_read_image": 1.0,
-        "output_image": 15.0
+        "input_image": 4,
+        "cache_read_image": 1,
+        "output_image": 15
       },
       "unit": "per_million_tokens",
       "status": "incomplete",
@@ -17076,9 +17121,9 @@
       "cost": {
         "input": 2.5,
         "cache_read": 0.625,
-        "input_image": 4.0,
-        "cache_read_image": 1.0,
-        "output_image": 15.0
+        "input_image": 4,
+        "cache_read_image": 1,
+        "output_image": 15
       },
       "unit": "per_million_tokens",
       "status": "incomplete",
@@ -17174,7 +17219,7 @@
             "input": 0.75,
             "output": 3.75,
             "cache_read": 0.075,
-            "storage": 1.0
+            "storage": 1
           }
         },
         "Flex": {
@@ -17187,7 +17232,7 @@
             "input": 0.75,
             "output": 3.75,
             "cache_read": 0.075,
-            "storage": 1.0
+            "storage": 1
           }
         },
         "Priority": {
@@ -17200,7 +17245,7 @@
             "input": 2.7,
             "output": 13.5,
             "cache_read": 0.27,
-            "storage": 1.0
+            "storage": 1
           }
         }
       },
@@ -17304,7 +17349,7 @@
             "input": 0.75,
             "output": 3.75,
             "cache_read": 0.075,
-            "storage": 1.0
+            "storage": 1
           }
         },
         "Flex": {
@@ -17317,7 +17362,7 @@
             "input": 0.75,
             "output": 3.75,
             "cache_read": 0.075,
-            "storage": 1.0
+            "storage": 1
           }
         },
         "Priority": {
@@ -17330,7 +17375,7 @@
             "input": 2.7,
             "output": 13.5,
             "cache_read": 0.27,
-            "storage": 1.0
+            "storage": 1
           }
         }
       },
@@ -18390,7 +18435,7 @@
           "input": 0.125,
           "input_image": 0.125,
           "output": 0.75,
-          "output_image": 15.0
+          "output_image": 15
         }
       },
       "resolutionNote": "Only1K is supported;2K/4K explicitly unsupported."
@@ -18631,19 +18676,19 @@
           "input": 0.15,
           "input_image": 0.15,
           "output": 1.25,
-          "output_image": 15.0
+          "output_image": 15
         },
         "Flex": {
           "input": 0.15,
           "input_image": 0.15,
           "output": 1.25,
-          "output_image": 15.0
+          "output_image": 15
         },
         "Priority": {
           "input": 0.54,
           "input_image": 0.54,
           "output": 4.5,
-          "output_image": 54.0
+          "output_image": 54
         }
       },
       "lifecycle": "Deprecated; announced shutdown2027-03-15. Published0.039/image is rounded:1290*30/1e6=0.0387; do not treat both as additive fees."
