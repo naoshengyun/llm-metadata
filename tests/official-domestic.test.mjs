@@ -112,14 +112,23 @@ const listedStatus = ({ quoteId, observed }) =>
     ? 'unchanged'
     : 'changed';
 
+// Limited-time-free cache charges are no longer recorded; a catalog still holding one is a change.
+const freeCacheStatus = ({ quoteId }) => {
+  const { conditions = {} } = currentCatalog.records.find((record) => record.id === quoteId);
+  return conditions.cacheWrite === 'limited-time-free' ||
+    conditions.cacheStorage === 'limited-time-free'
+    ? 'changed'
+    : 'unchanged';
+};
+
 const xiaomiId = 'cn-xiaomi-mimo-v2.6-pro-standard';
 const resultFor = (report, id = xiaomiId) => report.results.find(({ quoteId }) => quoteId === id);
 
-test('Xiaomi uses the domestic real-time tariff and preserves separate cache-write policy', async () => {
+test('Xiaomi uses the domestic real-time tariff and records no free cache-write term', async () => {
   const result = resultFor(await check('xiaomi'));
-  assert.equal(result?.status, 'unchanged');
+  assert.equal(result?.status, freeCacheStatus(result), result?.reason);
   assert.deepEqual(result.observed.sourcePrice, { input: 3, output: 6, cache_read: 0.025 });
-  assert.equal(result.observed.conditions.cacheWrite, 'limited-time-free');
+  assert.deepEqual(result.observed.conditions, {});
   const { data } = JSON.parse(readFileSync(join(baseline, 'api/newapi/ratio_config.json')));
   assert.equal(data.billing_expr['mimo-v2.6-pro'], 'tier("standard", p * 3 + cr * 0.025 + c * 6)');
 });
@@ -134,15 +143,34 @@ test('Bailing and LongCat take the undiscounted RMB list price from the exact fi
   assert.deepEqual(longcat.observed.sourcePrice, { input: 5, output: 20, cache_read: 0.1 });
 });
 
-test('BigModel China reads cache storage and model modalities as conditions alongside CNY charges', async () => {
+test('BigModel China reads model modalities as conditions and records no free cache storage', async () => {
   for (const captureAt of [attemptedAt, '2026-11-19T11:18:39.857Z']) {
     const report = await check('zhipu', undefined, 200, 200, captureAt);
     const result = resultFor(report, 'cn-zhipu-glm-5.3-flash-standard');
-    assert.equal(result.status, 'unchanged');
+    assert.equal(result.status, freeCacheStatus(result), result.reason);
     assert.deepEqual(result.observed.sourcePrice, { input: 0.8, output: 2.8, cache_read: 0.23 });
-    assert.equal(result.observed.conditions.cacheStorage, 'limited-time-free');
+    assert.equal(result.observed.conditions.cacheStorage, undefined);
+    assert.equal(result.observed.conditions.cacheStorageUnit, undefined);
     assert.deepEqual(result.observed.conditions.inputModalities, ['图片', '视频', '文件', '文本']);
   }
+});
+
+test('Zhipu and Xiaomi fail once cache storage or writes are no longer limited-time free', async () => {
+  const zhipu = resultFor(
+    await check('zhipu', (body) => Buffer.from(body.toString().replaceAll('限时免费', '¥1'))),
+    'cn-zhipu-glm-5.3-flash-standard',
+  );
+  assert.equal(zhipu.status, 'failed');
+  assert.match(zhipu.reason, /Unrecognized BigModel cache-storage condition/);
+  const xiaomi = resultFor(
+    await check('xiaomi', (body) =>
+      Buffer.from(
+        body.toString().replace('Cache Write: Limited-time Free', 'Cache Write: ¥1 / M tokens'),
+      ),
+    ),
+  );
+  assert.equal(xiaomi.status, 'failed');
+  assert.match(xiaomi.reason, /cache-write condition/);
 });
 
 test('Ark keeps implicit token tiers and image task charges distinct', async () => {
@@ -197,7 +225,7 @@ test('a supplemented tariff records both responses and fails closed if a require
     });
   }
   const good = await run(200);
-  assert.equal(resultFor(good).status, 'unchanged', resultFor(good).reason);
+  assert.equal(resultFor(good).status, freeCacheStatus(resultFor(good)), resultFor(good).reason);
   assert.equal(resultFor(good).evidence.supplemental.cache.finalUrl, cache);
   assert.equal(
     good.responses['xiaomi-cn--cache'].sha256,
@@ -518,12 +546,12 @@ test('the exact DeepSeek exception enters sync while preserving official CNY and
 test('BigModel publishes exact current and maintained legacy bands, including a free official price', async () => {
   const report = await check('zhipu');
   const tiered = resultFor(report, 'cn-zhipu-glm-5.1-standard');
-  assert.equal(tiered?.status, 'unchanged', tiered?.reason);
+  assert.equal(tiered?.status, freeCacheStatus(tiered), tiered?.reason);
   assert.deepEqual(tiered.observed.sourcePrice.tiers, [
     { tier: { size: 31999 }, input: 8, output: 28, cache_read: 2 },
   ]);
   const free = resultFor(report, 'cn-zhipu-glm-4.6v-flash-standard');
-  assert.equal(free?.status, 'unchanged', free?.reason);
+  assert.equal(free?.status, freeCacheStatus(free), free?.reason);
   assert.deepEqual(free.observed.sourcePrice, { input: 0, output: 0, cache_read: 0 });
   assert.equal(free.observed.conditions.tokenTariff, 'official-free');
 });
@@ -531,7 +559,7 @@ test('BigModel publishes exact current and maintained legacy bands, including a 
 test('BigModel cross-conditions select the short-output rate before the native input tiers', async () => {
   const report = await check('zhipu');
   const result = resultFor(report, 'cn-zhipu-glm-4.7-standard');
-  assert.equal(result?.status, 'unchanged', result?.reason);
+  assert.equal(result?.status, freeCacheStatus(result), result?.reason);
   assert.equal(result.observed.sourcePrice.short_output.output, 8);
   assert.equal(result.observed.sourcePrice.output, 14);
   const { data } = JSON.parse(readFileSync(join(baseline, 'api/newapi/ratio_config.json')));

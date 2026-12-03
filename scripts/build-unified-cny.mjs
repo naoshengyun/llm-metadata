@@ -373,6 +373,16 @@ function announcedPriceInEffect(previous, quote, path) {
   );
 }
 
+// Limited-time-free cache storage or writes cost nothing and are no longer recorded, so a
+// selected quote may drop those conditions without losing a charge.
+function freeCacheTermDropped(previous, path) {
+  const conditions = previous.conditions ?? {};
+  if (path === 'conditions.cacheWrite') return conditions.cacheWrite === 'limited-time-free';
+  if (path === 'conditions.cacheStorage' || path === 'conditions.cacheStorageUnit')
+    return conditions.cacheStorage === 'limited-time-free';
+  return false;
+}
+
 function requiredShape(quote) {
   const fees = new Set(quote.required ?? []);
   addConditionFields(quote.conditions, 'conditions');
@@ -571,7 +581,11 @@ function officialRows(
           throw Error('Selected quote changed identity field ' + field + ': ' + quote.id);
       const required = requiredShape(quote);
       for (const path of requiredShape(previous))
-        if (!required.has(path) && !announcedPriceInEffect(previous, quote, path))
+        if (
+          !required.has(path) &&
+          !announcedPriceInEffect(previous, quote, path) &&
+          !freeCacheTermDropped(previous, path)
+        )
           throw Error('Selected quote dropped charge or condition: ' + quote.id + ' ' + path);
     }
     if (tool) continue;

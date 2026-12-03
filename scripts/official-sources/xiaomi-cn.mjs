@@ -30,6 +30,8 @@ export const adapter = {
       /^(?:### Domestic Pricing of the Model)\s*$([^]*?)^### Overseas Pricing of the Model/m.exec(
         markdown,
       );
+    // Limited-time-free cache writes cost nothing, so they are neither recorded nor shown. Losing
+    // that wording means writes may now be charged, and the source fails until reviewed.
     if (
       !domestic ||
       !markdown.includes('China：RMB / M tokens') ||
@@ -72,7 +74,7 @@ export const adapter = {
               output: number(output.text, '¥'),
               cache_read: number(hit.text, '¥'),
             },
-            { cacheWrite: 'limited-time-free' },
+            {},
           ),
         ];
       }),
