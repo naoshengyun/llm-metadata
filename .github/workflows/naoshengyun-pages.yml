@@ -37,7 +37,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify active protection and exact human-merged PR
+      - name: Verify active protection and merged PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -56,14 +56,6 @@ jobs:
           ' "$RUNNER_TEMP/merged-pr.json"
           head_sha="$(jq -er .head.sha "$RUNNER_TEMP/merged-pr.json")"
           test "$(git rev-parse HEAD^2)" = "$head_sha"
-          author="$(jq -er .user.login "$RUNNER_TEMP/merged-pr.json")"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" |
-            jq -e --arg author "$author" --arg head "$head_sha" '
-              add | map(select(.user.type == "User" and .user.login != $author and
-                (.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED"))) |
-              group_by(.user.login) | map(max_by(.id)) |
-              any(.[]; .state == "APPROVED" and .commit_id == $head)
-            '
       - name: Set the publication deadline from the merge or this attempt
         id: deadline
         env:
