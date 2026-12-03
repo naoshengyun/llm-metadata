@@ -5670,8 +5670,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "sha256": "5853d435bb2f5fdc50bdc824b989a539c03629d818a43c3cbb4a37eee961f826",
-        "checkedAt": "2026-11-19"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -5700,8 +5700,6 @@
         }
       ],
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "1M",
         "inputModalities": [
           "文本"
@@ -5717,8 +5715,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "sha256": "5853d435bb2f5fdc50bdc824b989a539c03629d818a43c3cbb4a37eee961f826",
-        "checkedAt": "2026-11-19"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -5747,8 +5745,6 @@
         }
       ],
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "1M",
         "inputModalities": [
           "图片",
@@ -5767,8 +5763,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "sha256": "5853d435bb2f5fdc50bdc824b989a539c03629d818a43c3cbb4a37eee961f826",
-        "checkedAt": "2026-11-19"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -5797,8 +5793,6 @@
         }
       ],
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "1M"
       }
     },
@@ -7764,8 +7758,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://mimo.mi.com/static/docs/price/pay-as-you-go.md",
-        "checkedAt": "2026-11-18",
-        "sha256": "548ee13deef4a98b6c8384bb21cab609444a9e43dae4dd2e6a988bb9288c2b52"
+        "sha256": "548ee13deef4a98b6c8384bb21cab609444a9e43dae4dd2e6a988bb9288c2b52",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -7778,9 +7772,7 @@
         "cache_read": 0.025
       },
       "unit": "per_million_tokens",
-      "conditions": {
-        "cacheWrite": "limited-time-free"
-      }
+      "conditions": {}
     },
     {
       "id": "cn-xiaomi-mimo-v2.6-flash-standard",
@@ -7791,8 +7783,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://mimo.mi.com/static/docs/price/pay-as-you-go.md",
-        "checkedAt": "2026-11-18",
-        "sha256": "548ee13deef4a98b6c8384bb21cab609444a9e43dae4dd2e6a988bb9288c2b52"
+        "sha256": "548ee13deef4a98b6c8384bb21cab609444a9e43dae4dd2e6a988bb9288c2b52",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -7805,9 +7797,7 @@
         "cache_read": 0.02
       },
       "unit": "per_million_tokens",
-      "conditions": {
-        "cacheWrite": "limited-time-free"
-      }
+      "conditions": {}
     },
     {
       "id": "cn-xiaomi-mimo-v2.6-pro-ultraspeed-standard",
@@ -7818,8 +7808,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://mimo.mi.com/static/docs/price/pay-as-you-go.md",
-        "checkedAt": "2026-11-18",
-        "sha256": "548ee13deef4a98b6c8384bb21cab609444a9e43dae4dd2e6a988bb9288c2b52"
+        "sha256": "548ee13deef4a98b6c8384bb21cab609444a9e43dae4dd2e6a988bb9288c2b52",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -7832,9 +7822,7 @@
         "cache_read": 0.25
       },
       "unit": "per_million_tokens",
-      "conditions": {
-        "cacheWrite": "limited-time-free"
-      }
+      "conditions": {}
     },
     {
       "id": "cn-bailing-Ling-3.0-flash-standard",
@@ -8213,8 +8201,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8228,8 +8216,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "1M",
         "inputModalities": [
           "图片",
@@ -8248,8 +8234,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8276,8 +8262,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputBands": [
           "输入长度 [0, 32K)",
           "输入长度 ≥32K"
@@ -8293,8 +8277,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8321,8 +8305,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputBands": [
           "输入长度 [0, 32K)",
           "输入长度 ≥32K"
@@ -8338,8 +8320,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8366,8 +8348,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputBands": [
           "输入长度 [0, 32K)",
           "输入长度 ≥32K"
@@ -8383,8 +8363,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8411,8 +8391,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputBands": [
           "输入长度 [0, 32K)",
           "输入长度 [32K, 128K)"
@@ -8428,8 +8406,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8456,8 +8434,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputBands": [
           "输入长度 [0, 32K)",
           "输入长度 [32K, 64K)"
@@ -8473,8 +8449,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8488,8 +8464,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "200K"
       }
     },
@@ -8502,8 +8476,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8517,8 +8491,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "200K",
         "tokenTariff": "official-free"
       }
@@ -8532,8 +8504,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8547,8 +8519,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "context": "—",
         "tokenTariff": "official-free"
       }
@@ -8653,8 +8623,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8691,8 +8661,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputOutputBands": [
           "输入 [0, 32K)，输出 [0, 0.2K)",
           "输入 [0, 32K)，输出 ≥0.2K",
@@ -8709,8 +8677,8 @@
       "currency": "CNY",
       "source": {
         "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
-        "checkedAt": "2026-11-18",
-        "sha256": "01fc68749553819560c111480359cddcb8e99af225135755ffa5544f6563081c"
+        "sha256": "d50b6fd5ea615f8d1a819e647d36066576bb01d0ad9a0e08812c5affd16559fa",
+        "checkedAt": "2026-12-03"
       },
       "required": [
         "input",
@@ -8747,8 +8715,6 @@
       },
       "unit": "per_million_tokens",
       "conditions": {
-        "cacheStorage": "limited-time-free",
-        "cacheStorageUnit": "per_million_token_hours",
         "inputOutputBands": [
           "输入 [0, 32K)，输出 [0, 0.2K)",
           "输入 [0, 32K)，输出 ≥0.2K",
