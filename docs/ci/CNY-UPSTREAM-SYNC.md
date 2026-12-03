@@ -23,9 +23,7 @@ gh run list --repo naoshengyun/llm-metadata --workflow naoshengyun-upstream-sync
 
 非幂等发布必须仍指向观察记录的前驱 revision，并用该前驱与当前完整 coverage 重新推导全部 changes/transitions 后逐行核对；revision 或内容变化时只重新计算或明确失败，绝不把旧结果挂到最新父提交。条件式非快进更新保护账本前驱，写后读回只确认账本 revision 和内容。业务 ref 与账本 ref 是独立 API 操作，不存在跨 ref 原子事务；最后一次业务读取之后、账本写入之前发生的业务推进不会被该读回发现，也不会触发盲目撤销已成功写入的账本。需要写后业务版本结论时，必须另行读取业务 ref 并标明该次读取时点。已发布同一观察的重试只读返回，不因生产 attempt 不同而重复写入。
 
-该清单只组织人工核价，不自动选择报价、生成价格或扩大发布权限。PR 要通过 [CNY reviewed build 和人工门禁](CNY-REVIEWED-PAGES.md)，人工合并后才由现有 Pages 工作流发布。
-
-该清单只组织人工核价，不自动选择报价、生成价格或扩大发布权限。PR 要通过 [CNY reviewed build 和人工门禁](CNY-REVIEWED-PAGES.md)，人工合并后才由现有 Pages 工作流发布。
+该清单只组织核价，不自动选择报价、生成价格或扩大发布权限。PR 要通过 [CNY reviewed build 和 agent 审核](CNY-REVIEWED-PAGES.md)，由 User 以 merge commit 合并后才由现有 Pages 工作流发布。新增模型的元数据与目标页面验收见[模型新增与验收手册](../agents/model-onboarding.md)。
 
 ## 仓库配置
 
