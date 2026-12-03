@@ -27,7 +27,8 @@ export const adapter = {
       }),
       'LongCat published RMB tariff',
     );
-    const priceColumn = table[0].length - 1;
+    // Naoshengyun quotes the official undiscounted price, never the limited-time discount column.
+    const priceColumn = 1;
     function charge(label) {
       const row = only(
         table.filter(([cell]) => cell?.text === label),

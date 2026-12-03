@@ -195,8 +195,10 @@ function charges(row, parse) {
   return { input: parse(parts[1]), output: parse(parts[2]), cache_read: parse(parts[3]) };
 }
 
-function currentPrice(value) {
-  return number(value.replace(/^~~[^~]+~~\s+/, ''));
+// Naoshengyun quotes the official undiscounted price; a struck-through amount is that list price.
+function listPrice(value) {
+  const struck = /^~~([^~]+)~~\s+\S+$/.exec(value);
+  return number(struck ? struck[1] : value);
 }
 
 const promotionNote =
@@ -222,8 +224,8 @@ function standardM3Tariff(standard, conditions) {
       throw Error('Unsupported MiniMax M3 Standard pricing condition: ' + note);
   }
   const limit = number(lowerLimit) * 1000;
-  const lowPrice = charges(low, currentPrice);
-  const highPrice = charges(high, currentPrice);
+  const lowPrice = charges(low, listPrice);
+  const highPrice = charges(high, listPrice);
   const m3 = tariff(
     models[0],
     { ...lowPrice, tiers: [{ tier: { size: limit }, ...highPrice }] },

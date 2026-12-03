@@ -160,8 +160,7 @@ function coverageEntries(coverage, selection) {
   const models = new Map();
   for (const row of coverage.models) {
     models.set(modelKey(row), row);
-    if (row.officialModelId)
-      models.set(modelKey({ ...row, modelId: row.officialModelId }), row);
+    if (row.officialModelId) models.set(modelKey({ ...row, modelId: row.officialModelId }), row);
   }
   const prices = coverage.models.flatMap((model) =>
     model.upstreamPrice ? [model.upstreamPrice] : [],
@@ -385,16 +384,14 @@ function evaluate(entry, registration, parsed, evidence, attemptedAt, lifecycle)
   const { target, identity } = registration;
   const { quote } = entry;
   if (!parsed) throw Error('Exact official price row is missing');
-  if (parsed.error) throw Error(parsed.error);
+  if (parsed.error) throw Object.assign(Error(parsed.error), { scope: parsed.scope });
   const beforeConditions = Object.fromEntries(
     Object.entries(
       quote.originalQuote?.conditions ??
         (target.weeklyScheduleException ? quote.conditions : undefined) ??
         target.baselineConditions ??
         {},
-    ).filter(
-      ([key]) => !target.weeklyScheduleException || key !== 'scheduleApplicability',
-    ),
+    ).filter(([key]) => !target.weeklyScheduleException || key !== 'scheduleApplicability'),
   );
   const before = {
     identity,
@@ -714,13 +711,16 @@ export async function checkOfficialPrices({
               reason: error.message,
               difference: error.difference,
             });
+            // A row the page withholds a list price for says nothing about the rest of its table.
+            if (error.scope === 'quote') item.quoteScoped = true;
           }
         }
 
         const groups = groupBy(items, ({ registration }) => registration.target.group);
         for (const group of groups.values()) {
           const invalid = group.find(
-            ({ entry, result }) => entry.selected && result.status === 'failed',
+            ({ entry, result, quoteScoped }) =>
+              entry.selected && result.status === 'failed' && !quoteScoped,
           );
           for (const { entry, result, evaluation } of group) {
             if (!evaluation) continue;

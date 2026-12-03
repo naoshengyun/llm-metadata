@@ -185,6 +185,12 @@ function listedRate(text, key, result, modelId, checkedAt) {
     ) {
       throw Error('Gemini date-bound rate needs current price and effective timezone: ' + modelId);
     }
+    // Naoshengyun quotes the official undiscounted price: a lower rate that ends on a date and is
+    // followed by a higher one is a temporary discount, so the later rate is the list price.
+    if (usd(current) < usd(future)) {
+      result.sourcePrice[key] = usd(future);
+      return;
+    }
     result.conditions.announcedPrices ??= {};
     result.conditions.announcedPrices[key] = { amount: usd(future), currency, through, starts };
     result.sourcePrice[key] = usd(current);
