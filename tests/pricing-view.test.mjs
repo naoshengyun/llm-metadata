@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { buildDisplayData, reconcileDisplayCoverage } from '../scripts/pricing-view.mjs';
 
 function buildCandidate(t, editOfficial) {
@@ -103,6 +104,215 @@ const localizedCatalogs = (read) => ({
 
 const modelQuotes = (catalog, provider, model) =>
   catalog[provider].models[model].pricing_view.groups.flatMap(({ quotes }) => quotes);
+
+test('Singapore official prices have their own summary and formula while Beijing alone is exported', (t) => {
+  const read = buildCandidate(t);
+  const selection = read('selection.json');
+  const config = read('api/newapi/ratio_config.json').data.billing_expr;
+  for (const catalog of Object.values(localizedCatalogs(read))) {
+    for (const [id, mode, expr] of [
+      ['qwen3.8-max', 'explicit', 'tier("standard", p * 14 + cr * 1.19 + cc * 17.5 + c * 42)'],
+      ['qwen-max', 'implicit', 'tier("standard", p * 11.2 + cr * 2.24 + c * 44.8)'],
+    ]) {
+      const foreign = catalog.alibaba.models[id];
+      const domestic = catalog['alibaba-cn'].models[id];
+      const view = foreign.pricing_view;
+      const expected = `dashscope--${id}--sg-international-online-original-${mode}`;
+      assert.equal(view.summary.quoteId, expected);
+      assert.equal(view.selectedQuoteId, null);
+      const primary = modelQuotes(catalog, 'alibaba', id).find((q) => q.quoteId === expected);
+      assert.equal(primary.billing_expr, expr);
+      assert.equal(primary.unit, 'token');
+      assert.equal(primary.selected, false);
+      assert.equal(primary.syncable, false);
+      assert.deepEqual(foreign.cost, primary.cnyCost);
+      assert.equal(foreign.cnyPrice.exported, false);
+      assert.equal(foreign.cost?.publication_expr, undefined);
+      assert.equal(selection[id], domestic.pricing_view.summary.quoteId);
+      assert.equal(config[id], domestic.cost.publication_expr);
+      assert.notEqual(config[id], expr);
+    }
+    const plus = catalog.alibaba.models['qwen-plus'];
+    assert.equal(plus.cost.cache_read, 0.28);
+    assert.equal(plus.cost.cache_write, 3.5);
+    assert.equal(plus.cost.tiers[0].cache_read, 0.84);
+    const quotes = modelQuotes(catalog, 'alibaba', 'qwen-plus');
+    const selected = quotes.find((q) => q.quoteId === plus.pricing_view.summary.quoteId);
+    assert.equal(selected.originalQuote.conditions.cacheMode, 'explicit');
+    assert.match(selected.billing_expr, /param\("enable_thinking"\) == true/);
+    assert.match(selected.billing_expr, /cr \* 0\.28 \+ cc \* 3\.5 \+ c \* 28/);
+    const implicit = quotes.find((q) => q.originalQuote.conditions.cacheMode === 'implicit');
+    assert.equal(implicit.cnyCost.cache_read, 0.56);
+    assert.equal(implicit.billing_expr, undefined);
+    assert.equal(implicit.syncable, false);
+    assert.ok(pairedCacheTariffs(selected, implicit));
+    assert.equal(
+      pairedCacheTariffs(selected, { ...implicit, endpoint: 'another endpoint' }),
+      false,
+    );
+    assert.equal(
+      pairedCacheTariffs(selected, {
+        ...implicit,
+        originalQuote: { ...implicit.originalQuote, officialServiceTier: 'batch' },
+      }),
+      false,
+    );
+    assert.equal(
+      pairedCacheTariffs(selected, {
+        ...implicit,
+        priceList: 'sg-international-batch-original-implicit',
+      }),
+      false,
+    );
+  }
+});
+
+test('official display approval is exact, independent of ordering and separate from billing', (t) => {
+  const read = buildCandidate(t, (official) => official.records.reverse());
+  const foreign = read('api/all.json').alibaba.models['qwen-plus'];
+  assert.equal(
+    foreign.pricing_view.summary.quoteId,
+    'dashscope--qwen-plus--sg-international-online-original-explicit',
+  );
+  const inputs = rawReconciliationInputs();
+  const coverage = read('coverage.json');
+  const displayCoverage = read('display-coverage.json');
+  const catalogs = localizedCatalogs(read);
+  for (const catalog of Object.values(catalogs)) {
+    const model = catalog.alibaba.models['qwen-plus'];
+    const primary = modelQuotes(catalog, 'alibaba', 'qwen-plus').find(
+      (q) => q.quoteId === model.pricing_view.summary.quoteId,
+    );
+    primary.billing_expr = catalog['alibaba-cn'].models['qwen-plus'].cost.publication_expr;
+    model.cost.cache_read = 0.56;
+  }
+  const report = reconcileDisplayCoverage({ ...inputs, coverage, displayCoverage, catalogs });
+  assert.ok(report.failures.some((f) => f.field === 'billing_expr'));
+  assert.ok(report.failures.some((f) => f.field === 'cost'));
+});
+
+test('display approval pins the endpoint, tariff and mode and requires complete charges', (t) => {
+  const id = 'dashscope--qwen-plus--sg-international-online-original-explicit';
+  const change = (edit) => () =>
+    buildCandidate(t, (official) => edit(official.records.find((q) => q.id === id)));
+  assert.throws(
+    change((q) => {
+      q.endpoint = 'https://different.example/v1';
+    }),
+    /Official display identity mismatch/,
+  );
+  assert.throws(
+    change((q) => {
+      q.cost.cache_read = 0;
+    }),
+    /Unverified official display tariff/,
+  );
+  assert.throws(
+    change((q) => {
+      delete q.conditions.cacheWriteTtlSeconds;
+    }),
+    /Unverified official display tariff/,
+  );
+  assert.throws(
+    change((q) => {
+      q.priceList = 'batch';
+    }),
+    /Official display identity mismatch/,
+  );
+  assert.throws(
+    change((q) => {
+      q.conditions.region = 'Beijing';
+    }),
+    /Official display identity mismatch/,
+  );
+  assert.throws(
+    change((q) => {
+      q.conditions.cacheMode = 'implicit';
+    }),
+    /Official display identity mismatch/,
+  );
+});
+
+test('official display is independent of missing upstream prices and refuses a dual implicit primary', (t) => {
+  const read = buildCandidate(t);
+  const { official, policy, upstream } = rawReconciliationInputs();
+  const { models, quotes } = read('coverage.json');
+  const model = models.find((m) => m.providerId === 'alibaba' && m.modelId === 'qwen-plus');
+  const key = JSON.stringify([model.providerId, model.modelId]);
+  const [explicit, implicit] = policy.regionalDisplayPolicy.officialPrimaries;
+  const id = explicit.byModel[model.modelId];
+  const alt = id.replace(/explicit$/, 'implicit');
+  const main = modelQuotes(read('api/all.json'), 'alibaba', model.modelId).find(
+    (q) => q.quoteId === id,
+  );
+  const generate = () =>
+    buildDisplayData({
+      records: new Map([[key, model]]),
+      quotes: new Map(quotes.map((q) => [q.quoteId, q])),
+      selected: {},
+      official,
+      policy,
+      upstream,
+      expressions: new Map([[id, main.billing_expr]]),
+    }).views.get(key);
+  upstream.alibaba.currency = 'CNY'; // Endpoint identity is independent of the catalog currency.
+  for (const reason of ['missing-cost', 'missing-original-CNY']) {
+    Object.assign(model, { status: 'missing', reason, upstreamPrice: null });
+    assert.equal(generate().summary.quoteId, id);
+    assert.equal(generate().selectedQuoteId, null);
+  }
+  model.reason = 'unreviewed-reason';
+  assert.equal(generate().summary.quoteId, undefined);
+  Object.assign(model, { status: 'deferred', reason: 'review-deferred' });
+  assert.equal(generate().summary.quoteId, undefined);
+  Object.assign(model, { status: 'not-selected', reason: 'explicit-official-price-selected' });
+  implicit.byModel[model.modelId] = alt;
+  assert.throws(generate, /Multiple official display approvals/);
+  delete explicit.byModel[model.modelId];
+  assert.throws(generate, /Explicit cache must remain primary/);
+});
+
+test('an approved tariff rejects mismatched service and inconsistent input bands', (t) => {
+  for (const edit of [
+    (q) => {
+      q.officialServiceTier = 'batch';
+    },
+    (q) => {
+      q.conditions.inputBands[1].upper = 128000;
+    },
+    (q) => {
+      q.conditions.inputBands[1].lower = 255999;
+    },
+    (q) => {
+      delete q.conditions.inputBands;
+    },
+  ]) {
+    assert.throws(
+      () =>
+        buildCandidate(t, ({ records }) =>
+          edit(
+            records.find(
+              (q) => q.id === 'dashscope--qwen-plus--sg-international-online-original-explicit',
+            ),
+          ),
+        ),
+      /Official display identity mismatch|Unverified official display tariff/,
+    );
+  }
+});
+
+test('a pending explicit tariff cannot promote the implicit, upstream or domestic price', (t) => {
+  const id = 'dashscope--qwen-plus--sg-international-online-original-explicit';
+  const read = buildCandidate(t, (official) => {
+    official.records.find((q) => q.id === id).effectiveAt = '2099-01-01T00:00:00Z';
+  });
+  const catalog = read('api/all.json');
+  const view = catalog.alibaba.models['qwen-plus'].pricing_view;
+  assert.equal(view.summary.quoteId, undefined);
+  assert.equal(view.selectedQuoteId, null);
+  assert.ok(modelQuotes(catalog, 'alibaba', 'qwen-plus').every((q) => !q.billing_expr));
+  assert.ok(catalog['alibaba-cn'].models['qwen-plus'].cost.publication_expr);
+});
 
 test('incomplete new upstream quotes stay in the catalog without entering published prices', (t) => {
   const read = buildCandidate(t);

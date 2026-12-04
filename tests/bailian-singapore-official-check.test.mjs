@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -119,6 +120,36 @@ test('Singapore Qwen cards keep regional USD, tier rules and cache identities', 
           : body,
     ],
   ];
+  await t.test(
+    'current guide limits the optional one-hour lifetime to the two named Kimi models',
+    async () => {
+      const guide = gunzipSync(
+        readFileSync('tests/fixtures/official-check/bailian-sg-cache-2026-12-04.gz'),
+      ).toString('utf8');
+      assert.equal(
+        createHash('sha256').update(guide).digest('hex'),
+        '8c53d3c7c679d16a03f4036deb19d95f0c79deb30114bc682740d13f62edeb2c',
+      );
+      const replay = (cache) => run((body, id) => (id.endsWith('--cache') ? cache : body));
+      const current = await replay(guide);
+      const cards = (report) =>
+        report.results.filter(({ sourceId }) => sourceId?.startsWith('bailian-sg-'));
+      assert.equal(cards(current).length, 19);
+      assert.ok(cards(current).every(({ status }) => status === 'unchanged'));
+      assert.equal(
+        cards(current).find(({ id }) => id === plus.id).observed.conditions.cacheWriteTtlSeconds,
+        300,
+      );
+      for (const changed of [
+        replace(guide, 'kimi-k3.1-pro and kimi-k3', 'kimi-k3.1-pro and qwen-plus'),
+        replace(guide, 'resets on hit', 'does not reset on hit'),
+      ]) {
+        const rejected = cards(await replay(changed));
+        assert.equal(rejected.length, 19);
+        assert.ok(rejected.every(({ status }) => status === 'failed'));
+      }
+    },
+  );
   for (const [name, mutate] of invalid) {
     await t.test('rejects ' + name, async () => {
       const report = await run(mutate);

@@ -121,6 +121,11 @@ function inspectCost(value: unknown, path = ''): string[] {
   return errors;
 }
 export function generateCny(input: CnyInput) {
+  return compileCny(input).output;
+}
+
+/** Keep per-tariff formulas available to the catalog without adding them to the sync payload. */
+export function compileCny(input: CnyInput) {
   const catalog: {
     original: OfficialQuote;
     cnyCost?: ModelCost;
@@ -371,7 +376,7 @@ export function generateCny(input: CnyInput) {
         fields: ['explicit official selection required'],
       })),
   ];
-  return {
+  const output = {
     catalog,
     models,
     plugins,
@@ -381,4 +386,8 @@ export function generateCny(input: CnyInput) {
     policy: CNY_POLICY,
     selection: structuredClone(input.selection),
   };
+  const expressions = new Map<string, string>();
+  for (const [id, candidate] of compiled)
+    if (candidate.model) expressions.set(id, candidate.model.billing_expr);
+  return { output, expressions };
 }

@@ -2,10 +2,11 @@ import {
   CNY_POLICY,
   canonical,
   convertPrice,
-  generateCny,
+  compileCny,
   hash,
   PRICE_KEYS,
 } from '../.cache/cny-build/cny/generate.js';
+import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { adaptPrice, domesticProviders } from './upstream-cny.mjs';
 import { weeklyScheduleException } from './weekly-schedule-exceptions.mjs';
 import { upstreamTariffEvidence } from './upstream-tariff-evidence.mjs';
@@ -637,10 +638,6 @@ const BILLING_VAR_TO_FIELD = {
   ao: 'output_audio',
 };
 
-const FIELD_TO_BILLING_VAR = Object.fromEntries(
-  Object.entries(BILLING_VAR_TO_FIELD).map(([variable, field]) => [field, variable]),
-);
-
 const DERIVED_BILLING_VARS = new Set(['cc1h', 'cc12h']);
 
 function scaleRate(value, multiplier) {
@@ -749,7 +746,7 @@ function hasValidEvidence(evidence) {
   );
 }
 
-function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
+function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor, fields = BILLING_VAR_TO_FIELD) {
   const parsed = parseBillingExpression(quote.billing_expr);
   if (!parsed) return false;
   const factor = quote.sourceCurrency === 'USD' ? 7 : quote.sourceCurrency === 'CNY' ? 1 : null;
@@ -799,7 +796,7 @@ function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
 
     // Forward check: every formula term must reconcile against exact segment rate & tier-scoped display row.
     for (const { variable, coeff } of parsed.leaves[i].terms) {
-      const field = BILLING_VAR_TO_FIELD[variable];
+      const field = fields[variable];
       if (!field) return false;
       leafVars.add(variable);
       const srcOrigin = segmentOriginAt(srcSegments, field, start);
@@ -853,7 +850,7 @@ function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
     }
 
     // Reverse check: every applicable billable field defined up to this tier must be present in the leaf.
-    for (const [field, variable] of Object.entries(FIELD_TO_BILLING_VAR)) {
+    for (const [variable, field] of Object.entries(fields)) {
       const srcOrigin = segmentOriginAt(srcSegments, field, start);
       const cnyOrigin = segmentOriginAt(cnySegments, field, start);
       if ((srcOrigin || cnyOrigin) && !leafVars.has(variable)) return false;
@@ -861,9 +858,9 @@ function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
   }
 
   // Ensure no billable display row was left unrepresented by the formula.
+  const billable = new Set(Object.values(fields));
   for (const [key, row] of rowsByKey) {
-    if (Object.hasOwn(FIELD_TO_BILLING_VAR, row.usageKey) && !reconciledRowKeys.has(key))
-      return false;
+    if (billable.has(row.usageKey) && !reconciledRowKeys.has(key)) return false;
   }
 
   return true;
@@ -974,6 +971,143 @@ export function evaluateRegionalUpstreamDisplay({
 
 export function isRegionalUpstreamDisplayEligible(options) {
   return evaluateRegionalUpstreamDisplay(options).eligible;
+}
+
+function verifiedInputBands(cost, bands) {
+  const segments = collectCostSegments(cost);
+  if (!segments) return false;
+  if (bands == null) return segments.length === 1;
+  return (
+    Array.isArray(bands) &&
+    bands.length === segments.length &&
+    bands.every(
+      ({ lower, upper }, i) =>
+        lower === segments[i].lo &&
+        Number.isSafeInteger(upper) &&
+        upper > lower &&
+        (i === bands.length - 1 || upper === segments[i + 1].lo),
+    )
+  );
+}
+
+// The thinking and ordinary branches share the same input tiers, but use different output rates.
+function verifiedOfficialFormula(quote, rowsFor) {
+  const rows = rowsFor(quote);
+  const supported = new Set([...Object.values(BILLING_VAR_TO_FIELD), 'reasoning']);
+  if (!rows.length || rows.some((row) => !supported.has(row.usageKey) || !(row.amount > 0)))
+    return false;
+  const terms = quote.originalQuote.conditions;
+  if (!verifiedInputBands(quote.sourcePrice, terms?.inputBands)) return false;
+  if (
+    terms?.cacheMode === 'explicit' &&
+    (!(terms.cacheWriteTtlSeconds > 0) ||
+      typeof terms.cacheHitRenewsTtl !== 'boolean' ||
+      !quote.sourcePrice.cache_write)
+  )
+    return false;
+  if (
+    terms?.cacheMode === 'implicit' &&
+    (!terms.cacheWriteIncludedInInput || !terms.cacheTtl || quote.sourcePrice.cache_write != null)
+  )
+    return false;
+  if (
+    (terms?.cacheMode || quote.sourcePrice.cache_read != null) &&
+    (!['explicit', 'implicit'].includes(terms?.cacheMode) ||
+      !(quote.sourcePrice.cache_read > 0) ||
+      !(terms.cacheMinimumInputTokens > 0))
+  )
+    return false;
+  const toggle = quote.originalQuote.thinkingToggle;
+  if (!toggle)
+    return (
+      !rows.some((row) => row.usageKey === 'reasoning') && hasReconciledBillingTerms(quote, rowsFor)
+    );
+  const condition = quote.originalQuote.conditions?.thinkingToggle;
+  if (
+    toggle.param !== 'enable_thinking' ||
+    toggle.value !== true ||
+    condition?.param !== toggle.param ||
+    condition.value !== toggle.value
+  )
+    return false;
+  const branches = /^param\("enable_thinking"\) == true \? \((.+)\) : \((.+)\)$/.exec(
+    quote.billing_expr,
+  );
+  return Boolean(
+    branches &&
+      hasReconciledBillingTerms({ ...quote, billing_expr: branches[1] }, rowsFor, {
+        ...BILLING_VAR_TO_FIELD,
+        c: 'reasoning',
+      }) &&
+      hasReconciledBillingTerms({ ...quote, billing_expr: branches[2] }, rowsFor),
+  );
+}
+
+function allowsOfficialDisplay(model) {
+  // Missing upstream amounts do not invalidate an independently verified official price.
+  if (model?.status === 'missing')
+    return model.reason === 'missing-cost' || model.reason === 'missing-original-CNY';
+  return (
+    model?.status === 'not-selected' &&
+    (REGIONAL_DISPLAY_ALLOWED_REASONS.has(model.reason) ||
+      model.reason === 'official-price-not-selected')
+  );
+}
+
+// A display approval names one exact tariff. Never promote the first ready record or
+// fall back to another endpoint, service or cache mode when that tariff is unavailable.
+function officialDisplayPrimaries(policy, quotes, expressions, upstream, models, rowsFor) {
+  const approved = new Map();
+  const seen = new Set();
+  for (const approval of policy.regionalDisplayPolicy?.officialPrimaries ?? []) {
+    const { providerId, endpoint, priceList, conditions, byModel } = approval;
+    for (const [modelId, quoteId] of Object.entries(byModel)) {
+      const key = identity(providerId, modelId);
+      if (seen.has(key)) throw Error('Multiple official display approvals for ' + key);
+      seen.add(key);
+      if (!allowsOfficialDisplay(models.get(key))) continue;
+      const quote = quotes.get(quoteId);
+      const source = quote?.originalQuote;
+      const domestic = domesticProviders.has(providerId);
+      if (
+        !endpoint ||
+        upstream[providerId]?.api !== endpoint ||
+        quote?.providerId !== providerId ||
+        quote.modelId !== modelId ||
+        source?.endpoint !== endpoint ||
+        source.id !== quoteId ||
+        !priceList ||
+        source.priceList !== priceList ||
+        source.officialServiceTier !== approval.officialServiceTier ||
+        (source.officialRegion ?? source.conditions?.region) !== conditions?.region ||
+        !conditions ||
+        Object.entries(conditions).some(([name, value]) => source.conditions?.[name] !== value) ||
+        source.origin !== (domestic ? 'domestic' : 'foreign') ||
+        source.currency !== (domestic ? 'CNY' : 'USD') ||
+        source.unit !== 'per_million_tokens'
+      )
+        throw Error('Official display identity mismatch for ' + key);
+      if (
+        quote.selected ||
+        quote.status !== 'ready' ||
+        quote.outputKind !== 'model' ||
+        userHiddenReason(source) ||
+        quote.sourceUnit !== 'per_million_tokens' ||
+        matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteId)
+      )
+        continue;
+      if (
+        source.conditions?.cacheMode === 'implicit' &&
+        [...quotes.values()].some((other) => pairedCacheTariffs(other, quote))
+      )
+        throw Error('Explicit cache must remain primary for ' + key);
+      const display = { ...quote, billing_expr: expressions.get(quoteId), unit: 'token' };
+      if (!hasValidEvidence(quote.source) || !verifiedOfficialFormula(display, rowsFor))
+        throw Error('Unverified official display tariff: ' + quoteId);
+      approved.set(key, display);
+    }
+  }
+  return approved;
 }
 
 function summaryFor(selectedQuote, status, groups) {
@@ -1317,7 +1451,15 @@ function sourceLedgerEntry(
 }
 
 /** Build locale-neutral display data after selection; no display value feeds billing. */
-export function buildDisplayData({ records, quotes, selected, official, policy }) {
+export function buildDisplayData({
+  records,
+  quotes,
+  selected,
+  official,
+  policy,
+  expressions,
+  upstream,
+}) {
   const models = [];
   const views = new Map();
   const locations = new Map();
@@ -1353,6 +1495,14 @@ export function buildDisplayData({ records, quotes, selected, official, policy }
 
   const regionalDisplayKeys = new Set();
   const regionalBlockReasons = new Map();
+  const officialPrimaries = officialDisplayPrimaries(
+    policy,
+    quotes,
+    expressions,
+    upstream,
+    records,
+    displayRowsFor,
+  );
   for (const record of records.values()) {
     const globalSelected = selected[record.modelId] ?? null;
     const selectedQuote =
@@ -1395,12 +1545,12 @@ export function buildDisplayData({ records, quotes, selected, official, policy }
         }
       : null;
     if (regionalUpstreamQuote) regionalDisplayKeys.add(recordKey);
-    const primaryQuote = selectedQuote ?? regionalUpstreamQuote;
+    const primaryQuote = selectedQuote ?? officialPrimaries.get(recordKey) ?? regionalUpstreamQuote;
     const modelQuotes = hidePrices
       ? []
       : [
           ...sameProviderOfficialQuotes.map((quote) => ({
-            ...quote,
+            ...(quote.quoteId === primaryQuote?.quoteId ? primaryQuote : quote),
             endpoint: quote.originalQuote.endpoint ?? null,
             sourceRecordId: officialSourceId(quote.originalQuote),
           })),
@@ -1750,7 +1900,11 @@ function officialExpectations(official, policy, selection, upstream) {
       return true;
     }),
   );
-  const compiled = generateCny({ upstream: { providers: {} }, records, selection: activeSelection });
+  const { output: compiled, expressions } = compileCny({
+    upstream: { providers: {} },
+    records,
+    selection: activeSelection,
+  });
   const expectations = new Map();
   for (const [index, entry] of compiled.catalog.entries()) {
     const source = official.records[index];
@@ -1844,7 +1998,7 @@ function officialExpectations(official, policy, selection, upstream) {
       billing_expr,
     });
   }
-  return expectations;
+  return { expectations, expressions };
 }
 
 function expectedModelDisposition(
@@ -1940,7 +2094,12 @@ export function reconcileDisplayCoverage({
       providerId,
       nativeBillingKey(policy, providerId, upstream[providerId]?.api ?? null, modelId),
     );
-  const officialPrices = officialExpectations(official, policy, selection, upstream);
+  const { expectations: officialPrices, expressions } = officialExpectations(
+    official,
+    policy,
+    selection,
+    upstream,
+  );
   const upstreamPrices = upstreamExpectations(
     upstream,
     policy,
@@ -2179,13 +2338,22 @@ export function reconcileDisplayCoverage({
       }),
     );
   }
-  const regionalDisplayByModel = new Map();
+  // Rebuild display permissions from the reviewed inputs, never from the candidate's summary.
+  const regionalDisplayByModel = officialDisplayPrimaries(
+    policy,
+    officialPrices,
+    expressions,
+    upstream,
+    dispositionsByModel,
+    expectedDisplayRows,
+  );
   const expectedSources = [];
   for (const source of official.records ?? []) {
     const providerId = policy.providerAliases[source.provider] ?? source.provider;
     const key = identity(providerId, source.model);
     const inCatalog = sourceModels.has(key);
-    const normalized = officialPrices.get(source.id);
+    const primary = regionalDisplayByModel.get(key);
+    const normalized = primary?.quoteId === source.id ? primary : officialPrices.get(source.id);
     let reason = null;
     if (source.kind === 'tool') reason = 'tool-reference-not-model-priced';
     else if (!inCatalog) reason = 'source-record-not-in-display-catalog';
@@ -2326,7 +2494,30 @@ export function reconcileDisplayCoverage({
       reason: disposition.reason,
     };
     for (const [locale, catalog] of Object.entries(catalogs)) {
-      const visible = catalog[model.providerId]?.models?.[model.modelId]?.cnyPrice;
+      const published = catalog[model.providerId]?.models?.[model.modelId];
+      const visible = published?.cnyPrice;
+      if (!selectedQuote && primaryQuote?.originalQuote) {
+        if (canonical(published?.cost ?? null) !== canonical(primaryQuote.cnyCost))
+          fail(
+            'official-display-cost-mismatch',
+            'Displayed cost differs from its official tariff',
+            {
+              ...detail,
+              locale,
+              field: 'cost',
+            },
+          );
+        if (
+          visible?.exported !== false ||
+          visible?.expr != null ||
+          visible?.selectedQuoteId != null
+        )
+          fail('official-display-export-mismatch', 'Display-only tariff acquired export fields', {
+            ...detail,
+            locale,
+            field: 'cnyPrice',
+          });
+      }
       for (const field of ['status', 'reason']) {
         if ((visible?.[field] ?? null) !== (expectedCnyState[field] ?? null))
           fail('model-policy-mismatch', 'Published model state differs for ' + locale + ':' + key, {

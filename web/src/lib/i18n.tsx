@@ -119,7 +119,7 @@ const en = {
   'detail.priceListHint': 'Official list for the same endpoint · not a conversion',
   'detail.otherEndpoints': 'Other endpoints',
   'detail.otherEndpointsHint':
-    'The same model ID on other native endpoints (regional variants), using the selected CNY base-price lists.',
+    'Each endpoint shows its own CNY price for this model. The label indicates whether it is included in the pricing API.',
   'detail.otherEndpointsError': 'Failed to load other endpoints.',
   'copy.copy': 'Copy to clipboard',
   'copy.copied': 'Copied',
@@ -291,7 +291,7 @@ const zh: Messages = {
   'detail.priceListHint': '同一端点的官方价目 · 非汇率换算',
   'detail.otherEndpoints': '其他端点',
   'detail.otherEndpointsHint':
-    '同一模型 ID 在其他原生端点（国内 / 国际版本）的价格，按已选 CNY 基础价展示。',
+    '同一模型在其他端点的人民币报价。各端点单独标明是否纳入价格 API。',
   'detail.otherEndpointsError': '其他端点加载失败。',
   'copy.copy': '复制',
   'copy.copied': '已复制',
@@ -457,7 +457,7 @@ const ja: Messages = {
   'detail.priceListHint': '同じエンドポイントの公式価格表 · 換算値ではありません',
   'detail.otherEndpoints': '他のエンドポイント',
   'detail.otherEndpointsHint':
-    '他のネイティブエンドポイント（地域別）における同じモデル ID の価格を、選択した CNY 基準価格で表示します。',
+    '同じモデルの各エンドポイントの人民元料金と、価格 API に含まれるかどうかを表示します。',
   'detail.otherEndpointsError': '他のエンドポイントの読み込みに失敗しました。',
   'copy.copy': 'コピー',
   'copy.copied': 'コピーしました',

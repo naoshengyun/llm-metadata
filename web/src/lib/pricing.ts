@@ -1,13 +1,19 @@
 import { LONG_CACHE_WRITES } from '@billing/cost';
 import { isCurrency } from '@billing/currencies';
 
-import type { ModelCost, ProviderBillingRule } from './api';
+import type { ModelCost, PricingView, ProviderBillingRule } from './api';
 import { currencySymbol, formatContext, formatMoney, formatTokenPrice } from './format';
 import type { Locale, MessageKey, Translator } from './i18n';
 import { describeWindow, isSchedule, isWindowActive, type Schedule } from './schedule';
 
 /** 价格列（与主表列对齐） */
 export type PriceColumn = 'input' | 'cacheRead' | 'cacheWrite' | 'output';
+
+export function primaryQuote(view: PricingView) {
+  const id = 'quoteId' in view.summary ? view.summary.quoteId : view.selectedQuoteId;
+  if (!id) return undefined;
+  return view.groups.flatMap(({ quotes }) => quotes).find(({ quoteId }) => quoteId === id);
+}
 
 export type PriceCells = Record<PriceColumn, number | null>;
 

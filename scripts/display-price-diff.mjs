@@ -74,7 +74,9 @@ function extractSnapshot(catalog, displayCoverage, coverage) {
               ? 'unified-selected'
               : quote.quoteId === summaryQuoteId && quote.quoteId.startsWith('upstream:')
                 ? 'regional-foreign-upstream'
-                : 'secondary-or-reference',
+                : quote.quoteId === summaryQuoteId && quote.originalQuote && quote.billing_expr
+                  ? 'official-display-only'
+                  : 'secondary-or-reference',
             modelStatus: view.status ?? null,
             modelReason: view.reason ?? null,
             quoteStatus: quote.status ?? null,

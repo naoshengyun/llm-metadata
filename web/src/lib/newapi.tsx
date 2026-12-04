@@ -19,6 +19,8 @@ import { type NewApiPriceConfig, type RatioConfigProvider } from '@billing/ratio
 
 import type { Model, ModelCost, ProviderBillingRule } from './api';
 import { formatMoney } from './format';
+import { primaryQuote } from './pricing';
+import { cacheMode } from '../../../src/cny/cache-tariff';
 
 const STORAGE_KEY = 'llm-metadata.newapi';
 
@@ -107,6 +109,7 @@ export interface ModelExpr {
   sheetCurrency: Currency;
   /** 来源报价身份（用于区域目录展示对账）。 */
   quoteId?: string;
+  cacheMode?: 'explicit' | 'implicit';
   /** 为 true 表示仅用于当前区域页面参考展示，未纳入统一价格 API。 */
   regionalReference?: boolean;
 }
@@ -141,11 +144,7 @@ export function displayModelExpr(
 ): ModelExpr | undefined {
   const view = model.pricing_view;
   if (!view) return modelExpr(model.cost, billing, deployment, exchangeRates);
-  const primaryQuoteId = 'quoteId' in view.summary ? view.summary.quoteId : view.selectedQuoteId;
-  if (!primaryQuoteId) return undefined;
-  const quote = view.groups
-    .flatMap(({ quotes }) => quotes)
-    .find(({ quoteId }) => quoteId === primaryQuoteId);
+  const quote = primaryQuote(view);
   if (!quote || typeof quote.billing_expr !== 'string' || !quote.billing_expr) return undefined;
   const unit: BillingExprUnit | 'task' =
     quote.unit === 'image' || quote.unit === 'task' ? quote.unit : 'token';
@@ -159,6 +158,7 @@ export function displayModelExpr(
     unit,
     sheetCurrency: 'CNY',
     quoteId: quote.quoteId,
+    cacheMode: cacheMode(quote),
     regionalReference,
   };
 }

@@ -90,6 +90,14 @@ test('missing-original-CNY browser selection uses independent coverage and curre
   });
 });
 
+test('an independent official tariff is not an empty-price browser sample', () => {
+  const current = missingCatalog();
+  const coverage = {
+    models: [{ ...missingRow('openai', 'gpt-current'), quoteIds: ['reviewed-official'] }],
+  };
+  assert.equal(selectMissingOriginalCnyDisplayEntry(current, coverage).controlled, true);
+});
+
 test('all real missing-original-CNY rows must bind to the localized directory', () => {
   const current = missingCatalog();
   const coverage = {
