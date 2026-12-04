@@ -581,7 +581,7 @@ function matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteI
   return match;
 }
 
-function matchVerifiedZeroQuote(policy, providerId, modelId, endpoint, quoteId) {
+function findVerifiedZeroEntry(policy, providerId, modelId, quoteId) {
   const entries = policy?.regionalDisplayPolicy?.verifiedZeroQuotes ?? [];
   const match = entries.find(
     (entry) =>
@@ -590,38 +590,225 @@ function matchVerifiedZeroQuote(policy, providerId, modelId, endpoint, quoteId) 
       entry.quoteId === quoteId,
   );
   if (!match) return null;
-  if ((match.endpoint ?? null) !== (endpoint ?? null))
-    throw Error('Regional display verified-zero endpoint mismatch: ' + providerId + '/' + modelId);
   validateEvidenceSource(match.source, providerId + '/' + modelId);
   if (
     match.conditions?.listedFeeClass !== 'free' ||
     match.conditions?.cachedInputStorage !== 'listed-free'
   )
     throw Error('Invalid regional display verified-zero conditions: ' + providerId + '/' + modelId);
+  if (
+    !['USD', 'CNY'].includes(match.sourceCurrency) ||
+    typeof match.sourceUnit !== 'string' ||
+    !match.sourceUnit ||
+    !match.sourcePrice ||
+    typeof match.sourcePrice !== 'object' ||
+    Array.isArray(match.sourcePrice)
+  )
+    throw Error('Invalid regional display verified-zero shape: ' + providerId + '/' + modelId);
+  const priceEntries = Object.entries(match.sourcePrice);
+  if (
+    priceEntries.length === 0 ||
+    !priceEntries.every(([, value]) => typeof value === 'number' && value === 0)
+  )
+    throw Error('Verified-zero policy must bind non-empty all-zero rates: ' + providerId + '/' + modelId);
   return match;
 }
 
-function hasReconciledBillingTerms(quote) {
-  const expr = quote.billing_expr ?? '';
-  const conditions = quote.conditions ?? null;
-  const hasEvidence = Boolean(quote.tariffEvidence);
-  if (/\bcc1h\b/.test(expr)) {
-    const explicitRate = hasSourcePriceKey(quote.sourcePrice, 'cache_write_1h');
-    const evidencedDerived = Boolean(
-      hasEvidence &&
-        typeof conditions?.cacheWriteTtlSeconds === 'object' &&
-        conditions?.cacheWriteTtlSeconds?.cache_write_1h > 0,
+function matchesVerifiedZeroQuote(entry, upstreamPrice) {
+  if (!entry || !upstreamPrice) return false;
+  if ((entry.endpoint ?? null) !== (upstreamPrice.endpoint ?? null)) return false;
+  if (entry.sourceCurrency !== upstreamPrice.sourceCurrency) return false;
+  if (entry.sourceUnit !== upstreamPrice.sourceUnit) return false;
+  if (canonical(entry.sourcePrice) !== canonical(upstreamPrice.sourcePrice)) return false;
+  return true;
+}
+
+const BILLING_VAR_TO_FIELD = {
+  p: 'input',
+  cr: 'cache_read',
+  cc: 'cache_write',
+  cc1h: 'cache_write_1h',
+  cc12h: 'cache_write_12h',
+  img: 'input_image',
+  img_cr: 'cache_read_image',
+  ai: 'input_audio',
+  c: 'output',
+  img_o: 'output_image',
+  ao: 'output_audio',
+};
+
+const DERIVED_BILLING_VARS = new Set(['cc1h', 'cc12h']);
+
+function scaleRate(value, multiplier) {
+  return Number((value * multiplier).toPrecision(12));
+}
+
+function collectCostSegments(cost) {
+  if (!cost || typeof cost !== 'object') return [];
+  const pick = (source) => {
+    const out = {};
+    for (const [key, value] of Object.entries(source ?? {})) {
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) out[key] = value;
+    }
+    return out;
+  };
+  const byStart = new Map([[0, pick(cost)]]);
+  const tiers = Array.isArray(cost.tiers) ? cost.tiers : [];
+  const sized = tiers.filter((tier) => typeof tier?.tier?.size === 'number' && tier.tier.size > 0);
+  if (sized.length > 0) {
+    for (const tier of sized) {
+      const { size, comparison } = tier.tier;
+      byStart.set(comparison === 'gte' ? size - 1 : size, pick(tier));
+    }
+  } else if (cost.context_over_200k && typeof cost.context_over_200k === 'object') {
+    byStart.set(200_000, pick(cost.context_over_200k));
+  }
+  return [...byStart].map(([lo, cells]) => ({ lo, cells })).sort((a, b) => a.lo - b.lo);
+}
+
+function segmentCellAt(segments, field, start) {
+  let value;
+  for (const segment of segments) {
+    if (segment.lo > start) break;
+    if (segment.cells[field] !== undefined) value = segment.cells[field];
+  }
+  return value;
+}
+
+function parseTierLeaf(branch) {
+  const trimmed = branch.trim().replace(/^\((.*)\)$/, '$1').trim();
+  const match = /^tier\("([^"]+)",\s*([^()]+)\)$/.exec(trimmed);
+  if (!match) return null;
+  const [, tierName, body] = match;
+  const parts = body.split('+').map((part) => part.trim());
+  const terms = [];
+  const seen = new Set();
+  for (const part of parts) {
+    const termMatch = /^([a-z][a-z0-9_]*)\s*\*\s*(\d+(?:\.\d+)?)$/.exec(part);
+    if (!termMatch) return null;
+    const variable = termMatch[1];
+    const coeff = Number(termMatch[2]);
+    if (!Number.isFinite(coeff) || coeff < 0 || seen.has(variable)) return null;
+    seen.add(variable);
+    terms.push({ variable, coeff });
+  }
+  return terms.length > 0 ? { tierName, terms } : null;
+}
+
+function parseBillingExpression(expr) {
+  if (typeof expr !== 'string' || !expr.trim()) return null;
+  const trimmed = expr.trim();
+  const fixedMatch = /^fixed\((\d+(?:\.\d+)?)\)$/.exec(trimmed);
+  if (fixedMatch) {
+    const amount = Number(fixedMatch[1]);
+    return Number.isFinite(amount) && amount >= 0 ? { kind: 'fixed', amount } : null;
+  }
+  const thresholds = [];
+  const leaves = [];
+  let rest = trimmed;
+  while (true) {
+    const ternary = /^len\s*<=\s*(\d+)\s*\?\s*(tier\("[^"]+",\s*[^()]+\))\s*:\s*(.+)$/.exec(rest);
+    if (!ternary) break;
+    const threshold = Number(ternary[1]);
+    const leaf = parseTierLeaf(ternary[2]);
+    if (!Number.isFinite(threshold) || threshold <= 0 || !leaf) return null;
+    thresholds.push(threshold);
+    leaves.push(leaf);
+    rest = ternary[3].trim();
+  }
+  const finalLeaf = parseTierLeaf(rest);
+  if (!finalLeaf) return null;
+  leaves.push(finalLeaf);
+  return { kind: 'tiered', thresholds, leaves };
+}
+
+function hasValidEvidence(evidence) {
+  return Boolean(
+    evidence?.url?.startsWith('https://') &&
+      /^[0-9a-f]{64}$/.test(evidence.sha256 ?? '') &&
+      /^\d{4}-\d{2}-\d{2}$/.test(evidence.checkedAt ?? ''),
+  );
+}
+
+function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
+  const parsed = parseBillingExpression(quote.billing_expr);
+  if (!parsed) return false;
+  const factor = quote.sourceCurrency === 'USD' ? 7 : quote.sourceCurrency === 'CNY' ? 1 : null;
+  if (!factor) return false;
+  const rows = rowsFor(quote);
+
+  if (parsed.kind === 'fixed') {
+    if (quote.sourceUnit !== 'per_image') return false;
+    return rows.some(
+      (row) =>
+        row.unit === 'per_image' &&
+        row.currency === quote.sourceCurrency &&
+        row.cnyAmount === parsed.amount &&
+        scaleRate(row.amount, factor) === parsed.amount,
     );
-    if (!explicitRate && !evidencedDerived) return false;
   }
-  if (/\bcc\b/.test(expr)) {
-    const explicitRate = hasSourcePriceKey(quote.sourcePrice, 'cache_write');
-    const evidencedDerived = Boolean(hasEvidence && conditions?.cacheWriteTtlSeconds);
-    if (!explicitRate && !evidencedDerived) return false;
-  }
-  if (/\bcr\b/.test(expr)) {
-    const explicitRate = hasSourcePriceKey(quote.sourcePrice, 'cache_read');
-    if (!explicitRate && !hasEvidence) return false;
+
+  if (quote.sourceUnit !== 'per_million_tokens') return false;
+  const srcSegments = collectCostSegments(quote.sourcePrice);
+  const cnySegments = collectCostSegments(quote.cnyCost);
+  const srcThresholds = srcSegments.map((s) => s.lo).filter((lo) => lo > 0);
+  const cnyThresholds = cnySegments.map((s) => s.lo).filter((lo) => lo > 0);
+  if (
+    canonical(srcThresholds) !== canonical(cnyThresholds) ||
+    canonical(cnyThresholds) !== canonical(parsed.thresholds) ||
+    parsed.leaves.length !== cnyThresholds.length + 1
+  )
+    return false;
+
+  const starts = [0, ...cnyThresholds];
+  const validEvidence = hasValidEvidence(quote.tariffEvidence);
+  const derivedMultipliers = quote.conditions?.derivedMultipliers ?? null;
+
+  for (let i = 0; i < parsed.leaves.length; i++) {
+    const start = starts[i];
+    for (const { variable, coeff } of parsed.leaves[i].terms) {
+      const field = BILLING_VAR_TO_FIELD[variable];
+      if (!field) return false;
+      const srcRate = segmentCellAt(srcSegments, field, start);
+      const cnyRate = segmentCellAt(cnySegments, field, start);
+      if (srcRate !== undefined && cnyRate !== undefined) {
+        if (coeff !== cnyRate || scaleRate(srcRate, factor) !== cnyRate) return false;
+        const hasMatchingRow = rows.some(
+          (row) =>
+            row.usageKey === field &&
+            row.unit === quote.sourceUnit &&
+            row.currency === quote.sourceCurrency &&
+            row.amount === srcRate &&
+            row.cnyAmount === coeff,
+        );
+        if (!hasMatchingRow) return false;
+        continue;
+      }
+      if (!DERIVED_BILLING_VARS.has(variable)) return false;
+      const multiplier = derivedMultipliers?.[field];
+      const inputSrc = segmentCellAt(srcSegments, 'input', start);
+      const inputCny = segmentCellAt(cnySegments, 'input', start);
+      if (
+        !validEvidence ||
+        typeof multiplier !== 'number' ||
+        !Number.isFinite(multiplier) ||
+        multiplier <= 0 ||
+        inputSrc === undefined ||
+        inputCny === undefined ||
+        coeff !== scaleRate(inputCny, multiplier)
+      )
+        return false;
+      const expectedSrc = scaleRate(inputSrc, multiplier);
+      const hasDerivedRow = rows.some(
+        (row) =>
+          row.usageKey === field &&
+          row.unit === quote.sourceUnit &&
+          row.currency === quote.sourceCurrency &&
+          row.amount === expectedSrc &&
+          row.cnyAmount === coeff,
+      );
+      if (!hasDerivedRow) return false;
+    }
   }
   return true;
 }
@@ -700,31 +887,25 @@ export function evaluateRegionalUpstreamDisplay({
     };
   }
 
-  // R3 Guard 2 & Confirmation F: Unverified zero-value charge guard.
+  // R3 Guard 2 & Confirmation F: Unverified zero-value charge guard + bound verified-zero shape.
   const amounts = collectChargeAmounts(upstreamPrice.sourcePrice);
   const hasZero = amounts.some((amount) => amount === 0);
+  const verifiedEntry = findVerifiedZeroEntry(policy, providerId, modelId, upstreamPrice.quoteId);
   let verifiedZero = null;
-  if (hasZero) {
+  if (hasZero || verifiedEntry) {
     const allZero = amounts.length > 0 && amounts.every((amount) => amount === 0);
-    const verified = matchVerifiedZeroQuote(
-      policy,
-      providerId,
-      modelId,
-      upstreamPrice.endpoint ?? null,
-      upstreamPrice.quoteId,
-    );
-    if (!allZero || !verified) {
+    if (!allZero || !verifiedEntry || !matchesVerifiedZeroQuote(verifiedEntry, upstreamPrice)) {
       return {
         eligible: false,
         blockReason: 'regional-display-blocked:unverified-zero-charge',
         verifiedZero: null,
       };
     }
-    verifiedZero = verified;
+    verifiedZero = verifiedEntry;
   }
 
-  // R3 Guard 3: Every billing expression term must have explicit or officially evidenced basis.
-  if (!hasReconciledBillingTerms(upstreamPrice)) {
+  // R3 Guard 3: Every billing expression term, tier, amount, unit, and display row must reconcile.
+  if (!hasReconciledBillingTerms(upstreamPrice, rowsFor)) {
     return {
       eligible: false,
       blockReason: 'regional-display-blocked:unverified-derived-billing-term',

@@ -3,8 +3,22 @@ import { canonical } from '../.cache/cny-build/cny/generate.js';
 const modelKey = (providerId, modelId) => JSON.stringify([providerId, modelId]);
 const quoteKey = (providerId, modelId, quoteId) => JSON.stringify([providerId, modelId, quoteId]);
 
+function normalizeDisplayRows(rows) {
+  return (rows ?? []).map((row) => ({
+    rowId: row.rowId ?? null,
+    usageKey: row.usageKey ?? null,
+    amount: row.amount ?? null,
+    currency: row.currency ?? null,
+    unit: row.unit ?? null,
+    cnyAmount: row.cnyAmount ?? null,
+    cnyCurrency: row.cnyCurrency ?? null,
+    conditions: row.conditions ?? {},
+  }));
+}
+
 function extractSnapshot(catalog, displayCoverage, coverage) {
   const quotes = new Map();
+  const models = new Map();
   const ledgerBySource = new Map(
     (displayCoverage?.sourceRecords ?? []).map((entry) => [entry.sourceRecordId, entry]),
   );
@@ -20,10 +34,26 @@ function extractSnapshot(catalog, displayCoverage, coverage) {
       const summaryQuoteId =
         view.summary && 'quoteId' in view.summary ? view.summary.quoteId : null;
       const selectedQuoteId = view.selectedQuoteId ?? null;
-      const exported = Boolean(model.cnyPrice?.exported);
+      const modelExported = Boolean(model.cnyPrice?.exported);
+      models.set(key, {
+        providerId,
+        modelId,
+        endpoint: covModel?.endpoint ?? null,
+        modelStatus: view.status ?? null,
+        modelReason: view.reason ?? null,
+        summary: view.summary ?? null,
+        summaryQuoteId,
+        selectedQuoteId,
+        modelExported,
+        displayedQuoteIds: (view.groups ?? [])
+          .flatMap((group) => (group.quotes ?? []).map((quote) => quote.quoteId))
+          .sort(),
+      });
       for (const group of view.groups ?? []) {
         for (const quote of group.quotes ?? []) {
           const id = quoteKey(providerId, modelId, quote.quoteId);
+          const quoteSelected = Boolean(quote.selected);
+          const quoteSyncable = Boolean(quote.syncable);
           quotes.set(id, {
             providerId,
             modelId,
@@ -38,7 +68,9 @@ function extractSnapshot(catalog, displayCoverage, coverage) {
             conditions: quote.originalQuote?.conditions ?? quote.conditions ?? null,
             billing_expr: quote.billing_expr ?? null,
             unit: quote.unit ?? null,
-            displayEligibility: quote.selected
+            displayRows: normalizeDisplayRows(quote.displayRows),
+            summary: view.summary ?? null,
+            displayEligibility: quoteSelected
               ? 'unified-selected'
               : quote.quoteId === summaryQuoteId && quote.quoteId.startsWith('upstream:')
                 ? 'regional-foreign-upstream'
@@ -49,15 +81,16 @@ function extractSnapshot(catalog, displayCoverage, coverage) {
             quoteReason: quote.reason ?? null,
             summaryQuoteId,
             selectedQuoteId,
-            selected: Boolean(quote.selected),
-            syncable: Boolean(quote.syncable),
-            exported,
+            selected: quoteSelected,
+            syncable: quoteSyncable,
+            quoteExported: Boolean(quoteSelected && quoteSyncable && modelExported),
+            modelExported,
           });
         }
       }
     }
   }
-  return { quotes, ledgerBySource, coverageModels };
+  return { quotes, models, ledgerBySource, coverageModels };
 }
 
 function diffFields(before, after) {
@@ -65,10 +98,55 @@ function diffFields(before, after) {
   return keys.filter((key) => canonical(before[key] ?? null) !== canonical(after[key] ?? null));
 }
 
+function extractDispositionChanges(prior, current) {
+  const changes = [];
+
+  // 1. Model-level disposition, deferral, summary, and export changes.
+  const allModelKeys = [...new Set([...prior.models.keys(), ...current.models.keys()])].sort();
+  for (const key of allModelKeys) {
+    const before = prior.models.get(key) ?? null;
+    const after = current.models.get(key) ?? null;
+    if (before && after && canonical(before) === canonical(after)) continue;
+    const ref = after ?? before;
+    changes.push({
+      kind: 'model-disposition-changed',
+      providerId: ref.providerId,
+      modelId: ref.modelId,
+      endpoint: ref.endpoint,
+      changedFields: before && after ? diffFields(before, after) : [],
+      before,
+      after,
+    });
+  }
+
+  // 2. Source-record-level hidden/blocked reason changes (stays hidden, reason changed).
+  const allSources = [
+    ...new Set([...prior.ledgerBySource.keys(), ...current.ledgerBySource.keys()]),
+  ].sort();
+  for (const sourceRecordId of allSources) {
+    const before = prior.ledgerBySource.get(sourceRecordId) ?? null;
+    const after = current.ledgerBySource.get(sourceRecordId) ?? null;
+    if (!before || !after) continue;
+    if (before.displayed !== false || after.displayed !== false) continue;
+    if ((before.notDisplayedReason ?? null) === (after.notDisplayedReason ?? null)) continue;
+    changes.push({
+      kind: 'hidden-reason-changed',
+      providerId: after.providerId ?? before.providerId ?? null,
+      modelId: after.modelId ?? before.modelId ?? null,
+      sourceRecordId,
+      sourceType: after.sourceType ?? before.sourceType ?? null,
+      priorHiddenReason: before.notDisplayedReason ?? null,
+      currentHiddenReason: after.notDisplayedReason ?? null,
+    });
+  }
+
+  return changes;
+}
+
 /**
- * Build an independent semantic diff of all regionally displayed quotes against a verified
- * predecessor candidate. This artifact is separate from billing price-diff.json and does not
- * feed New API selection or publication.
+ * Build an independent semantic diff of all regionally displayed quotes and model/source display
+ * dispositions against a verified predecessor candidate. This artifact is separate from billing
+ * price-diff.json and does not feed New API selection or publication.
  */
 export function buildDisplayPriceDiff({
   previous,
@@ -79,7 +157,7 @@ export function buildDisplayPriceDiff({
   const current = extractSnapshot(currentCatalog, currentDisplayCoverage, currentCoverage);
   if (!previous) {
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       hasPreviousCandidate: false,
       baseline: null,
       stats: {
@@ -89,8 +167,12 @@ export function buildDisplayPriceDiff({
         removed: 0,
         changed: 0,
         totalChanges: 0,
+        dispositionChanges: 0,
+        modelDispositionChanges: 0,
+        hiddenReasonChanges: 0,
       },
       changes: [],
+      dispositionChanges: [],
     };
   }
   const prior = extractSnapshot(previous.catalog, previous.displayCoverage, previous.coverage);
@@ -134,8 +216,9 @@ export function buildDisplayPriceDiff({
       after,
     });
   }
+  const dispositionChanges = extractDispositionChanges(prior, current);
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     hasPreviousCandidate: true,
     baseline: { candidateId: previous.candidateId },
     stats: {
@@ -145,7 +228,15 @@ export function buildDisplayPriceDiff({
       removed: changes.filter((item) => item.type === 'removed').length,
       changed: changes.filter((item) => item.type === 'changed').length,
       totalChanges: changes.length,
+      dispositionChanges: dispositionChanges.length,
+      modelDispositionChanges: dispositionChanges.filter(
+        (item) => item.kind === 'model-disposition-changed',
+      ).length,
+      hiddenReasonChanges: dispositionChanges.filter(
+        (item) => item.kind === 'hidden-reason-changed',
+      ).length,
     },
     changes,
+    dispositionChanges,
   };
 }

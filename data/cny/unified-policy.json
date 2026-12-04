@@ -1569,6 +1569,14 @@
         "modelId": "glm-4.6v-flash",
         "endpoint": "https://api.z.ai/api/paas/v4",
         "quoteId": "upstream:zai:glm-4.6v-flash:USD",
+        "sourceCurrency": "USD",
+        "sourceUnit": "per_million_tokens",
+        "sourcePrice": {
+          "input": 0,
+          "cache_read": 0,
+          "cache_write": 0,
+          "output": 0
+        },
         "source": {
           "url": "https://docs.z.ai/guides/overview/pricing.md",
           "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
@@ -1584,6 +1592,14 @@
         "modelId": "glm-4.7-flash",
         "endpoint": "https://api.z.ai/api/paas/v4",
         "quoteId": "upstream:zai:glm-4.7-flash:USD",
+        "sourceCurrency": "USD",
+        "sourceUnit": "per_million_tokens",
+        "sourcePrice": {
+          "input": 0,
+          "cache_read": 0,
+          "cache_write": 0,
+          "output": 0
+        },
         "source": {
           "url": "https://docs.z.ai/guides/overview/pricing.md",
           "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",

@@ -1138,14 +1138,22 @@ test('Z.AI 2026-12-04 fixed response confirms Legal limited-time-free deferral, 
   assert.match(legal.error, /limited-time free storage/i);
   assert.equal(legal.sourcePrice, undefined);
 
-  for (const freeModel of ['glm-4.6v-flash', 'glm-4.7-flash']) {
-    const freeRow = parsed.get(`upstream:zai:${freeModel}:USD`);
-    assert.equal(freeRow.error, undefined, freeModel);
-    assert.deepEqual(freeRow.sourcePrice, { input: 0, cache_read: 0, cache_write: 0, output: 0 });
-    assert.deepEqual(freeRow.conditions, {
-      listedFeeClass: 'free',
-      cachedInputStorage: 'listed-free',
-    });
+  const unifiedPolicy = JSON.parse(
+    readFileSync(new URL('../data/cny/unified-policy.json', import.meta.url), 'utf8'),
+  );
+  const zaiVerifiedZero = (unifiedPolicy.regionalDisplayPolicy?.verifiedZeroQuotes ?? []).filter(
+    (entry) => entry.providerId === 'zai',
+  );
+  assert.equal(zaiVerifiedZero.length, 2);
+  for (const entry of zaiVerifiedZero) {
+    assert.equal(entry.source.sha256, createHash('sha256').update(raw).digest('hex'));
+    const freeRow = parsed.get(entry.quoteId);
+    assert.equal(freeRow.error, undefined, entry.modelId);
+    assert.equal(freeRow.identity.endpoint, entry.endpoint);
+    assert.equal(freeRow.identity.currency, entry.sourceCurrency);
+    assert.equal(freeRow.sourceUnit, entry.sourceUnit);
+    assert.deepEqual(freeRow.sourcePrice, entry.sourcePrice);
+    assert.deepEqual(freeRow.conditions, entry.conditions);
   }
 
   const text = raw.toString('utf8');

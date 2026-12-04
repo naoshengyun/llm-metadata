@@ -1932,8 +1932,10 @@ export async function checkPricingReviewFindings({
     await assertNoPageOverflow(page);
 
     await visit('minimax-cn', 'MiniMax-M4');
-    assert.equal(await page.locator('[data-quote-id]').count(), 0);
-    assert.equal(await page.locator('[data-expr-scope]').count(), 0);
+    if (!Object.hasOwn(selection, 'MiniMax-M4')) {
+      assert.equal(await page.locator('[data-quote-id]').count(), 0);
+      assert.equal(await page.locator('[data-expr-scope]').count(), 0);
+    }
     await assertNoPageOverflow(page);
   });
   await verify('Dual-region models each display and copy their own primary quote expression', async () => {

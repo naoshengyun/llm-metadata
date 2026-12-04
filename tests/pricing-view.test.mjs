@@ -1832,10 +1832,11 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
     },
   );
 
-  // R3 Guard 2: unverified partial zero blocked; verified all-Free allowed; partial zero even if listed stays blocked.
+  // R3 Guard 2 & P1-02: unverified partial zero blocked; verified all-Free binds exact shape/unit/currency/endpoint.
   const partialZero = {
     ...baseUpstream,
     sourcePrice: { input: 1, output: 2, cache_read: 0.1, cache_write: 0 },
+    cnyCost: { input: 7, output: 14, cache_read: 0.7, cache_write: 0, currency: 'CNY' },
     billing_expr: 'tier("standard", p * 7 + cr * 0.7 + cc * 0 + c * 14)',
   };
   assert.equal(
@@ -1852,49 +1853,206 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
     }).blockReason,
     'regional-display-blocked:unverified-zero-charge',
   );
+  const freePolicy = {
+    regionalDisplayPolicy: {
+      verifiedZeroQuotes: [
+        {
+          providerId: 'zai',
+          modelId: 'glm-4.6v-flash',
+          endpoint: 'https://api.z.ai/api/paas/v4',
+          quoteId: 'upstream:zai:glm-4.6v-flash:USD',
+          sourceCurrency: 'USD',
+          sourceUnit: 'per_million_tokens',
+          sourcePrice: { input: 0, cache_read: 0, cache_write: 0, output: 0 },
+          source: {
+            url: 'https://docs.z.ai/guides/overview/pricing.md',
+            sha256: '47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f',
+            checkedAt: '2026-12-04',
+          },
+          conditions: { listedFeeClass: 'free', cachedInputStorage: 'listed-free' },
+        },
+      ],
+    },
+  };
+  const validFreeQuote = {
+    quoteId: 'upstream:zai:glm-4.6v-flash:USD',
+    providerId: 'zai',
+    modelId: 'glm-4.6v-flash',
+    endpoint: 'https://api.z.ai/api/paas/v4',
+    sourceCurrency: 'USD',
+    originalCurrencyEligible: true,
+    sourcePrice: { input: 0, cache_read: 0, cache_write: 0, output: 0 },
+    sourceUnit: 'per_million_tokens',
+    cnyCost: { input: 0, cache_read: 0, cache_write: 0, output: 0, currency: 'CNY' },
+    status: 'eligible',
+    outputKind: 'model',
+    billing_expr: 'tier("standard", p * 0 + cr * 0 + cc * 0 + c * 0)',
+  };
+  const evalFree = (quote) =>
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'zai',
+      modelId: 'glm-4.6v-flash',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: quote.endpoint,
+      upstreamPrice: quote,
+      selectedQuote: null,
+      globalSelected: { providerId: 'zhipuai' },
+      policy: freePolicy,
+    });
+  assert.equal(evalFree(validFreeQuote).eligible, true);
+  // Missing field, extra zero field, unit change, partial/all non-zero, and endpoint drift all block.
+  assert.equal(
+    evalFree({
+      ...validFreeQuote,
+      sourcePrice: { input: 0, cache_read: 0, output: 0 },
+      cnyCost: { input: 0, cache_read: 0, output: 0, currency: 'CNY' },
+      billing_expr: 'tier("standard", p * 0 + cr * 0 + c * 0)',
+    }).blockReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
+  assert.equal(
+    evalFree({
+      ...validFreeQuote,
+      sourcePrice: { input: 0, cache_read: 0, cache_write: 0, cache_write_1h: 0, output: 0 },
+      cnyCost: { input: 0, cache_read: 0, cache_write: 0, cache_write_1h: 0, output: 0, currency: 'CNY' },
+      billing_expr: 'tier("standard", p * 0 + cr * 0 + cc * 0 + cc1h * 0 + c * 0)',
+    }).blockReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
+  assert.equal(
+    evalFree({ ...validFreeQuote, sourceUnit: 'per_image' }).blockReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
+  assert.equal(
+    evalFree({
+      ...validFreeQuote,
+      sourcePrice: { input: 0.1, cache_read: 0.01, cache_write: 0.05, output: 0.2 },
+      cnyCost: { input: 0.7, cache_read: 0.07, cache_write: 0.35, output: 1.4, currency: 'CNY' },
+      billing_expr: 'tier("standard", p * 0.7 + cr * 0.07 + cc * 0.35 + c * 1.4)',
+    }).blockReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
+  assert.equal(
+    evalFree({ ...validFreeQuote, endpoint: 'https://drift.z.ai/api/paas/v4' }).blockReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
 
-  // R3 Guard 3: unverified derived cc1h blocked; officially evidenced derived cc1h allowed.
-  const unverifiedCc1h = {
+  // R3 Guard 3 & P1-01: full billing term, multiplier, display-row, unknown-var, and tier reconciliation.
+  const cc1hBase = {
     ...baseUpstream,
     sourcePrice: { input: 1, output: 2, cache_read: 0.1, cache_write: 1 },
+    cnyCost: { input: 7, output: 14, cache_read: 0.7, cache_write: 7, currency: 'CNY' },
     billing_expr: 'tier("standard", p * 7 + cr * 0.7 + cc * 7 + cc1h * 14 + c * 14)',
   };
-  assert.equal(
+  const validEvidence = {
+    url: 'https://example.invalid/pricing',
+    sha256: 'a'.repeat(64),
+    checkedAt: '2026-12-04',
+  };
+  const evalTerm = (quote, rowsFor) =>
     evaluateRegionalUpstreamDisplay({
       providerId: 'minimax',
       modelId: 'test-m',
       domestic: false,
       status: 'not-selected',
       reason: 'explicit-official-price-selected',
-      endpoint: baseUpstream.endpoint,
-      upstreamPrice: unverifiedCc1h,
+      endpoint: quote.endpoint,
+      upstreamPrice: quote,
       selectedQuote: null,
       globalSelected: { providerId: 'minimax-cn' },
+      ...(rowsFor ? { rowsFor } : {}),
+    });
+  // Unverified cc1h -> blocked.
+  assert.equal(evalTerm(cc1hBase).blockReason, 'regional-display-blocked:unverified-derived-billing-term');
+  // TTL-only cc1h (even with tariffEvidence) -> blocked.
+  assert.equal(
+    evalTerm({
+      ...cc1hBase,
+      tariffEvidence: validEvidence,
+      conditions: { cacheWriteTtlSeconds: { cache_write: 300, cache_write_1h: 3600 } },
     }).blockReason,
     'regional-display-blocked:unverified-derived-billing-term',
   );
-  const evidencedCc1h = {
-    ...unverifiedCc1h,
-    tariffEvidence: {
-      url: 'https://example.invalid/pricing',
-      sha256: 'a'.repeat(64),
-      checkedAt: '2026-12-04',
-    },
-    conditions: { cacheWriteTtlSeconds: { cache_write: 300, cache_write_1h: 3600 } },
-  };
+  // Wrong derived cc1h coefficient (21 instead of 7 * 2 = 14) -> blocked.
   assert.equal(
-    evaluateRegionalUpstreamDisplay({
-      providerId: 'minimax',
-      modelId: 'test-m',
-      domestic: false,
-      status: 'not-selected',
-      reason: 'explicit-official-price-selected',
-      endpoint: baseUpstream.endpoint,
-      upstreamPrice: evidencedCc1h,
-      selectedQuote: null,
-      globalSelected: { providerId: 'minimax-cn' },
-    }).eligible,
+    evalTerm(
+      {
+        ...cc1hBase,
+        billing_expr: 'tier("standard", p * 7 + cr * 0.7 + cc * 7 + cc1h * 21 + c * 14)',
+        tariffEvidence: validEvidence,
+        conditions: { derivedMultipliers: { cache_write_1h: 2 } },
+      },
+      (q) => [
+        { usageKey: 'input', unit: 'per_million_tokens', currency: 'USD', amount: 1, cnyAmount: 7 },
+        { usageKey: 'cache_read', unit: 'per_million_tokens', currency: 'USD', amount: 0.1, cnyAmount: 0.7 },
+        { usageKey: 'cache_write', unit: 'per_million_tokens', currency: 'USD', amount: 1, cnyAmount: 7 },
+        { usageKey: 'cache_write_1h', unit: 'per_million_tokens', currency: 'USD', amount: 3, cnyAmount: 21 },
+        { usageKey: 'output', unit: 'per_million_tokens', currency: 'USD', amount: 2, cnyAmount: 14 },
+      ],
+    ).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  // Right multiplier + coefficient, but missing cache_write_1h display row -> blocked.
+  assert.equal(
+    evalTerm({
+      ...cc1hBase,
+      tariffEvidence: validEvidence,
+      conditions: { derivedMultipliers: { cache_write_1h: 2 } },
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  // Right multiplier + coefficient + matching displayed rate row -> allowed.
+  assert.equal(
+    evalTerm(
+      {
+        ...cc1hBase,
+        tariffEvidence: validEvidence,
+        conditions: { derivedMultipliers: { cache_write_1h: 2 } },
+      },
+      () => [
+        { usageKey: 'input', unit: 'per_million_tokens', currency: 'USD', amount: 1, cnyAmount: 7 },
+        { usageKey: 'cache_read', unit: 'per_million_tokens', currency: 'USD', amount: 0.1, cnyAmount: 0.7 },
+        { usageKey: 'cache_write', unit: 'per_million_tokens', currency: 'USD', amount: 1, cnyAmount: 7 },
+        { usageKey: 'cache_write_1h', unit: 'per_million_tokens', currency: 'USD', amount: 2, cnyAmount: 14 },
+        { usageKey: 'output', unit: 'per_million_tokens', currency: 'USD', amount: 2, cnyAmount: 14 },
+      ],
+    ).eligible,
     true,
+  );
+  // Unverified cc12h -> blocked.
+  assert.equal(
+    evalTerm({
+      ...cc1hBase,
+      billing_expr: 'tier("standard", p * 7 + cr * 0.7 + cc * 7 + cc12h * 28 + c * 14)',
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  // Unknown variable -> blocked.
+  assert.equal(
+    evalTerm({
+      ...baseUpstream,
+      billing_expr: 'tier("standard", p * 7 + cr * 0.7 + foo * 1 + c * 14)',
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  // Tier mismatch -> blocked; exact tier match -> allowed.
+  const tieredQuote = {
+    ...baseUpstream,
+    sourcePrice: { input: 1, output: 2, context_over_200k: { input: 2, output: 4 } },
+    cnyCost: { input: 7, output: 14, context_over_200k: { input: 14, output: 28 }, currency: 'CNY' },
+    billing_expr:
+      'len <= 200000 ? tier("0_200k", p * 7 + c * 14) : tier("200k_plus", p * 14 + c * 28)',
+  };
+  assert.equal(evalTerm(tieredQuote).eligible, true);
+  assert.equal(
+    evalTerm({
+      ...tieredQuote,
+      billing_expr:
+        'len <= 128000 ? tier("0_128k", p * 7 + c * 14) : tier("128k_plus", p * 14 + c * 28)',
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
   );
 
   // B1 positive isolation + B2 dual-region expression independence + display-price-diff via full build.
@@ -2029,6 +2187,7 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
     'tier("standard", p * 7 + cr * 0.7 + c * 14)',
   );
   const dpd = JSON.parse(readFileSync(join(out2, 'display-price-diff.json')));
+  assert.equal(dpd.schemaVersion, 2);
   assert.equal(dpd.hasPreviousCandidate, true);
   assert.equal(dpd.baseline.candidateId, JSON.parse(readFileSync(join(out1, 'manifest.json'))).candidateId);
   assert.equal(dpd.changes.length, 1);
@@ -2036,6 +2195,94 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
   assert.equal(dpd.changes[0].modelId, b2SameModel);
   assert.equal(dpd.changes[0].type, 'changed');
   assert.ok(dpd.changes[0].changedFields.includes('billing_expr'));
+  assert.ok(dpd.changes[0].changedFields.includes('displayRows'));
+  assert.ok(dpd.changes[0].changedFields.includes('summary'));
+  assert.equal(dpd.changes[0].after.quoteExported, true);
+  assert.equal(dpd.changes[0].after.modelExported, true);
+  assert.ok(
+    dpd.dispositionChanges.some(
+      (item) =>
+        item.kind === 'model-disposition-changed' &&
+        item.providerId === 'minimax-cn' &&
+        item.modelId === b2SameModel &&
+        item.changedFields.includes('summary'),
+    ),
+  );
+
+  // Verify buildDisplayPriceDiff captures hidden-reason changes and model deferral changes.
+  const { buildDisplayPriceDiff } = await import('../scripts/display-price-diff.mjs');
+  const synthDiff = buildDisplayPriceDiff({
+    previous: {
+      candidateId: 'prev-1',
+      catalog: {
+        zai: {
+          models: {
+            'glm-5.3-flashx-legal': {
+              cnyPrice: { exported: false },
+              pricing_view: {
+                status: 'not-selected',
+                reason: 'domestic-price-identity-preferred',
+                selectedQuoteId: null,
+                summary: { kind: 'unavailable', status: 'not-selected' },
+                groups: [],
+              },
+            },
+          },
+        },
+      },
+      displayCoverage: {
+        sourceRecords: [
+          {
+            sourceRecordId: 'upstream:upstream:zai:glm-5.3-flash:USD',
+            sourceType: 'upstream',
+            providerId: 'zai',
+            modelId: 'glm-5.3-flash',
+            displayed: false,
+            notDisplayedReason: 'unselected-upstream-price',
+          },
+        ],
+      },
+      coverage: { models: [] },
+    },
+    currentCatalog: {
+      zai: {
+        models: {
+          'glm-5.3-flashx-legal': {
+            cnyPrice: { exported: false },
+            pricing_view: {
+              status: 'deferred',
+              reason: 'deferred-policy',
+              selectedQuoteId: null,
+              summary: { kind: 'unavailable', status: 'deferred' },
+              groups: [],
+            },
+          },
+        },
+      },
+    },
+    currentDisplayCoverage: {
+      sourceRecords: [
+        {
+          sourceRecordId: 'upstream:upstream:zai:glm-5.3-flash:USD',
+          sourceType: 'upstream',
+          providerId: 'zai',
+          modelId: 'glm-5.3-flash',
+          displayed: false,
+          notDisplayedReason: 'regional-display-blocked:unverified-zero-charge',
+        },
+      ],
+    },
+    currentCoverage: { models: [] },
+  });
+  assert.equal(synthDiff.stats.modelDispositionChanges, 1);
+  assert.equal(synthDiff.stats.hiddenReasonChanges, 1);
+  assert.equal(synthDiff.dispositionChanges[0].kind, 'model-disposition-changed');
+  assert.equal(synthDiff.dispositionChanges[0].after.modelStatus, 'deferred');
+  assert.equal(synthDiff.dispositionChanges[1].kind, 'hidden-reason-changed');
+  assert.equal(
+    synthDiff.dispositionChanges[1].currentHiddenReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
 
   // Reconciliation must reject tampered billing_expr on regional display quote.
   const tamperedCatalogs = {
