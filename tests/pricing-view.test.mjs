@@ -2054,6 +2054,108 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
     }).blockReason,
     'regional-display-blocked:unverified-derived-billing-term',
   );
+  // Legitimate tier inheritance (cache_read defined at base lo=0, inherited in >200k) -> allowed.
+  const inheritedTierQuote = {
+    ...baseUpstream,
+    sourcePrice: { input: 1, output: 2, cache_read: 0.1, context_over_200k: { input: 2, output: 4 } },
+    cnyCost: {
+      input: 7,
+      output: 14,
+      cache_read: 0.7,
+      context_over_200k: { input: 14, output: 28 },
+      currency: 'CNY',
+    },
+    billing_expr:
+      'len <= 200000 ? tier("0_200k", p * 7 + cr * 0.7 + c * 14) : tier("200k_plus", p * 14 + cr * 0.7 + c * 28)',
+  };
+  assert.equal(evalTerm(inheritedTierQuote).eligible, true);
+  // Reverse completeness: sourcePrice + displayRows include cache_read, but billing_expr omits cr -> blocked.
+  assert.equal(
+    evalTerm({
+      ...baseUpstream,
+      billing_expr: 'tier("standard", p * 7 + c * 14)',
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  // Duplicate conflicting tier thresholds (same size/comparison or gt 200000 vs gte 200001) -> blocked.
+  assert.equal(
+    evalTerm({
+      ...baseUpstream,
+      sourcePrice: {
+        input: 1,
+        output: 2,
+        tiers: [
+          { tier: { size: 200000, comparison: 'gt' }, input: 2, output: 4 },
+          { tier: { size: 200000, comparison: 'gt' }, input: 3, output: 6 },
+        ],
+      },
+      cnyCost: {
+        input: 7,
+        output: 14,
+        tiers: [
+          { tier: { size: 200000, comparison: 'gt' }, input: 14, output: 28 },
+          { tier: { size: 200000, comparison: 'gt' }, input: 21, output: 42 },
+        ],
+        currency: 'CNY',
+      },
+      billing_expr:
+        'len <= 200000 ? tier("0_200k", p * 7 + c * 14) : tier("200k_plus", p * 21 + c * 42)',
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  assert.equal(
+    evalTerm({
+      ...baseUpstream,
+      sourcePrice: {
+        input: 1,
+        output: 2,
+        tiers: [
+          { tier: { size: 200000, comparison: 'gt' }, input: 2, output: 4 },
+          { tier: { size: 200001, comparison: 'gte' }, input: 3, output: 6 },
+        ],
+      },
+      cnyCost: {
+        input: 7,
+        output: 14,
+        tiers: [
+          { tier: { size: 200000, comparison: 'gt' }, input: 14, output: 28 },
+          { tier: { size: 200001, comparison: 'gte' }, input: 21, output: 42 },
+        ],
+        currency: 'CNY',
+      },
+      billing_expr:
+        'len <= 200000 ? tier("0_200k", p * 7 + c * 14) : tier("200k_plus", p * 21 + c * 42)',
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  // Wrong-tier display row matching (same numeric amount tagged with wrong tier threshold) -> blocked.
+  assert.equal(
+    evalTerm(tieredQuote, () => [
+      { rowId: 'cost:input', usageKey: 'input', unit: 'per_million_tokens', currency: 'USD', amount: 1, cnyAmount: 7, conditions: {} },
+      { rowId: 'cost:output', usageKey: 'output', unit: 'per_million_tokens', currency: 'USD', amount: 2, cnyAmount: 14, conditions: {} },
+      {
+        rowId: 'cost:tier-0:input',
+        usageKey: 'input',
+        unit: 'per_million_tokens',
+        currency: 'USD',
+        amount: 2,
+        cnyAmount: 14,
+        tier: { size: 128000, comparison: 'gt' },
+        conditions: { tier: { size: 128000, comparison: 'gt' } },
+      },
+      {
+        rowId: 'cost:tier-0:output',
+        usageKey: 'output',
+        unit: 'per_million_tokens',
+        currency: 'USD',
+        amount: 4,
+        cnyAmount: 28,
+        tier: { size: 128000, comparison: 'gt' },
+        conditions: { tier: { size: 128000, comparison: 'gt' } },
+      },
+    ]).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
 
   // B1 positive isolation + B2 dual-region expression independence + display-price-diff via full build.
   const root = mkdtempSync(join(tmpdir(), 'regional-b1-b2-'));
@@ -2084,8 +2186,10 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
 
   // B1: domestic incomplete manual tariff does NOT block foreign regional display.
   // B2: dual-region same-price & different-price models keep independent identities and expressions.
+  // P1-01 build-level: duplicate conflicting tier thresholds block foreign regional display cleanly.
   const b1Model = 'fixture-b1-incomplete-domestic';
   const b2SameModel = 'fixture-b2-equal-price';
+  const dupTierModel = 'fixture-p101-dup-tier';
   const b2Template = structuredClone(
     baseCatalog.records.find((r) => r.id === 'cn-minimax-MiniMax-M3.1-Flash-standard'),
   );
@@ -2117,6 +2221,19 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
       name: b2SameModel,
       cost: { input: 7, output: 14, cache_read: 0.7, currency: 'CNY' },
     };
+    data.minimax.models[dupTierModel] = {
+      id: dupTierModel,
+      name: dupTierModel,
+      cost: {
+        input: 1,
+        output: 2,
+        tiers: [
+          { tier: { size: 200000, comparison: 'gt' }, input: 2, output: 4 },
+          { tier: { size: 200000, comparison: 'gt' }, input: 3, output: 6 },
+        ],
+      },
+    };
+    data['minimax-cn'].models[dupTierModel] = { id: dupTierModel, name: dupTierModel };
   });
   writeFileSync(policyPath, JSON.stringify(b1Policy, null, 2));
   writeFileSync(catalogPath, JSON.stringify(b1Catalog, null, 2));
@@ -2145,6 +2262,17 @@ test('B1/B2/R3 regional display eligibility, dual-region expression independence
     'tier("standard", p * 7 + c * 14)',
   );
   assert.equal(all1.minimax.models[b1Model].cnyPrice.exported, false);
+
+  // P1-01 build-level assertion: duplicate conflicting tier thresholds block regional display & record ledger reason.
+  assert.ok(!Object.hasOwn(ratio1.billing_expr, dupTierModel));
+  assert.equal(all1.minimax.models[dupTierModel].pricing_view.summary.kind, 'unavailable');
+  assert.deepEqual(all1.minimax.models[dupTierModel].pricing_view.groups, []);
+  const dc1 = JSON.parse(readFileSync(join(out1, 'display-coverage.json')));
+  const dupLedger = dc1.sourceRecords.find(
+    (entry) => entry.sourceRecordId === `upstream:upstream:minimax:${dupTierModel}:USD`,
+  );
+  assert.equal(dupLedger.disposition, 'not-displayed');
+  assert.equal(dupLedger.notDisplayedReason, 'regional-display-blocked:unverified-derived-billing-term');
 
   // B2 equal-price assertions: same formula string allowed while identities & exported stay independent.
   const cnSameExpr = all1['minimax-cn'].models[b2SameModel].pricing_view.groups[0].quotes[0].billing_expr;

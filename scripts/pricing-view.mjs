@@ -637,6 +637,10 @@ const BILLING_VAR_TO_FIELD = {
   ao: 'output_audio',
 };
 
+const FIELD_TO_BILLING_VAR = Object.fromEntries(
+  Object.entries(BILLING_VAR_TO_FIELD).map(([variable, field]) => [field, variable]),
+);
+
 const DERIVED_BILLING_VARS = new Set(['cc1h', 'cc12h']);
 
 function scaleRate(value, multiplier) {
@@ -644,7 +648,7 @@ function scaleRate(value, multiplier) {
 }
 
 function collectCostSegments(cost) {
-  if (!cost || typeof cost !== 'object') return [];
+  if (!cost || typeof cost !== 'object') return null;
   const pick = (source) => {
     const out = {};
     for (const [key, value] of Object.entries(source ?? {})) {
@@ -654,11 +658,15 @@ function collectCostSegments(cost) {
   };
   const byStart = new Map([[0, pick(cost)]]);
   const tiers = Array.isArray(cost.tiers) ? cost.tiers : [];
-  const sized = tiers.filter((tier) => typeof tier?.tier?.size === 'number' && tier.tier.size > 0);
-  if (sized.length > 0) {
-    for (const tier of sized) {
-      const { size, comparison } = tier.tier;
-      byStart.set(comparison === 'gte' ? size - 1 : size, pick(tier));
+  if (tiers.length > 0) {
+    if (cost.context_over_200k && typeof cost.context_over_200k === 'object') return null;
+    for (const tier of tiers) {
+      const size = tier?.tier?.size;
+      const comparison = tier?.tier?.comparison;
+      if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) return null;
+      const lo = comparison === 'gte' ? size - 1 : size;
+      if (lo <= 0 || byStart.has(lo)) return null;
+      byStart.set(lo, pick(tier));
     }
   } else if (cost.context_over_200k && typeof cost.context_over_200k === 'object') {
     byStart.set(200_000, pick(cost.context_over_200k));
@@ -666,13 +674,24 @@ function collectCostSegments(cost) {
   return [...byStart].map(([lo, cells]) => ({ lo, cells })).sort((a, b) => a.lo - b.lo);
 }
 
-function segmentCellAt(segments, field, start) {
-  let value;
+function segmentOriginAt(segments, field, start) {
+  let origin = null;
   for (const segment of segments) {
     if (segment.lo > start) break;
-    if (segment.cells[field] !== undefined) value = segment.cells[field];
+    if (segment.cells[field] !== undefined) origin = { lo: segment.lo, value: segment.cells[field] };
   }
-  return value;
+  return origin;
+}
+
+function rowStartLo(row) {
+  const tier = row?.tier ?? row?.conditions?.tier ?? null;
+  if (tier && typeof tier.size === 'number' && tier.size > 0) {
+    return tier.comparison === 'gte' ? tier.size - 1 : tier.size;
+  }
+  if (typeof row?.rowId === 'string' && row.rowId.includes(':context_over_200k:')) {
+    return 200_000;
+  }
+  return 0;
 }
 
 function parseTierLeaf(branch) {
@@ -739,18 +758,19 @@ function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
 
   if (parsed.kind === 'fixed') {
     if (quote.sourceUnit !== 'per_image') return false;
-    return rows.some(
-      (row) =>
-        row.unit === 'per_image' &&
-        row.currency === quote.sourceCurrency &&
-        row.cnyAmount === parsed.amount &&
-        scaleRate(row.amount, factor) === parsed.amount,
+    const imageRows = rows.filter((row) => row.unit === 'per_image');
+    return (
+      imageRows.length === 1 &&
+      imageRows[0].currency === quote.sourceCurrency &&
+      imageRows[0].cnyAmount === parsed.amount &&
+      scaleRate(imageRows[0].amount, factor) === parsed.amount
     );
   }
 
   if (quote.sourceUnit !== 'per_million_tokens') return false;
   const srcSegments = collectCostSegments(quote.sourcePrice);
   const cnySegments = collectCostSegments(quote.cnyCost);
+  if (!srcSegments || !cnySegments) return false;
   const srcThresholds = srcSegments.map((s) => s.lo).filter((lo) => lo > 0);
   const cnyThresholds = cnySegments.map((s) => s.lo).filter((lo) => lo > 0);
   if (
@@ -760,56 +780,92 @@ function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
   )
     return false;
 
+  // Index display rows by (usageKey, unit, tierStartLo); reject duplicate/conflicting rows in the same tier.
+  const rowsByKey = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify([row.usageKey, row.unit, rowStartLo(row)]);
+    if (rowsByKey.has(key)) return false;
+    rowsByKey.set(key, row);
+  }
+
   const starts = [0, ...cnyThresholds];
   const validEvidence = hasValidEvidence(quote.tariffEvidence);
   const derivedMultipliers = quote.conditions?.derivedMultipliers ?? null;
+  const reconciledRowKeys = new Set();
 
   for (let i = 0; i < parsed.leaves.length; i++) {
     const start = starts[i];
+    const leafVars = new Set();
+
+    // Forward check: every formula term must reconcile against exact segment rate & tier-scoped display row.
     for (const { variable, coeff } of parsed.leaves[i].terms) {
       const field = BILLING_VAR_TO_FIELD[variable];
       if (!field) return false;
-      const srcRate = segmentCellAt(srcSegments, field, start);
-      const cnyRate = segmentCellAt(cnySegments, field, start);
-      if (srcRate !== undefined && cnyRate !== undefined) {
-        if (coeff !== cnyRate || scaleRate(srcRate, factor) !== cnyRate) return false;
-        const hasMatchingRow = rows.some(
-          (row) =>
-            row.usageKey === field &&
-            row.unit === quote.sourceUnit &&
-            row.currency === quote.sourceCurrency &&
-            row.amount === srcRate &&
-            row.cnyAmount === coeff,
-        );
-        if (!hasMatchingRow) return false;
+      leafVars.add(variable);
+      const srcOrigin = segmentOriginAt(srcSegments, field, start);
+      const cnyOrigin = segmentOriginAt(cnySegments, field, start);
+      if (srcOrigin && cnyOrigin) {
+        if (
+          srcOrigin.lo !== cnyOrigin.lo ||
+          coeff !== cnyOrigin.value ||
+          scaleRate(srcOrigin.value, factor) !== cnyOrigin.value
+        )
+          return false;
+        const rowKey = JSON.stringify([field, quote.sourceUnit, srcOrigin.lo]);
+        const row = rowsByKey.get(rowKey);
+        if (
+          !row ||
+          row.currency !== quote.sourceCurrency ||
+          row.amount !== srcOrigin.value ||
+          row.cnyAmount !== coeff
+        )
+          return false;
+        reconciledRowKeys.add(rowKey);
         continue;
       }
+      if (srcOrigin || cnyOrigin) return false;
       if (!DERIVED_BILLING_VARS.has(variable)) return false;
       const multiplier = derivedMultipliers?.[field];
-      const inputSrc = segmentCellAt(srcSegments, 'input', start);
-      const inputCny = segmentCellAt(cnySegments, 'input', start);
+      const inputSrc = segmentOriginAt(srcSegments, 'input', start);
+      const inputCny = segmentOriginAt(cnySegments, 'input', start);
       if (
         !validEvidence ||
         typeof multiplier !== 'number' ||
         !Number.isFinite(multiplier) ||
         multiplier <= 0 ||
-        inputSrc === undefined ||
-        inputCny === undefined ||
-        coeff !== scaleRate(inputCny, multiplier)
+        !inputSrc ||
+        !inputCny ||
+        inputSrc.lo !== inputCny.lo ||
+        coeff !== scaleRate(inputCny.value, multiplier)
       )
         return false;
-      const expectedSrc = scaleRate(inputSrc, multiplier);
-      const hasDerivedRow = rows.some(
-        (row) =>
-          row.usageKey === field &&
-          row.unit === quote.sourceUnit &&
-          row.currency === quote.sourceCurrency &&
-          row.amount === expectedSrc &&
-          row.cnyAmount === coeff,
-      );
-      if (!hasDerivedRow) return false;
+      const expectedSrc = scaleRate(inputSrc.value, multiplier);
+      const rowKey = JSON.stringify([field, quote.sourceUnit, inputSrc.lo]);
+      const row = rowsByKey.get(rowKey);
+      if (
+        !row ||
+        row.currency !== quote.sourceCurrency ||
+        row.amount !== expectedSrc ||
+        row.cnyAmount !== coeff
+      )
+        return false;
+      reconciledRowKeys.add(rowKey);
+    }
+
+    // Reverse check: every applicable billable field defined up to this tier must be present in the leaf.
+    for (const [field, variable] of Object.entries(FIELD_TO_BILLING_VAR)) {
+      const srcOrigin = segmentOriginAt(srcSegments, field, start);
+      const cnyOrigin = segmentOriginAt(cnySegments, field, start);
+      if ((srcOrigin || cnyOrigin) && !leafVars.has(variable)) return false;
     }
   }
+
+  // Ensure no billable display row was left unrepresented by the formula.
+  for (const [key, row] of rowsByKey) {
+    if (Object.hasOwn(FIELD_TO_BILLING_VAR, row.usageKey) && !reconciledRowKeys.has(key))
+      return false;
+  }
+
   return true;
 }
 
