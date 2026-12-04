@@ -115,3 +115,45 @@ Z7 返回 200，第 347–351 行将精确 ID 绑定到国际 Chat 路径，并�
 | [Z12 官网 API 产品页](https://z.ai/model-api) | 11:05:55 | 171,891 | `97eeaf73850254e6166ed8a3d6d778632ec3b0f39e25b2e21db2a6850f1df633` |
 | [N1 固定 New API 计量源码](https://raw.githubusercontent.com/QuantumNous/new-api/f2aa91232ed3e5878a614762ace6736a2b74257f/service/tiered_settle.go) | 11:06:40 | 9,267 | `d971643c61f74645a774f0e680606dadd7f678ddb7d3e237a498690045ed175a` |
 | [N2 固定 New API 编译源码](https://raw.githubusercontent.com/QuantumNous/new-api/f2aa91232ed3e5878a614762ace6736a2b74257f/pkg/billingexpr/compile.go) | 11:08:21 | 10,516 | `b769ddc3aa185f23a607f97cbeec3de43e144d37c4ff591e8ac2ef31ac3d7461` |
+
+## 第三轮核验 · 2026-12-04
+
+**仍缺 `zai/glm-5v-turbo` 的当期国际原价与存储条件，也未取得指明该端点和型号的停用公告。** 新证据确认厂商曾公开这一国际 API 身份，并揭示了现行文档之间的冲突。建议保留这一条的展示阻断，继续跟踪[国际付费模型零值与限时免费缓存研究 #146](https://github.com/naoshengyun/llm-metadata/issues/146)。第二轮另外 12 款的结论不变。
+
+### 历史发布与退役判断
+
+- 智谱 4 月 1 日[发布说明](https://www.zhipuai.cn/en/research/156)末尾分别给出 BigModel 与 Z.AI 两个官方 API 入口，另列订阅计划。[GLM-V 官方记录](https://github.com/zai-org/GLM-V/blob/e584620b056a03545f3038cb7e7f8d83fc67fc14/README.md#L34-L37)在 4 月 2 日也链接国际型号页。9 月 2 日的停止维护声明只针对该代码仓库，未宣布该型号 API 停服。这两份历史记录均无可采用的国际按量价。
+- [国际更新记录](https://docs.z.ai/release-notes/new-released.md)本次可见的最新日期是 8 月 26 日，连 4 月发布的目标也未列出，不能视为完整历史。[迁移指南](https://docs.z.ai/guides/overview/migrate-to-glm-new.md)指导调用方主动改用 GLM-5.4，未给目标 ID 的强制迁移、自动转发或下线日期。
+
+### 当前接口说明与型号目录
+
+1. [目标型号页](https://docs.z.ai/guides/vlm/glm-5v-turbo.md)第 347–364 行仍给出小写 ID 在 `https://api.z.ai/api/paas/v4/chat/completions` 使用图片输入的示例。[官方 OpenAPI](https://docs.z.ai/openapi.json)第 17–42、1185–1224 行对应同一路径，但 `components.schemas.ChatCompletionLanguageRequest.properties.model.enum` 仅列 10 款，未含目标。多模态说明也只点名 GLM-5.4 和 GLM-5.3-Flash 系列。[官方型号概览](https://docs.z.ai/guides/overview/overview.md)第 11–55 行同样未列目标，并引导读者到独立价表查价。
+2. 可用 `glm-4.6v` 做对照。它同样缺席该枚举和概览，[型号页](https://docs.z.ai/guides/vlm/glm-4.6v.md)第 353–364 行同样给出图片调用示例，[现行价表](https://docs.z.ai/guides/overview/pricing.md)第 80 行却仍有精确原价及存储说明。枚举遗漏不足以判断撤价或退役，示例可读也不能证明当前可调用。
+3. [厂商 ZCode 配置 revision 44](https://github.com/zai-org/ZCode/blob/a4b4445141eb7d3b3e99eada9292775383bfc44e/config/provider/zcode-builtin.json#L30-L59)的国际标准 API 模板仍列 `GLM-5V-Turbo`，大小写按原文件保留。[同一模板的模型开关](https://github.com/zai-org/ZCode/blob/a4b4445141eb7d3b3e99eada9292775383bfc44e/config/provider/zcode-builtin.json#L5934-L5946)对它和 `GLM-5.1` 都设为 `false`，而后者仍在价表第 30 行。此开关只能说明客户端配置。
+
+### 新旧价表与公开套餐
+
+解压[固定业务提交的 11 月 18 日响应](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/tests/fixtures/official-check/zai-2026-11-18.gz)，正文 SHA-256 为 `4ee3a3e9eab6eab9d8a06309fe6984d82db7351586786bb8422deee1f16f78bf`。按行与本次价表比较，唯一内容变化是新增 GLM-5.4 一行。两次快照中均无目标型号，无法由此推算何时移除，亦无法把固定上游的 1.20 / 0.24 / 4 认证为某日历史官价。
+
+另核对[公开用量包页面](https://z.ai/usage-bundles)加载的[产品目录](https://api.z.ai/api/biz/product/public/overview?productFunctionType=ALL&channel=2)。业务码为 200，`data.model` 只有 GLM-5.3 两包和 GLM-5.3-Flash 一包，`data.recommend` 为空。套餐原价字段不适用于本票的按量计费。未登录、未请求模型或账户服务。
+
+下一次有判定价值的证据是适用于该国际端点和精确 ID 的现行 USD 普通输入、命中、输出与存储规则，或厂商具名的停用、迁移公告及生效范围。仅凭其他型号限免、旧客户端配置或文档缺项，不能填入零价、套用同名国内价或改变生命周期。
+
+### 本轮原始响应
+
+以下均为 2026-12-04 公开 GET 的最终 URL，HTTP 200。UTC 为读完正文的时间，截至秒。请求 `Accept-Encoding: identity`，SHA-256 按未经文本处理的正文计算。
+
+| 来源 | UTC | 字节 | SHA-256 |
+|---|---|---:|---|
+| [厂商发布说明](https://www.zhipuai.cn/en/research/156) | 11:24:22 | 418,391 | `dc8ac0cfd976bd6c54dbe4eb69abaf7d624284769da0845c87c9d6eeb19b9eb7` |
+| [GLM-V 固定发布记录](https://raw.githubusercontent.com/zai-org/GLM-V/e584620b056a03545f3038cb7e7f8d83fc67fc14/README.md) | 11:26:18 | 18,412 | `f518aecf28e2a4166b537a8db59797a67fd5e0d8b3d698751898d40b8aa3ad7d` |
+| [国际更新记录](https://docs.z.ai/release-notes/new-released.md) | 11:24:33 | 5,161 | `b8c6fd0aca992008fe4fae82f4c20f96164e6abdd8af78ced9bc360e06434b1b` |
+| [迁移指南](https://docs.z.ai/guides/overview/migrate-to-glm-new.md) | 11:24:33 | 7,661 | `fe99de615210a7b486ebf31c1beecd2ffc72e60e712f48ab8a1d3fd49a37e417` |
+| [目标型号页](https://docs.z.ai/guides/vlm/glm-5v-turbo.md) | 11:24:46 | 29,058 | `525bd4b527358b11a6f4d1d2c7b217381cb87e4b28ab909fb89a7c76be78f2aa` |
+| [国际 OpenAPI](https://docs.z.ai/openapi.json) | 11:24:40 | 137,184 | `e61eae3e88f3d10f7cab7d8eac35bdcd1453be857af21f15ec018af2a80355d1` |
+| [型号概览](https://docs.z.ai/guides/overview/overview.md) | 11:24:40 | 5,497 | `fa63640d9c4fea861cd860801e2a13aad0cc3aa4eb8c0e212b0ab48d3d4ba716` |
+| [GLM-4.6V 对照页](https://docs.z.ai/guides/vlm/glm-4.6v.md) | 11:25:18 | 38,517 | `1414cc382aaf8a1f7806f68b921fd4bf8d138aad929f989a6c83e63954cba46f` |
+| [ZCode 固定客户端配置](https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/config/provider/zcode-builtin.json) | 11:26:19 | 253,163 | `2af7b0cac658e9507413f5b1f5f9754e17c18fd29745522592d8b6ae699030ab` |
+| [当期国际价表](https://docs.z.ai/guides/overview/pricing.md) | 11:24:40 | 3,075 | `47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f` |
+| [用量包页面](https://z.ai/usage-bundles) | 11:25:20 | 173,391 | `c09af192e07e2e6428bab8a6e229b6c6a7887bb5b07af815dab5e7646228941b` |
+| [公开用量包产品目录](https://api.z.ai/api/biz/product/public/overview?productFunctionType=ALL&channel=2) | 11:26:42 | 2,463 | `63684d8fb4a00d115e685c3cb980078988496027ef9cdb3a8409398c8d4117f0` |
