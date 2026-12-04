@@ -5,6 +5,8 @@ import { OfficialCheckNotice, QuoteOfficialCheck } from '@/components/official-c
 import { Badge } from '@/components/ui/badge';
 import type { DisplayPriceQuote, DisplayPriceRow, PricingView } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
+import { primaryQuote } from '@/lib/pricing';
+import { cacheMode, pairedCacheTariffs } from '../../../src/cny/cache-tariff';
 import { priceExplanation } from '@/lib/pricing-explanation';
 import { priceDescription } from '@/lib/pricing-description';
 import { useI18n, type Locale } from '@/lib/i18n';
@@ -117,15 +119,9 @@ export function PricingViewCell({
     const value = summary[column];
     return <>{value === null ? '—' : formatMoney('¥', value)}</>;
   }
-  const primaryQuoteId = 'quoteId' in summary ? summary.quoteId : view.selectedQuoteId;
-  const row = primaryQuoteId
-    ? view.groups
-        .flatMap(({ quotes }) => quotes)
-        .find(({ quoteId }) => quoteId === primaryQuoteId)
-        ?.displayRows.find(
-          ({ rowId, usageKey }) => usageKey === columns[column] && rowId === 'cost:' + usageKey,
-        )
-    : undefined;
+  const row = primaryQuote(view)?.displayRows.find(
+    ({ rowId, usageKey }) => usageKey === columns[column] && rowId === 'cost:' + usageKey,
+  );
   return <>{row?.cnyAmount == null ? '—' : formatMoney('¥', row.cnyAmount)}</>;
 }
 
@@ -177,12 +173,6 @@ function priceListScopeQualifier(quote: DisplayPriceQuote) {
   const explicit = region(quote);
   return explicit || priceListIdentity(quote).qualifier;
 }
-function cacheMode(quote: DisplayPriceQuote) {
-  const conditions = quote.originalQuote?.conditions ?? quote.conditions;
-  return conditions && typeof conditions === 'object' && 'cacheMode' in conditions
-    ? String(conditions.cacheMode)
-    : '';
-}
 function serviceOrderName(name: string) {
   const key = serviceTierKey(name);
   return key ? quoteOrder.indexOf(key) : quoteOrder.length;
@@ -207,7 +197,16 @@ type QuoteScope = {
   entries: QuoteEntry[];
 };
 
+function onlineCacheMode(quote: DisplayPriceQuote) {
+  return /^(cn-beijing|sg-international)-online-original-(explicit|implicit)$/.test(quote.priceList)
+    ? cacheMode(quote)
+    : undefined;
+}
+
 function entryDisplayName(entry: QuoteEntry, locale: Locale) {
+  const mode = onlineCacheMode(entry.quote);
+  if (mode && entry.serviceName === entry.quote.priceList)
+    return msg(locale, 'onlineTariff') + ' · ' + msg(locale, mode);
   const upstream = isUpstreamQuote(entry.quote);
   const base = upstream
     ? entry.quote.selected
@@ -276,6 +275,8 @@ function quoteEntries(groupId: string, quote: DisplayPriceQuote): QuoteEntry[] {
 }
 
 function conditionValue(value: unknown, locale: Locale, key: string): ReactNode {
+  if (key === 'cacheTtl' && value === 'no fixed TTL')
+    return localizePrice(['No fixed TTL', '有效期不固定', '有効期間は固定されていません'], locale);
   if (value === null || value === undefined) return '—';
   if (key === 'processing' && value === 'standard') return 'Standard';
   if (key === 'serviceTier' && value === 'default') return 'default (Standard)';
@@ -351,12 +352,7 @@ function conditionValue(value: unknown, locale: Locale, key: string): ReactNode 
       locale,
     );
   if (key === 'cacheMode' && (value === 'explicit' || value === 'implicit'))
-    return localizePrice(
-      value === 'explicit'
-        ? ['Explicit cache', '显式缓存', '明示キャッシュ']
-        : ['Implicit cache', '隐式缓存', '暗黙キャッシュ'],
-      locale,
-    );
+    return msg(locale, value);
   if (key === 'cacheReuse' && value === 'outside-window-disabled')
     return localizePrice(
       [
@@ -796,12 +792,14 @@ const rowOnlyConditionKeys = new Set([
 
 function QuoteArticle({
   entry,
+  primary,
   anchorId,
   scopeId,
   baseQuoteAnchorId,
   children,
 }: {
   entry: QuoteEntry;
+  primary: boolean;
   anchorId: string;
   scopeId: string;
   baseQuoteAnchorId?: string;
@@ -810,6 +808,7 @@ function QuoteArticle({
   const { quote, groupId, rows: entryRows, serviceName } = entry;
   const { locale } = useI18n();
   const displayName = entryDisplayName(entry, locale);
+  const mode = onlineCacheMode(quote);
   const sections = new Map<string, DisplayPriceRow[]>();
   for (const row of entryRows) {
     // Keep legacy fields in the raw audit record, not alongside their authoritative tiers.
@@ -877,6 +876,8 @@ function QuoteArticle({
   const statusLabel = quoteStatus(quote.status, locale);
   const badgeLabel = quote.syncable
     ? msg(locale, 'selected')
+    : primary && quote.originalQuote
+      ? msg(locale, 'primaryTariff')
     : hasRate
       ? msg(locale, 'reference')
       : statusLabel;
@@ -914,6 +915,11 @@ function QuoteArticle({
           {hasCommonConditions && (
             <div className="space-y-2 border-b pb-3" data-common-conditions>
               <h4 className="font-medium">{msg(locale, 'commonConditions')}</h4>
+              {mode && (
+                <p data-cache-accounting>
+                  {msg(locale, mode === 'explicit' ? 'separateCacheUsage' : 'implicitCacheUsage')}
+                </p>
+              )}
               <Conditions
                 values={{
                   contextNote: quote.originalQuote?.contextNote,
@@ -1100,8 +1106,10 @@ export function PricingViewQuotes({
         ? entryDisplayName(entry, locale)
         : msg(locale, 'otherTariff');
 
+  const primary = primaryQuote(view);
+  const isPrimary = (quote: DisplayPriceQuote) => quote.quoteId === primary?.quoteId;
   const defaultQualifiers = new Map<string, string>();
-  for (const entry of entries.filter(({ quote }) => quote.selected))
+  for (const entry of entries.filter(({ quote }) => isPrimary(quote)))
     if (entry.qualifier) defaultQualifiers.set(entry.endpoint, entry.qualifier);
   for (const entry of entries)
     if (entry.qualifier && !defaultQualifiers.has(entry.endpoint))
@@ -1148,7 +1156,7 @@ export function PricingViewQuotes({
         const scopeId = `${viewAnchor}-scope-${scopeIndex + 1}`;
         const scopeEntries = [...scope.entries].sort(
           (a, b) =>
-            Number(b.quote.selected) - Number(a.quote.selected) ||
+            Number(isPrimary(b.quote)) - Number(isPrimary(a.quote)) ||
             serviceOrderName(a.serviceName) - serviceOrderName(b.serviceName) ||
             a.quote.quoteId.localeCompare(b.quote.quoteId, 'en') ||
             a.entryId.localeCompare(b.entryId, 'en'),
@@ -1160,11 +1168,8 @@ export function PricingViewQuotes({
           scope.referenceKind === 'upstream'
             ? msg(locale, 'upstreamReference')
             : [provider, scope.qualifier].filter(Boolean).join(' · ');
-        const hasSelectedExplicit = scopeEntries.some(
-          ({ quote }) => quote.selected && cacheMode(quote) === 'explicit',
-        );
-        const cacheAuditEntries = hasSelectedExplicit
-          ? scopeEntries.filter(({ quote }) => !quote.selected && cacheMode(quote) === 'implicit')
+        const cacheAuditEntries = primary
+          ? scopeEntries.filter(({ quote }) => !quote.selected && pairedCacheTariffs(primary, quote))
           : [];
         const primaryEntries = scopeEntries.filter((entry) => !cacheAuditEntries.includes(entry));
         const serviceCounts = new Map<string, number>();
@@ -1182,6 +1187,7 @@ export function PricingViewQuotes({
             <QuoteArticle
               key={entry.entryId}
               entry={entry}
+              primary={isPrimary(entry.quote)}
               scopeId={scopeId}
               anchorId={`${scopeId}-service-${entryIndex + 1}`}
               baseQuoteAnchorId={quoteAnchors.get(entry.quote.originalQuote?.baseQuoteId ?? '')}
@@ -1252,8 +1258,11 @@ export function PricingViewQuotes({
             {cacheAuditEntries.length > 0 && (
               <details className="min-w-0 rounded-lg border px-3 py-2.5" data-cache-mode-audit>
                 <summary className="cursor-pointer text-xs font-medium">
-                  {msg(locale, 'cacheModeAudit')}
+                  {msg(locale, 'implicitRates')}
                 </summary>
+                <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
+                  {msg(locale, 'implicitCostNote')}
+                </p>
                 <div className="mt-3 grid min-w-0 gap-3">{cacheAuditEntries.map(renderEntry)}</div>
               </details>
             )}

@@ -77,13 +77,15 @@ export function selectMissingOriginalCnyDisplayEntry(catalog, coverage) {
       ({ status, reason }) => status === 'missing' && reason === 'missing-original-CNY',
     )
     .sort((a, b) => keyFor(a.providerId, a.modelId).localeCompare(keyFor(b.providerId, b.modelId)));
-  if (actual.length) {
-    for (const row of actual) assertMissingOriginalCnyBinding(catalog[row.providerId], row, 'Directory');
-    const { providerId, modelId } = actual[0];
+  for (const row of actual) assertMissingOriginalCnyBinding(catalog[row.providerId], row, 'Directory');
+  // An upstream CNY gap can coexist with independently verified official tariffs.
+  const empty = actual.find((row) => !row.quoteIds?.length);
+  if (empty) {
+    const { providerId, modelId } = empty;
     return { providerId, modelId, controlled: false };
   }
 
-  // Only a genuinely empty real selection may use the controlled public-DOM fixture.
+  // Use the controlled public-DOM fixture only when no real empty-price sample remains.
   const providerId = Object.keys(catalog)
     .filter((id) => catalog[id]?.id === id && Object.keys(catalog[id].models ?? {}).length)
     .sort()[0];
@@ -748,7 +750,9 @@ export async function checkPricingReviewFindings({
   const row = (quote, id) => quote.locator(`[data-pricing-row="${id}"]`);
   const findings = [];
   const missingOriginalCny = selectMissingOriginalCnyDisplayEntry(catalog, coverage);
+  let checks = 0;
   const verify = async (name, check) => {
+    checks++;
     try {
       await check();
     } catch (error) {
@@ -1668,7 +1672,14 @@ export async function checkPricingReviewFindings({
       assert.equal(await card.count(), 1, model);
       assert.equal(await card.getAttribute('data-syncable'), 'true', model);
       assert.equal(await card.isVisible(), true, model + ' selected explicit card');
-      assert.match(await card.locator('summary h3').innerText(), /cn-beijing-online-original-explicit/);
+      assert.match(
+        await card.locator('summary h3').innerText(),
+        {
+          en: /Online price · Explicit cache/,
+          zh: /在线报价 · 显式缓存/,
+          ja: /オンライン料金 · 明示キャッシュ/,
+        }[locale],
+      );
       for (const [usage, amount] of Object.entries(
         Object.fromEntries(
           ['input', 'output', 'cache_read', 'cache_write'].map((usage, index) => [usage, amounts[index]]),
@@ -1694,10 +1705,11 @@ export async function checkPricingReviewFindings({
       assert.equal(await audit.getAttribute('open'), null, model + ' audit starts collapsed');
       assert.match(
         await audit.locator('summary').first().innerText(),
-        { en: /Cache mode audit/, zh: /缓存模式审计/, ja: /キャッシュモード監査/ }[locale],
+        { en: /Implicit cache rates/, zh: /隐式缓存费率/, ja: /暗黙キャッシュの料金/ }[locale],
       );
       await audit.locator('summary').first().click();
       assert.equal(await implicit.isVisible(), true, model + ' implicit evidence opens on demand');
+      assert.equal(await audit.locator('[data-expr-scope], button').count(), 0);
       assert.match(
         await implicit.locator('[data-condition="cacheMode"]').innerText(),
         { en: /Implicit cache/, zh: /隐式缓存/, ja: /暗黙キャッシュ/ }[locale],
@@ -1718,19 +1730,6 @@ export async function checkPricingReviewFindings({
         assert.ok(mainCells[cellIndex + 3].includes('¥' + amount), model + ' main table cell ' + cellIndex);
       await assertNoPageOverflow(page);
     }
-    await visit('alibaba', 'qwen-flash');
-    assert.equal(await page.locator('[data-cache-mode-audit]').count(), 0, 'international tariffs stay visible');
-    for (const mode of ['implicit', 'explicit']) {
-      const international = quoteAt(
-        page,
-        `dashscope--qwen-flash--sg-international-online-original-${mode}`,
-      );
-      assert.equal(await international.isVisible(), true, 'international ' + mode + ' remains visible');
-      assert.equal(
-        await international.locator('[data-pricing-row="cost:cache_read"]').getAttribute('data-source-currency'),
-        'USD',
-      );
-    }
     await visit('alibaba-cn', 'qwen3.7-max');
     assert.equal(await page.locator('[data-cache-mode-audit]').count(), 1, 'only the selected OpenAI scope folds');
     for (const mode of ['implicit', 'explicit']) {
@@ -1742,6 +1741,99 @@ export async function checkPricingReviewFindings({
       assert.ok((await anthropic.getAttribute('data-pricing-scope')).length > 0);
     }
   });
+  await verify(
+    'Singapore uses its own default tariff and formula, including single-mode models',
+    async () => {
+      for (const [model, mode, hit] of [
+        ['qwen-plus', 'explicit', '0.04'],
+        ['qwen3.8-max', 'explicit', '0.17'],
+        ['qwen-max', 'implicit', '0.32'],
+        ['qwen3.5-flash', 'explicit', null],
+      ]) {
+        await visit('alibaba', model);
+        const id = `dashscope--${model}--sg-international-online-original-${mode}`;
+        const card = quoteAt(page, id);
+        assert.equal(await card.isVisible(), true, id);
+        assert.equal(await card.getAttribute('data-syncable'), 'false');
+        const accounting = mode === 'explicit'
+          ? { en: /Ordinary input excludes/, zh: /普通输入不含/, ja: /通常の入力には/ }
+          : { en: /Only misses/, zh: /仅未命中/, ja: /未ヒット分/ };
+        assert.match(await card.locator('[data-cache-accounting]').innerText(), accounting[locale]);
+        const read = row(card, 'cost:cache_read');
+        assert.equal(await read.getAttribute('data-source-currency'), 'USD');
+        if (hit) assert.equal(await read.getAttribute('data-source-amount'), hit);
+        const formula = page.locator('[data-expr-scope="regional-reference"]').first();
+        assert.equal(await formula.getAttribute('data-expr-quote-id'), id);
+        assert.equal(
+          await formula.locator('[data-expr-cache-mode]').getAttribute('data-expr-cache-mode'),
+          mode,
+        );
+        const text = await formula.locator('code').innerText();
+        const foreign = models('alibaba', model);
+        assert.equal(foreign.pricing_view.summary.quoteId, id);
+        assert.equal(foreign.pricing_view.selectedQuoteId, null);
+        assert.equal(foreign.cnyPrice.exported, false);
+        assert.equal(
+          text,
+          foreign.pricing_view.groups.flatMap((g) => g.quotes).find((q) => q.quoteId === id)
+            .billing_expr,
+        );
+        assert.notEqual(text, models('alibaba-cn', model).cost.publication_expr);
+        await formula.locator('button').first().click();
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text);
+        const audit = page.locator('[data-cache-mode-audit]');
+        if (model === 'qwen-plus' || model === 'qwen3.8-max') {
+          const implicit = quoteAt(page, id.replace(/explicit$/, 'implicit'));
+          assert.equal(await audit.getAttribute('open'), null);
+          assert.equal(await implicit.isVisible(), false);
+          await audit.locator('summary').first().click();
+          assert.equal(await implicit.isVisible(), true);
+          assert.equal(await audit.locator('[data-expr-scope], button').count(), 0);
+          const evidence = foreign.pricing_view.groups
+            .flatMap((g) => g.quotes)
+            .find((q) => q.originalQuote.conditions.cacheMode === 'implicit');
+          assert.equal(evidence.billing_expr, undefined);
+          assert.match(
+            await implicit.locator('[data-condition="cacheTtl"]').first().innerText(),
+            { en: /No fixed TTL/, zh: /有效期不固定/, ja: /有効期間は固定されていません/ }[locale],
+          );
+          assert.ok(
+            await implicit
+              .locator('a')
+              .evaluateAll(
+                (links, url) => links.some((link) => link.href === url),
+                evidence.source.url,
+              ),
+          );
+          if (model === 'qwen-plus') {
+            assert.equal(
+              await row(implicit, 'cost:cache_read').getAttribute('data-source-amount'),
+              '0.08',
+            );
+            assert.equal(
+              await row(card, 'cost:cache_write').getAttribute('data-source-amount'),
+              '0.5',
+            );
+            await visit('alibaba-cn', model);
+            const sibling = page.locator('tr').filter({
+              has: page.locator(
+                '[data-pricing-provider="alibaba"][data-pricing-model="qwen-plus"]',
+              ),
+            });
+            assert.match(
+              await sibling.locator('[data-price-status]').innerText(),
+              {
+                en: /International price · not in pricing API/,
+                zh: /国外报价 · 未纳入价格 API/,
+                ja: /海外料金 · 価格 API 対象外/,
+              }[locale],
+            );
+          }
+        } else assert.equal(await audit.count(), 0);
+        await assertNoPageOverflow(page);
+      }
+    },
+  );
   await verify('Approved DeepSeek weekly exceptions keep exact CNY rates and visible applicability', async () => {
     const rates = (pro) => ({
       input: pro ? 4.5 : 1,
@@ -1898,14 +1990,14 @@ export async function checkPricingReviewFindings({
   });
   await verify('Foreign MiniMax-M4 shows own regional price and expression without exporting', async () => {
     const regionalNotice = {
-      en: 'Regional provider tariff · not included in pricing API',
-      zh: '区域供应商价目 · 未纳入价格 API',
-      ja: '地域プロバイダー料金・価格 API 対象外',
+      en: 'International price · not in pricing API',
+      zh: '国外报价 · 未纳入价格 API',
+      ja: '海外料金 · 価格 API 対象外',
     }[locale];
     const regionalExprLabel = {
-      en: 'Regional reference expression · not in unified pricing API',
-      zh: '区域参考表达式 · 未纳入统一价格 API',
-      ja: '地域参考計算式・統一価格 API 対象外',
+      en: 'Reference formula · not in unified pricing API',
+      zh: '参考公式 · 未纳入统一价格 API',
+      ja: '参考計算式・統一価格 API 対象外',
     }[locale];
     const expectedExpr = 'tier("standard", p * 5.6 + cr * 0.35 + c * 21.7)';
     await visit('minimax', 'MiniMax-M4');
@@ -2008,5 +2100,5 @@ export async function checkPricingReviewFindings({
     ),
   );
   assert.deepEqual(findings, [], findings.join('\n'));
-  return { findings: 31, passed: true, missingOriginalCny };
+  return { findings: checks, passed: true, missingOriginalCny };
 }

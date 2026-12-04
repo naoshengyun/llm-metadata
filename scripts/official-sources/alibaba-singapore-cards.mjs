@@ -143,7 +143,12 @@ function cacheConditions(document, modelId, modes) {
   const [, explicitMinimum, implicitMinimum] = condition('Minimum tokens for caching');
   const [, explicitLife, implicitLife] = condition('Cache validity period');
   const [, , implicitCreation] = condition('Billing for cache creation tokens');
-  const minutes = /^(\d+) minutes \(resets on hit\)$/.exec(explicitLife);
+  // Only Kimi gained an optional long write. A change to the named exceptions needs review.
+  const minutes =
+    /^(\d+) minutes \(resets on hit\)$/.exec(explicitLife) ??
+    /^(\d+) minutes by default \(resets on hit\); 1 hour optional for kimi-k3\.1-pro and kimi-k3$/.exec(
+      explicitLife,
+    );
   if (
     !/^\d+$/.test(explicitMinimum) ||
     explicitMinimum !== implicitMinimum ||

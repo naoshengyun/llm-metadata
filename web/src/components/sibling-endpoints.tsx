@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 
 import { DetailSection } from '@/components/detail-section';
 import { ModelBadges } from '@/components/model-badges';
+import { PricingNotice } from '@/components/pricing-notice';
 import { PricingViewCell, PricingViewSummary } from '@/components/pricing-view';
 import { PriceValue } from '@/components/price-value';
 import { ProviderIcon } from '@/components/provider-icon';
@@ -155,6 +156,9 @@ export function SiblingEndpoints({
                           </div>
                           {model.pricing_view && (
                             <PricingViewSummary view={model.pricing_view} table />
+                          )}
+                          {model.pricing_view && 'quoteId' in model.pricing_view.summary && (
+                            <PricingNotice model={model} />
                           )}
                         </div>
                       </div>

@@ -1,5 +1,6 @@
 import type { Model } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { primaryQuote } from '@/lib/pricing';
 import { localizePrice, priceLabels } from '@/lib/pricing-display-labels';
 const statusLabels: Record<string, [string, string, string]> = {
   'not-offered': [
@@ -8,9 +9,9 @@ const statusLabels: Record<string, [string, string, string]> = {
     'Naoshengyun では提供していません',
   ],
   'not-selected': [
-    'Regional provider tariff · not included in pricing API',
-    '区域供应商价目 · 未纳入价格 API',
-    '地域プロバイダー料金・価格 API 対象外',
+    'Provider rates · not included in pricing API',
+    '供应商价目 · 未纳入价格 API',
+    '提供元の料金・価格 API 対象外',
   ],
   deferred: ['Review deferred', '核价已获准延期', '料金確認を延期'],
   excluded: ['Price source excluded', '价目来源不符合规则', '料金ソースは対象外'],
@@ -37,6 +38,12 @@ export function PricingNotice({ model }: { model: Model }) {
   const emptyView = model.pricing_view?.summary.kind === 'unavailable';
   const genericUnavailable =
     emptyView && !['not-offered', 'deprecated', 'subscription', 'deferred'].includes(p.status);
+  const primary = model.pricing_view && primaryQuote(model.pricing_view);
+  const displayOnly = !p.exported && Boolean(primary?.billing_expr);
+  // Eligible unselected upstream prices are foreign. Official tariffs carry their own origin.
+  const origin = primary?.originalQuote?.origin ?? (displayOnly ? 'foreign' : undefined);
+  const originLabel =
+    origin && (origin === 'domestic' ? priceLabels.domesticTariff : priceLabels.foreignTariff);
   const status = genericUnavailable
     ? localizePrice(priceLabels.unavailable, locale)
     : (statusLabels[p.status]?.[zh ? 1 : ja ? 2 : 0] ??
@@ -74,11 +81,13 @@ export function PricingNotice({ model }: { model: Model }) {
       className="text-muted-foreground my-2 text-xs break-words whitespace-normal"
       data-price-status={p.status}
     >
-      {status}
+      {originLabel && localizePrice(originLabel, locale) + ' · '}
+      {displayOnly ? localizePrice(priceLabels.notInApi, locale) : status}
       {p.exported && p.sourceCurrency && p.sourceCurrency !== 'CNY'
         ? ` · ${p.sourceCurrency} → CNY`
         : ''}
       {p.reason &&
+      !displayOnly &&
       !emptyView &&
       !['not-offered', 'subscription', 'deprecated', 'not-selected', 'deferred'].includes(p.status)
         ? ` · ${p.reason}`

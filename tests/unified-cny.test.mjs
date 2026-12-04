@@ -351,6 +351,8 @@ function fixture(t, useCurrentPolicy = false) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const [historicalPolicy, catalog, selection] = readHistoricalCny();
   const policy = useCurrentPolicy ? input('unified-policy.json') : historicalPolicy;
+  // The historical catalog predates the reviewed Singapore official tariffs.
+  if (useCurrentPolicy) delete policy.regionalDisplayPolicy.officialPrimaries;
   let upstreamDir;
   return {
     policy,

@@ -230,3 +230,9 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 - 精确延期 `zai/glm-5.3-flashx-legal`（Endpoint `https://api.z.ai/api/paas/v4`，官方页 `https://docs.z.ai/guides/overview/pricing.md`，核对日 `2026-12-04`，SHA-256 `47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f`，`Cached Input Storage` 为 `Limited-time Free`），保留原始字段审计，不生成派生 CNY 或 `cc * 0`，不影响国内 `zhipuai` 或其他 Z.AI 模型。
 - R3 全量区域展示差异审批生效：同一 `providerId/modelId` 已有自有官方模型价目时阻断未选上游；通用拦截未核实零值收费项（有条件放行经官方全 `Free` 证据核实的 `zai/glm-4.6v-flash`、`zai/glm-4.7-flash`）；通用拦截缺乏显式源费率或官方派生证据的表达式收费项；精确区域展示阻断 `minimax/MiniMax-M3`（上游永久五折促销价）、`alibaba/qwen4-max` 与 `alibaba/qwen-plus-character`（缓存条件不完整），均不影响 `coverage.json` 资格或统一导出。
 - 阶段二国内 `minimax-cn/MiniMax-M4` 官方价目补录须在阶段一验收合并后另行执行。
+
+### 2026-12-04 国内报价和国外报价各自展示官价
+
+用户确认沿用[国内优先和两侧独立报价 #134](https://github.com/naoshengyun/llm-metadata/issues/134#issuecomment-7400443715)，要求按[国内外报价和缓存展示决定 #151](https://github.com/naoshengyun/llm-metadata/issues/151#issuecomment-7410753322)补齐已收录官价的展示。首批核验百炼新加坡 14 款的 23 份价目。双模式只复制显式主公式，隐式折叠供查价。单模式使用自己的公式。展示审批和正式选价分开，腾讯暂缓。详见 [ADR 0011 补充决定](../adr/0011-separate-regional-display-and-unified-selection.md)。
+
+本次缓存说明原始响应 SHA-256 为 `8c53d3c7c679d16a03f4036deb19d95f0c79deb30114bc682740d13f62edeb2c`。复核用[压缩原文](../../tests/fixtures/official-check/bailian-sg-cache-2026-12-04.gz)。其中可选一小时的两款 Kimi 不改变这批 Qwen 的显式写入时长。

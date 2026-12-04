@@ -111,6 +111,7 @@ export interface DisplayPriceQuote extends PriceQuote {
   }[];
   source: PriceQuote['source'] & { sha256?: string; recordSha256?: string; upstreamSha?: string };
   originalQuote?: NonNullable<PriceQuote['originalQuote']> & {
+    origin?: 'domestic' | 'foreign';
     officialServiceTier?: string;
     officialRegion?: string;
     priceRole?:

@@ -1519,6 +1519,38 @@
     }
   },
   "regionalDisplayPolicy": {
+    "officialPrimaries": [
+      {
+        "providerId": "alibaba",
+        "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "priceList": "sg-international-online-original-explicit",
+        "conditions": { "region": "Singapore", "deployment": "International", "cacheMode": "explicit" },
+        "byModel": {
+          "qwen-flash": "dashscope--qwen-flash--sg-international-online-original-explicit",
+          "qwen-plus": "dashscope--qwen-plus--sg-international-online-original-explicit",
+          "qwen3-coder-flash": "dashscope--qwen3-coder-flash--sg-international-online-original-explicit",
+          "qwen3-vl-plus": "dashscope--qwen3-vl-plus--sg-international-online-original-explicit",
+          "qwen3.5-flash": "dashscope--qwen3.5-flash--sg-international-online-original-explicit",
+          "qwen3.5-plus": "dashscope--qwen3.5-plus--sg-international-online-original-explicit",
+          "qwen3.6-flash": "dashscope--qwen3.6-flash--sg-international-online-original-explicit",
+          "qwen3.6-plus": "dashscope--qwen3.6-plus--sg-international-online-original-explicit",
+          "qwen3.7-flash": "dashscope--qwen3.7-flash--sg-international-online-original-explicit",
+          "qwen3.7-max": "dashscope--qwen3.7-max--sg-international-online-original-explicit",
+          "qwen3.7-plus": "dashscope--qwen3.7-plus--sg-international-online-original-explicit",
+          "qwen3.8-flash": "dashscope--qwen3.8-flash--sg-international-online-original-explicit",
+          "qwen3.8-max": "dashscope--qwen3.8-max--sg-international-online-original-explicit"
+        }
+      },
+      {
+        "providerId": "alibaba",
+        "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "priceList": "sg-international-online-original-implicit",
+        "conditions": { "region": "Singapore", "deployment": "International", "cacheMode": "implicit" },
+        "byModel": {
+          "qwen-max": "dashscope--qwen-max--sg-international-online-original-implicit"
+        }
+      }
+    ],
     "blockedQuotes": [
       {
         "providerId": "minimax",

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonical, generateCny, hash, CNY_POLICY } from '../.cache/cny-build/cny/generate.js';
+import { canonical, compileCny, hash, CNY_POLICY } from '../.cache/cny-build/cny/generate.js';
 import { adaptPrice, domesticProviders, sha } from './upstream-cny.mjs';
 import { weeklyScheduleException } from './weekly-schedule-exceptions.mjs';
 import { upstreamTariffEvidence } from './upstream-tariff-evidence.mjs';
@@ -435,7 +435,7 @@ function officialRows(
   );
   // Generate from original quotes even when upstream removes a previously associated model.
   const recordsForCompilation = officialRecords.map(({ upstreamKey, ...quote }) => quote);
-  const compiled = generateCny({
+  const { output: compiled, expressions } = compileCny({
     upstream: { providers: {} },
     records: recordsForCompilation,
     selection: compileSelection,
@@ -603,7 +603,7 @@ function officialRows(
     if (!quoteById.has(id) && lifecycle.state.get(key)?.state !== 'withdrawn')
       throw Error('Selected quote missing: ' + key + ' -> ' + id);
   }
-  return quoteById;
+  return { quotes: quoteById, expressions };
 }
 
 function addSeedanceReference(official, policy, selection, records, quotes) {
@@ -876,11 +876,13 @@ function catalogFiles(
       if (row.origin === 'upstream' && !existing)
         throw Error('Missing localized upstream model: ' + locale + '/' + modelId);
       const winner = selected[modelId]?.providerId === providerId ? selected[modelId] : null;
-      const displayPrice = winner ?? upstreamPrice;
       const model = existing ?? { id: modelId, name: modelId };
       model.pricing_view = structuredClone(
         pricingViews.get(pricingViewIdentity(providerId, modelId)),
       );
+      // Legacy cost readers must see the same tariff as the page. Only the winner can publish.
+      const displayPrice =
+        winner ?? quotes.get(model.pricing_view.summary.quoteId) ?? upstreamPrice;
       const releaseDate = releaseDates.get(providerModel(providerId, modelId));
       if (releaseDate && !model.release_date) model.release_date = releaseDate;
       if (status === 'not-offered' || status === 'deprecated') {
@@ -1108,17 +1110,33 @@ function buildCandidate({
       !excludedProviderIds.has(policy.providerAliases[provider]),
   );
   const records = upstreamRows(snapshots.en, policy, source);
-  const quotes = officialRows(officialRecords, selection, policy, records, snapshots.en, lifecycle, [
-    ...legacy.quotes.records,
-    ...(previous?.coverage.quotes ?? []).flatMap(({ originalQuote }) =>
-      originalQuote ? [originalQuote] : [],
-    ),
-  ]);
+  const { quotes, expressions } = officialRows(
+    officialRecords,
+    selection,
+    policy,
+    records,
+    snapshots.en,
+    lifecycle,
+    [
+      ...legacy.quotes.records,
+      ...(previous?.coverage.quotes ?? []).flatMap(({ originalQuote }) =>
+        originalQuote ? [originalQuote] : [],
+      ),
+    ],
+  );
   addSeedanceReference(official, policy, selection, records, quotes);
   const selected = selectPrices(records, quotes, selection, policy, lifecycle);
   const publicSelected = publicSelectedPrices(selected, policy);
   checkSelectionContinuity(previous, selected, records, selection, policy, lifecycle);
-  const display = buildDisplayData({ records, quotes, selected, official, policy });
+  const display = buildDisplayData({
+    records,
+    quotes,
+    selected,
+    official,
+    policy,
+    expressions,
+    upstream: snapshots.en,
+  });
   const billing_mode = Object.fromEntries(entries(publicSelected).map(([key]) => [key, 'tiered_expr']));
   const billing_expr = Object.fromEntries(
     entries(publicSelected).map(([key, row]) => [key, row.billing_expr]),

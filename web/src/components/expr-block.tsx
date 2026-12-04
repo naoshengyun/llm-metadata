@@ -2,6 +2,7 @@ import { CopyButton } from '@/components/copy-button';
 import type { BillingExprUnit } from '@billing/expr';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { quotaUsdDisplay, useNewApi, type ModelExpr } from '@/lib/newapi';
+import { localizePrice, priceLabels } from '@/lib/pricing-display-labels';
 import { cn } from '@/lib/utils';
 
 const UNIT_LABELS: Record<BillingExprUnit, MessageKey> = {
@@ -29,9 +30,9 @@ export function ExprBlock({
   const { t, locale } = useI18n();
   const { deployment } = useNewApi();
   const regionalLabel = {
-    en: 'Regional reference expression · not in unified pricing API',
-    zh: '区域参考表达式 · 未纳入统一价格 API',
-    ja: '地域参考計算式・統一価格 API 対象外',
+    en: 'Reference formula · not in unified pricing API',
+    zh: '参考公式 · 未纳入统一价格 API',
+    ja: '参考計算式・統一価格 API 対象外',
   }[locale];
   return (
     <div
@@ -41,6 +42,11 @@ export function ExprBlock({
     >
       <div className="text-muted-foreground mb-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px]">
         <span className="font-medium tracking-wider uppercase">{t('table.expr')}</span>
+        {expr.cacheMode && (
+          <span data-expr-cache-mode={expr.cacheMode}>
+            · {localizePrice(priceLabels[expr.cacheMode], locale)}
+          </span>
+        )}
         <CopyButton text={expr.expr} />
         {expr.regionalReference && (
           <span

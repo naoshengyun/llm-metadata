@@ -22,6 +22,7 @@
 | 2026-12-02    | 发布改为部署一次并增量读回：复用合并前 PR 检查而不重跑测试，完成只认公网校验通过并写入 `cny-pages/verified`；从合并起正常 5 分钟内，10 分钟是超时处置线。站点内完成标记退役。 | [ADR 0010](../adr/0010-single-deploy-incremental-pages-verification.md)，取代 ADR 0006；历史固定 URL 的逐个公网可用性不再每次检查   |
 | 2026-12-03    | 一律按官方未打折价报价：删除线原价、"原价"列、分日期报价中较高的后段价格都是原价，促销价只作参考；脑生云的折扣只通过分组倍率实现。                                            | 来源登记"2026-12-03 一律按官方未打折价报价"；ADR 0001                                                                               |
 | 2026-12-04    | 区域目录展示与 New API 单键选价分离：正式取消国内缺源自动回退国外，合格国外未选上游报价经原因白名单与 R3 完整性守卫后可独立展示自身价格与区域参考表达式，不改变统一选价与导出；精确延期 `zai/glm-5.3-flashx-legal`。 | [ADR 0011](../adr/0011-separate-regional-display-and-unified-selection.md)、来源登记“2026-12-04 区域目录展示与 New API 单键选价分离”、[#133](https://github.com/naoshengyun/llm-metadata/issues/133)、[#138](https://github.com/naoshengyun/llm-metadata/issues/138) |
+| 2026-12-04 | 国内报价和国外报价可各自展示已核实的官方主报价及公式。双模式仅提供显式公式，隐式折叠供核价。正式选价保持。 | [国内外报价和缓存展示决定 #151](https://github.com/naoshengyun/llm-metadata/issues/151#issuecomment-7410753322) |
 
 ## PR110—119 留下的可复用结论
 
