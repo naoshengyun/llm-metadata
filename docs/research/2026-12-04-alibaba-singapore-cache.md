@@ -1,0 +1,21 @@
+# 阿里百炼国际新加坡缓存价目
+
+## 研究基线与边界
+
+核对日 2026-12-04；业务 HEAD `4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717`，已验证发布 `f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052`，上游 `f110173507b86c44978de304f15158f4f8cb6669`。实际下载 [Pages 发布包](https://github.com/naoshengyun/llm-metadata/actions/runs/47310505213/artifacts/15827064283)，ZIP SHA-256 `2ad3e3fd9a4c1b04413bd8b438bfb0f44ab4c0f47e70b7c0fd1c200b955fc0f2`；逐文件校验 site manifest 1029/1029、candidate manifest 120/120；candidate manifest SHA-256 `69e5ab81af1fc07f5b5841f255abb4df0ac803ff360b3f4d82569d2ba6927f6c`，site manifest `7ea02efee8f39d268abd24e0c5088b9d8566d5c25bcea3806d1aeffb4c4cf2f8`。另读回 [verified-release.json](https://github.com/naoshengyun/llm-metadata/actions/runs/47310505213/artifacts/15828811718)，source/release/site hash 一致、run 47310505213 attempt 1、required/read 均 290，commit status success。公网 current.json 直接访问在当前执行环境失败，故使用这一已验证历史固定包，不声称重新现场验收。厂商现行网页来自 2026-12-04 第一方文档文本读回；不能取得 HTTP 原始响应字节时明确记为未归档、未重算 SHA-256（不能把网页文本摘要当原始响应）。
+
+本票只研究，不修改生产代码、报价政策、正式选价、实例；研究建议不是 User 新决策。固定 [coverage](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/coverage.json)、[display coverage](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/display-coverage.json)、[all.json](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/all.json)、[selection](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/selection.json)、[ratio config](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/newapi/ratio_config.json)。
+
+## 两个目标与现有 14 个参考模型
+
+固定端点 https://dashscope-intl.aliyuncs.com/compatible-mode/v1；两条上游 eligible、not-selected、无 tariffEvidence/conditions、精确 R3 `incomplete-official-cache-conditions`。qwen4-max 上游 USD p/c/cr/cc = 1.5/4.5/.075/1.875；qwen-plus-character = .5/1.4/.1（无写入）。当前 [Model Invocation Pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing) 标注 2026-12-04、Singapore International 在线：qwen4-max 0<Token≤1M p/c=1.5/4.5；qwen-plus-character p/c=.5/1.4，明确 Session Cache。两个基础价格有一手证据，不代表缓存完整。
+
+[Context Cache](https://www.alibabacloud.com/help/en/model-studio/context-cache) 将 qwen4-max 的 explicit 写入/读取及 implicit 读取明列为通用倍率例外，须查 Model Studio console；因此不能用通用 125%/10%/20% 或北京价/TTL 套给 Singapore，不能因当前固定上游数值看起来吻合而放行。需新加坡专属 model card/console 的原价、5m/1h 实际写入费率与 TTL、最小输入与读写互斥、续期升级适用证据。[北京 qwen4-max adapter](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/alibaba-qwen4-max.mjs#L3-L52) 明确北京端点及 CNY，不是国际证据；可研究复用结构，不能直接复用金额。
+
+[qwen-character 官方说明](https://www.alibabacloud.com/help/en/model-studio/role-play) 证实 Singapore .5/1.4、session cache 采用 implicit cache 计价，使用 x-dashscope-aca-session；[通用 implicit 说明](https://www.alibabacloud.com/help/en/model-studio/context-cache) 明确 Qwen Character 属支持范围，非列举例外通常为输入价 20%，技术最小 1024 tokens、无固定 TTL。研究推导 .1 USD/M 与固定上游匹配；仍须核实 session 专属最小长度/适用规则及端点，不能把显式 5m 写入规则或通用最低门槛未经核对当作本模型官方条件。对应固定 cache 文档 [bailian-sg-cache-2026-11-19.gz](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/tests/fixtures/official-check/bailian-sg-cache-2026-11-19.gz) 已解压读取（Git blob SHA 7b696e7aee1a6ffb95d116d65847fcc174f1dac2），同样将 qwen4-max 列为例外。复用 [alibaba-singapore-cards](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/alibaba-singapore-cards.mjs#L216-L250)、[alibaba-international](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/alibaba-international.mjs#L45-L66) 的 region/mode 核价。
+
+14 token models 23 ready 官价但 reference-only：qwen-flash,max,plus; qwen3-coder-flash,qwen3-vl-plus; qwen3.5-flash,plus; qwen3.6-flash,plus; qwen3.7-flash,max,plus; qwen3.8-flash,max。9 模型双模式、5 单模式，详见数据流票；不自动选第一条。WAN 12 条另分类。4 条 deferred qwen3-asr-flash,qwen3-omni-flash,qwen3-vl-30b-a3b,qwen3.8-omni-flash 不恢复；五 Qwen pin 不变。
+
+## 未完成
+
+open：新加坡 Qwen4-Max exact console 原价/完整收费形状及两个目标当前原始响应 SHA-256 仍缺；需要本机拿到第一方完整价目（不访问账号隐私或执行真实调用），再决定解除阻断。官方公示普通金额不是足够证据。
