@@ -1,5 +1,7 @@
 # MiniMax 国际 M3 未打折原价及其他模型缺价
 
+> 2026-12-04 更新。第二轮补证与当前结论见文末。下方第一轮记录保留当时的核验范围。
+
 ## 研究基线与边界
 
 核对日 2026-12-04；业务 HEAD `4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717`，已验证发布 `f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052`，上游 `f110173507b86c44978de304f15158f4f8cb6669`。实际下载 [Pages 发布包](https://github.com/naoshengyun/llm-metadata/actions/runs/47310505213/artifacts/15827064283)，ZIP SHA-256 `2ad3e3fd9a4c1b04413bd8b438bfb0f44ab4c0f47e70b7c0fd1c200b955fc0f2`；逐文件校验 site manifest 1029/1029、candidate manifest 120/120；candidate manifest SHA-256 `69e5ab81af1fc07f5b5841f255abb4df0ac803ff360b3f4d82569d2ba6927f6c`，site manifest `7ea02efee8f39d268abd24e0c5088b9d8566d5c25bcea3806d1aeffb4c4cf2f8`。另读回 [verified-release.json](https://github.com/naoshengyun/llm-metadata/actions/runs/47310505213/artifacts/15828811718)，source/release/site hash 一致、run 47310505213 attempt 1、required/read 均 290，commit status success。公网 current.json 直接访问在当前执行环境失败，故使用这一已验证历史固定包，不声称重新现场验收。厂商现行网页来自 2026-12-04 第一方文档文本读回；不能取得 HTTP 原始响应字节时明确记为未归档、未重算 SHA-256（不能把网页文本摘要当原始响应）。
@@ -20,3 +22,82 @@ Priority 是不同价目，原价 .90/3.60/.18 与 1.80/7.20/.36，不混入 sta
 19 条中 M4/M3.1 Flash 正常独立金额；M3 1 条折扣阻断；8 not-offered（M2/M2.1/M2.1-highspeed/M2.5/M2.5-highspeed/M2.7/M2.7-highspeed/image-01）；6 speech-* unsupported-unit:per_10k_chars（02-hd/02-turbo/2.6-hd/2.6-turbo/2.8-hd/2.8-turbo）；H3-Max unsupported-unit:per_second_480p；H3 是 unsupported 上游但有 ready 任务官方记录 us-minimax-minimax-h3-global-video 的 reference-only。服务范围/计量能力不是价格缺失，不建议以覆盖率恢复。M4 国际持续核价独立任务不混入。
 
 本票主要原因与原价研究已确认；留 open 仅待当前官方原始字节/hash、M3 专属缓存条件和现有 adapter 定向读回。不得提前解除 M3 精确阻断。
+
+## 第二轮核对（2026-12-04）
+
+本节更新第一轮的待核项，沿用页首固定提交、上游和发布。**国际 M3 两档原价已核实，当前官方正文不能通过旧适配器。** 官方给出了自动缓存的用量口径，未查到国际 M3 最小缓存长度和固定有效期，也未见按量价表把 512k 分界展开成整数。建议继续跟踪精确条件，保留[该报价的区域展示阻断](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/data/cny/unified-policy.json#L1521-L1536)。
+
+### 国际 M3 的原价、上下文与服务档
+
+[官方按量表 来源 1](https://platform.minimax.io/docs/pricing/overview.md) 的 L77–93 及 [M3 发布说明 来源 6](https://www.minimax.io/blog/minimax-m3) 按每次请求的输入长度划档。固定身份为 `upstream:minimax:MiniMax-M3:USD`，端点 `https://api.minimax.io/anthropic/v1`。[Messages 规范 来源 3](https://platform.minimax.io/docs/api-reference/text-chat-anthropic.md) 列出该模型和 `/anthropic/v1/messages`。Standard 为默认，Priority 需 `service_tier=priority`，按独立价目保留。取删除线原价，排除永久五折、订阅和资源包。下表各列均按每百万 Token 的普通输入、输出、缓存读取排序，CNY 为 USD × 7 一次的核算值。
+
+| 服务档 | 请求输入 | 原价 USD | CNY 基础价 |
+| --- | --- | --- | --- |
+| Standard | ≤512k | 0.60 / 2.40 / 0.12 | 4.20 / 16.80 / 0.84 |
+| Standard | >512k | 1.20 / 4.80 / 0.24 | 8.40 / 33.60 / 1.68 |
+| Priority | ≤512k | 0.90 / 3.60 / 0.18 | 6.30 / 25.20 / 1.26 |
+| Priority | >512k | 1.80 / 7.20 / 0.36 | 12.60 / 50.40 / 2.52 |
+
+[兼容型号页 来源 4](https://platform.minimax.io/docs/api-reference/text-anthropic-api.md) L74–78 给出 1,000,000 上下文，Messages 规范 L777–778 给出最大输出 524,288，均与固定目录一致。第一轮把 512,000 写成了官方精确分界。官价表实际写作 `512k input tokens`，本次按固定[解析逻辑](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/minimax-international.mjs#L108-L141)和[测试](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/tests/foreign-official-check.test.mjs#L490-L498)解释为 512,000，等号归低档。输出上限处的 512K 对应 524,288，不能拿输出上限代替输入价阶。若要求逐 Token 核准，需厂商明确输入分界以及缓存命中是否计入选档长度。总输入选档是依据计价说明和缓存公式的推断。
+
+### 缓存计量和仍未披露的条件
+
+- [缓存指南 来源 2](https://platform.minimax.io/docs/api-reference/text-prompt-caching.md) L9–21、L193–235 说明自动匹配相同前缀，依次考虑系统提示、工具列表和用户消息。命中按该档读取原价，未命中按普通输入，输出按同档输出。新输入量等于总输入减命中量。按文档，单次金额等于三项用量各乘单价后求和、再除以一百万。命中优惠是独立用量单价，表中的五折是另外的促销。
+- Anthropic 兼容响应的 `usage.input_tokens` 已是新输入，`cache_read_input_tokens` 另列。[OpenAI 兼容端点 来源 5](https://platform.minimax.io/docs/api-reference/text-chat-openai.md) 的 `usage.prompt_tokens` 含命中，要减去 `prompt_tokens_details.cached_tokens` 才得到新输入。不得在前者再扣一次，也不得在后者重复收取。
+- Messages 规范 L725–738、L1047–1058 明确 M3 不支持手工 `cache_control`。通用返回结构有 `cache_creation_input_tokens`，M3 官方价目和计费公式均未单列写入、持久存储或分 TTL 费用。没有依据增加写入费、零价或 5m/1h 项。
+- 缓存指南的程序示例已使用 M4，算例使用 M3.1 Flash。对照两种协议、[官方常见问题 来源 9](https://platform.minimax.io/docs/faq/about-apis.md)及发布说明，未发现国际 M3 专属最短输入、保留时长或续期承诺。将这些字段标为未披露。不得移用国内历史 512 Token、假定绝无门槛或保证命中。实际按返回的命中量分项，文档证据不代替真实用量验收。
+
+### 原响应离线复跑
+
+在页首提交使用 Node 22.22.3，分别把 来源 1、来源 8 的 HTTP 正文保存为 `price.md`、`video.md`。从仓库根目录运行下方片段，参数为两份文件的路径。首行结果对应原响应，第二行只做故障定位。
+
+```sh
+node --input-type=module - price.md video.md <<'JS'
+import { readFileSync as read } from 'node:fs'
+import { adapter } from './scripts/official-sources/minimax-international.mjs'
+const [price, video] = process.argv.slice(2).map(path => read(path))
+const supplemental = new Map([['video-api', { body: video }]])
+const parse = body => adapter.parse({ body, supplemental }).get('upstream:minimax:MiniMax-M3:USD')
+console.log(parse(price))
+const lines = price.toString().split('\n')
+if (!lines[76].includes('Legacy Models') || !lines[92].includes('Priority')) throw Error('核对新版本行号')
+console.log(parse(Buffer.from(lines.map((s,i) => i >= 76 && i <= 92 ? s.replace(/^> ?/, '') : s).join('\n'))))
+JS
+```
+
+1. 原响应返回该目标的 `Missing or changed pricing table` 错误。现行 Markdown 把 Standard / Priority 放进 Legacy Models 折叠层，表格行前有两层引用。[适配器](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/minimax-international.mjs#L88-L129)只剥一层，[表格工具](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-source-helpers/markdown-table.mjs#L14-L33)只接受以竖线开头的行。整次调用能返回 Map，必须检查精确目标的 `error`。同一原响应中 M3.1 Flash、H3 任务两档可解析。
+2. 只在内存副本去掉 来源 1 L77–93 的外层引用，保留全部金额、促销和档位，旧逻辑读出上表两档 Standard 原价、`tiers[0].tier.size=512000`，但 `conditions={}`。这个对照定位了格式变化，现场核价仍失败。恢复核价需验证折叠层、唯一型号、两档边界、六个原价与完整条件，遇到无原价促销、新收费或歧义时阻断。
+3. 单独编译固定 TypeScript 后，将对照结果的 `sourcePrice` 传给[纯换算函数](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/upstream-cny.mjs#L82-L121) `adaptPrice({id:'minimax'}, {cost:sourcePrice})`，实得第一轮所列 Standard 表达式。固定[编译器](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/src/billing/expr.ts#L84-L98)优先使用结构化阶梯，重复的兼容字段 `context_over_200k` 不构成 200k 档。现有[统一选择](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/selection.json)仍为 `cn-minimax-MiniMax-M3-standard`。系数恰好相同，不能据此借用国内条件或更换报价身份。
+
+### 其余 18 个国际目录身份
+
+逐项核对固定 [coverage](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/coverage.json)、[展示记录](https://naoshengyun.github.io/llm-metadata/versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/display-coverage.json)、[范围政策](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/data/cny/unified-policy.json#L70-L112)、[官方可用和退役清单 来源 7](https://platform.minimax.io/docs/faq/models.md)及 来源 1。下列美元金额都是该单位的官方原价。
+
+| 型号 | 固定状态及本次核实 |
+| --- | --- |
+| M4、M3.1 Flash（2） | 保持国际区域金额。来源 1 L63–68 分别为 0.80 / 3.10 / 0.05、0.15 / 0.60 / 0.015。国际 M4 持续核价另案。 |
+| M2，以及 M2.1、M2.5、M2.7 各自普通和 highspeed（7） | 项目均未提供。来源 7 L70–82 已把七个精确 ID 列为退役。M2.5/2.7 的按量调用退役日为 2026-11-18，订阅计划路由另计。M3 仍在可用清单，Legacy 分组本身不能判定退役。 |
+| image-01（1） | 项目未提供。来源 7 仍列可用，来源 1 L654–658 有 0.0035/张。上游固定为文本端点，不能据此发布图片价。 |
+| speech-02、2.6、2.8 各 hd/turbo（6） | 来源 1 L674–691 均有价，hd 100、turbo 60 美元/百万字符，折成每万字符 1、0.6，与上游一致。原生不支持 `per_10k_chars`，不可写成 Token 公式。 |
+| MiniMax-H3-Max（1） | fal 扩展服务。来源 1 L230–245、339–342 的 480P/768P 输出为 0.05/0.08 每秒，参考任务视频输入为 0.0553/0.143 每秒，前两张输入图免收、超出每张 0.074，音频输入免费。上游缺这些输入条件，且[固定适配器](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/minimax-international.mjs#L217-L232)标明无对应原生插件绑定。 |
+| MiniMax-H3（1） | 上游秒价不支持，另有[双档任务参考](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/data/cny/official-catalog.json#L3093-L3163)。来源 1 L118–169 的 768P/2K 输入、输出视频各为 0.08/0.13 每秒，按输出分辨率计输入时长。每任务前五张输入图免收，超出每张 0.04，音频输入免费。 |
+
+**H3 还存在同一请求 ID 的第三种情况。** 来源 1 L327–342 与[视频 V2 规范 来源 8](https://platform.minimax.io/docs/api-reference/video-generation-v2-create.md) L194–204、352–360 都说明 `MiniMax-H3` 配 `480P` 使用 RunningHub 的 H3-RH。输出和参考任务视频输入各为 0.038/秒，图片前五张免收、超出每张 0.04。现有[任务解析](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/minimax-international.mjs#L144-L193)只读旗舰两档且 768P 无显式条件。即使两档复跑成功，也不能把 480P 归入 768P 或另造请求名。若以后扩展此参考，先单独审核服务范围和分辨率分支。
+
+原价替换、适配器修复、H3 范围和展示授权都留待审核。未调用推理服务，未改价、选价或发布。
+
+### 官方响应索引
+
+下表均为 2026-12-04 的 HTTP 200，链接为最终 URL。公开 GET 使用 `curl -q -fsSL -H 'Accept-Encoding: identity' URL -o FILE`，直接对正文执行 `shasum -a 256 FILE`。行号对应这批字节。重新抓取时如哈希变化，按新版本重新核价。
+
+| 官网入口 | UTC | 字节 | 正文 SHA-256 |
+| --- | --- | ---: | --- |
+| [来源 1 按量价目](https://platform.minimax.io/docs/pricing/overview.md) | 11:05:00 | 25687 | `d78af5929dde68de71b0005c8a667e423f93f9c781b7b5e65cb4acc2c036200a` |
+| [来源 2 缓存与用量](https://platform.minimax.io/docs/api-reference/text-prompt-caching.md) | 11:05:00 | 8183 | `8d90857eece1d2661ee562ef1b41bcbdb1fb5b898142399e5d32e6a890edc65f` |
+| [来源 3 Messages 接口](https://platform.minimax.io/docs/api-reference/text-chat-anthropic.md) | 11:05:42 | 51516 | `7f3575d38a68f3a22de8ac49af9af79eae4f27157496bd95cdfb5a9a678bb1dc` |
+| [来源 4 Anthropic 兼容型号](https://platform.minimax.io/docs/api-reference/text-anthropic-api.md) | 11:05:42 | 10278 | `4b3f26968e1416305bde09fa1c1251e27adfb8d43d6c1be65eaf2b27f67474c9` |
+| [来源 5 Chat Completions 接口](https://platform.minimax.io/docs/api-reference/text-chat-openai.md) | 11:05:42 | 60363 | `cdd2d2e70c0ed800c42bc1d148fb1ec1ff451383793db10eb207ba8c4c538411` |
+| [来源 6 M3 发布说明](https://www.minimax.io/blog/minimax-m3) | 11:07:49 | 154565 | `cbdfe80c323fb9e0526803fbe8731d4218eb7a95c1141d8136114be568fb7dde` |
+| [来源 7 可用和退役型号](https://platform.minimax.io/docs/faq/models.md) | 11:05:39 | 6605 | `0f4811d5013b166b07d1300580f1ca8ae86f5c107520252f4ef72021cd148350` |
+| [来源 8 视频 V2 接口](https://platform.minimax.io/docs/api-reference/video-generation-v2-create.md) | 11:05:01 | 26770 | `05b30b27bb5c810dd1f504b2f47b9f51735a49adc9c247b8c51fe19127f045c7` |
+| [来源 9 API 常见问题](https://platform.minimax.io/docs/faq/about-apis.md) | 11:05:39 | 6216 | `30dc8555eb9fb92bdb3930c2110cc9e4277b050f4c7439e548d1671497925824` |
