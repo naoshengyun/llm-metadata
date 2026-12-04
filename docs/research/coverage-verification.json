@@ -1,0 +1,3838 @@
+{
+  "checkedDate": "2026-12-04",
+  "source": "4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717",
+  "release": "f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052",
+  "candidateManifestSha256": "69e5ab81af1fc07f5b5841f255abb4df0ac803ff360b3f4d82569d2ba6927f6c",
+  "siteManifestSha256": "7ea02efee8f39d268abd24e0c5088b9d8566d5c25bcea3806d1aeffb4c4cf2f8",
+  "artifactSha256": "2ad3e3fd9a4c1b04413bd8b438bfb0f44ab4c0f47e70b7c0fd1c200b955fc0f2",
+  "receipt": {
+    "sourceSha": "4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717",
+    "releaseId": "f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052",
+    "siteManifestSha256": "7ea02efee8f39d268abd24e0c5088b9d8566d5c25bcea3806d1aeffb4c4cf2f8",
+    "pointerSha256": "ff695afa7fd6cfb74584bcbb0a5fd3b88a0c67b1ff013caa9d00ba3f27cb1a1c",
+    "runId": "47310505213",
+    "runAttempt": "1",
+    "previousSiteManifestSha256": "2a92528c4973be307baa3224edba32cd6741e143e225e175b5861fc30c7e854c",
+    "readback": {
+      "inventory": 1029,
+      "required": 290,
+      "read": 290,
+      "resumed": 0,
+      "exempt": 739
+    }
+  },
+  "verifiedFilesInArtifact": {
+    "site": 1029,
+    "candidate": 120
+  },
+  "inputs": [
+    {
+      "input": "unified-policy",
+      "path": "source/data/cny/unified-policy.json",
+      "sha256": "798824e13ff70412b44bb151500de08d3a8dcb9edb8234cd15790724919560af",
+      "bytes": 57915
+    },
+    {
+      "input": "upstream/source.json",
+      "path": "source/data/upstream/f1101735/source.json",
+      "sha256": "6bf27b41a4e6045cd0cbc7ab3e545a8eb5f97ed0c5cbf0d395b4e0d37b7db613",
+      "bytes": 777
+    },
+    {
+      "input": "upstream/en.json",
+      "path": "source/data/upstream/f1101735/en.json",
+      "sha256": "dfca5cef67b064e545142314e4780641ace012f34d91666e54e19fca3dfc4c7e",
+      "bytes": 725463
+    },
+    {
+      "input": "upstream/zh.json",
+      "path": "source/data/upstream/f1101735/zh.json",
+      "sha256": "a6881aeaad638f457b9fa3bf4c82ef9de30b75a6a3cb2e602b7a2d83caca9345",
+      "bytes": 725093
+    },
+    {
+      "input": "upstream/ja.json",
+      "path": "source/data/upstream/f1101735/ja.json",
+      "sha256": "b7ea57f6cc149e7c01f77d25c7c272a40ef0dcfa82e9f62edbe1a6c1bc4fd196",
+      "bytes": 747996
+    },
+    {
+      "input": "upstream/native.json",
+      "path": "source/data/upstream/f1101735/native.json",
+      "sha256": "86c9a45ef71ed9e0eea73a1032bc70a5a6e64ca9e08a346162a8563fa7f0ebff",
+      "bytes": 7931
+    },
+    {
+      "input": "data/cny/publication/artifact.json",
+      "path": "source/data/cny/publication/artifact.json",
+      "sha256": "f2f6540a24b7730b1d2122c5cba1c5904d5797a715dcb97c2d75d6ee624ab914",
+      "bytes": 919845
+    },
+    {
+      "input": "data/cny/publication/upstream-release.json",
+      "path": "source/data/cny/publication/upstream-release.json",
+      "sha256": "d39f499965cd9a6d418933b312a686a1a748c89868a53ed43ac74a999656c9d0",
+      "bytes": 391
+    },
+    {
+      "input": "previous/ratio_config.json",
+      "path": "versions/a4776c8de605e06c980dd11031d5f9827cf650a8d3d490f89c655f2592417e3f/ratio_config.json",
+      "sha256": "a60f815fe6bee7209dacc1af30abfe178319668551fdbfb921229bf0f373b948",
+      "bytes": 42173
+    },
+    {
+      "input": "previous/manifest.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/manifest.json",
+      "sha256": "e1e05a0b0ea3c2bd2e10d4224a4940e0b6e47a697aeafa1c00ac5221f9dc2cda",
+      "bytes": 21053
+    },
+    {
+      "input": "previous/policy.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/policy.json",
+      "sha256": "2df49182b8dc1a1629a6613a358342557f93fba1420ffaa8861c6eec4efbcec1",
+      "bytes": 58405
+    },
+    {
+      "input": "previous/coverage.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/coverage.json",
+      "sha256": "dc9520b4594ff4bd3cd1cae856c4938766ab39fba6741cab6d5492e038a426cf",
+      "bytes": 1820312
+    },
+    {
+      "input": "previous/display-coverage.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/display-coverage.json",
+      "sha256": "5292f1e099761d1b74ad3809ca8601e8bf05831f929ddd456813d959922c76c2",
+      "bytes": 3030185
+    },
+    {
+      "input": "previous/api/all.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/api/all.json",
+      "sha256": "a2ed5378d952eebd19d6a6b2167ea04d67e430c20943f1d0223e97447997c5bf",
+      "bytes": 6411662
+    },
+    {
+      "input": "previous/selection.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/selection.json",
+      "sha256": "790350f599b904fe10a9b36b20b01f1a48dc7fb4c815f47e8baad336de7ca16a",
+      "bytes": 15664
+    },
+    {
+      "input": "previous/official-selection.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/official-selection.json",
+      "sha256": "86a9d75328305e91b934303663603a9d6e8f5e406415f4538bd7e60215ee73c8",
+      "bytes": 10769
+    },
+    {
+      "input": "previous/api/newapi/ratio_config.json",
+      "path": "versions/c93d4ae3bbac5553a491a65b3cff363a7e3ebdd9e3de661ee5a9227004d2b89e/api/newapi/ratio_config.json",
+      "sha256": "37f40b5327ca634b4780e9fcc798efd4f9e41c2a76e01a3dbe08e78512a98fe6",
+      "bytes": 35685
+    },
+    {
+      "input": "official-catalog",
+      "path": "source/data/cny/official-catalog.json",
+      "sha256": "e65bdd0eb387d7f3c4d71cc2c15c7da4aa919b4086e356d6adc75fba2d506c6f",
+      "bytes": 663176
+    },
+    {
+      "input": "official-selection",
+      "path": "source/data/cny/proposed-selection.json",
+      "sha256": "aa8be515532a195522e6e02bb8618cc431ff42246a3938e317d9cf39573c43f4",
+      "bytes": 13488
+    }
+  ],
+  "matrixSha256": "c387bdb037f11703a7b5b65cae000a0004e62807caff8b810b134ce70c2ed233",
+  "locale": "zh-CN",
+  "page": "https://naoshengyun.github.io/llm-metadata/#p=<provider>&m=<model>",
+  "tableColumns": [
+    "input",
+    "cacheRead",
+    "cacheWrite",
+    "output"
+  ],
+  "runs": [
+    {
+      "provider": "alibaba",
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:38.275Z",
+      "toUTC": "2026-12-04T11:07:43.604Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/alibaba.json": "de741681677eba0760c7f6fb44978bb13ca15f652aec5e1a863397590e26cf6d"
+      },
+      "modelCount": 52,
+      "rateRows": 248,
+      "expressions": 20,
+      "mismatches": 0
+    },
+    {
+      "provider": "minimax",
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:43.783Z",
+      "toUTC": "2026-12-04T11:07:48.752Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/minimax.json": "75f5279ef66d55dce8c51707cf6c3e859f8b3feabf77e4b55f7ec0e755ef4929",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/minimax-cn.json": "bc76274c15b3cd9ff7cb44e531a63fda678590767cb7e1b5e1fd1c0f959e570f"
+      },
+      "modelCount": 19,
+      "rateRows": 12,
+      "expressions": 2,
+      "mismatches": 0
+    },
+    {
+      "provider": "moonshotai",
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:14.874Z",
+      "toUTC": "2026-12-04T11:07:19.861Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/moonshotai.json": "7dd02e29be9e6d467c3d25db7f1d0b02b47ddc536b67d4a81bd1cab74c3e098d"
+      },
+      "modelCount": 6,
+      "rateRows": 9,
+      "expressions": 3,
+      "mismatches": 0
+    },
+    {
+      "provider": "stepfun",
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:48.939Z",
+      "toUTC": "2026-12-04T11:07:54.063Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/stepfun.json": "d1974bb34802172ee603b6e1616df84128a7397f8d1fc32e650a6f0fd3d0c1bb"
+      },
+      "modelCount": 10,
+      "rateRows": 13,
+      "expressions": 4,
+      "mismatches": 0
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:54.488Z",
+      "toUTC": "2026-12-04T11:08:00.189Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/tencent-tokenhub.json": "0951fc1ce49174343925b4c3690c4239a2b4ac947e1456061f7da6b041fd0a81",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09"
+      },
+      "modelCount": 34,
+      "rateRows": 12,
+      "expressions": 4,
+      "mismatches": 0
+    },
+    {
+      "provider": "zai",
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:33.802Z",
+      "toUTC": "2026-12-04T11:07:38.105Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/zai.json": "c094f2d00158210c8d9fa86b8b202d3d8a7db238ddf6869cdd21d8695d9ce0a9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09"
+      },
+      "modelCount": 21,
+      "rateRows": 10,
+      "expressions": 3,
+      "mismatches": 0
+    },
+    {
+      "provider": "alibaba",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:38.282Z",
+      "toUTC": "2026-12-04T11:07:43.502Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/alibaba.json": "de741681677eba0760c7f6fb44978bb13ca15f652aec5e1a863397590e26cf6d",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/alibaba-cn.json": "ffc9b9f8ec77f4ac3a6dba05003a87fda787fd0a5f38269749c92248db520734"
+      },
+      "modelCount": 52,
+      "rateRows": 248,
+      "expressions": 20,
+      "mismatches": 0
+    },
+    {
+      "provider": "minimax",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:43.784Z",
+      "toUTC": "2026-12-04T11:07:47.508Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/minimax.json": "75f5279ef66d55dce8c51707cf6c3e859f8b3feabf77e4b55f7ec0e755ef4929",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09"
+      },
+      "modelCount": 19,
+      "rateRows": 12,
+      "expressions": 2,
+      "mismatches": 0
+    },
+    {
+      "provider": "moonshotai",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:14.876Z",
+      "toUTC": "2026-12-04T11:07:23.734Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/moonshotai.json": "7dd02e29be9e6d467c3d25db7f1d0b02b47ddc536b67d4a81bd1cab74c3e098d"
+      },
+      "modelCount": 6,
+      "rateRows": 9,
+      "expressions": 3,
+      "mismatches": 0
+    },
+    {
+      "provider": "stepfun",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:48.943Z",
+      "toUTC": "2026-12-04T11:07:54.339Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/stepfun.json": "d1974bb34802172ee603b6e1616df84128a7397f8d1fc32e650a6f0fd3d0c1bb",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09"
+      },
+      "modelCount": 10,
+      "rateRows": 13,
+      "expressions": 4,
+      "mismatches": 0
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:54.494Z",
+      "toUTC": "2026-12-04T11:07:59.351Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/tencent-tokenhub.json": "0951fc1ce49174343925b4c3690c4239a2b4ac947e1456061f7da6b041fd0a81",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/index.json": "5fefda3d06d9e7059234a1bd8c2663f5825634492862a2cba4e7d990b98bbf09"
+      },
+      "modelCount": 34,
+      "rateRows": 12,
+      "expressions": 4,
+      "mismatches": 0
+    },
+    {
+      "provider": "zai",
+      "viewport": {
+        "width": 375,
+        "height": 844
+      },
+      "browser": "158.0.8127.108",
+      "fromUTC": "2026-12-04T11:07:33.803Z",
+      "toUTC": "2026-12-04T11:07:37.534Z",
+      "sourceResponses": {
+        "index.html": "f20b0ccaca0141e4d47998fea0dbf7a1d0087a4612c7896e74810464c6921796",
+        "app/index-j1n9Rz9f.css": "5c11a96be692c1b8e6d39c0eb803b188acef14ac1ab167a7ced970216c3d20c4",
+        "app/index-BJNk1NIJ.js": "c763d07ae5465b676c529e6f5588d863eac95949f419f6757450b2a4cff9bf9c",
+        "api/manifest.json": "7626c7f7c21f93d787453e028da840c0ee99541313377d783c02469ed12d56e5",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers.json": "0a136d26e2f9e38533f628bae8b3b934e419c6c802f58d9791493fd8ae6f58d9",
+        "versions/f800b9ffe9f1174f378b40695762f92b6185f7ebfbdb29d4e08c4fb1036be052/api/i18n/zh/providers/zai.json": "c094f2d00158210c8d9fa86b8b202d3d8a7db238ddf6869cdd21d8695d9ce0a9"
+      },
+      "modelCount": 21,
+      "rateRows": 10,
+      "expressions": 3,
+      "mismatches": 0
+    }
+  ],
+  "rows": [
+    {
+      "provider": "moonshotai",
+      "model": "kimi-k2.6",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "domestic-price-identity-preferred",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥6.65 · 输出 ¥28 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥6.65",
+          "¥1.12",
+          "—",
+          "¥28"
+        ],
+        "detail": "输入 ¥6.65 · 输出 ¥28 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:moonshotai:kimi-k2.6:USD"
+      }
+    },
+    {
+      "provider": "moonshotai",
+      "model": "kimi-k2.7-code",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥6.65 · 输出 ¥28 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥6.65",
+          "¥1.33",
+          "—",
+          "¥28"
+        ],
+        "detail": "输入 ¥6.65 · 输出 ¥28 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:moonshotai:kimi-k2.7-code:USD"
+      }
+    },
+    {
+      "provider": "moonshotai",
+      "model": "kimi-k2.7-code-highspeed",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥13.3 · 输出 ¥56 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥13.3",
+          "¥2.66",
+          "—",
+          "¥56"
+        ],
+        "detail": "输入 ¥13.3 · 输出 ¥56 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:moonshotai:kimi-k2.7-code-highspeed:USD"
+      }
+    },
+    {
+      "provider": "moonshotai",
+      "model": "kimi-k3",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-derived-billing-term",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-derived-billing-term",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "moonshotai",
+      "model": "kimi-k3.1-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-derived-billing-term",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-derived-billing-term",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "moonshotai",
+      "model": "kimi-k3.1-pro-highspeed",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-derived-billing-term",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-derived-billing-term",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4-32b-0414-128k",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0.7 · 输出 ¥0.7 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥0.7",
+          "—",
+          "—",
+          "¥0.7"
+        ],
+        "detail": "输入 ¥0.7 · 输出 ¥0.7 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:zai:glm-4-32b-0414-128k:USD"
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.5",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "model-deprecated",
+      "coverageReason": "model-deprecated",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.5-air",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.5-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.5v",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.6",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.6v",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.6v-flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0 · 输出 ¥0 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥0",
+          "¥0",
+          "¥0",
+          "¥0"
+        ],
+        "detail": "输入 ¥0 · 输出 ¥0 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:zai:glm-4.6v-flash:USD"
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.7",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.7-flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0 · 输出 ¥0 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥0",
+          "¥0",
+          "¥0",
+          "¥0"
+        ],
+        "detail": "输入 ¥0 · 输出 ¥0 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:zai:glm-4.7-flash:USD"
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-4.7-flashx",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5-turbo",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.1",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.2",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.3",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.3-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.3-flashx",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.3-flashx-legal",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5.4",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "zai",
+      "model": "glm-5v-turbo",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unverified-zero-charge",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "unverified-zero-charge",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "ZHIPU/GLM-5.2",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥9.8 · 输出 ¥30.8 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥9.8",
+          "¥1.82",
+          "—",
+          "¥30.8"
+        ],
+        "detail": "输入 ¥9.8 · 输出 ¥30.8 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:ZHIPU/GLM-5.2:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "ZHIPU/GLM-5.3",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥9.8 · 输出 ¥30.8 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥9.8",
+          "¥1.82",
+          "—",
+          "¥30.8"
+        ],
+        "detail": "输入 ¥9.8 · 输出 ¥30.8 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:ZHIPU/GLM-5.3:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "mindlab/macaron-v1-tall",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥3.15 · 输出 ¥18.2 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥3.15",
+          "¥0.56",
+          "¥0.56",
+          "¥18.2"
+        ],
+        "detail": "输入 ¥3.15 · 输出 ¥18.2 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:mindlab/macaron-v1-tall:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "mindlab/macaron-v1.1-coding-venti",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥8.33 · 输出 ¥26.18 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥8.33",
+          "¥1.54",
+          "¥1.54",
+          "¥26.18"
+        ],
+        "detail": "输入 ¥8.33 · 输出 ¥26.18 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:mindlab/macaron-v1.1-coding-venti:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "mindlab/macaron-v1.1-venti",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥8.33 · 输出 ¥26.18 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥8.33",
+          "¥1.54",
+          "¥1.54",
+          "¥26.18"
+        ],
+        "detail": "输入 ¥8.33 · 输出 ¥26.18 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:mindlab/macaron-v1.1-venti:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "mindlab/macaron-v1.1-venti-pro",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥14 · 输出 ¥70 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥14",
+          "¥0.7",
+          "¥0.7",
+          "¥70"
+        ],
+        "detail": "输入 ¥14 · 输出 ¥70 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:mindlab/macaron-v1.1-venti-pro:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-flash",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 14,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-flash-character",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0.35 · 输出 ¥2.8 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥0.35",
+          "¥0.07",
+          "—",
+          "¥2.8"
+        ],
+        "detail": "输入 ¥0.35 · 输出 ¥2.8 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen-flash-character:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-max",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 3,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-mt-flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥1.12 · 输出 ¥3.43 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥1.12",
+          "—",
+          "—",
+          "¥3.43"
+        ],
+        "detail": "输入 ¥1.12 · 输出 ¥3.43 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen-mt-flash:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-mt-lite",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0.84 · 输出 ¥2.52 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥0.84",
+          "—",
+          "—",
+          "¥2.52"
+        ],
+        "detail": "输入 ¥0.84 · 输出 ¥2.52 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen-mt-lite:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-mt-plus",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥17.22 · 输出 ¥51.59 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥17.22",
+          "—",
+          "—",
+          "¥51.59"
+        ],
+        "detail": "输入 ¥17.22 · 输出 ¥51.59 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:alibaba:qwen-mt-plus:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-plus",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 18,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-plus-character",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "incomplete-official-cache-conditions",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "incomplete-official-cache-conditions",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-plus-character-ja",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥3.5 · 输出 ¥9.8 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥3.5",
+          "¥0.7",
+          "—",
+          "¥9.8"
+        ],
+        "detail": "输入 ¥3.5 · 输出 ¥9.8 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen-plus-character-ja:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0.49 · 输出 ¥1.12 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥0.49",
+          "—",
+          "—",
+          "¥1.12"
+        ],
+        "detail": "输入 ¥0.49 · 输出 ¥1.12 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:alibaba:qwen-vl-ocr:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-asr-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-coder-flash",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 28,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-omni-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-30b-a3b",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 21,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-122b-a10b",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥2.8 · 输出 ¥22.4 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥2.8",
+          "—",
+          "—",
+          "¥22.4"
+        ],
+        "detail": "输入 ¥2.8 · 输出 ¥22.4 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.5-122b-a10b:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-27b",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥2.1 · 输出 ¥16.8 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥2.1",
+          "—",
+          "—",
+          "¥16.8"
+        ],
+        "detail": "输入 ¥2.1 · 输出 ¥16.8 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.5-27b:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-35b-a3b",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥1.75 · 输出 ¥14 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥1.75",
+          "—",
+          "—",
+          "¥14"
+        ],
+        "detail": "输入 ¥1.75 · 输出 ¥14 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.5-35b-a3b:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-397b-a17b",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥4.2 · 输出 ¥25.2 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥4.2",
+          "—",
+          "—",
+          "¥25.2"
+        ],
+        "detail": "输入 ¥4.2 · 输出 ¥25.2 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:alibaba:qwen3.5-397b-a17b:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-flash",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 4,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-omni-flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥2.8 · 输出 ¥15.4 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥2.8",
+          "—",
+          "—",
+          "¥15.4"
+        ],
+        "detail": "输入 ¥2.8 · 输出 ¥15.4 · 每百万 Token",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.5-omni-flash:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-omni-plus",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥9.8 · 输出 ¥58.1 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥9.8",
+          "—",
+          "—",
+          "¥58.1"
+        ],
+        "detail": "输入 ¥9.8 · 输出 ¥58.1 · 每百万 Token",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.5-omni-plus:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.5-plus",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 8,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.6-27b",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥4.2 · 输出 ¥25.2 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥4.2",
+          "—",
+          "—",
+          "¥25.2"
+        ],
+        "detail": "输入 ¥4.2 · 输出 ¥25.2 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.6-27b:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.6-35b-a3b",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥2.625 · 输出 ¥15.75 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥2.625",
+          "—",
+          "—",
+          "¥15.75"
+        ],
+        "detail": "输入 ¥2.625 · 输出 ¥15.75 · 每百万 Token",
+        "visibleRates": 2,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:alibaba:qwen3.6-35b-a3b:USD"
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.6-flash",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 8,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.6-plus",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 8,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.7-flash",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 21,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.7-max",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 7,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.7-plus",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 14,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 7,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-max",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "official-token-reference-only",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "same-provider-official-quote",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 7,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-omni-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen4-max",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "incomplete-official-cache-conditions",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "incomplete-official-cache-conditions",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan3.0-video",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 3,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan3.0-video-prime",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 3,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-t2v",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-t2v-2026-04-25",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-t2v-2026-06-12",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-i2v",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-i2v-2026-04-25",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-r2v",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-r2v-2026-06-12",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-videoedit",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 2,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-image",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 1,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "alibaba",
+      "model": "wan2.7-image-pro",
+      "origin": "official-addition",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "official-price-not-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 1,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-H3",
+      "origin": "upstream",
+      "summaryKind": "reference-only",
+      "displayReason": "task-reference-only",
+      "coverageReason": "unsupported-unit:per_second_2k",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "仅供参考",
+        "table": "仅供参考",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "仅供参考",
+        "visibleRates": 6,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-H3-Max",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_second_480p",
+      "coverageReason": "unsupported-unit:per_second_480p",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2.1",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2.1-highspeed",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2.5",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2.5-highspeed",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2.7",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M2.7-highspeed",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M3",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "upstream-promotional-discount-not-undiscounted-list-price",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": "upstream-promotional-discount-not-undiscounted-list-price",
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M3.1-Flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥1.05 · 输出 ¥4.2 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥1.05",
+          "¥0.105",
+          "—",
+          "¥4.2"
+        ],
+        "detail": "输入 ¥1.05 · 输出 ¥4.2 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:minimax:MiniMax-M3.1-Flash:USD"
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "MiniMax-M4",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "regional-reference",
+      "coverageReason": "explicit-official-price-selected",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥5.6 · 输出 ¥21.7 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥5.6",
+          "¥0.35",
+          "—",
+          "¥21.7"
+        ],
+        "detail": "输入 ¥5.6 · 输出 ¥21.7 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "regional-reference",
+        "expressionQuoteId": "upstream:minimax:MiniMax-M4:USD"
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "image-01",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "naoshengyun-service-scope",
+      "coverageReason": "naoshengyun-service-scope",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "speech-02-hd",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_10k_chars",
+      "coverageReason": "unsupported-unit:per_10k_chars",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "speech-02-turbo",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_10k_chars",
+      "coverageReason": "unsupported-unit:per_10k_chars",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "speech-2.6-hd",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_10k_chars",
+      "coverageReason": "unsupported-unit:per_10k_chars",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "speech-2.6-turbo",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_10k_chars",
+      "coverageReason": "unsupported-unit:per_10k_chars",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "speech-2.8-hd",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_10k_chars",
+      "coverageReason": "unsupported-unit:per_10k_chars",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "minimax",
+      "model": "speech-2.8-turbo",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "unsupported-unit:per_10k_chars",
+      "coverageReason": "unsupported-unit:per_10k_chars",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-1o-turbo-vision",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-3.5-flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0.7 · 输出 ¥2.1 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥0.7",
+          "¥0.14",
+          "—",
+          "¥2.1"
+        ],
+        "detail": "输入 ¥0.7 · 输出 ¥2.1 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:stepfun:step-3.5-flash:CNY"
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-3.5-flash-2603",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥0.7 · 输出 ¥2.1 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥0.7",
+          "¥0.14",
+          "—",
+          "¥2.1"
+        ],
+        "detail": "输入 ¥0.7 · 输出 ¥2.1 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:stepfun:step-3.5-flash-2603:CNY"
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-3.7-flash",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥1.35 · 输出 ¥8.1 · 每百万 Token",
+        "table": "每百万 Token",
+        "cells": [
+          "¥1.35",
+          "¥0.27",
+          "—",
+          "¥8.1"
+        ],
+        "detail": "输入 ¥1.35 · 输出 ¥8.1 · 每百万 Token",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "upstream:stepfun:step-3.7-flash:CNY"
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-5",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-5-preview",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥7 · 输出 ¥20 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥7",
+          "¥0.7",
+          "—",
+          "¥20"
+        ],
+        "detail": "输入 ¥7 · 输出 ¥20 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 4,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "cn-stepfun-step-5-preview-standard"
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "step-tts-2",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "stepaudio-2.5-asr",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-cost",
+      "coverageReason": "missing-cost",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "stepaudio-2.5-chat",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "stepfun",
+      "model": "stepaudio-2.5-tts",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "approved-deferred-model",
+      "coverageReason": "approved-deferred-model",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "deepseek-v4-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "deepseek-v4-pro-0813",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "deepseek-v4.1-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "deepseek-v4.1-flash-1017",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "deepseek/deepseek-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "deepseek/deepseek-v4-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "glm-5.2",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "glm-5.3",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "glm-5.3-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "glm-5.3-flashx",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "glm-5.4",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy-mt3-lite",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy-mt3-plus",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy-mt3-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy3",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥1 · 输出 ¥4 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥1",
+          "¥0.25",
+          "—",
+          "¥4"
+        ],
+        "detail": "输入 ¥1 · 输出 ¥4 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "cn-tencent-hy3-standard"
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy4",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥6 · 输出 ¥18 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥6",
+          "¥0.3",
+          "—",
+          "¥18"
+        ],
+        "detail": "输入 ¥6 · 输出 ¥18 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "cn-tencent-hy4-standard"
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy4-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy4-preview",
+      "origin": "upstream",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥6 · 输出 ¥18 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥6",
+          "¥0.3",
+          "—",
+          "¥18"
+        ],
+        "detail": "输入 ¥6 · 输出 ¥18 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "cn-tencent-hy4-preview-standard"
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k2.6",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k2.7-code",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k2.7-code-highspeed",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k2.8-preview",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k3",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k3.1-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "kimi-k3.1-pro-highspeed",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "mimo-v2.5-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "mimo-v2.6-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "mimo-v2.6-pro",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "minimax-m3",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "minimax-m3.1-flash",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "minimax-m4",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "step-5",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "step-5-preview",
+      "origin": "upstream",
+      "summaryKind": "unavailable",
+      "displayReason": "missing-original-CNY",
+      "coverageReason": "missing-original-CNY",
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "暂无现行价格",
+        "table": "暂无现行价格",
+        "cells": [
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "detail": "暂无现行价格",
+        "visibleRates": 0,
+        "expressionScope": null,
+        "expressionQuoteId": null
+      }
+    },
+    {
+      "provider": "tencent-tokenhub",
+      "model": "hy3-preview",
+      "origin": "official-addition",
+      "summaryKind": "single-token",
+      "displayReason": "unified-selected",
+      "coverageReason": null,
+      "r3Reason": null,
+      "sameAtBothWidths": true,
+      "observed": {
+        "card": "输入 ¥1 · 输出 ¥4 · 每百万 Token · 有更多收费条件",
+        "table": "每百万 Token · 有更多收费条件",
+        "cells": [
+          "¥1",
+          "¥0.25",
+          "—",
+          "¥4"
+        ],
+        "detail": "输入 ¥1 · 输出 ¥4 · 每百万 Token · 有更多收费条件",
+        "visibleRates": 3,
+        "expressionScope": "unified-selected",
+        "expressionQuoteId": "cn-tencent-hy3-preview-standard"
+      }
+    }
+  ]
+}
