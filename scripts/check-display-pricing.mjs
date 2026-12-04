@@ -1935,6 +1935,14 @@ export async function checkPricingReviewFindings({
     if (!Object.hasOwn(selection, 'MiniMax-M4')) {
       assert.equal(await page.locator('[data-quote-id]').count(), 0);
       assert.equal(await page.locator('[data-expr-scope]').count(), 0);
+    } else {
+      const cnCard = quoteAt(page, selection['MiniMax-M4']);
+      assert.equal(await cnCard.count(), 1);
+      assert.equal(await cnCard.getAttribute('data-syncable'), 'true');
+      const cnExpr = page.locator('[data-expr-scope="unified-selected"]').first();
+      await cnExpr.waitFor();
+      assert.equal(await cnExpr.getAttribute('data-expr-quote-id'), selection['MiniMax-M4']);
+      assert.equal(await cnExpr.locator('code').innerText(), 'tier("standard", p * 5 + cr * 0.3 + c * 20)');
     }
     await assertNoPageOverflow(page);
   });

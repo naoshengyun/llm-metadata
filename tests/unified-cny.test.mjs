@@ -1025,7 +1025,7 @@ test('zai/glm-5.3-flashx-legal exact deferral preserves raw zero fields, blocks 
     assert.deepEqual(detail.pricing_view.groups, []);
   }
 
-  // Foreign MiniMax-M4 is regionally displayed with own expression while staying out of unified selection/ratio_config.
+  // Historical fixture (without Stage 2 domestic M4) keeps foreign M4 regionally displayed and out of unified selection.
   assert.ok(!Object.hasOwn(selection, 'MiniMax-M4'));
   assert.ok(!Object.hasOwn(config.billing_expr, 'MiniMax-M4'));
   const m4Intl = candidate('api/all.json').minimax.models['MiniMax-M4'];
@@ -1056,5 +1056,47 @@ test('zai/glm-5.3-flashx-legal exact deferral preserves raw zero fields, blocks 
   assert.throws(
     () => build('glm-legal-drift'),
     /Upstream tariff evidence identity changed: glm-5\.3-flashx-legal/,
+  );
+});
+
+test('Stage 2 domestic MiniMax-M4 selects official CNY tariff while foreign MiniMax-M4 stays regionally independent', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'minimax-m4-stage2-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const out = join(dir, 'candidate');
+  run(out);
+  const read = (file) => JSON.parse(readFileSync(join(out, file)));
+  const selection = read('selection.json');
+  const config = read('api/newapi/ratio_config.json').data;
+  assert.equal(selection['MiniMax-M4'], 'cn-minimax-MiniMax-M4-standard');
+  assert.equal(
+    config.billing_expr['MiniMax-M4'],
+    'tier("standard", p * 5 + cr * 0.3 + c * 20)',
+  );
+  const all = read('api/all.json');
+  const m4Cn = all['minimax-cn'].models['MiniMax-M4'];
+  assert.equal(m4Cn.cnyPrice.status, 'eligible');
+  assert.equal(m4Cn.pricing_view.status, 'selected');
+  assert.equal(m4Cn.cnyPrice.exported, true);
+  assert.equal(m4Cn.cnyPrice.selectedQuoteId, 'cn-minimax-MiniMax-M4-standard');
+  assert.equal(m4Cn.pricing_view.selectedQuoteId, 'cn-minimax-MiniMax-M4-standard');
+  assert.equal(m4Cn.pricing_view.summary.quoteId, 'cn-minimax-MiniMax-M4-standard');
+  assert.equal(
+    m4Cn.pricing_view.groups[0].quotes[0].billing_expr,
+    'tier("standard", p * 5 + cr * 0.3 + c * 20)',
+  );
+  assert.deepEqual(m4Cn.pricing_view.groups[0].quotes[0].originalQuote.conditions, {
+    cachePrefixMatch: true,
+  });
+
+  const m4Intl = all.minimax.models['MiniMax-M4'];
+  assert.equal(m4Intl.cnyPrice.status, 'not-selected');
+  assert.equal(m4Intl.cnyPrice.exported, false);
+  assert.equal(m4Intl.cnyPrice.selectedQuoteId, null);
+  assert.equal(m4Intl.cost?.publication_expr, undefined);
+  assert.equal(m4Intl.pricing_view.selectedQuoteId, null);
+  assert.equal(m4Intl.pricing_view.summary.quoteId, 'upstream:minimax:MiniMax-M4:USD');
+  assert.equal(
+    m4Intl.pricing_view.groups[0].quotes[0].billing_expr,
+    'tier("standard", p * 5.6 + cr * 0.35 + c * 21.7)',
   );
 });

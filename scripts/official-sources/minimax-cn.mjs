@@ -1,3 +1,4 @@
+import { exactRow, table } from '../official-source-helpers/markdown-table.mjs';
 import {
   decode,
   number,
@@ -19,6 +20,14 @@ const models = ['MiniMax-M3', 'MiniMax-M3.1-Flash'].map((model) =>
     'cn-minimax-' + model + '-standard',
     'text',
   ),
+);
+const m4Target = standardTarget(
+  provider,
+  endpoint,
+  'MiniMax-M4',
+  'MiniMax China standard original online tariff',
+  'cn-minimax-MiniMax-M4-standard',
+  'MiniMax-M4',
 );
 const images = ['image-01', 'image-01-live'].map((model) =>
   standardTarget(
@@ -188,6 +197,15 @@ const cells = (line) =>
     .map((cell) => cell.trim());
 const header =
   '| **模型** | **输入价格**  元/百万 tokens | **输出价格**  元/百万 tokens | **缓存读取**  元/百万 tokens |';
+const normalizeProse = (text) => text.replace(/\s+/g, ' ').trim();
+const m4PriceScope = `[立即充值](https://platform.minimax.cn/user-center/payment/balance)
+
+> [!NOTE]
+>
+> 请注意：
+>
+> 1. 计费项是token数；tokens字符比值根据使用场景的不同略有浮动，以实际消耗为准，字符数包括标点等
+> 2. Token与字符比（估算）：1600 中文字符约消耗 1000 tokens`;
 
 function charges(row, parse) {
   const parts = cells(row);
@@ -235,6 +253,168 @@ function standardM3Tariff(standard, conditions) {
   return m3;
 }
 
+function legacyCacheConditions(cache) {
+  const minimum = /缓存适用于包含 (\d+) 个及以上的输入 token 数量/.exec(cache);
+  if (
+    !minimum ||
+    !cache.includes('支持模型：MiniMax-M3.1-Flash、MiniMax-M3。') ||
+    !cache.includes('单次请求费用（元）= ( 新增输入 Token 数 × 输入单价') ||
+    !cache.includes('新增输入 Token 数 = 总输入 Token 数 − 缓存命中 Token 数')
+  ) {
+    throw Error('Missing MiniMax standard CNY or applicable cache conditions');
+  }
+  if (!cache.includes('缓存采用前缀匹配的方式'))
+    throw Error('Missing MiniMax cache-prefix condition');
+  return { cacheMinimumInputTokens: number(minimum[1]), cachePrefixMatch: true };
+}
+
+// Reviewed general cache rules from the 2026-12-04 response. Changes to their scope,
+// conditions, or billing text require review, even when the listed prices stay the same.
+const m4CacheScope = `> ## Documentation Index
+> Fetch the complete documentation index at: https://platform.minimaxi.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Prompt 缓存
+
+> 通过 Prompt 缓存，可以有效降低延迟和成本。
+
+# 功能特性
+
+* **自动缓存**：自动识别重复的上下文内容，无需更改接口调用方式
+* **降低成本**：命中缓存的输入 Token 以更低价格计费，大幅节省成本
+* **提升速度**：减少重复内容的处理时间，加快模型响应
+
+这种机制特别适用于以下场景：
+
+* 系统提示词复用：在多轮对话中，系统提示词通常保持不变；
+* 固定的工具清单：在一类任务中使用的工具往往是固定的；
+* 多轮对话历史：在复杂的对话中，历史消息往往包含大量重复信息；
+
+满足以上条件的场景，均可利用缓存机制有效节约 tokens 消耗，加快响应速度。
+
+# 注意事项
+
+* 缓存采用前缀匹配的方式，以「系统提示词-工具定义-历史对话内容」为顺序构建，任意模块内容的变更，都可能会影响缓存的效果；
+
+# 最佳实践
+
+* 在对话的开头部分放置静态的或重复的内容（包括系统提示词、工具定义、历史对话内容），将动态的用户信息放在对话的最后，以最大程度利用 cache;
+* 通过API返回的 usage tokens 数量，来监测缓存性能，定期分析以优化你的使用策略；`;
+
+const m4CacheBilling = `prompt 缓存采用差异化的计费策略：
+
+* 缓存命中 Token：按优惠价格计费
+* 新增的输入 Token: 按标准输入价格计费
+* 输出 Token：按标准输出价格计费
+
+> 详见 [按量计费价格页](https://platform.minimaxi.com/docs/pricing/overview.md#models/text)
+
+计费公式：
+
+\`\`\`
+单次请求费用（元）= ( 新增输入 Token 数 × 输入单价
+                   + 缓存命中 Token 数 × 缓存命中单价
+                   + 输出 Token 数 × 输出单价 ) ÷ 1,000,000
+
+其中：
+- 新增输入 Token 数 = 总输入 Token 数 − 缓存命中 Token 数
+- 各项单价以「元/百万 tokens」计，取值以按量计费价格页为准
+\`\`\`
+
+缓存命中 Token 数可从响应的 \`usage\` 中获取：
+
+* Anthropic 兼容接口：\`usage.cache_read_input_tokens\`；\`usage.input_tokens\` 即为新增输入 Token 数
+* OpenAI 兼容接口：\`usage.prompt_tokens_details.cached_tokens\`；\`usage.prompt_tokens\` 为总输入 Token 数`;
+
+const sdkExampleLabels = new Set([
+  '> [tab] Anthropic SDK 示例',
+  '> [tab] OpenAI SDK 示例',
+  '> **安装 SDK**',
+  '> **环境变量设置**',
+  '> 配置方法见[配置环境变量](https://platform.minimaxi.com/docs/guides/quickstart-preparation.md#env-vars)。',
+  '> **第一次请求 - 建立缓存**',
+  '> **第二次请求 - 复用缓存**',
+  '> **响应包含上下文缓存的 Token 使用信息：**',
+]);
+const workedCacheExample =
+  /^以 `[\w.-]+` 为例（输入 [\d.]+ 元、缓存读取 [\d.]+ 元、输出 [\d.]+ 元，均为每百万 tokens），一次请求总输入 [\d,]+ tokens，其中缓存命中 [\d,]+ tokens，输出 [\d,]+ tokens：\n\n```\n[\d\s.,=()+×÷费用元]+?^```[ \t]*$/m;
+
+function m4CacheConditions(cache) {
+  const [scope, billing, ...extra] = cache.replace(/\r\n/g, '\n').split(/^# 计费说明[ \t]*$/m);
+  // SDK samples are illustrative. Any new prose alongside them still requires review.
+  const generalRules = scope.replace(
+    /^# 代码示例[ \t]*\n([^]*?)(?=^# 注意事项[ \t]*$)/m,
+    (_, examples) => {
+      const prose = examples.replace(/^> ```\w[^\n]*\n(?:^>[^\n]*\n)*?^> ```[ \t]*$/gm, '');
+      const lines = prose.split('\n').map((line) => line.trim());
+      if (lines.some((line) => line && line !== '>' && !sdkExampleLabels.has(line))) {
+        throw Error('Unreviewed MiniMax-M4 cache scope in SDK examples');
+      }
+      return '';
+    },
+  ).replace(
+    /^(# 注意事项[ \t]*\n)\n?\* 以下门槛仅适用于 MiniMax-M3\.1-Flash、MiniMax-M3：缓存适用于包含 \d+ 个及以上的输入 token 数量的 API 调用；[ \t]*\n/m,
+    '$1',
+  );
+  if (normalizeProse(generalRules) !== normalizeProse(m4CacheScope)) {
+    throw Error('Missing or changed MiniMax-M4 cache scope or conditions');
+  }
+  if (
+    !billing ||
+    extra.length ||
+    normalizeProse(billing.replace(workedCacheExample, '')) !== normalizeProse(m4CacheBilling)
+  ) {
+    throw Error('Missing or changed MiniMax-M4 cache billing formula, unit or scope');
+  }
+  return { cachePrefixMatch: true };
+}
+
+function parseM4Tariff(text, cache) {
+  const overview = (text ?? '').replace(/\r\n/g, '\n');
+  const row = only(
+    overview
+      .split('\n')
+      .filter((line) => /^\s*(?:>\s*)*\|\s*[*_`]*MiniMax-M4(?=[\s*|_`]|$)/.test(line)),
+    'MiniMax-M4 standard row',
+  );
+  const current = overview.replace(
+    /^> \[accordion\] 历史模型[ \t]*\n(?:^>[^\n]*(?:\n|$))*/m,
+    (history) => {
+      if (history.includes(m4Target.modelId)) throw Error('MiniMax-M4 in historical pricing');
+      return '';
+    },
+  );
+  const [tableText] = only(
+    [...current.matchAll(/^\|[^\n]*(?:\n\|[^\n]*)*/gm)]
+      .filter(([block]) => block.split('\n').slice(2).includes(row)),
+    'MiniMax-M4 current pricing table',
+  );
+  if (normalizeProse(current.replace(tableText, '')) !== normalizeProse(m4PriceScope)) {
+    throw Error('Missing or changed MiniMax-M4 standard pricing scope');
+  }
+  const currentTable = tableText.split('\n').map((line) => line.trimEnd());
+  const [tableHeader, separator] = currentTable;
+  if (![tableHeader, separator, row.trimEnd()].every((line) => line.endsWith('|'))) {
+    throw Error('Incomplete MiniMax-M4 pricing table');
+  }
+  const columns = cells(header);
+  const prices = table(currentTable.join('\n'), columns);
+  if (prices.some(([model]) => model !== '**MiniMax-M4**' && model !== '**MiniMax-M3.1-Flash**')) {
+    throw Error('Unreviewed row in MiniMax-M4 pricing table');
+  }
+  const [, input, output, cacheRead] = exactRow(
+    prices,
+    ([model]) => model === '**MiniMax-M4**',
+    m4Target.modelId,
+    columns.length,
+  );
+  return tariff(
+    m4Target,
+    { input: number(input), output: number(output), cache_read: number(cacheRead) },
+    m4CacheConditions(cache),
+  );
+}
+
 export const adapter = {
   id: 'minimax-cn',
   url: 'https://platform.minimax.cn/docs/pricing/overview.md',
@@ -245,44 +425,68 @@ export const adapter = {
       url: 'https://platform.minimax.cn/docs/api-reference/video-generation-v2-create.md',
     },
   ],
-  targets: [...models, ...images, h3, h3Max, ...speech],
+  targets: [...models, m4Target, ...images, h3, h3Max, ...speech],
   parse({ body, supplemental }) {
     const markdown = decode(body);
     const text = /^## 语言模型\s*$([^]*?)^## 视频\s*$/m.exec(markdown)?.[1];
     const standard = /^> \[tab\] 标准\s*$([^]*?)^> \[tab\] 优先/m.exec(text ?? '')?.[1];
     const cache = decode(supplemental.get('cache').body);
-    const minimum = /缓存适用于包含 (\d+) 个及以上的输入 token 数量/.exec(cache);
-    if (
-      !text?.includes(header) ||
-      !standard?.includes(header) ||
-      !minimum ||
-      !cache.includes('支持模型：MiniMax-M3.1-Flash、MiniMax-M3。') ||
-      !cache.includes('单次请求费用（元）= ( 新增输入 Token 数 × 输入单价') ||
-      !cache.includes('新增输入 Token 数 = 总输入 Token 数 − 缓存命中 Token 数')
-    ) {
-      throw Error('Missing MiniMax standard CNY or applicable cache conditions');
-    }
-    const conditions = { cacheMinimumInputTokens: number(minimum[1]), cachePrefixMatch: true };
-    if (!cache.includes('缓存采用前缀匹配的方式'))
-      throw Error('Missing MiniMax cache-prefix condition');
-    const flash = only(
-      text.split('\n').filter((line) => line.startsWith('| **MiniMax-M3.1-Flash** |')),
-      'MiniMax M3.1 Flash',
-    );
+
     let m3;
     try {
+      if (!text?.includes(header) || !standard?.includes(header)) {
+        throw Error('Missing MiniMax standard CNY or applicable cache conditions');
+      }
+      const conditions = legacyCacheConditions(cache);
       m3 = standardM3Tariff(standard, conditions);
     } catch (error) {
       m3 = { error: error.message };
     }
-    const imageSection = /^## 图片\s*$([^]*?)^## 语音\s*$/m.exec(markdown)?.[1];
-    const imageRow = imageSection
-      ?.split('\n')
-      .find((line) => line.includes('| image-01 image-01-live |'));
-    if (!imageRow || !/单价\*\*\s+元\/张|单价\s+元\/张/.test(imageSection)) {
-      throw Error('Missing MiniMax image-01 family per-image price');
+
+    let flashResult;
+    try {
+      if (!text?.includes(header)) {
+        throw Error('Missing MiniMax standard CNY or applicable cache conditions');
+      }
+      const conditions = legacyCacheConditions(cache);
+      const flash = only(
+        text.split('\n').filter((line) => line.startsWith('| **MiniMax-M3.1-Flash** |')),
+        'MiniMax M3.1 Flash',
+      );
+      flashResult = tariff(
+        models[1],
+        charges(flash, (cell) => number(cell)),
+        conditions,
+      );
+    } catch (error) {
+      flashResult = { error: error.message };
     }
-    const image = number(cells(imageRow)[2]);
+
+    let m4Result;
+    try {
+      m4Result = parseM4Tariff(text, cache);
+    } catch (error) {
+      m4Result = { error: error.message };
+    }
+
+    let imageResults;
+    try {
+      const imageSection = /^## 图片\s*$([^]*?)^## 语音\s*$/m.exec(markdown)?.[1];
+      const imageRow = imageSection
+        ?.split('\n')
+        .find((line) => line.includes('| image-01 image-01-live |'));
+      if (!imageRow || !/单价\*\*\s+元\/张|单价\s+元\/张/.test(imageSection)) {
+        throw Error('Missing MiniMax image-01 family per-image price');
+      }
+      const image = number(cells(imageRow)[2]);
+      imageResults = images.map((target) => [
+        target.quoteId,
+        tariff(target, { per_image: image }, {}, 'per_image'),
+      ]);
+    } catch (error) {
+      imageResults = images.map((target) => [target.quoteId, { error: error.message }]);
+    }
+
     const videoApi = decode(supplemental.get('video').body);
     const references = [h3, h3Max, ...speech].map((target) => {
       try {
@@ -299,18 +503,9 @@ export const adapter = {
     return new Map([
       ...references,
       [models[0].quoteId, m3],
-      [
-        models[1].quoteId,
-        tariff(
-          models[1],
-          charges(flash, (cell) => number(cell)),
-          conditions,
-        ),
-      ],
-      ...images.map((target) => [
-        target.quoteId,
-        tariff(target, { per_image: image }, {}, 'per_image'),
-      ]),
+      [models[1].quoteId, flashResult],
+      [m4Target.quoteId, m4Result],
+      ...imageResults,
     ]);
   },
 };
