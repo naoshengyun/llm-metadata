@@ -983,6 +983,7 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
     [currentHeader, `以下价格仅为限时促销价，原价未公布。\n\n${currentHeader}`],
     [currentHeader, `### 优先服务专属价格（不适用于标准服务）\n\n${currentHeader}`],
     [tableTail, `${flashRow}\n\n**MiniMax-M4 缓存写入另按 1 元/百万 tokens 计费。**\n\n> [!NOTE]`],
+    [tableTail, `${flashRow}\n| 注：以上型号的缓存写入另按 1 元/百万 tokens 计费。 | | | |\n\n> [!NOTE]`],
     [tableTail, `${flashRow}\n\`\`\`\n\n> [!NOTE]`],
   ]) {
     const edited = overviewText.replace(from, to);
@@ -994,6 +995,9 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
     .replace(tableTail, `${flashRow}\n\`\`\`\n\n> [!NOTE]`);
   assert.notEqual(fenced, overviewText);
   assert.equal(resultFor(await runM4(Buffer.from(fenced)), m4Id).status, 'failed');
+  const badFlashPrice = overviewText.replace(flashRow, flashRow.replace('1.00', 'TBD'));
+  assert.notEqual(badFlashPrice, overviewText);
+  assert.equal(resultFor(await runM4(Buffer.from(badFlashPrice)), m4Id).status, 'unchanged');
   const missingRow = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |\n', ''));
   assert.equal(resultFor(await runM4(missingRow), m4Id).status, 'failed');
   const badNumber = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |', '| **MiniMax-M4** | TBD | 20.00 | 0.30 |'));

@@ -398,8 +398,12 @@ function parseM4Tariff(text, cache) {
     throw Error('Incomplete MiniMax-M4 pricing table');
   }
   const columns = cells(header);
+  const prices = table(currentTable.join('\n'), columns);
+  if (prices.some(([model]) => model !== '**MiniMax-M4**' && model !== '**MiniMax-M3.1-Flash**')) {
+    throw Error('Unreviewed row in MiniMax-M4 pricing table');
+  }
   const [, input, output, cacheRead] = exactRow(
-    table(currentTable.join('\n'), columns),
+    prices,
     ([model]) => model === '**MiniMax-M4**',
     m4Target.modelId,
     columns.length,
