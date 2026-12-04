@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -241,7 +241,7 @@ test('Macaron upstream tariffs expose their exact cache conditions in every loca
   }
 });
 
-test('user display scope hides unselected upstream references but preserves selected upstream primary prices', (t) => {
+test('user display scope separates unified selected upstream prices from eligible regional foreign upstream quotes', (t) => {
   const read = buildCandidate(t);
   const catalogs = localizedCatalogs(read);
   const displayCoverage = read('display-coverage.json');
@@ -256,7 +256,8 @@ test('user display scope hides unselected upstream references but preserves sele
     ['morph-glm53flash', 'us-morph-morph-glm53flash-standard'],
   ]);
   for (const catalog of Object.values(catalogs)) {
-    const displayedUpstreamQuoteIds = new Set();
+    const selectedDisplayedUpstream = new Set();
+    const regionalDisplayedUpstream = new Set();
     for (const provider of Object.values(catalog)) {
       for (const model of Object.values(provider.models)) {
         const view = model.pricing_view;
@@ -264,14 +265,32 @@ test('user display scope hides unselected upstream references but preserves sele
         for (const quote of modelQuotes({ [provider.id]: provider }, provider.id, model.id)) {
           assert.notEqual(quote.originalQuote?.priceRole, 'background-reference');
           if (!quote.quoteId.startsWith('upstream:')) continue;
-          assert.equal(quote.selected, true, quote.quoteId);
-          assert.equal(quote.syncable, true, quote.quoteId);
-          assert.ok(selectedQuoteIds.has(quote.quoteId), quote.quoteId);
-          displayedUpstreamQuoteIds.add(quote.quoteId);
+          if (quote.selected) {
+            assert.equal(quote.syncable, true, quote.quoteId);
+            assert.ok(selectedQuoteIds.has(quote.quoteId), quote.quoteId);
+            selectedDisplayedUpstream.add(quote.quoteId);
+          } else {
+            assert.equal(quote.syncable, false, quote.quoteId);
+            assert.equal(model.cnyPrice.exported, false, quote.quoteId);
+            assert.equal(view.selectedQuoteId, null, quote.quoteId);
+            assert.equal(view.summary.quoteId, quote.quoteId, quote.quoteId);
+            assert.ok(typeof quote.billing_expr === 'string' && quote.billing_expr.length > 0, quote.quoteId);
+            assert.ok(!selectedQuoteIds.has(quote.quoteId), quote.quoteId);
+            regionalDisplayedUpstream.add(quote.quoteId);
+          }
         }
       }
     }
-    assert.deepEqual(displayedUpstreamQuoteIds, expectedUpstreamQuoteIds);
+    assert.deepEqual(selectedDisplayedUpstream, expectedUpstreamQuoteIds);
+    assert.ok(regionalDisplayedUpstream.has('upstream:minimax:MiniMax-M4:USD'));
+    assert.ok(regionalDisplayedUpstream.has('upstream:zai:glm-4.6v-flash:USD'));
+    assert.ok(regionalDisplayedUpstream.has('upstream:zai:glm-4.7-flash:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:zai:glm-5.3-flashx-legal:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:zai:glm-5.3:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:minimax:MiniMax-M3:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:alibaba:qwen4-max:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:alibaba:qwen-flash:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:moonshotai:kimi-k3:USD'));
     for (const [modelId, officialQuoteId] of morphOfficial) {
       assert.equal(read('selection.json')[modelId], officialQuoteId);
       const quotes = modelQuotes(catalog, 'morph', modelId);
@@ -288,23 +307,21 @@ test('user display scope hides unselected upstream references but preserves sele
     assert.equal(ledger.notDisplayedReason, 'user-hidden-unselected-upstream-reference', modelId);
     assert.deepEqual(ledger.locations, [], modelId);
   }
-  const selectedSourceIds = new Set(
-    modelQuotes(catalogs.en, 'openai', 'gpt-5.4').map((quote) => quote.sourceRecordId),
-  );
+  const displayedUpstreamSourceIds = new Set();
   for (const provider of Object.values(catalogs.en))
     for (const model of Object.values(provider.models))
       for (const quote of model.pricing_view.groups.flatMap((group) => group.quotes))
-        if (quote.selected && quote.quoteId.startsWith('upstream:'))
-          selectedSourceIds.add(quote.sourceRecordId);
-  const displayedUpstreamSourceIds = new Set();
+        if (quote.quoteId.startsWith('upstream:'))
+          displayedUpstreamSourceIds.add(quote.sourceRecordId);
+  const ledgerDisplayedUpstream = new Set();
   for (const ledger of displayCoverage.sourceRecords.filter(
     (record) => record.sourceType === 'upstream',
   )) {
-    if (selectedSourceIds.has(ledger.sourceRecordId)) {
+    if (displayedUpstreamSourceIds.has(ledger.sourceRecordId)) {
       assert.equal(ledger.disposition, 'displayed', ledger.sourceRecordId);
       assert.equal(ledger.locations.length, 1, ledger.sourceRecordId);
       assert.equal(ledger.notDisplayedReason, null, ledger.sourceRecordId);
-      displayedUpstreamSourceIds.add(ledger.sourceRecordId);
+      ledgerDisplayedUpstream.add(ledger.sourceRecordId);
     } else {
       assert.equal(ledger.disposition, 'not-displayed', ledger.sourceRecordId);
       assert.deepEqual(ledger.locations, [], ledger.sourceRecordId);
@@ -313,12 +330,13 @@ test('user display scope hides unselected upstream references but preserves sele
           'user-hidden-unselected-upstream-reference',
           'model-deprecated',
           'model-not-offered',
-        ].includes(ledger.notDisplayedReason),
-        ledger.sourceRecordId,
+        ].includes(ledger.notDisplayedReason) ||
+          ledger.notDisplayedReason.startsWith('regional-display-blocked:'),
+        ledger.sourceRecordId + ':' + ledger.notDisplayedReason,
       );
     }
   }
-  assert.deepEqual(displayedUpstreamSourceIds, selectedSourceIds);
+  assert.deepEqual(ledgerDisplayedUpstream, displayedUpstreamSourceIds);
   assert.deepEqual(
     Object.keys(read('api/newapi/ratio_config.json').data.billing_expr).sort(),
     Object.keys(read('selection.json')).sort(),
@@ -1702,4 +1720,355 @@ test('the unified build exposes one independent pricing view and coverage row pe
       assert.ok(Array.isArray(view.groups));
     }
   }
+});
+
+test('B1/B2/R3 regional display eligibility, dual-region expression independence, reconciliation tampering, and display-price-diff', async (t) => {
+  const { evaluateRegionalUpstreamDisplay } = await import('../scripts/pricing-view.mjs');
+  const baseUpstream = {
+    quoteId: 'upstream:minimax:test-m:USD',
+    providerId: 'minimax',
+    modelId: 'test-m',
+    endpoint: 'https://api.minimax.io/anthropic/v1',
+    sourceCurrency: 'USD',
+    originalCurrencyEligible: true,
+    sourcePrice: { input: 1, output: 2, cache_read: 0.1 },
+    sourceUnit: 'per_million_tokens',
+    cnyCost: { input: 7, output: 14, cache_read: 0.7, currency: 'CNY' },
+    status: 'eligible',
+    outputKind: 'model',
+    billing_expr: 'tier("standard", p * 7 + cr * 0.7 + c * 14)',
+  };
+
+  // Positive allowlist cases + default-deny unknown reason + same-provider explicit official rejection.
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'domestic-price-identity-preferred',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: baseUpstream,
+      selectedQuote: null,
+      globalSelected: null,
+    }).eligible,
+    true,
+  );
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'another-price-identity-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: baseUpstream,
+      selectedQuote: null,
+      globalSelected: { providerId: 'other-intl' },
+    }).eligible,
+    true,
+  );
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: baseUpstream,
+      selectedQuote: null,
+      globalSelected: { providerId: 'minimax-cn' },
+    }).eligible,
+    true,
+  );
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: baseUpstream,
+      selectedQuote: null,
+      globalSelected: { providerId: 'minimax' },
+    }).eligible,
+    false,
+  );
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'future-unknown-reason',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: baseUpstream,
+      selectedQuote: null,
+      globalSelected: null,
+    }).eligible,
+    false,
+  );
+
+  // R3 Guard 1: same-provider official model quote blocks; cross-provider unaffected.
+  assert.deepEqual(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: baseUpstream,
+      selectedQuote: null,
+      globalSelected: { providerId: 'minimax-cn' },
+      hasSameProviderOfficialModelQuote: true,
+    }),
+    {
+      eligible: false,
+      blockReason: 'regional-display-blocked:same-provider-official-quote',
+      verifiedZero: null,
+    },
+  );
+
+  // R3 Guard 2: unverified partial zero blocked; verified all-Free allowed; partial zero even if listed stays blocked.
+  const partialZero = {
+    ...baseUpstream,
+    sourcePrice: { input: 1, output: 2, cache_read: 0.1, cache_write: 0 },
+    billing_expr: 'tier("standard", p * 7 + cr * 0.7 + cc * 0 + c * 14)',
+  };
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: partialZero,
+      selectedQuote: null,
+      globalSelected: { providerId: 'minimax-cn' },
+    }).blockReason,
+    'regional-display-blocked:unverified-zero-charge',
+  );
+
+  // R3 Guard 3: unverified derived cc1h blocked; officially evidenced derived cc1h allowed.
+  const unverifiedCc1h = {
+    ...baseUpstream,
+    sourcePrice: { input: 1, output: 2, cache_read: 0.1, cache_write: 1 },
+    billing_expr: 'tier("standard", p * 7 + cr * 0.7 + cc * 7 + cc1h * 14 + c * 14)',
+  };
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: unverifiedCc1h,
+      selectedQuote: null,
+      globalSelected: { providerId: 'minimax-cn' },
+    }).blockReason,
+    'regional-display-blocked:unverified-derived-billing-term',
+  );
+  const evidencedCc1h = {
+    ...unverifiedCc1h,
+    tariffEvidence: {
+      url: 'https://example.invalid/pricing',
+      sha256: 'a'.repeat(64),
+      checkedAt: '2026-12-04',
+    },
+    conditions: { cacheWriteTtlSeconds: { cache_write: 300, cache_write_1h: 3600 } },
+  };
+  assert.equal(
+    evaluateRegionalUpstreamDisplay({
+      providerId: 'minimax',
+      modelId: 'test-m',
+      domestic: false,
+      status: 'not-selected',
+      reason: 'explicit-official-price-selected',
+      endpoint: baseUpstream.endpoint,
+      upstreamPrice: evidencedCc1h,
+      selectedQuote: null,
+      globalSelected: { providerId: 'minimax-cn' },
+    }).eligible,
+    true,
+  );
+
+  // B1 positive isolation + B2 dual-region expression independence + display-price-diff via full build.
+  const root = mkdtempSync(join(tmpdir(), 'regional-b1-b2-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const policyPath = join(root, 'policy.json');
+  const catalogPath = join(root, 'official.json');
+  const selectionPath = join(root, 'selection.json');
+  const upstreamDir = join(root, 'upstream');
+  const basePolicy = JSON.parse(readFileSync('data/cny/unified-policy.json'));
+  const baseCatalog = JSON.parse(readFileSync('data/cny/official-catalog.json'));
+  const baseSelection = JSON.parse(readFileSync('data/cny/proposed-selection.json'));
+  mkdirSync(upstreamDir, { recursive: true });
+  const srcUpstream = basePolicy.upstreamDirectory;
+  const copyUpstream = (mutate) => {
+    const source = JSON.parse(readFileSync(join(srcUpstream, 'source.json')));
+    for (const file of ['en.json', 'zh.json', 'ja.json']) {
+      const data = JSON.parse(readFileSync(join(srcUpstream, file)));
+      mutate(data);
+      const body = JSON.stringify(data) + '\n';
+      writeFileSync(join(upstreamDir, file), body);
+      source.files[file].sha256 = createHash('sha256').update(body).digest('hex');
+    }
+    const nativeBody = readFileSync(join(srcUpstream, 'native.json'));
+    writeFileSync(join(upstreamDir, 'native.json'), nativeBody);
+    source.files['native.json'].sha256 = createHash('sha256').update(nativeBody).digest('hex');
+    writeFileSync(join(upstreamDir, 'source.json'), JSON.stringify(source, null, 2) + '\n');
+  };
+
+  // B1: domestic incomplete manual tariff does NOT block foreign regional display.
+  // B2: dual-region same-price & different-price models keep independent identities and expressions.
+  const b1Model = 'fixture-b1-incomplete-domestic';
+  const b2SameModel = 'fixture-b2-equal-price';
+  const b2Template = structuredClone(
+    baseCatalog.records.find((r) => r.id === 'cn-minimax-MiniMax-M3.1-Flash-standard'),
+  );
+  delete b2Template.upstreamKey;
+  const b1Catalog = structuredClone(baseCatalog);
+  b1Catalog.records.push(
+    { ...structuredClone(b2Template), id: 'cn-minimax-b1-incomplete', model: b1Model, cost: {} },
+    {
+      ...structuredClone(b2Template),
+      id: 'cn-minimax-b2-same',
+      model: b2SameModel,
+      cost: { input: 7, output: 14, cache_read: 0.7 },
+    },
+  );
+  const b1Selection = structuredClone(baseSelection);
+  b1Selection.selection[b2SameModel] = 'cn-minimax-b2-same';
+  const b1Policy = structuredClone(basePolicy);
+  b1Policy.upstreamDirectory = upstreamDir;
+
+  copyUpstream((data) => {
+    data.minimax.models[b1Model] = { id: b1Model, name: b1Model, cost: { input: 1, output: 2 } };
+    data.minimax.models[b2SameModel] = {
+      id: b2SameModel,
+      name: b2SameModel,
+      cost: { input: 1, output: 2, cache_read: 0.1 },
+    };
+    data['minimax-cn'].models[b2SameModel] = {
+      id: b2SameModel,
+      name: b2SameModel,
+      cost: { input: 7, output: 14, cache_read: 0.7, currency: 'CNY' },
+    };
+  });
+  writeFileSync(policyPath, JSON.stringify(b1Policy, null, 2));
+  writeFileSync(catalogPath, JSON.stringify(b1Catalog, null, 2));
+  writeFileSync(selectionPath, JSON.stringify(b1Selection, null, 2));
+
+  const out1 = join(root, 'cand1');
+  execFileSync(process.execPath, [
+    'scripts/build-unified-cny.mjs',
+    out1,
+    policyPath,
+    catalogPath,
+    selectionPath,
+    upstreamDir,
+  ]);
+  const all1 = JSON.parse(readFileSync(join(out1, 'api/all.json')));
+  const ratio1 = JSON.parse(readFileSync(join(out1, 'api/newapi/ratio_config.json'))).data;
+  // B1 assertions: domestic unavailable, foreign regionally displayed, no unified selection.
+  assert.ok(!Object.hasOwn(ratio1.billing_expr, b1Model));
+  assert.equal(all1['minimax-cn'].models[b1Model].pricing_view.summary.kind, 'unavailable');
+  assert.equal(
+    all1.minimax.models[b1Model].pricing_view.summary.quoteId,
+    `upstream:minimax:${b1Model}:USD`,
+  );
+  assert.equal(
+    all1.minimax.models[b1Model].pricing_view.groups[0].quotes[0].billing_expr,
+    'tier("standard", p * 7 + c * 14)',
+  );
+  assert.equal(all1.minimax.models[b1Model].cnyPrice.exported, false);
+
+  // B2 equal-price assertions: same formula string allowed while identities & exported stay independent.
+  const cnSameExpr = all1['minimax-cn'].models[b2SameModel].pricing_view.groups[0].quotes[0].billing_expr;
+  const intlSameExpr = all1.minimax.models[b2SameModel].pricing_view.groups[0].quotes[0].billing_expr;
+  assert.equal(cnSameExpr, 'tier("standard", p * 7 + cr * 0.7 + c * 14)');
+  assert.equal(intlSameExpr, cnSameExpr);
+  assert.equal(all1['minimax-cn'].models[b2SameModel].cnyPrice.exported, true);
+  assert.equal(all1.minimax.models[b2SameModel].cnyPrice.exported, false);
+  assert.equal(all1.minimax.models[b2SameModel].pricing_view.selectedQuoteId, null);
+  assert.equal(
+    all1.minimax.models[b2SameModel].pricing_view.summary.quoteId,
+    `upstream:minimax:${b2SameModel}:USD`,
+  );
+
+  // B2 mutation isolation: changing domestic price does NOT affect foreign regional expression, and display-price-diff tracks the exact change.
+  const b2CatalogChanged = structuredClone(b1Catalog);
+  b2CatalogChanged.records.find((r) => r.id === 'cn-minimax-b2-same').cost = {
+    input: 8,
+    output: 16,
+    cache_read: 0.8,
+  };
+  writeFileSync(catalogPath, JSON.stringify(b2CatalogChanged, null, 2));
+  const out2 = join(root, 'cand2');
+  execFileSync(process.execPath, [
+    'scripts/build-unified-cny.mjs',
+    out2,
+    policyPath,
+    catalogPath,
+    selectionPath,
+    upstreamDir,
+    out1,
+  ]);
+  const all2 = JSON.parse(readFileSync(join(out2, 'api/all.json')));
+  assert.equal(
+    all2['minimax-cn'].models[b2SameModel].pricing_view.groups[0].quotes[0].billing_expr,
+    'tier("standard", p * 8 + cr * 0.8 + c * 16)',
+  );
+  assert.equal(
+    all2.minimax.models[b2SameModel].pricing_view.groups[0].quotes[0].billing_expr,
+    'tier("standard", p * 7 + cr * 0.7 + c * 14)',
+  );
+  const dpd = JSON.parse(readFileSync(join(out2, 'display-price-diff.json')));
+  assert.equal(dpd.hasPreviousCandidate, true);
+  assert.equal(dpd.baseline.candidateId, JSON.parse(readFileSync(join(out1, 'manifest.json'))).candidateId);
+  assert.equal(dpd.changes.length, 1);
+  assert.equal(dpd.changes[0].providerId, 'minimax-cn');
+  assert.equal(dpd.changes[0].modelId, b2SameModel);
+  assert.equal(dpd.changes[0].type, 'changed');
+  assert.ok(dpd.changes[0].changedFields.includes('billing_expr'));
+
+  // Reconciliation must reject tampered billing_expr on regional display quote.
+  const tamperedCatalogs = {
+    en: structuredClone(all1),
+    zh: JSON.parse(readFileSync(join(out1, 'api/i18n/zh/all.json'))),
+    ja: JSON.parse(readFileSync(join(out1, 'api/i18n/ja/all.json'))),
+  };
+  for (const loc of Object.values(tamperedCatalogs)) {
+    loc.minimax.models[b1Model].pricing_view.groups[0].quotes[0].billing_expr =
+      'tier("standard", p * 999 + c * 999)';
+  }
+  const recon = reconcileDisplayCoverage({
+    official: b1Catalog,
+    policy: b1Policy,
+    selection: b1Selection.selection,
+    upstream: JSON.parse(readFileSync(join(upstreamDir, 'en.json'))),
+    source: JSON.parse(readFileSync(join(upstreamDir, 'source.json'))),
+    coverage: JSON.parse(readFileSync(join(out1, 'coverage.json'))),
+    displayCoverage: JSON.parse(readFileSync(join(out1, 'display-coverage.json'))),
+    catalogs: tamperedCatalogs,
+  });
+  assert.equal(recon.status, 'failed');
+  assert.ok(recon.failures.some((f) => f.code === 'content-mismatch' && f.field === 'billing_expr'));
+
+  // Tampering with predecessor display-coverage.json must fail build.
+  writeFileSync(join(out1, 'display-coverage.json'), '{"tampered":true}\n');
+  assert.throws(
+    () =>
+      execFileSync(
+        process.execPath,
+        ['scripts/build-unified-cny.mjs', join(root, 'cand3'), policyPath, catalogPath, selectionPath, upstreamDir, out1],
+        { stdio: 'pipe' },
+      ),
+    /Previous unified candidate file hash mismatch: display-coverage\.json/,
+  );
 });

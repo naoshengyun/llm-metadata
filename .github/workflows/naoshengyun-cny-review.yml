@@ -61,6 +61,7 @@ jobs:
             ${{ runner.temp }}/site/site-manifest.json
             ${{ runner.temp }}/candidate/manifest.json
             ${{ runner.temp }}/candidate/price-diff.json
+            ${{ runner.temp }}/candidate/display-price-diff.json
             ${{ runner.temp }}/browser-evidence
           if-no-files-found: error
           retention-days: 14

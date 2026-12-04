@@ -117,12 +117,15 @@ export function PricingViewCell({
     const value = summary[column];
     return <>{value === null ? '—' : formatMoney('¥', value)}</>;
   }
-  const row = view.groups
-    .flatMap(({ quotes }) => quotes)
-    .find(({ quoteId }) => quoteId === view.selectedQuoteId)
-    ?.displayRows.find(
-      ({ rowId, usageKey }) => usageKey === columns[column] && rowId === 'cost:' + usageKey,
-    );
+  const primaryQuoteId = 'quoteId' in summary ? summary.quoteId : view.selectedQuoteId;
+  const row = primaryQuoteId
+    ? view.groups
+        .flatMap(({ quotes }) => quotes)
+        .find(({ quoteId }) => quoteId === primaryQuoteId)
+        ?.displayRows.find(
+          ({ rowId, usageKey }) => usageKey === columns[column] && rowId === 'cost:' + usageKey,
+        )
+    : undefined;
   return <>{row?.cnyAmount == null ? '—' : formatMoney('¥', row.cnyAmount)}</>;
 }
 

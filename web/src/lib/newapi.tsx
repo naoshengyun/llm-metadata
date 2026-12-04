@@ -17,7 +17,7 @@ import {
 import type { BillingExprUnit } from '@billing/expr';
 import { type NewApiPriceConfig, type RatioConfigProvider } from '@billing/ratio-config';
 
-import type { ModelCost, ProviderBillingRule } from './api';
+import type { Model, ModelCost, ProviderBillingRule } from './api';
 import { formatMoney } from './format';
 
 const STORAGE_KEY = 'llm-metadata.newapi';
@@ -105,6 +105,10 @@ export interface ModelExpr {
   expr: string;
   unit: BillingExprUnit | 'task';
   sheetCurrency: Currency;
+  /** 来源报价身份（用于区域目录展示对账）。 */
+  quoteId?: string;
+  /** 为 true 表示仅用于当前区域页面参考展示，未纳入统一价格 API。 */
+  regionalReference?: boolean;
 }
 
 export function modelExpr(
@@ -123,6 +127,40 @@ export function modelExpr(
       sheetCurrency: 'CNY',
     };
   return undefined;
+}
+
+/**
+ * 区域页面展示表达式：按 pricing_view.summary.quoteId 精确读取当前区域主展示报价自身的
+ * billing_expr，绝不按模型名借用统一配置或重新计算；正式配置仍只消费 modelExpr / publication_expr。
+ */
+export function displayModelExpr(
+  model: Model,
+  billing: ProviderBillingRule | undefined,
+  deployment: NewApiDeployment,
+  exchangeRates: ExchangeRates,
+): ModelExpr | undefined {
+  const view = model.pricing_view;
+  if (!view) return modelExpr(model.cost, billing, deployment, exchangeRates);
+  const primaryQuoteId = 'quoteId' in view.summary ? view.summary.quoteId : view.selectedQuoteId;
+  if (!primaryQuoteId) return undefined;
+  const quote = view.groups
+    .flatMap(({ quotes }) => quotes)
+    .find(({ quoteId }) => quoteId === primaryQuoteId);
+  if (!quote || typeof quote.billing_expr !== 'string' || !quote.billing_expr) return undefined;
+  const unit: BillingExprUnit | 'task' =
+    quote.unit === 'image' || quote.unit === 'task' ? quote.unit : 'token';
+  const regionalReference = !(
+    Boolean(model.cnyPrice?.exported) &&
+    quote.selected &&
+    quote.syncable
+  );
+  return {
+    expr: quote.billing_expr,
+    unit,
+    sheetCurrency: 'CNY',
+    quoteId: quote.quoteId,
+    regionalReference,
+  };
 }
 
 /** 单个供应商的 /api/ratio_config 载荷（与托管文件同形，按当前部署生成） */

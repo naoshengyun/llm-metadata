@@ -26,6 +26,7 @@ import {
   reconcileDisplayCoverage,
   SEEDANCE_REFERENCE_QUOTE_ID,
 } from './pricing-view.mjs';
+import { buildDisplayPriceDiff } from './display-price-diff.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['en', 'zh', 'ja'];
@@ -91,6 +92,8 @@ function readPrevious(previousPath, read, inputs) {
     candidateId,
     policy: verified('policy.json'),
     coverage: verified('coverage.json'),
+    displayCoverage: verified('display-coverage.json'),
+    catalog: verified('api/all.json'),
     selected: verified('selection.json'),
     officialSelection: verified('official-selection.json'),
     config: verified('api/newapi/ratio_config.json'),
@@ -1189,6 +1192,14 @@ function buildCandidate({
         reconciledDisplay.failures.map(({ message }) => message).join('; '),
     );
   files['display-coverage.json'] = json(reconciledDisplay);
+  files['display-price-diff.json'] = json(
+    buildDisplayPriceDiff({
+      previous,
+      currentCatalog: JSON.parse(files['api/all.json']),
+      currentDisplayCoverage: reconciledDisplay,
+      currentCoverage: JSON.parse(files['coverage.json']),
+    }),
+  );
   const providerIds = new Set([
     ...Object.keys(snapshots.en),
     ...models.map(({ providerId }) => providerId),

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  regionalUpstreamDisplayEntries,
   selectMissingOriginalCnyDisplayEntry,
   selectedUpstreamDisplayEntries,
 } from '../scripts/check-display-pricing.mjs';
@@ -139,4 +140,55 @@ test('missing-original-CNY browser selection supplies a controlled fixture when 
     modelId: 'controlled-missing-original-cny',
     controlled: true,
   });
+});
+
+test('regional upstream display entries stay separate from unified selection and fail closed on bad identity', () => {
+  const regionalId = 'upstream:minimax:MiniMax-M4:USD';
+  const makeRegional = () => ({
+    minimax: {
+      id: 'minimax',
+      models: {
+        'MiniMax-M4': {
+          cnyPrice: { exported: false },
+          pricing_view: {
+            selectedQuoteId: null,
+            summary: { kind: 'single-token', quoteId: regionalId },
+            groups: [
+              {
+                quotes: [
+                  {
+                    quoteId: regionalId,
+                    sourceRecordId: 'upstream:' + regionalId,
+                    selected: false,
+                    syncable: false,
+                    billing_expr: 'tier("standard", p * 5.6 + cr * 0.35 + c * 21.7)',
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+  const ok = regionalUpstreamDisplayEntries(makeRegional(), {});
+  assert.equal(ok.length, 1);
+  assert.equal(ok[0].quote.quoteId, regionalId);
+
+  const exported = makeRegional();
+  exported.minimax.models['MiniMax-M4'].cnyPrice.exported = true;
+  assert.throws(() => regionalUpstreamDisplayEntries(exported, {}), /exported/);
+
+  const wrongSummary = makeRegional();
+  wrongSummary.minimax.models['MiniMax-M4'].pricing_view.summary.quoteId = 'upstream:other:x:USD';
+  assert.throws(() => regionalUpstreamDisplayEntries(wrongSummary, {}), /summary\.quoteId/);
+
+  const missingExpr = makeRegional();
+  delete missingExpr.minimax.models['MiniMax-M4'].pricing_view.groups[0].quotes[0].billing_expr;
+  assert.throws(() => regionalUpstreamDisplayEntries(missingExpr, {}), /billing_expr/);
+
+  assert.throws(
+    () => regionalUpstreamDisplayEntries(makeRegional(), { 'MiniMax-M4': regionalId }),
+    /selection/,
+  );
 });

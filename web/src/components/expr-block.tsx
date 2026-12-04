@@ -28,11 +28,28 @@ export function ExprBlock({
 }) {
   const { t, locale } = useI18n();
   const { deployment } = useNewApi();
+  const regionalLabel = {
+    en: 'Regional reference expression · not in unified pricing API',
+    zh: '区域参考表达式 · 未纳入统一价格 API',
+    ja: '地域参考計算式・統一価格 API 対象外',
+  }[locale];
   return (
-    <div className={className}>
+    <div
+      className={className}
+      data-expr-scope={expr.regionalReference ? 'regional-reference' : 'unified-selected'}
+      data-expr-quote-id={expr.quoteId ?? ''}
+    >
       <div className="text-muted-foreground mb-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px]">
         <span className="font-medium tracking-wider uppercase">{t('table.expr')}</span>
         <CopyButton text={expr.expr} />
+        {expr.regionalReference && (
+          <span
+            className="bg-muted text-foreground rounded px-1.5 py-0.5 font-medium"
+            data-regional-expr-label
+          >
+            {regionalLabel}
+          </span>
+        )}
         <span>
           ·{' '}
           {expr.unit === 'task'

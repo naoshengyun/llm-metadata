@@ -150,7 +150,7 @@ if (unified) {
   });
   put(
     'publication.html',
-    `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>脑生云 CNY 价格源</title><main><h1>脑生云 CNY 价格源</h1><p>${manifest.stats.models} 条目录记录 · ${manifest.stats.apiModels} 个可同步价格键</p><ul><li><a href="./">模型目录与工具参考</a></li><li><a href="./${fixedBase}${priceFile}" download>下载 New API 价格 JSON</a></li><li><a href="./${fixedBase}coverage.json">完整覆盖清单</a></li><li><a href="./${fixedBase}price-diff.json">价格差异</a></li><li><a href="./${fixedBase}manifest.json">固定候选清单</a></li><li><a href="./upstream-publication.html">历史上游价格页面</a></li><li><a href="./legacy-publication.html">历史 43 价格页面</a></li></ul></main></html>`,
+    `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>脑生云 CNY 价格源</title><main><h1>脑生云 CNY 价格源</h1><p>${manifest.stats.models} 条目录记录 · ${manifest.stats.apiModels} 个可同步价格键</p><ul><li><a href="./">模型目录与工具参考</a></li><li><a href="./${fixedBase}${priceFile}" download>下载 New API 价格 JSON</a></li><li><a href="./${fixedBase}coverage.json">完整覆盖清单</a></li><li><a href="./${fixedBase}price-diff.json">价格差异</a></li><li><a href="./${fixedBase}display-price-diff.json">区域展示语义差异</a></li><li><a href="./${fixedBase}manifest.json">固定候选清单</a></li><li><a href="./upstream-publication.html">历史上游价格页面</a></li><li><a href="./legacy-publication.html">历史 43 价格页面</a></li></ul></main></html>`,
   );
 }
 execFileSync('npm', ['exec', '--', 'tsc', '--noEmit'], { cwd: 'web', stdio: 'inherit' });

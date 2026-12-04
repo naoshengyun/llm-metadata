@@ -125,11 +125,16 @@ export function selectedUpstreamDisplayEntries(catalog, selection) {
   const expected = Object.values(selection)
     .filter((quoteId) => quoteId.startsWith('upstream:'))
     .sort();
+  const expectedSet = new Set(expected);
   const entries = Object.entries(catalog).flatMap(([providerId, provider]) =>
     Object.entries(provider.models).flatMap(([modelId, model]) =>
       model.pricing_view.groups.flatMap(({ quotes }) =>
         quotes
-          .filter((quote) => quote.quoteId.startsWith('upstream:'))
+          .filter(
+            (quote) =>
+              quote.quoteId.startsWith('upstream:') &&
+              (quote.selected || quote.syncable || expectedSet.has(quote.quoteId)),
+          )
           .map((quote) => ({ providerId, modelId, quote })),
       ),
     ),
@@ -140,6 +145,45 @@ export function selectedUpstreamDisplayEntries(catalog, selection) {
     assert.equal(quote.sourceRecordId, 'upstream:' + quote.quoteId, quote.quoteId + ' sourceRecordId');
   }
   assert.deepEqual(entries.map(({ quote }) => quote.quoteId).sort(), expected);
+  return entries;
+}
+
+export function regionalUpstreamDisplayEntries(catalog, selection) {
+  const selectedIds = new Set(Object.values(selection));
+  const entries = Object.entries(catalog).flatMap(([providerId, provider]) =>
+    Object.entries(provider.models).flatMap(([modelId, model]) =>
+      model.pricing_view.groups.flatMap(({ quotes }) =>
+        quotes
+          .filter((quote) => quote.quoteId.startsWith('upstream:') && !quote.selected)
+          .map((quote) => ({ providerId, modelId, model, quote })),
+      ),
+    ),
+  );
+  for (const { providerId, modelId, model, quote } of entries) {
+    assert.equal(quote.selected, false, 'Regional upstream must not be selected: ' + quote.quoteId);
+    assert.equal(quote.syncable, false, 'Regional upstream must not be syncable: ' + quote.quoteId);
+    assert.equal(
+      model.cnyPrice?.exported,
+      false,
+      'Regional upstream model must not be exported: ' + providerId + '/' + modelId,
+    );
+    assert.equal(
+      model.pricing_view.selectedQuoteId,
+      null,
+      'Regional upstream model must have null selectedQuoteId: ' + providerId + '/' + modelId,
+    );
+    assert.equal(
+      model.pricing_view.summary?.quoteId,
+      quote.quoteId,
+      'Regional upstream summary.quoteId mismatch: ' + quote.quoteId,
+    );
+    assert.equal(quote.sourceRecordId, 'upstream:' + quote.quoteId, quote.quoteId + ' sourceRecordId');
+    assert.ok(
+      typeof quote.billing_expr === 'string' && quote.billing_expr.length > 0,
+      'Regional upstream requires own billing_expr: ' + quote.quoteId,
+    );
+    assert.ok(!selectedIds.has(quote.quoteId), 'Regional upstream must not be in selection: ' + quote.quoteId);
+  }
   return entries;
 }
 
@@ -197,13 +241,14 @@ async function compareVisibleQuotes(page, view, labels, locale) {
     (entries) => [...new Set(entries.map((entry) => entry.dataset.quoteId))].sort(),
   );
   assert.deepEqual(actualQuoteIds, expected.map(({ quote }) => quote.quoteId).sort());
-  if (view.selectedQuoteId) {
-    const selected = quoteAt(page, view.selectedQuoteId).first();
-    const scope = await selected.getAttribute('data-pricing-scope');
+  const primaryQuoteId = 'quoteId' in view.summary ? view.summary.quoteId : view.selectedQuoteId;
+  if (primaryQuoteId) {
+    const primary = quoteAt(page, primaryQuoteId).first();
+    const scope = await primary.getAttribute('data-pricing-scope');
     assert.ok(scope);
     assert.equal(
       await page.locator(`[data-pricing-scope="${scope}"][data-quote-id]`).first().getAttribute('data-quote-id'),
-      view.selectedQuoteId,
+      primaryQuoteId,
     );
   }
   let count = 0;
@@ -1851,6 +1896,85 @@ export async function checkPricingReviewFindings({
       /Used Step 5 Preview through the pay-as-you-go API before the effective time/,
     );
   });
+  await verify('Foreign MiniMax-M4 shows own regional price and expression without exporting', async () => {
+    const regionalNotice = {
+      en: 'Regional provider tariff · not included in pricing API',
+      zh: '区域供应商价目 · 未纳入价格 API',
+      ja: '地域プロバイダー料金・価格 API 対象外',
+    }[locale];
+    const regionalExprLabel = {
+      en: 'Regional reference expression · not in unified pricing API',
+      zh: '区域参考表达式 · 未纳入统一价格 API',
+      ja: '地域参考計算式・統一価格 API 対象外',
+    }[locale];
+    const expectedExpr = 'tier("standard", p * 5.6 + cr * 0.35 + c * 21.7)';
+    await visit('minimax', 'MiniMax-M4');
+    const notice = page.locator('[data-price-status="not-selected"]').first();
+    assert.equal(await notice.innerText(), regionalNotice);
+    assert.doesNotMatch(await page.locator('body').innerText(), /domestic-price-identity-preferred/);
+    const card = quoteAt(page, 'upstream:minimax:MiniMax-M4:USD');
+    assert.equal(await card.count(), 1);
+    assert.equal(await card.getAttribute('data-syncable'), 'false');
+    assert.equal(await row(card, 'cost:input').getAttribute('data-source-amount'), '0.8');
+    assert.equal(await row(card, 'cost:input').getAttribute('data-cny-amount'), '5.6');
+    assert.equal(await row(card, 'cost:output').getAttribute('data-source-amount'), '3.1');
+    assert.equal(await row(card, 'cost:output').getAttribute('data-cny-amount'), '21.7');
+    assert.equal(await row(card, 'cost:cache_read').getAttribute('data-source-amount'), '0.05');
+    assert.equal(await row(card, 'cost:cache_read').getAttribute('data-cny-amount'), '0.35');
+    const exprBlock = page.locator('[data-expr-scope="regional-reference"]').first();
+    await exprBlock.waitFor();
+    assert.equal(await exprBlock.getAttribute('data-expr-quote-id'), 'upstream:minimax:MiniMax-M4:USD');
+    assert.equal(await exprBlock.locator('[data-regional-expr-label]').innerText(), regionalExprLabel);
+    assert.equal(await exprBlock.locator('code').innerText(), expectedExpr);
+    const copyBtn = exprBlock.locator('button').first();
+    await copyBtn.click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expectedExpr);
+    await assertNoPageOverflow(page);
+
+    await visit('minimax-cn', 'MiniMax-M4');
+    assert.equal(await page.locator('[data-quote-id]').count(), 0);
+    assert.equal(await page.locator('[data-expr-scope]').count(), 0);
+    await assertNoPageOverflow(page);
+  });
+  await verify('Dual-region models each display and copy their own primary quote expression', async () => {
+    await visit('minimax-cn', 'MiniMax-M3.1-Flash');
+    const cnExpr = page.locator('[data-expr-scope="unified-selected"]').first();
+    await cnExpr.waitFor();
+    const cnModel = catalog['minimax-cn'].models['MiniMax-M3.1-Flash'];
+    const cnQuote = cnModel.pricing_view.groups
+      .flatMap((g) => g.quotes)
+      .find((q) => q.quoteId === cnModel.pricing_view.summary.quoteId);
+    assert.equal(await cnExpr.getAttribute('data-expr-quote-id'), cnQuote.quoteId);
+    assert.equal(await cnExpr.locator('code').innerText(), cnQuote.billing_expr);
+
+    await visit('minimax', 'MiniMax-M3.1-Flash');
+    const intlExpr = page.locator('[data-expr-scope="regional-reference"]').first();
+    await intlExpr.waitFor();
+    const intlModel = catalog.minimax.models['MiniMax-M3.1-Flash'];
+    const intlQuote = intlModel.pricing_view.groups
+      .flatMap((g) => g.quotes)
+      .find((q) => q.quoteId === intlModel.pricing_view.summary.quoteId);
+    assert.equal(await intlExpr.getAttribute('data-expr-quote-id'), intlQuote.quoteId);
+    assert.equal(await intlExpr.locator('code').innerText(), intlQuote.billing_expr);
+    await intlExpr.locator('button').first().click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), intlQuote.billing_expr);
+  });
+  await verify('Deferred zai/glm-5.3-flashx-legal shows localized deferred notice with no zero price or formula', async () => {
+    const deferredText = {
+      en: 'Review deferred',
+      zh: '核价已获准延期',
+      ja: '料金確認を延期',
+    }[locale];
+    await visit('zai', 'glm-5.3-flashx-legal');
+    const notice = page.locator('[data-price-status="deferred"]').first();
+    await notice.waitFor();
+    assert.equal(await notice.innerText(), deferredText);
+    assert.equal(await page.locator('[data-quote-id]').count(), 0);
+    assert.equal(await page.locator('[data-expr-scope]').count(), 0);
+    const bodyText = await page.locator('body').innerText();
+    assert.doesNotMatch(bodyText, /cc \* 0/);
+    await assertNoPageOverflow(page);
+  });
   const allViewQuotes = Object.values(catalog).flatMap((provider) =>
     Object.values(provider.models).flatMap((model) =>
       model.pricing_view.groups.flatMap((group) => group.quotes),
@@ -1867,6 +1991,12 @@ export async function checkPricingReviewFindings({
     assert.equal(await rendered.count(), 1, quote.quoteId);
     assert.equal(await rendered.getAttribute('data-syncable'), 'true', quote.quoteId);
   }
+  const regionalUpstream = regionalUpstreamDisplayEntries(catalog, selection);
+  assert.ok(
+    regionalUpstream.some(
+      ({ providerId, modelId }) => providerId === 'minimax' && modelId === 'MiniMax-M4',
+    ),
+  );
   assert.deepEqual(findings, [], findings.join('\n'));
-  return { findings: 28, passed: true, missingOriginalCny };
+  return { findings: 31, passed: true, missingOriginalCny };
 }

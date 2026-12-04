@@ -8,9 +8,9 @@ const statusLabels: Record<string, [string, string, string]> = {
     'Naoshengyun では提供していません',
   ],
   'not-selected': [
-    'Price reference · selection required',
-    '区域价目参考 · 未选定同步',
-    '地域別参考料金・同期対象外',
+    'Regional provider tariff · not included in pricing API',
+    '区域供应商价目 · 未纳入价格 API',
+    '地域プロバイダー料金・価格 API 対象外',
   ],
   deferred: ['Review deferred', '核价已获准延期', '料金確認を延期'],
   excluded: ['Price source excluded', '价目来源不符合规则', '料金ソースは対象外'],
@@ -36,7 +36,7 @@ export function PricingNotice({ model }: { model: Model }) {
     ja = locale === 'ja';
   const emptyView = model.pricing_view?.summary.kind === 'unavailable';
   const genericUnavailable =
-    emptyView && !['not-offered', 'deprecated', 'subscription'].includes(p.status);
+    emptyView && !['not-offered', 'deprecated', 'subscription', 'deferred'].includes(p.status);
   const status = genericUnavailable
     ? localizePrice(priceLabels.unavailable, locale)
     : (statusLabels[p.status]?.[zh ? 1 : ja ? 2 : 0] ??
@@ -78,7 +78,9 @@ export function PricingNotice({ model }: { model: Model }) {
       {p.exported && p.sourceCurrency && p.sourceCurrency !== 'CNY'
         ? ` · ${p.sourceCurrency} → CNY`
         : ''}
-      {p.reason && !emptyView && !['not-offered', 'subscription', 'deprecated'].includes(p.status)
+      {p.reason &&
+      !emptyView &&
+      !['not-offered', 'subscription', 'deprecated', 'not-selected', 'deferred'].includes(p.status)
         ? ` · ${p.reason}`
         : ''}
     </p>

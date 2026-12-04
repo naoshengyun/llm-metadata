@@ -29,6 +29,7 @@ const models = [
   'glm-5.3',
   'glm-5.3-flash',
   'glm-5.3-flashx',
+  'glm-5.3-flashx-legal',
   'glm-5v-turbo',
 ];
 const columns = ['Model', 'Input', 'Cached Input', 'Cached Input Storage', 'Output'];

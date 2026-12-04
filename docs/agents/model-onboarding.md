@@ -123,7 +123,8 @@ npm run cny:official:check -- "$work/candidate" "$work/official-check"
 
 - `coverage.json`：目标 provider/model 身份、状态和原因正确；应进入同步的报价确为选中且可同步。
 - `price-diff.json`：区分真正新增、金额/条件变化、仅来源链接变化和删除，没有无关价格变化。
-- `api/newapi/ratio_config.json`：目标原生计费键的表达式与已选原价、单位和条件一致。
+- `display-price-diff.json`：相对已验证前驱逐项核对新增、移除或变化的区域展示报价（含 `summary.quoteId`、区域表达式及未纳入 API 提示），发现未批准的限时免费、零价冲突、字段遗漏或促销折后价须立即阻断审核，不得自行扩大延期或静默删字段。
+- `api/newapi/ratio_config.json`：目标原生计费键的表达式与已选原价、单位和条件一致；未选区域报价不得进入正式导出。
 - 三语 `all.json` 与 `index.json`：名称、发布日期、上下文、最大输出、模态、描述、价格和 `publication_expr` 完整且一致。
 
 可用 `jq` 直接查看目标，而不是只检查全局统计：

@@ -176,6 +176,8 @@ try {
   const { data } = JSON.parse(canonical);
   const names = Object.keys(data.billing_expr).sort();
   assert.equal(names.length, stats.apiModels);
+  assert.ok(!Object.hasOwn(data.billing_expr, 'MiniMax-M4'));
+  assert.ok(!Object.hasOwn(data.billing_expr, 'glm-5.3-flashx-legal'));
   assert.deepEqual(Object.keys(data.billing_mode).sort(), names);
   const seedance = 'doubao-seedance-2-5-260628';
   assert.ok(names.includes(seedance));

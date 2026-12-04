@@ -54,7 +54,7 @@ import {
 } from '@/lib/format';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { CORE_MODALITIES, MODALITY_META, modalityLabel } from '@/lib/modalities';
-import { modelExpr, useNewApi } from '@/lib/newapi';
+import { displayModelExpr, useNewApi } from '@/lib/newapi';
 import type { OfficialCheckView } from '@/lib/official-check';
 import {
   longCacheWritePrice,
@@ -333,7 +333,7 @@ export function ModelDetail({
     providerCurrency: 'CNY',
   });
   const pricingView = model.pricing_view;
-  const expr = modelExpr(model.cost, provider.billing, deployment, exchangeRates);
+  const expr = displayModelExpr(model, provider.billing, deployment, exchangeRates);
   const longWrites = longCacheWrites(provider.billing);
 
   // 详情页设置文档标题，返回列表时还原
