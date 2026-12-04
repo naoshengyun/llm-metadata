@@ -184,6 +184,8 @@ async function snapshot(origin, destination, source, mode, expectedHash) {
       'official-selection.json',
       'policy.json',
       'coverage.json',
+      'display-coverage.json',
+      'api/all.json',
       'selection.json',
       'api/newapi/ratio_config.json',
     ]) {

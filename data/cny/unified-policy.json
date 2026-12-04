@@ -147,7 +147,8 @@
     "perplexity": ["sonar", "sonar-pro", "sonar-reasoning-pro", "sonar-deep-research"],
     "morph": ["auto"],
     "upstage": ["solar-mini"],
-    "google": ["gemini-omni-flash-preview"]
+    "google": ["gemini-omni-flash-preview"],
+    "zai": ["glm-5.3-flashx-legal"]
   },
   "deferredEvidence": {
     "meta": {
@@ -1010,6 +1011,17 @@
         "modelMarketCode": "10110400",
         "identityScope": "Exact unsuffixed model ID; distinct -instruct and -thinking models cannot establish its price"
       }
+    },
+    "glm-5.3-flashx-legal": {
+      "providerId": "zai",
+      "matchOnly": true,
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-04"
+      },
+      "conditions": {}
     }
   },
   "upstreamSelection": {
@@ -1505,5 +1517,99 @@
       "url": "https://platform.kimi.com/docs/pricing/chat",
       "checkedAt": "2026-11-16"
     }
+  },
+  "regionalDisplayPolicy": {
+    "blockedQuotes": [
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3",
+        "endpoint": "https://api.minimax.io/anthropic/v1",
+        "quoteId": "upstream:minimax:MiniMax-M3:USD",
+        "reason": "upstream-promotional-discount-not-undiscounted-list-price",
+        "evidence": {
+          "url": "https://platform.minimax.io/docs/pricing/overview.md",
+          "sha256": "1d4cc50a2f31017d75f01498e3c24a517a8fa4bec10a8e2af0b82970141a275f",
+          "checkedAt": "2026-11-18",
+          "detail": "Upstream publishes Permanent 50% off discounted USD rates (0.30/1.20/0.06 and >512k 0.60/2.40/0.12) instead of the strikethrough undiscounted list prices (0.60/2.40/0.12 and >512k 1.20/4.80/0.24)."
+        },
+        "unblockCriteria": "Replace with reviewed undiscounted official MiniMax International list prices and verified conditions."
+      },
+      {
+        "providerId": "alibaba",
+        "modelId": "qwen4-max",
+        "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "quoteId": "upstream:alibaba:qwen4-max:USD",
+        "reason": "incomplete-official-cache-conditions",
+        "evidence": {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+          "sha256": "60832db224352b2546070724b3e0ab93eca0004bdad9854d46228743ba2294e0",
+          "checkedAt": "2026-11-18",
+          "detail": "Upstream USD row lacks verified Singapore cache mode, TTL (including 1h write tier if applicable), and minimum token conditions."
+        },
+        "unblockCriteria": "Record reviewed Singapore official quote with complete cache write/read rates and billing conditions."
+      },
+      {
+        "providerId": "alibaba",
+        "modelId": "qwen-plus-character",
+        "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "quoteId": "upstream:alibaba:qwen-plus-character:USD",
+        "reason": "incomplete-official-cache-conditions",
+        "evidence": {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+          "sha256": "60832db224352b2546070724b3e0ab93eca0004bdad9854d46228743ba2294e0",
+          "checkedAt": "2026-11-18",
+          "detail": "Singapore pricing table notes Session Cache discount eligibility without verified structured cache billing conditions in upstream."
+        },
+        "unblockCriteria": "Record reviewed Singapore official cache conditions and verify rate alignment."
+      }
+    ],
+    "verifiedZeroQuotes": [
+      {
+        "providerId": "zai",
+        "modelId": "glm-4.6v-flash",
+        "endpoint": "https://api.z.ai/api/paas/v4",
+        "quoteId": "upstream:zai:glm-4.6v-flash:USD",
+        "sourceCurrency": "USD",
+        "sourceUnit": "per_million_tokens",
+        "sourcePrice": {
+          "input": 0,
+          "cache_read": 0,
+          "cache_write": 0,
+          "output": 0
+        },
+        "source": {
+          "url": "https://docs.z.ai/guides/overview/pricing.md",
+          "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+          "checkedAt": "2026-12-04"
+        },
+        "conditions": {
+          "listedFeeClass": "free",
+          "cachedInputStorage": "listed-free"
+        }
+      },
+      {
+        "providerId": "zai",
+        "modelId": "glm-4.7-flash",
+        "endpoint": "https://api.z.ai/api/paas/v4",
+        "quoteId": "upstream:zai:glm-4.7-flash:USD",
+        "sourceCurrency": "USD",
+        "sourceUnit": "per_million_tokens",
+        "sourcePrice": {
+          "input": 0,
+          "cache_read": 0,
+          "cache_write": 0,
+          "output": 0
+        },
+        "source": {
+          "url": "https://docs.z.ai/guides/overview/pricing.md",
+          "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+          "checkedAt": "2026-12-04"
+        },
+        "conditions": {
+          "listedFeeClass": "free",
+          "cachedInputStorage": "listed-free"
+        }
+      }
+    ]
   }
 }

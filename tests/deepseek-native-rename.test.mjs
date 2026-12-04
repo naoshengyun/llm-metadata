@@ -186,6 +186,27 @@ test('native rename target conflicts are scoped to the renamed provider', (t) =>
   assert.equal(unrelatedRow.status, 'not-selected');
   assert.equal(unrelatedRow.reason, 'native-rename-target-requires-explicit-official-selection');
   assert.deepEqual(
+    candidate('api/all.json')['tencent-tokenhub'].models[PUBLIC].pricing_view.groups,
+    [],
+  );
+  assert.equal(
+    candidate('api/all.json')['tencent-tokenhub'].models[PUBLIC].pricing_view.summary.kind,
+    'unavailable',
+  );
+  // Foreign provider carrying the reserved native rename target is also blocked from regional display.
+  const foreignUnrelated = upstreamWithNativeTarget(t, 'openai');
+  const foreignCandidate = build(t, (policy) => { policy.upstreamDirectory = foreignUnrelated; });
+  const foreignRow = foreignCandidate('coverage.json').models.find(
+    (row) => row.providerId === 'openai' && row.modelId === PUBLIC,
+  );
+  assert.equal(foreignRow.status, 'not-selected');
+  assert.equal(foreignRow.reason, 'native-rename-target-requires-explicit-official-selection');
+  assert.deepEqual(foreignCandidate('api/all.json').openai.models[PUBLIC].pricing_view.groups, []);
+  assert.equal(
+    foreignCandidate('api/all.json').openai.models[PUBLIC].pricing_view.summary.kind,
+    'unavailable',
+  );
+  assert.deepEqual(
     Object.keys(candidate('api/newapi/ratio_config.json').data.billing_expr).sort(),
     Object.keys(build(t)('api/newapi/ratio_config.json').data.billing_expr).sort(),
   );

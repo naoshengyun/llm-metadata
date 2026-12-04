@@ -181,6 +181,16 @@ try {
   assert.ok(names.includes(seedance));
   const coverage = JSON.parse(await get(current.fixedBase + 'coverage.json'));
   const selection = JSON.parse(await get(current.fixedBase + 'selection.json'));
+  assert.equal(
+    Object.hasOwn(data.billing_expr, 'MiniMax-M4'),
+    Object.hasOwn(selection, 'MiniMax-M4'),
+    'MiniMax-M4 presence in ratio_config must match fixed unified selection',
+  );
+  assert.equal(
+    Object.hasOwn(data.billing_expr, 'glm-5.3-flashx-legal'),
+    Object.hasOwn(selection, 'glm-5.3-flashx-legal'),
+    'glm-5.3-flashx-legal presence in ratio_config must match fixed unified selection',
+  );
   const removedProviders = [...coverage.excludedProviderIds, 'dashscope-anthropic'];
   const notOffered = coverage.models.find(({ status }) => status === 'not-offered');
   const deprecated = coverage.models.find(({ status }) => status === 'deprecated');

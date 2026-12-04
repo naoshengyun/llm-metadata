@@ -1120,3 +1120,86 @@ test('every proposed official change builds together, as the reconcile job appli
     'all-changes',
   );
 });
+
+test('Z.AI 2026-12-04 fixed response confirms Legal limited-time-free deferral, rejects newly charged or malformed rows, and verifies all-Free rows', async () => {
+  const { createHash } = await import('node:crypto');
+  const { adapter: zaiAdapter } = await import('../scripts/official-sources/zai-international.mjs');
+  const raw = gunzipSync(
+    readFileSync(new URL('./fixtures/official-check/zai-2026-12-04.gz', import.meta.url)),
+  );
+  assert.equal(
+    createHash('sha256').update(raw).digest('hex'),
+    '47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f',
+  );
+
+  const parsed = zaiAdapter.parse({ body: raw });
+  const legal = parsed.get('upstream:zai:glm-5.3-flashx-legal:USD');
+  assert.ok(legal?.error);
+  assert.match(legal.error, /limited-time free storage/i);
+  assert.equal(legal.sourcePrice, undefined);
+
+  const unifiedPolicy = JSON.parse(
+    readFileSync(new URL('../data/cny/unified-policy.json', import.meta.url), 'utf8'),
+  );
+  const zaiVerifiedZero = (unifiedPolicy.regionalDisplayPolicy?.verifiedZeroQuotes ?? []).filter(
+    (entry) => entry.providerId === 'zai',
+  );
+  assert.equal(zaiVerifiedZero.length, 2);
+  for (const entry of zaiVerifiedZero) {
+    assert.equal(entry.source.sha256, createHash('sha256').update(raw).digest('hex'));
+    const freeRow = parsed.get(entry.quoteId);
+    assert.equal(freeRow.error, undefined, entry.modelId);
+    assert.equal(freeRow.identity.endpoint, entry.endpoint);
+    assert.equal(freeRow.identity.currency, entry.sourceCurrency);
+    assert.equal(freeRow.sourceUnit, entry.sourceUnit);
+    assert.deepEqual(freeRow.sourcePrice, entry.sourcePrice);
+    assert.deepEqual(freeRow.conditions, entry.conditions);
+  }
+
+  const text = raw.toString('utf8');
+  const charged = Buffer.from(
+    text.replace(
+      '| GLM-5.3-FlashX-Legal | \\$0.37 | \\$0.075 | Limited-time Free | \\$1.25 |',
+      '| GLM-5.3-FlashX-Legal | \\$0.37 | \\$0.075 | \\$0.10 | \\$1.25 |',
+    ),
+  );
+  assert.match(
+    zaiAdapter.parse({ body: charged }).get('upstream:zai:glm-5.3-flashx-legal:USD').error,
+    /No verified Z\.AI cache-write or storage terms for glm-5\.3-flashx-legal/,
+  );
+
+  const deletedRow = Buffer.from(
+    text.replace('| GLM-5.3-FlashX-Legal | \\$0.37 | \\$0.075 | Limited-time Free | \\$1.25 |\n', ''),
+  );
+  assert.match(
+    zaiAdapter.parse({ body: deletedRow }).get('upstream:zai:glm-5.3-flashx-legal:USD').error,
+    /Exact price row/,
+  );
+
+  const badPrice = Buffer.from(
+    text.replace(
+      '| GLM-5.3-FlashX-Legal | \\$0.37 | \\$0.075 | Limited-time Free | \\$1.25 |',
+      '| GLM-5.3-FlashX-Legal | TBD | \\$0.075 | Limited-time Free | \\$1.25 |',
+    ),
+  );
+  assert.ok(zaiAdapter.parse({ body: badPrice }).get('upstream:zai:glm-5.3-flashx-legal:USD').error);
+
+  const badHeader = Buffer.from(text.replace('Cached Input Storage', 'Storage Fee'));
+  assert.throws(() => zaiAdapter.parse({ body: badHeader }));
+
+  // Deferred target stays skipped in regular checkOfficialPrices and is never reported as live-verified.
+  const currentBaseline = join(directory, 'zai-legal-current');
+  execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', currentBaseline]);
+  const liveSkip = await checkOfficialPrices({
+    baseline: currentBaseline,
+    adapters: [zaiAdapter],
+    attemptedAt: '2026-12-04T05:00:00Z',
+    getResponse: async ({ url }) => ({ url, body: raw, obtainedAt: '2026-12-04T05:00:00Z' }),
+  });
+  const skippedLegal = liveSkip.results.find(
+    ({ quoteId }) => quoteId === 'upstream:zai:glm-5.3-flashx-legal:USD',
+  );
+  assert.equal(skippedLegal.status, 'deferred');
+  assert.equal(skippedLegal.reason, 'approved-deferred-model');
+  assert.equal(skippedLegal.observed, undefined);
+});

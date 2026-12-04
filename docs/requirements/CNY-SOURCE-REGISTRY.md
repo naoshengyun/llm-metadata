@@ -131,6 +131,8 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 
 ### 2026-11-24 参考价目展示范围
 
+> 2026-12-04 起由下方“区域目录展示与 New API 单键选价分离（ADR 0011）”对未选中国外上游报价作窄化修订；OpenAI 后台 2h/8h 完成窗口卡片移除规则保持不变。
+
 用户明确确认“去掉吧”，要求公开价格页不再展示未选中的上游目录参考价，以及 OpenAI Standard 后台 2h/8h 完成窗口卡片和导航。此次只缩小公开展示范围：原始上游资料、官方证据及覆盖账本继续保留内部追溯；上游来源本身是当前合法选价时仍显示准确主报价。常规 Standard/Batch/Flex/Fast/Ultrafast、既有阶梯、TTL 和收费条件不变，当前选价、原生计费配置与表达式不变。
 
 ### 2026-11-24 DeepSeek 四型号周历业务例外
@@ -219,3 +221,12 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 限时免费的缓存存储或写入（智谱、Z.AI、小米）不收费，价目里不记录金额，也不保留收费条件，不进入计费公式，页面上不展示。官方页面的“限时免费”字样仍是核价依据：一旦改为收费，该来源核价失败，待审核新收费后再上线。
 
 本次核实时，以下已选价目发布的是折扣价，将由官方核价提案逐项改回原价并经审核生效：Gemini 4 Argon、Gemini 4 Carbon、Gemini 3.8 Flash、Gemini 3.6 Flash、GPT-5.6 Sol、MiniMax-M3、LongCat-2.0 及百灵 Ling 系列。GPT-5.6 的 4→5 / 20→30 属于官方未提前公告的直接调价，随同一批提案审核。
+
+### 2026-12-04 区域目录展示与 New API 单键选价分离
+
+用户批准两阶段方案，正式取消国内缺原始 CNY 时自动回退国外报价，并将区域目录展示与 New API 单键统一选价解耦，规则见 [ADR 0011](../adr/0011-separate-regional-display-and-unified-selection.md) 及 [决策地图 #133](https://github.com/naoshengyun/llm-metadata/issues/133)、[确认记录 #134](https://github.com/naoshengyun/llm-metadata/issues/134)、[阶段一规范 #138](https://github.com/naoshengyun/llm-metadata/issues/138)：
+
+- 仅窄化 2026-11-24 对未选上游参考价的公开隐藏规则：当精确 `provider/model` 无自身统一选价时，满足非国内、记录 `not-selected`、上游 `eligible`、身份与条件完整、命中原因白名单（`domestic-price-identity-preferred`、`another-price-identity-selected`、跨供应商 `explicit-official-price-selected`；默认拒绝 `native-rename-target-requires-explicit-official-selection` 及未知原因）且通过 R3 通用守卫的国外上游报价，可独立展示自身价格与 `billing_expr`，标注“区域供应商价目 · 未纳入价格 API”，不改变 `selected`、`syncable`、`exported`、`selectedQuoteId`、`publication_expr`、五个既有 Qwen pin 与 ADR 0005 统一选价。
+- 精确延期 `zai/glm-5.3-flashx-legal`（Endpoint `https://api.z.ai/api/paas/v4`，官方页 `https://docs.z.ai/guides/overview/pricing.md`，核对日 `2026-12-04`，SHA-256 `47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f`，`Cached Input Storage` 为 `Limited-time Free`），保留原始字段审计，不生成派生 CNY 或 `cc * 0`，不影响国内 `zhipuai` 或其他 Z.AI 模型。
+- R3 全量区域展示差异审批生效：同一 `providerId/modelId` 已有自有官方模型价目时阻断未选上游；通用拦截未核实零值收费项（有条件放行经官方全 `Free` 证据核实的 `zai/glm-4.6v-flash`、`zai/glm-4.7-flash`）；通用拦截缺乏显式源费率或官方派生证据的表达式收费项；精确区域展示阻断 `minimax/MiniMax-M3`（上游永久五折促销价）、`alibaba/qwen4-max` 与 `alibaba/qwen-plus-character`（缓存条件不完整），均不影响 `coverage.json` 资格或统一导出。
+- 阶段二国内 `minimax-cn/MiniMax-M4` 官方价目补录须在阶段一验收合并后另行执行。

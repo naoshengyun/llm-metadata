@@ -52,6 +52,11 @@ const isSeedanceTable = (record) =>
   record.officialModel === 'doubao-seedance-2-5-260628' &&
   reviewedProvider(record) === 'volcengine';
 const USER_HIDDEN_UPSTREAM_REASON = 'user-hidden-unselected-upstream-reference';
+const REGIONAL_DISPLAY_ALLOWED_REASONS = new Set([
+  'domestic-price-identity-preferred',
+  'another-price-identity-selected',
+  'explicit-official-price-selected',
+]);
 const userHiddenReason = (source) =>
   source.display?.hidden === true
     ? (source.display.reason ?? 'user-hidden-reference')
@@ -523,6 +528,454 @@ function displayRowsFor(quote) {
     : genericRows;
 }
 
+function collectChargeAmounts(value, amounts = []) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    amounts.push(value);
+    return amounts;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectChargeAmounts(item, amounts);
+    return amounts;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      if (['size', 'maxInput', 'maxOutput', 'minOutput', 'type'].includes(key)) continue;
+      collectChargeAmounts(item, amounts);
+    }
+  }
+  return amounts;
+}
+
+function hasSourcePriceKey(value, key) {
+  if (!value || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some((item) => hasSourcePriceKey(item, key));
+  if (typeof value[key] === 'number' && Number.isFinite(value[key])) return true;
+  return Object.values(value).some((item) => hasSourcePriceKey(item, key));
+}
+
+function validateEvidenceSource(source, label) {
+  if (
+    !source?.url?.startsWith('https://') ||
+    !/^[0-9a-f]{64}$/.test(source.sha256 ?? '') ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(source.checkedAt ?? '')
+  )
+    throw Error('Invalid regional display policy evidence source: ' + label);
+}
+
+function matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteId) {
+  const entries = policy?.regionalDisplayPolicy?.blockedQuotes ?? [];
+  const match = entries.find(
+    (entry) =>
+      entry.providerId === providerId &&
+      entry.modelId === modelId &&
+      entry.quoteId === quoteId,
+  );
+  if (!match) return null;
+  if ((match.endpoint ?? null) !== (endpoint ?? null))
+    throw Error('Regional display block endpoint mismatch: ' + providerId + '/' + modelId);
+  if (typeof match.reason !== 'string' || !match.reason)
+    throw Error('Missing regional display block reason: ' + providerId + '/' + modelId);
+  if (typeof match.unblockCriteria !== 'string' || !match.unblockCriteria)
+    throw Error('Missing regional display unblockCriteria: ' + providerId + '/' + modelId);
+  validateEvidenceSource(match.evidence, providerId + '/' + modelId);
+  return match;
+}
+
+function findVerifiedZeroEntry(policy, providerId, modelId, quoteId) {
+  const entries = policy?.regionalDisplayPolicy?.verifiedZeroQuotes ?? [];
+  const match = entries.find(
+    (entry) =>
+      entry.providerId === providerId &&
+      entry.modelId === modelId &&
+      entry.quoteId === quoteId,
+  );
+  if (!match) return null;
+  validateEvidenceSource(match.source, providerId + '/' + modelId);
+  if (
+    match.conditions?.listedFeeClass !== 'free' ||
+    match.conditions?.cachedInputStorage !== 'listed-free'
+  )
+    throw Error('Invalid regional display verified-zero conditions: ' + providerId + '/' + modelId);
+  if (
+    !['USD', 'CNY'].includes(match.sourceCurrency) ||
+    typeof match.sourceUnit !== 'string' ||
+    !match.sourceUnit ||
+    !match.sourcePrice ||
+    typeof match.sourcePrice !== 'object' ||
+    Array.isArray(match.sourcePrice)
+  )
+    throw Error('Invalid regional display verified-zero shape: ' + providerId + '/' + modelId);
+  const priceEntries = Object.entries(match.sourcePrice);
+  if (
+    priceEntries.length === 0 ||
+    !priceEntries.every(([, value]) => typeof value === 'number' && value === 0)
+  )
+    throw Error('Verified-zero policy must bind non-empty all-zero rates: ' + providerId + '/' + modelId);
+  return match;
+}
+
+function matchesVerifiedZeroQuote(entry, upstreamPrice) {
+  if (!entry || !upstreamPrice) return false;
+  if ((entry.endpoint ?? null) !== (upstreamPrice.endpoint ?? null)) return false;
+  if (entry.sourceCurrency !== upstreamPrice.sourceCurrency) return false;
+  if (entry.sourceUnit !== upstreamPrice.sourceUnit) return false;
+  if (canonical(entry.sourcePrice) !== canonical(upstreamPrice.sourcePrice)) return false;
+  return true;
+}
+
+const BILLING_VAR_TO_FIELD = {
+  p: 'input',
+  cr: 'cache_read',
+  cc: 'cache_write',
+  cc1h: 'cache_write_1h',
+  cc12h: 'cache_write_12h',
+  img: 'input_image',
+  img_cr: 'cache_read_image',
+  ai: 'input_audio',
+  c: 'output',
+  img_o: 'output_image',
+  ao: 'output_audio',
+};
+
+const FIELD_TO_BILLING_VAR = Object.fromEntries(
+  Object.entries(BILLING_VAR_TO_FIELD).map(([variable, field]) => [field, variable]),
+);
+
+const DERIVED_BILLING_VARS = new Set(['cc1h', 'cc12h']);
+
+function scaleRate(value, multiplier) {
+  return Number((value * multiplier).toPrecision(12));
+}
+
+function collectCostSegments(cost) {
+  if (!cost || typeof cost !== 'object') return null;
+  const pick = (source) => {
+    const out = {};
+    for (const [key, value] of Object.entries(source ?? {})) {
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) out[key] = value;
+    }
+    return out;
+  };
+  const byStart = new Map([[0, pick(cost)]]);
+  const tiers = Array.isArray(cost.tiers) ? cost.tiers : [];
+  if (tiers.length > 0) {
+    if (cost.context_over_200k && typeof cost.context_over_200k === 'object') return null;
+    for (const tier of tiers) {
+      const size = tier?.tier?.size;
+      const comparison = tier?.tier?.comparison;
+      if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) return null;
+      const lo = comparison === 'gte' ? size - 1 : size;
+      if (lo <= 0 || byStart.has(lo)) return null;
+      byStart.set(lo, pick(tier));
+    }
+  } else if (cost.context_over_200k && typeof cost.context_over_200k === 'object') {
+    byStart.set(200_000, pick(cost.context_over_200k));
+  }
+  return [...byStart].map(([lo, cells]) => ({ lo, cells })).sort((a, b) => a.lo - b.lo);
+}
+
+function segmentOriginAt(segments, field, start) {
+  let origin = null;
+  for (const segment of segments) {
+    if (segment.lo > start) break;
+    if (segment.cells[field] !== undefined) origin = { lo: segment.lo, value: segment.cells[field] };
+  }
+  return origin;
+}
+
+function rowStartLo(row) {
+  const tier = row?.tier ?? row?.conditions?.tier ?? null;
+  if (tier && typeof tier.size === 'number' && tier.size > 0) {
+    return tier.comparison === 'gte' ? tier.size - 1 : tier.size;
+  }
+  if (typeof row?.rowId === 'string' && row.rowId.includes(':context_over_200k:')) {
+    return 200_000;
+  }
+  return 0;
+}
+
+function parseTierLeaf(branch) {
+  const trimmed = branch.trim().replace(/^\((.*)\)$/, '$1').trim();
+  const match = /^tier\("([^"]+)",\s*([^()]+)\)$/.exec(trimmed);
+  if (!match) return null;
+  const [, tierName, body] = match;
+  const parts = body.split('+').map((part) => part.trim());
+  const terms = [];
+  const seen = new Set();
+  for (const part of parts) {
+    const termMatch = /^([a-z][a-z0-9_]*)\s*\*\s*(\d+(?:\.\d+)?)$/.exec(part);
+    if (!termMatch) return null;
+    const variable = termMatch[1];
+    const coeff = Number(termMatch[2]);
+    if (!Number.isFinite(coeff) || coeff < 0 || seen.has(variable)) return null;
+    seen.add(variable);
+    terms.push({ variable, coeff });
+  }
+  return terms.length > 0 ? { tierName, terms } : null;
+}
+
+function parseBillingExpression(expr) {
+  if (typeof expr !== 'string' || !expr.trim()) return null;
+  const trimmed = expr.trim();
+  const fixedMatch = /^fixed\((\d+(?:\.\d+)?)\)$/.exec(trimmed);
+  if (fixedMatch) {
+    const amount = Number(fixedMatch[1]);
+    return Number.isFinite(amount) && amount >= 0 ? { kind: 'fixed', amount } : null;
+  }
+  const thresholds = [];
+  const leaves = [];
+  let rest = trimmed;
+  while (true) {
+    const ternary = /^len\s*<=\s*(\d+)\s*\?\s*(tier\("[^"]+",\s*[^()]+\))\s*:\s*(.+)$/.exec(rest);
+    if (!ternary) break;
+    const threshold = Number(ternary[1]);
+    const leaf = parseTierLeaf(ternary[2]);
+    if (!Number.isFinite(threshold) || threshold <= 0 || !leaf) return null;
+    thresholds.push(threshold);
+    leaves.push(leaf);
+    rest = ternary[3].trim();
+  }
+  const finalLeaf = parseTierLeaf(rest);
+  if (!finalLeaf) return null;
+  leaves.push(finalLeaf);
+  return { kind: 'tiered', thresholds, leaves };
+}
+
+function hasValidEvidence(evidence) {
+  return Boolean(
+    evidence?.url?.startsWith('https://') &&
+      /^[0-9a-f]{64}$/.test(evidence.sha256 ?? '') &&
+      /^\d{4}-\d{2}-\d{2}$/.test(evidence.checkedAt ?? ''),
+  );
+}
+
+function hasReconciledBillingTerms(quote, rowsFor = displayRowsFor) {
+  const parsed = parseBillingExpression(quote.billing_expr);
+  if (!parsed) return false;
+  const factor = quote.sourceCurrency === 'USD' ? 7 : quote.sourceCurrency === 'CNY' ? 1 : null;
+  if (!factor) return false;
+  const rows = rowsFor(quote);
+
+  if (parsed.kind === 'fixed') {
+    if (quote.sourceUnit !== 'per_image') return false;
+    const imageRows = rows.filter((row) => row.unit === 'per_image');
+    return (
+      imageRows.length === 1 &&
+      imageRows[0].currency === quote.sourceCurrency &&
+      imageRows[0].cnyAmount === parsed.amount &&
+      scaleRate(imageRows[0].amount, factor) === parsed.amount
+    );
+  }
+
+  if (quote.sourceUnit !== 'per_million_tokens') return false;
+  const srcSegments = collectCostSegments(quote.sourcePrice);
+  const cnySegments = collectCostSegments(quote.cnyCost);
+  if (!srcSegments || !cnySegments) return false;
+  const srcThresholds = srcSegments.map((s) => s.lo).filter((lo) => lo > 0);
+  const cnyThresholds = cnySegments.map((s) => s.lo).filter((lo) => lo > 0);
+  if (
+    canonical(srcThresholds) !== canonical(cnyThresholds) ||
+    canonical(cnyThresholds) !== canonical(parsed.thresholds) ||
+    parsed.leaves.length !== cnyThresholds.length + 1
+  )
+    return false;
+
+  // Index display rows by (usageKey, unit, tierStartLo); reject duplicate/conflicting rows in the same tier.
+  const rowsByKey = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify([row.usageKey, row.unit, rowStartLo(row)]);
+    if (rowsByKey.has(key)) return false;
+    rowsByKey.set(key, row);
+  }
+
+  const starts = [0, ...cnyThresholds];
+  const validEvidence = hasValidEvidence(quote.tariffEvidence);
+  const derivedMultipliers = quote.conditions?.derivedMultipliers ?? null;
+  const reconciledRowKeys = new Set();
+
+  for (let i = 0; i < parsed.leaves.length; i++) {
+    const start = starts[i];
+    const leafVars = new Set();
+
+    // Forward check: every formula term must reconcile against exact segment rate & tier-scoped display row.
+    for (const { variable, coeff } of parsed.leaves[i].terms) {
+      const field = BILLING_VAR_TO_FIELD[variable];
+      if (!field) return false;
+      leafVars.add(variable);
+      const srcOrigin = segmentOriginAt(srcSegments, field, start);
+      const cnyOrigin = segmentOriginAt(cnySegments, field, start);
+      if (srcOrigin && cnyOrigin) {
+        if (
+          srcOrigin.lo !== cnyOrigin.lo ||
+          coeff !== cnyOrigin.value ||
+          scaleRate(srcOrigin.value, factor) !== cnyOrigin.value
+        )
+          return false;
+        const rowKey = JSON.stringify([field, quote.sourceUnit, srcOrigin.lo]);
+        const row = rowsByKey.get(rowKey);
+        if (
+          !row ||
+          row.currency !== quote.sourceCurrency ||
+          row.amount !== srcOrigin.value ||
+          row.cnyAmount !== coeff
+        )
+          return false;
+        reconciledRowKeys.add(rowKey);
+        continue;
+      }
+      if (srcOrigin || cnyOrigin) return false;
+      if (!DERIVED_BILLING_VARS.has(variable)) return false;
+      const multiplier = derivedMultipliers?.[field];
+      const inputSrc = segmentOriginAt(srcSegments, 'input', start);
+      const inputCny = segmentOriginAt(cnySegments, 'input', start);
+      if (
+        !validEvidence ||
+        typeof multiplier !== 'number' ||
+        !Number.isFinite(multiplier) ||
+        multiplier <= 0 ||
+        !inputSrc ||
+        !inputCny ||
+        inputSrc.lo !== inputCny.lo ||
+        coeff !== scaleRate(inputCny.value, multiplier)
+      )
+        return false;
+      const expectedSrc = scaleRate(inputSrc.value, multiplier);
+      const rowKey = JSON.stringify([field, quote.sourceUnit, inputSrc.lo]);
+      const row = rowsByKey.get(rowKey);
+      if (
+        !row ||
+        row.currency !== quote.sourceCurrency ||
+        row.amount !== expectedSrc ||
+        row.cnyAmount !== coeff
+      )
+        return false;
+      reconciledRowKeys.add(rowKey);
+    }
+
+    // Reverse check: every applicable billable field defined up to this tier must be present in the leaf.
+    for (const [field, variable] of Object.entries(FIELD_TO_BILLING_VAR)) {
+      const srcOrigin = segmentOriginAt(srcSegments, field, start);
+      const cnyOrigin = segmentOriginAt(cnySegments, field, start);
+      if ((srcOrigin || cnyOrigin) && !leafVars.has(variable)) return false;
+    }
+  }
+
+  // Ensure no billable display row was left unrepresented by the formula.
+  for (const [key, row] of rowsByKey) {
+    if (Object.hasOwn(FIELD_TO_BILLING_VAR, row.usageKey) && !reconciledRowKeys.has(key))
+      return false;
+  }
+
+  return true;
+}
+
+function hasCompleteRegionalUpstreamQuote(quote, rowsFor = displayRowsFor) {
+  if (!quote || typeof quote !== 'object') return false;
+  if (quote.status !== 'eligible') return false;
+  if (quote.outputKind !== 'model') return false;
+  if (quote.originalCurrencyEligible !== true) return false;
+  if (!['USD', 'CNY'].includes(quote.sourceCurrency)) return false;
+  if (!quote.sourcePrice || typeof quote.sourcePrice !== 'object') return false;
+  if (typeof quote.sourceUnit !== 'string' || !quote.sourceUnit) return false;
+  if (!quote.cnyCost || typeof quote.cnyCost !== 'object') return false;
+  if (typeof quote.billing_expr !== 'string' || !quote.billing_expr) return false;
+  return hasDisplayRate(rowsFor(quote));
+}
+
+export function evaluateRegionalUpstreamDisplay({
+  providerId,
+  modelId,
+  domestic,
+  status,
+  reason,
+  endpoint,
+  upstreamPrice,
+  selectedQuote,
+  globalSelected,
+  hasSameProviderOfficialModelQuote = false,
+  policy,
+  rowsFor = displayRowsFor,
+}) {
+  if (selectedQuote) return { eligible: false, blockReason: null, verifiedZero: null };
+  if (domestic !== false) return { eligible: false, blockReason: null, verifiedZero: null };
+  if (status !== 'not-selected') return { eligible: false, blockReason: null, verifiedZero: null };
+  if (!REGIONAL_DISPLAY_ALLOWED_REASONS.has(reason))
+    return { eligible: false, blockReason: null, verifiedZero: null };
+  if (reason === 'explicit-official-price-selected') {
+    if (!globalSelected?.providerId || globalSelected.providerId === providerId)
+      return { eligible: false, blockReason: null, verifiedZero: null };
+  }
+  if (!upstreamPrice) return { eligible: false, blockReason: null, verifiedZero: null };
+  if (
+    upstreamPrice.providerId !== providerId ||
+    upstreamPrice.modelId !== modelId ||
+    upstreamPrice.quoteId !==
+      'upstream:' + providerId + ':' + modelId + ':' + (upstreamPrice.sourceCurrency ?? 'unknown')
+  )
+    return { eligible: false, blockReason: null, verifiedZero: null };
+  if (endpoint !== undefined && (upstreamPrice.endpoint ?? null) !== (endpoint ?? null))
+    return { eligible: false, blockReason: null, verifiedZero: null };
+  if (!hasCompleteRegionalUpstreamQuote(upstreamPrice, rowsFor))
+    return { eligible: false, blockReason: null, verifiedZero: null };
+
+  // R3 Guard 1: Same-provider official model quote record exists.
+  if (hasSameProviderOfficialModelQuote) {
+    return {
+      eligible: false,
+      blockReason: 'regional-display-blocked:same-provider-official-quote',
+      verifiedZero: null,
+    };
+  }
+
+  // R3 Guard 4: Explicit regional-display-only policy block.
+  const blocked = matchRegionalBlockedQuote(
+    policy,
+    providerId,
+    modelId,
+    upstreamPrice.endpoint ?? null,
+    upstreamPrice.quoteId,
+  );
+  if (blocked) {
+    return {
+      eligible: false,
+      blockReason: 'regional-display-blocked:' + blocked.reason,
+      verifiedZero: null,
+    };
+  }
+
+  // R3 Guard 2 & Confirmation F: Unverified zero-value charge guard + bound verified-zero shape.
+  const amounts = collectChargeAmounts(upstreamPrice.sourcePrice);
+  const hasZero = amounts.some((amount) => amount === 0);
+  const verifiedEntry = findVerifiedZeroEntry(policy, providerId, modelId, upstreamPrice.quoteId);
+  let verifiedZero = null;
+  if (hasZero || verifiedEntry) {
+    const allZero = amounts.length > 0 && amounts.every((amount) => amount === 0);
+    if (!allZero || !verifiedEntry || !matchesVerifiedZeroQuote(verifiedEntry, upstreamPrice)) {
+      return {
+        eligible: false,
+        blockReason: 'regional-display-blocked:unverified-zero-charge',
+        verifiedZero: null,
+      };
+    }
+    verifiedZero = verifiedEntry;
+  }
+
+  // R3 Guard 3: Every billing expression term, tier, amount, unit, and display row must reconcile.
+  if (!hasReconciledBillingTerms(upstreamPrice, rowsFor)) {
+    return {
+      eligible: false,
+      blockReason: 'regional-display-blocked:unverified-derived-billing-term',
+      verifiedZero: null,
+    };
+  }
+
+  return { eligible: true, blockReason: null, verifiedZero };
+}
+
+export function isRegionalUpstreamDisplayEligible(options) {
+  return evaluateRegionalUpstreamDisplay(options).eligible;
+}
+
 function summaryFor(selectedQuote, status, groups) {
   if (!selectedQuote)
     return {
@@ -898,33 +1351,73 @@ export function buildDisplayData({ records, quotes, selected, official, policy }
     referencesByModel.get(key).push(quote);
   }
 
+  const regionalDisplayKeys = new Set();
+  const regionalBlockReasons = new Map();
   for (const record of records.values()) {
+    const globalSelected = selected[record.modelId] ?? null;
     const selectedQuote =
-      selected[record.modelId]?.providerId === record.providerId ? selected[record.modelId] : null;
+      globalSelected?.providerId === record.providerId ? globalSelected : null;
     const hidePrices = ['not-offered', 'deprecated'].includes(record.status);
+    const sameProviderOfficialQuotes = record.quoteIds
+      .map((quoteId) => quotes.get(quoteId))
+      .filter(
+        (quote) =>
+          quote &&
+          quote.outputKind !== 'tool-reference' &&
+          quote.quoteId !== SEEDANCE_REFERENCE_QUOTE_ID,
+      );
+    const regionalEval = hidePrices
+      ? { eligible: false, blockReason: null, verifiedZero: null }
+      : evaluateRegionalUpstreamDisplay({
+          providerId: record.providerId,
+          modelId: record.modelId,
+          domestic: record.domestic,
+          status: record.status,
+          reason: record.reason ?? null,
+          endpoint: record.upstreamPrice?.endpoint ?? null,
+          upstreamPrice: record.upstreamPrice,
+          selectedQuote,
+          globalSelected,
+          hasSameProviderOfficialModelQuote: sameProviderOfficialQuotes.length > 0,
+          policy,
+        });
+    const recordKey = identity(record.providerId, record.modelId);
+    if (regionalEval.blockReason) regionalBlockReasons.set(recordKey, regionalEval.blockReason);
+    const regionalUpstreamQuote = regionalEval.eligible
+      ? {
+          ...record.upstreamPrice,
+          ...(regionalEval.verifiedZero
+            ? {
+                conditions: structuredClone(regionalEval.verifiedZero.conditions),
+                tariffEvidence: structuredClone(regionalEval.verifiedZero.source),
+              }
+            : {}),
+        }
+      : null;
+    if (regionalUpstreamQuote) regionalDisplayKeys.add(recordKey);
+    const primaryQuote = selectedQuote ?? regionalUpstreamQuote;
     const modelQuotes = hidePrices
       ? []
       : [
-          ...record.quoteIds
-            .map((quoteId) => quotes.get(quoteId))
-            .filter((quote) => quote && quote.quoteId !== SEEDANCE_REFERENCE_QUOTE_ID)
-            .map((quote) => ({
-              ...quote,
-              endpoint: quote.originalQuote.endpoint ?? null,
-              sourceRecordId: officialSourceId(quote.originalQuote),
-            })),
-          ...(record.upstreamPrice?.selected
+          ...sameProviderOfficialQuotes.map((quote) => ({
+            ...quote,
+            endpoint: quote.originalQuote.endpoint ?? null,
+            sourceRecordId: officialSourceId(quote.originalQuote),
+          })),
+          ...(record.upstreamPrice?.selected || regionalUpstreamQuote
             ? [
                 {
-                  ...record.upstreamPrice,
+                  ...(regionalUpstreamQuote ?? record.upstreamPrice),
                   sourceRecordId: 'upstream:' + record.upstreamPrice.quoteId,
                 },
               ]
             : []),
-          ...(referencesByModel.get(identity(record.providerId, record.modelId)) ?? []),
+          ...(referencesByModel.get(recordKey) ?? []),
         ];
     modelQuotes.sort(
       (a, b) =>
+        Number(b.quoteId === primaryQuote?.quoteId) -
+          Number(a.quoteId === primaryQuote?.quoteId) ||
         Number(b.selected) - Number(a.selected) ||
         (a.priceList ?? '').localeCompare(b.priceList ?? '') ||
         a.quoteId.localeCompare(b.quoteId),
@@ -945,7 +1438,7 @@ export function buildDisplayData({ records, quotes, selected, official, policy }
       status: record.status,
       reason: record.reason ?? null,
       selectedQuoteId: selectedQuote?.quoteId ?? null,
-      summary: summaryFor(selectedQuote, record.status, groups),
+      summary: summaryFor(primaryQuote, record.status, groups),
       groups,
     };
     views.set(identity(record.providerId, record.modelId), view);
@@ -1040,9 +1533,11 @@ export function buildDisplayData({ records, quotes, selected, official, policy }
           ? record.status === 'not-offered'
             ? 'model-not-offered'
             : 'model-deprecated'
-          : record.upstreamPrice.selected
+          : record.upstreamPrice.selected ||
+              regionalDisplayKeys.has(identity(record.providerId, record.modelId))
             ? 'source-record-not-in-display-catalog'
-            : USER_HIDDEN_UPSTREAM_REASON,
+            : (regionalBlockReasons.get(identity(record.providerId, record.modelId)) ??
+                USER_HIDDEN_UPSTREAM_REASON),
       ),
     );
   }
@@ -1244,7 +1739,18 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
 
 function officialExpectations(official, policy, selection, upstream) {
   const records = official.records.map(({ upstreamKey: _upstreamKey, ...quote }) => quote);
-  const compiled = generateCny({ upstream: { providers: {} }, records, selection: {} });
+  const recordById = new Map(official.records.map((quote) => [quote.id, quote]));
+  const activeSelection = Object.fromEntries(
+    Object.entries(selection).filter(([key, id]) => {
+      const source = recordById.get(id);
+      if (!source || source.kind === 'tool') return false;
+      if (policy.notOfferedModels?.includes(key)) return false;
+      if (policy.lifecycle[key]?.at(-1)?.state === 'withdrawn') return false;
+      if (isPendingEffective(source, policy.asOf)) return false;
+      return true;
+    }),
+  );
+  const compiled = generateCny({ upstream: { providers: {} }, records, selection: activeSelection });
   const expectations = new Map();
   for (const [index, entry] of compiled.catalog.entries()) {
     const source = official.records[index];
@@ -1272,6 +1778,20 @@ function officialExpectations(official, policy, selection, upstream) {
         : pending
           ? 'official-price-not-yet-effective'
           : diagnostic.fields.join('; ') || null;
+    const billing_expr =
+      selected && status === 'ready' && !tool
+        ? task
+          ? compiled.plugins[source.model]?.[source.task?.plugin]
+          : compiled.models[source.model]?.billing_expr
+        : undefined;
+    const unit =
+      selected && status === 'ready' && !tool
+        ? source.cost?.per_image !== undefined
+          ? 'image'
+          : task
+            ? 'task'
+            : 'token'
+        : undefined;
     expectations.set(source.id, {
       quoteId: source.id,
       providerId: policy.providerAliases[source.provider] ?? source.provider,
@@ -1320,6 +1840,8 @@ function officialExpectations(official, policy, selection, upstream) {
               })),
             }))
           : undefined,
+      unit,
+      billing_expr,
     });
   }
   return expectations;
@@ -1642,6 +2164,22 @@ export function reconcileDisplayCoverage({
       .filter((quote) => quote.syncable && quote.outputKind !== 'tool-reference')
       .map((quote) => [identity(quote.providerId, quote.modelId), quote]),
   );
+  const globalSelectedByModelId = new Map(
+    [...selectedByModel.values()].map((quote) => [quote.modelId, quote]),
+  );
+  const dispositionsByModel = new Map();
+  for (const [reviewedKey, sourceModel] of sourceModels) {
+    dispositionsByModel.set(
+      reviewedKey,
+      expectedModelDisposition(sourceModel, policy, {
+        selected: selectedByModel.get(reviewedKey),
+        officialChoice: officialPrices.get(selection[sourceModel.modelId]),
+        hasDomestic: domesticModels.has(sourceModel.modelId),
+        seedanceHeld,
+      }),
+    );
+  }
+  const regionalDisplayByModel = new Map();
   const expectedSources = [];
   for (const source of official.records ?? []) {
     const providerId = policy.providerAliases[source.provider] ?? source.provider;
@@ -1696,26 +2234,59 @@ export function reconcileDisplayCoverage({
       modelId: null,
       reason: 'optional-tool-without-exact-model-identity',
     });
+  const officialModelKeysByProviderModel = new Set(
+    (official.records ?? [])
+      .filter((quote) => quote.kind !== 'tool')
+      .map((quote) => identity(policy.providerAliases[quote.provider] ?? quote.provider, quote.model)),
+  );
   for (const normalized of upstreamPrices.rows) {
-    const selectedQuote = selectedByModel.get(
-      identity(normalized.providerId, normalized.modelId),
-    );
+    const reviewedKey = identity(normalized.providerId, normalized.modelId);
+    const selectedQuote = selectedByModel.get(reviewedKey);
+    const disposition = dispositionsByModel.get(reviewedKey);
+    const officialChoice = officialPrices.get(selection[normalized.modelId]);
+    const globalSelected =
+      globalSelectedByModelId.get(normalized.modelId) ??
+      (officialChoice && officialChoice.outputKind !== 'tool-reference' ? officialChoice : null);
+    const regionalEval = ['not-offered', 'deprecated'].includes(normalized.status)
+      ? { eligible: false, blockReason: null, verifiedZero: null }
+      : evaluateRegionalUpstreamDisplay({
+          providerId: normalized.providerId,
+          modelId: normalized.modelId,
+          domestic: normalized.domestic,
+          status: disposition?.status,
+          reason: disposition?.reason ?? null,
+          endpoint: normalized.endpoint,
+          upstreamPrice: normalized,
+          selectedQuote,
+          globalSelected,
+          hasSameProviderOfficialModelQuote: officialModelKeysByProviderModel.has(reviewedKey),
+          policy,
+          rowsFor: expectedDisplayRows,
+        });
+    const displayNormalized = regionalEval.verifiedZero
+      ? {
+          ...normalized,
+          conditions: structuredClone(regionalEval.verifiedZero.conditions),
+          tariffEvidence: structuredClone(regionalEval.verifiedZero.source),
+        }
+      : normalized;
+    if (regionalEval.eligible) regionalDisplayByModel.set(reviewedKey, displayNormalized);
     expectedSources.push({
-      source: normalized,
+      source: displayNormalized,
       sourceType: 'upstream',
       sourceRecordId: 'upstream:' + normalized.quoteId,
       providerId: normalized.providerId,
       modelId: normalized.modelId,
-      normalized,
+      normalized: displayNormalized,
       selectedQuote,
       reason:
         normalized.status === 'not-offered'
           ? 'model-not-offered'
           : normalized.status === 'deprecated'
             ? 'model-deprecated'
-            : selectedQuote?.quoteId === normalized.quoteId
+            : selectedQuote?.quoteId === normalized.quoteId || regionalEval.eligible
               ? null
-              : USER_HIDDEN_UPSTREAM_REASON,
+              : (regionalEval.blockReason ?? USER_HIDDEN_UPSTREAM_REASON),
     });
   }
 
@@ -1732,15 +2303,11 @@ export function reconcileDisplayCoverage({
     const officialModelId = officialModelKey(policy, model.modelId, model.providerId);
     const selectedQuote = selectedByModel.get(reviewedKey);
     const selectedQuoteId = selectedQuote?.quoteId ?? null;
+    const primaryQuote = selectedQuote ?? regionalDisplayByModel.get(reviewedKey) ?? null;
     const detail = { providerId: model.providerId, modelId: model.modelId };
     const sourceModel = sourceModels.get(reviewedKey);
     if (!sourceModel) continue;
-    const disposition = expectedModelDisposition(sourceModel, policy, {
-      selected: selectedQuote,
-      officialChoice: officialPrices.get(selection[officialModelId]),
-      hasDomestic: domesticModels.has(officialModelId),
-      seedanceHeld,
-    });
+    const disposition = dispositionsByModel.get(reviewedKey);
     for (const field of ['status', 'reason']) {
       if ((model[field] ?? null) !== (disposition[field] ?? null))
         fail(
@@ -1799,13 +2366,13 @@ export function reconcileDisplayCoverage({
       canonical(view.summary) !==
       canonical(
         expectedPricingSummary(
-          selectedQuote,
+          primaryQuote,
           disposition.status,
-          !selectedQuote && hasExpectedReferenceRates(reviewed),
+          !primaryQuote && hasExpectedReferenceRates(reviewed),
         ),
       )
     )
-      fail('summary-mismatch', 'Pricing summary differs from selected quote for ' + key, detail);
+      fail('summary-mismatch', 'Pricing summary differs from primary display quote for ' + key, detail);
   }
 
   const inputLedger = new Map();
@@ -2010,6 +2577,17 @@ export function reconcileDisplayCoverage({
           },
         ],
         ['cnyPrice', expectedCny, actual.cnyTaskTiers ?? actual.cnyCost ?? null],
+        ['billing_expr', normalized?.billing_expr ?? null, actual.billing_expr ?? null],
+        ['billingUnit', normalized?.unit ?? null, actual.unit ?? null],
+        ...(sourceType === 'official-record' && normalized?.selected && normalized?.status === 'ready'
+          ? [
+              [
+                'coverageBillingExpr',
+                coverageQuotes.get(actual.quoteId)?.billing_expr ?? null,
+                actual.billing_expr ?? null,
+              ],
+            ]
+          : []),
         [
           'evidence',
           normalized?.source ??

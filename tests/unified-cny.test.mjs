@@ -943,3 +943,118 @@ test('unselected official models and providers stay searchable in every locale w
     }
   }
 });
+
+test('zai/glm-5.3-flashx-legal exact deferral preserves raw zero fields, blocks cc*0, isolates zhipuai and other Z.AI models, and rejects drift or bypass', (t) => {
+  const { policy, build, upstream } = fixture(t, true);
+  const model = 'glm-5.3-flashx-legal';
+  const quoteId = 'upstream:zai:' + model + ':USD';
+  const candidate = build('glm-legal-deferred');
+  const coverage = candidate('coverage.json');
+  const selection = candidate('selection.json');
+  const config = candidate('api/newapi/ratio_config.json').data;
+
+  assert.ok(!Object.hasOwn(selection, model));
+  assert.ok(!Object.hasOwn(config.billing_expr, model));
+  assert.ok(!Object.hasOwn(config.billing_mode, model));
+
+  const zaiRow = coverage.models.find(
+    (entry) => entry.providerId === 'zai' && entry.modelId === model,
+  );
+  assert.equal(zaiRow.status, 'deferred');
+  assert.equal(zaiRow.reason, 'approved-deferred-model');
+  assert.equal(zaiRow.selected, false);
+  assert.equal(zaiRow.syncable, false);
+  assert.equal(zaiRow.upstreamPrice.quoteId, quoteId);
+  assert.equal(zaiRow.upstreamPrice.endpoint, 'https://api.z.ai/api/paas/v4');
+  assert.equal(zaiRow.upstreamPrice.cnyCost, undefined);
+  assert.equal(zaiRow.upstreamPrice.billing_expr, undefined);
+  assert.deepEqual(zaiRow.upstreamPrice.sourcePrice, {
+    input: 0.37,
+    cache_read: 0.075,
+    cache_write: 0,
+    output: 1.25,
+  });
+  assert.deepEqual(zaiRow.upstreamPrice.upstreamReportedCost, {
+    input: 0.37,
+    cache_read: 0.075,
+    cache_write: 0,
+    output: 1.25,
+  });
+  assert.deepEqual(zaiRow.upstreamPrice.conditions, {});
+  assert.deepEqual(zaiRow.upstreamPrice.tariffEvidence, {
+    url: 'https://docs.z.ai/guides/overview/pricing.md',
+    sha256: '47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f',
+    checkedAt: '2026-12-04',
+  });
+
+  // Domestic zhipuai row and other Z.AI models are unaffected.
+  const zhipuRow = coverage.models.find(
+    (entry) => entry.providerId === 'zhipuai' && entry.modelId === model,
+  );
+  assert.equal(zhipuRow.status, 'missing');
+  assert.equal(zhipuRow.reason, 'missing-original-CNY');
+  assert.equal(zhipuRow.upstreamPrice.tariffEvidence, undefined);
+  const zaiSelected = coverage.models.find(
+    (entry) => entry.providerId === 'zai' && entry.modelId === 'glm-4-32b-0414-128k',
+  );
+  assert.equal(zaiSelected.status, 'selected');
+  assert.equal(zaiSelected.syncable, true);
+  for (const freeModel of ['glm-4.6v-flash', 'glm-4.7-flash']) {
+    const freeRow = coverage.models.find(
+      (entry) => entry.providerId === 'zai' && entry.modelId === freeModel,
+    );
+    assert.equal(freeRow.status, 'not-selected');
+    assert.equal(freeRow.syncable, false);
+    const freeDetail = candidate('api/all.json').zai.models[freeModel];
+    assert.equal(freeDetail.cnyPrice.exported, false);
+    assert.equal(freeDetail.pricing_view.selectedQuoteId, null);
+    assert.equal(freeDetail.pricing_view.summary.quoteId, `upstream:zai:${freeModel}:USD`);
+    assert.ok(freeDetail.pricing_view.groups[0].quotes[0].billing_expr);
+  }
+
+  for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
+    const detail = candidate(prefix + 'all.json').zai.models[model];
+    assert.equal(detail.sourceCost.cache_write, 0);
+    assert.equal(detail.cost?.publication_expr, undefined);
+    assert.equal(detail.cnyPrice.status, 'deferred');
+    assert.equal(detail.cnyPrice.exported, false);
+    assert.equal(detail.cnyPrice.selectedQuoteId, null);
+    assert.equal(detail.pricing_view.status, 'deferred');
+    assert.equal(detail.pricing_view.selectedQuoteId, null);
+    assert.equal(detail.pricing_view.summary.kind, 'unavailable');
+    assert.deepEqual(detail.pricing_view.groups, []);
+  }
+
+  // Foreign MiniMax-M4 is regionally displayed with own expression while staying out of unified selection/ratio_config.
+  assert.ok(!Object.hasOwn(selection, 'MiniMax-M4'));
+  assert.ok(!Object.hasOwn(config.billing_expr, 'MiniMax-M4'));
+  const m4Intl = candidate('api/all.json').minimax.models['MiniMax-M4'];
+  assert.equal(m4Intl.cnyPrice.exported, false);
+  assert.equal(m4Intl.cnyPrice.selectedQuoteId, null);
+  assert.equal(m4Intl.cost?.publication_expr, undefined);
+  assert.equal(m4Intl.pricing_view.selectedQuoteId, null);
+  assert.equal(m4Intl.pricing_view.summary.quoteId, 'upstream:minimax:MiniMax-M4:USD');
+  assert.equal(
+    m4Intl.pricing_view.groups[0].quotes[0].billing_expr,
+    'tier("standard", p * 5.6 + cr * 0.35 + c * 21.7)',
+  );
+  const m4Cn = candidate('api/all.json')['minimax-cn'].models['MiniMax-M4'];
+  assert.equal(m4Cn.cnyPrice.status, 'missing');
+  assert.equal(m4Cn.cnyPrice.reason, 'missing-original-CNY');
+  assert.equal(m4Cn.pricing_view.summary.kind, 'unavailable');
+  assert.deepEqual(m4Cn.pricing_view.groups, []);
+
+  // Explicit upstreamSelection bypass must fail.
+  policy.upstreamSelection[model] = quoteId;
+  assert.throws(() => build('glm-legal-bypass'), /Explicit upstream price is no longer eligible/);
+  delete policy.upstreamSelection[model];
+
+  // Endpoint drift on zai must fail.
+  upstream((catalog) => {
+    catalog.zai.api = 'https://different-zai.example/api/paas/v4';
+  });
+  assert.throws(
+    () => build('glm-legal-drift'),
+    /Upstream tariff evidence identity changed: glm-5\.3-flashx-legal/,
+  );
+});

@@ -45,6 +45,9 @@ export interface PriceQuote {
   status: string;
   reason?: string | null;
   syncable: boolean;
+  /** 报价自身已编译的 New API 计费表达式（不代表已纳入统一价格 API）。 */
+  billing_expr?: string;
+  unit?: 'token' | 'image' | 'task';
   verification?: {
     decision: string;
     officialPrice: boolean;
@@ -68,6 +71,7 @@ export interface DisplayPriceRow {
 }
 
 type SelectedSummary = {
+  /** 区域目录主展示报价身份（区别于 selectedQuoteId，不构成统一价格 API 发布授权）。 */
   quoteId: string;
   currency: 'CNY';
   unit: string;
@@ -134,6 +138,7 @@ export interface PricingView {
   nativeKey?: string;
   status: string;
   reason: string | null;
+  /** New API 当前统一选价身份；未纳入统一价格 API 时为 null。 */
   selectedQuoteId: string | null;
   summary: PricingSummary;
   groups: { groupId: string; kind: string; quotes: DisplayPriceQuote[] }[];

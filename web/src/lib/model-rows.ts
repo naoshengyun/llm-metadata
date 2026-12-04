@@ -5,7 +5,7 @@ import type { NewApiDeployment } from '@billing/deployment';
 import type { Model, ProviderBillingRule } from './api';
 import { isNewRelease } from './format';
 import type { Locale, Translator } from './i18n';
-import { modelExpr, type ExchangeRates, type ModelExpr } from './newapi';
+import { displayModelExpr, type ExchangeRates, type ModelExpr } from './newapi';
 import { parseModelPricing, type ModelPricing } from './pricing';
 import { matchesQuery, normalizeQuery } from './search';
 
@@ -62,7 +62,7 @@ export function buildModelRows(models: Model[], options: ModelRowsOptions): Mode
     .map<ModelRow>((model) => ({
       model,
       pricing: parseModelPricing(model.cost, t, options.locale, { providerCurrency, now }),
-      expr: modelExpr(model.cost, billing, deployment, exchangeRates),
+      expr: displayModelExpr(model, billing, deployment, exchangeRates),
       isNew: isNewRelease(model.release_date, now.getTime()),
     }));
 
