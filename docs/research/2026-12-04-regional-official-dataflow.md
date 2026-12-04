@@ -24,3 +24,127 @@ C 仅改文案，让已有详情参考更易找到：不解决主价格/公式�
 若批准 B，最小接缝：在服务器生成独立展示报价的已审核表达式（复用现有编译器按单 quote 编译，严禁把展示选择写进 compileSelection/正式 selection）；保留 summary.quoteId/selectedQuoteId 原语义，新增独立区域授权数据或复用明确政策，生产与独立 reconciliation 双向比对，display-price-diff v2 / ledger 追踪；前端无需重新拼公式，正式复制/下载不变。计费文件三项逐字节相同、price-diff 零变化为独立展示专项门禁；覆盖相同/不同价、多个模式无明确选择、同模型其他供应商已选、domestic gap、unsupported task、生命周期/延期、三语三宽度。不得预先把 ready 等同批准。具体架构及区域主价优先级需要补充 ADR0011，由 User 确认；本次不改代码、不做原生实例验证。
 
 本票事实已回答，建议关闭研究，后续为 HITL 决策；没有进行新公式编译构建或浏览器实施验收。
+
+## D1 补证 · 国内报价和国外报价的公式去向 · 2026-12-04
+
+用户在[国内外报价展示确认记录 #151](https://github.com/naoshengyun/llm-metadata/issues/151)中沿用[既有决定 #134](https://github.com/naoshengyun/llm-metadata/issues/134#issuecomment-7400443715)。北京、新加坡是具体报价的来源地区。下文核对程序如何把各自的公式送到页面。上方第一轮记录中的方案选项止于当时的调查阶段。
+
+### 在哪一步丢失了国外公式
+
+[既有编译器](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/src/cny/generate.ts#L255-L355)先逐份编译合格官价，结果按 `quote.id` 存在函数内部。随后仅把正式选中的公式写入按原生计费键组织的 `models`。[返回值](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/src/cny/generate.ts#L374-L383)未提供逐份公式。[官方价目组装](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/build-unified-cny.mjs#L549-L601)只给有正式选价的记录写回表达式。由此可以更精确地定位第一轮所述的缺口。
+
+可复用按报价身份生成的结果，保留现有正式选价路径。展示资格仍须逐项审查。不能直接公开编译器内部的全部结果，也不能用正式配置反查国外公式。
+
+### 逐份离线复核
+
+复核使用业务提交 `4b7687d8`、已验证发布 `f800b9ff…be052` 和[逐型号矩阵](https://github.com/naoshengyun/llm-metadata/blob/72ff50ccc869a1b73f72bb89909b159adee39320/docs/research/coverage-matrix.json)。本轮重新读回公网指针和两份清单，核验发布回执、1,029 个站点文件、120 个候选文件和 19 个构建输入。
+
+| 检查 | 结果 |
+| --- | --- |
+| 14 款阿里模型的正式选价 | 均为北京，国外站的 23 份官价均未选中 |
+| 不传选价 | 23 份记录均为 `ready`，对外返回的 `models` 为空 |
+| 每次在内存中单独指定一份价目 | 全部能取出公式。反转同型号价目的输入顺序，逐份结果相同 |
+| 对照官方原价乘 7 一次 | 50 个公式分支、25 处阶梯判断、178 个系数逐一核对相符，含思考输出、独立读写及缺项检查 |
+| 对照北京正式公式 | 23 份新加坡公式都与各自同名的北京公式不同。另 9 组双模式中，每组两个公式也不同 |
+
+例如新加坡 `qwen-plus` 首档的隐式缓存命中为 0.56 元/百万 Token。显式命中为 0.28，显式写入为 3.50。混用两份价目会同时改变读价和写入项。不能根据数组顺序、同名北京选价或有无写入用量猜测模式。
+
+以上检查核对固定记录的公式结构和系数。它没有改变正式选价文件，也未验证真实请求计量。后续验收应核对具体报价身份，即使国内和国外数值碰巧相同也不能互借。
+
+[最新官方响应复核](https://github.com/naoshengyun/llm-metadata/issues/147#issuecomment-7409858417)另有一道独立检查。仅 `qwen3.8-flash` 和 `qwen3.8-max` 的四份价目通过现有核价程序，12 款的 19 份仍需处理官方缓存文案变化。若只处理双模式中的一种，另一种也不能丢失来源和收费条件。
+
+<details>
+<summary>复跑方法和完整离线核对脚本</summary>
+
+使用 Node 22.22.3 和固定业务提交的 TypeScript 构建。将上方矩阵按原始字节保存为 `coverage-matrix.json`。在临时目录编译该提交的源码，例如在其根目录执行 `node_modules/.bin/tsc --outDir .cache/cny-build`。将下面脚本保存为 `check-d1.mjs`，执行 `node check-d1.mjs . .cache/cny-build coverage-matrix.json`。输出仅供逐份核对。脚本不写配置，不发请求。
+
+```js
+// Offline research only. No config file is written or used for serving requests.
+// node check-d1.mjs <pinned repo> <tsc output directory> <pinned coverage-matrix.json>
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const [repo,build,matrixFile]=process.argv.slice(2);
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const {generateCny}=await import(pathToFileURL(resolve(build,'cny/generate.js')));
+const bytes=readFileSync(matrixFile);
+assert.equal(sha(bytes),'c387bdb037f11703a7b5b65cae000a0004e62807caff8b810b134ce70c2ed233');
+const {candidate,rows}=JSON.parse(bytes);
+const cat=readFileSync(resolve(repo,'data/cny/official-catalog.json'));
+const selection=readFileSync(resolve(repo,'data/cny/proposed-selection.json'));
+const byId=new Map(JSON.parse(cat).records.map(q=>[q.id,q]));
+const chosen=JSON.parse(selection).selection;
+const list=rows.filter(x=>x.provider==='alibaba' && x.summary.kind==='reference-only' && x.official.some(q=>q.sourceUnit==='per_million_tokens'));
+assert.equal(list.length,14);
+const output=[];
+let thresholds=0, leaves=0, coefficients=0;
+const groupCounts={};
+for(const row of list){
+  assert.equal(row.exported,false);
+  assert.equal(row.selectedQuoteId,null);
+  assert.match(row.unifiedSelection,/--cn-beijing-/);
+  assert.equal(chosen[row.nativeKey],row.unifiedSelection);
+  const recs=row.official.map(q=>{
+    const {upstreamKey,...record}=byId.get(q.quoteId);
+    assert.equal(q.status,'ready');assert.equal(q.billing_expr,null);
+    assert.equal(q.selected,false);assert.equal(q.syncable,false);
+    assert.equal(q.endpoint,record.endpoint);assert.equal(q.endpoint,row.endpoint);
+    assert.equal(record.model,row.model);assert.equal(record.provider,row.provider);
+    assert.equal(record.currency,'USD');assert.deepEqual(q.sourcePrice,record.cost);
+    return record;
+  });
+  const modeSet=recs.map(q=>q.conditions.cacheMode).sort().join('+');
+  groupCounts[modeSet]=(groupCounts[modeSet]||0)+1;
+  const gen=(records,selection)=>generateCny({upstream:{providers:{}},records,selection});
+  const empty=gen(recs,{});
+  assert.deepEqual(empty.models,{});
+  assert.ok(empty.diagnostics.every(d=>d.status==='ready'));
+  const expressions=new Set();
+  for(const q of recs){
+    // An isolated, in-memory input asks the existing public function for one compiled expression.
+    const pick={[row.model]:q.id};
+    const a=gen(recs,pick), b=gen([...recs].reverse(),pick);
+    assert.deepEqual(a.models,b.models);
+    const expr=a.models[row.model].billing_expr;
+    expressions.add(expr);
+    const bands=[q.cost,...(q.cost.tiers||[])];
+    const limits=bands.slice(1).map(b=>b.tier.size);
+    if(limits.length)assert.deepEqual(limits,q.conditions.inputBands.slice(0,-1).map(b=>b.upper));
+    const modes=q.thinkingToggle?[true,false]:[false];
+    assert.equal(expr.includes('param("enable_thinking") == true'),!!q.thinkingToggle);
+    assert.deepEqual([...expr.matchAll(/len <= ([0-9]+)/g)].map(m=>Number(m[1])),modes.flatMap(()=>limits));
+    thresholds+=limits.length*modes.length;
+    const actual=[...expr.matchAll(/tier\("([^"]+)", ([^()]*)\)/g)];
+    assert.equal(actual.length,bands.length*modes.length);
+    let k=0;
+    for(const think of modes)for(const band of bands){
+      const [,label,body]=actual[k++];
+      assert.equal(label.startsWith('thinking_'),think);
+      const expected={p:band.input,cr:band.cache_read,...(q.conditions.cacheMode==='explicit'?{cc:band.cache_write}:{}),c:think?band.reasoning:band.output};
+      const seen={};
+      for(const term of body.split(' + ')){
+        const match=/^([a-z0-9]+) \* ([0-9.]+)$/.exec(term);
+        assert.ok(match);assert.ok(!Object.hasOwn(seen,match[1]));
+        seen[match[1]]=Number(match[2]);
+      }
+      assert.deepEqual(Object.keys(seen).sort(),Object.keys(expected).sort());
+      for(const [key,value] of Object.entries(expected)){
+        assert.ok(Math.abs(value*7-seen[key])<1e-10,q.id+' '+label+' '+key);
+        coefficients++;
+      }
+      leaves++;
+    }
+    output.push({model:row.model,endpoint:q.endpoint,quoteId:q.id,mode:q.conditions.cacheMode,beijingSelection:row.unifiedSelection,formulaSha256:sha(expr),distinctFromFormalFormula:expr!==row.unifiedExpression,leaves:actual.length,thresholds:limits,formulaForOfflineInspection:expr});
+  }
+  assert.equal(expressions.size,recs.length);
+}
+assert.equal(output.length,23);
+assert.deepEqual(groupCounts,{'explicit+implicit':9,explicit:4,implicit:1});
+assert.deepEqual(selection,readFileSync(resolve(repo,'data/cny/proposed-selection.json')));
+const summary={models:list.length,quotes:output.length,groupCounts,leaves,thresholds,coefficients,distinctFromFormalFormula:output.filter(x=>x.distinctFromFormalFormula).length};
+console.log(JSON.stringify({use:'Offline research only. No display or billing approval.',candidate,catalogSha256:sha(cat),formalSelectionSha256:sha(selection),matrixSha256:sha(bytes),summary,output},null,2));
+```
+
+</details>
