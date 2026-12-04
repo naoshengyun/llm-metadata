@@ -1,3 +1,4 @@
+import { exactRow, table } from '../official-source-helpers/markdown-table.mjs';
 import {
   decode,
   number,
@@ -258,45 +259,134 @@ function legacyCacheConditions(cache) {
   return { cacheMinimumInputTokens: number(minimum[1]), cachePrefixMatch: true };
 }
 
+// Reviewed general cache rules from the 2026-12-04 response. Changes to their scope,
+// conditions, or billing text require review, even when the listed prices stay the same.
+const m4CacheScope = `> ## Documentation Index
+> Fetch the complete documentation index at: https://platform.minimaxi.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Prompt 缓存
+
+> 通过 Prompt 缓存，可以有效降低延迟和成本。
+
+# 功能特性
+
+* **自动缓存**：自动识别重复的上下文内容，无需更改接口调用方式
+* **降低成本**：命中缓存的输入 Token 以更低价格计费，大幅节省成本
+* **提升速度**：减少重复内容的处理时间，加快模型响应
+
+这种机制特别适用于以下场景：
+
+* 系统提示词复用：在多轮对话中，系统提示词通常保持不变；
+* 固定的工具清单：在一类任务中使用的工具往往是固定的；
+* 多轮对话历史：在复杂的对话中，历史消息往往包含大量重复信息；
+
+满足以上条件的场景，均可利用缓存机制有效节约 tokens 消耗，加快响应速度。
+
+# 注意事项
+
+* 缓存采用前缀匹配的方式，以「系统提示词-工具定义-历史对话内容」为顺序构建，任意模块内容的变更，都可能会影响缓存的效果；
+
+# 最佳实践
+
+* 在对话的开头部分放置静态的或重复的内容（包括系统提示词、工具定义、历史对话内容），将动态的用户信息放在对话的最后，以最大程度利用 cache;
+* 通过API返回的 usage tokens 数量，来监测缓存性能，定期分析以优化你的使用策略；`;
+
+const m4CacheBilling = `prompt 缓存采用差异化的计费策略：
+
+* 缓存命中 Token：按优惠价格计费
+* 新增的输入 Token: 按标准输入价格计费
+* 输出 Token：按标准输出价格计费
+
+> 详见 [按量计费价格页](https://platform.minimaxi.com/docs/pricing/overview.md#models/text)
+
+计费公式：
+
+\`\`\`
+单次请求费用（元）= ( 新增输入 Token 数 × 输入单价
+                   + 缓存命中 Token 数 × 缓存命中单价
+                   + 输出 Token 数 × 输出单价 ) ÷ 1,000,000
+
+其中：
+- 新增输入 Token 数 = 总输入 Token 数 − 缓存命中 Token 数
+- 各项单价以「元/百万 tokens」计，取值以按量计费价格页为准
+\`\`\`
+
+缓存命中 Token 数可从响应的 \`usage\` 中获取：
+
+* Anthropic 兼容接口：\`usage.cache_read_input_tokens\`；\`usage.input_tokens\` 即为新增输入 Token 数
+* OpenAI 兼容接口：\`usage.prompt_tokens_details.cached_tokens\`；\`usage.prompt_tokens\` 为总输入 Token 数`;
+
+const sdkExampleLabels = new Set([
+  '> [tab] Anthropic SDK 示例',
+  '> [tab] OpenAI SDK 示例',
+  '> **安装 SDK**',
+  '> **环境变量设置**',
+  '> 配置方法见[配置环境变量](https://platform.minimaxi.com/docs/guides/quickstart-preparation.md#env-vars)。',
+  '> **第一次请求 - 建立缓存**',
+  '> **第二次请求 - 复用缓存**',
+  '> **响应包含上下文缓存的 Token 使用信息：**',
+]);
+const workedCacheExample =
+  /^以 `[\w.-]+` 为例（输入 [\d.]+ 元、缓存读取 [\d.]+ 元、输出 [\d.]+ 元，均为每百万 tokens），一次请求总输入 [\d,]+ tokens，其中缓存命中 [\d,]+ tokens，输出 [\d,]+ tokens：\n\n```\n[\d\s.,=()+×÷费用元]+?^```[ \t]*$/m;
+
 function m4CacheConditions(cache) {
-  const billingSection = /^# 计费说明\s*$([^]*)$/m.exec(cache)?.[1] ?? '';
+  const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+  const [scope, billing, ...extra] = cache.replace(/\r\n/g, '\n').split(/^# 计费说明[ \t]*$/m);
+  // SDK samples are illustrative. Any new prose alongside them still requires review.
+  const generalRules = scope.replace(
+    /^# 代码示例[ \t]*\n([^]*?)(?=^# 注意事项[ \t]*$)/m,
+    (_, examples) => {
+      const prose = examples.replace(/^> ```\w[^\n]*\n(?:^>[^\n]*\n)*?^> ```[ \t]*$/gm, '');
+      const lines = prose.split('\n').map((line) => line.trim());
+      if (lines.some((line) => line && line !== '>' && !sdkExampleLabels.has(line))) {
+        throw Error('Unreviewed MiniMax-M4 cache scope in SDK examples');
+      }
+      return '';
+    },
+  );
+  if (normalize(generalRules) !== normalize(m4CacheScope)) {
+    throw Error('Missing or changed MiniMax-M4 cache scope or conditions');
+  }
   if (
-    !cache.includes('缓存采用前缀匹配的方式') ||
-    !billingSection.includes('单次请求费用（元）= ( 新增输入 Token 数 × 输入单价') ||
-    !billingSection.includes('新增输入 Token 数 = 总输入 Token 数 − 缓存命中 Token 数')
+    !billing ||
+    extra.length ||
+    normalize(billing.replace(workedCacheExample, '')) !== normalize(m4CacheBilling)
   ) {
-    throw Error('Missing MiniMax-M4 applicable cache conditions');
+    throw Error('Missing or changed MiniMax-M4 cache billing formula, unit or scope');
   }
-  if (/缓存写入|缓存创建|cache_write/i.test(billingSection)) {
-    throw Error('Unsupported MiniMax-M4 cache-write charge in billing explanation');
-  }
-  const conditions = { cachePrefixMatch: true };
-  const minimum = /缓存适用于包含 (\d+) 个及以上的输入 token 数量/.exec(cache);
-  if (minimum) {
-    const supported = /支持模型：([^\n。]+)/.exec(cache);
-    if (!supported || supported[1].includes('MiniMax-M4')) {
-      conditions.cacheMinimumInputTokens = number(minimum[1]);
-    }
-  }
-  return conditions;
+  return { cachePrefixMatch: true };
 }
 
 function parseM4Tariff(text, cache) {
-  if (!text?.includes(header)) {
-    throw Error('Missing MiniMax-M4 standard CNY table header');
+  const overview = (text ?? '').replace(/\r\n/g, '\n');
+  const row = only(
+    overview
+      .split('\n')
+      .filter((line) => /^\s*(?:>\s*)*\|\s*(?:\*\*)?MiniMax-M4(?=[\s*|]|$)/.test(line)),
+    'MiniMax-M4 standard row',
+  );
+  const currentTable = only(
+    [...overview.matchAll(/^\|[^\n]*(?:\n\|[^\n]*)*/gm)]
+      .map(([block]) => block.split('\n').map((line) => line.trimEnd()))
+      .filter((lines) => lines.slice(2).includes(row.trimEnd())),
+    'MiniMax-M4 current pricing table',
+  );
+  const [tableHeader, separator] = currentTable;
+  if (![tableHeader, separator, row.trimEnd()].every((line) => line.endsWith('|'))) {
+    throw Error('Incomplete MiniMax-M4 pricing table');
   }
-  const anyM4 = text
-    .split('\n')
-    .filter((line) => /^\s*(?:>\s*)?\|\s*\*\*MiniMax-M4\*\*/.test(line));
-  if (anyM4.length !== 1 || !anyM4[0].startsWith('| **MiniMax-M4** |')) {
-    throw Error('Missing or ambiguous MiniMax-M4 standard row');
-  }
-  const row = anyM4[0];
-  const conditions = m4CacheConditions(cache);
+  const columns = cells(header);
+  const [, input, output, cacheRead] = exactRow(
+    table(currentTable.join('\n'), columns),
+    ([model]) => model === '**MiniMax-M4**',
+    m4Target.modelId,
+    columns.length,
+  );
   return tariff(
     m4Target,
-    charges(row, (cell) => number(cell)),
-    conditions,
+    { input: number(input), output: number(output), cache_read: number(cacheRead) },
+    m4CacheConditions(cache),
   );
 }
 

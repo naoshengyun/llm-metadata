@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isDeepStrictEqual } from 'node:util';
@@ -901,6 +902,14 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
       new URL('./fixtures/official-check/domestic/minimax-cache-2026-12-04.gz', import.meta.url),
     ),
   );
+  assert.equal(
+    createHash('sha256').update(overview20261204).digest('hex'),
+    '0ec492d2b3a12ce78c4b2045fbe19449df00216bbe577b977300b95058be4b3a',
+  );
+  assert.equal(
+    createHash('sha256').update(cache20261204).digest('hex'),
+    'd40528c738e13f123e5589bd140b0de0957581fbeca2a26dffda3ae47b91cbd0',
+  );
   const video20261118 = gunzipSync(
     readFileSync(
       new URL('./fixtures/official-check/domestic/minimax-video-2026-11-18.gz', import.meta.url),
@@ -950,6 +959,28 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
 
   // 4. Malformed responses (missing row, non-numeric rate, struck-through discount) fail closed for M4.
   const overviewText = overview20261204.toString('utf8');
+  const currentHeader =
+    '| **模型** | **输入价格**  元/百万 tokens | **输出价格**  元/百万 tokens | **缓存读取**  元/百万 tokens |';
+  for (const unit of ['美元/百万 tokens', '元/千 tokens']) {
+    const edited = overviewText.replace(currentHeader, currentHeader.replaceAll('元/百万 tokens', unit));
+    assert.notEqual(edited, overviewText);
+    assert.ok(edited.includes(`> > ${currentHeader}`), 'historical M3 header remains intact');
+    const report = await runM4(Buffer.from(edited));
+    assert.equal(resultFor(report, m4Id).status, 'failed', unit);
+    assert.ok(!report.changes.some((row) => row.id === m4Id), unit);
+  }
+  const m4Row = '| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |';
+  const separator = '| :- | :-: | :-: | :-: |';
+  for (const [from, to] of [
+    [currentHeader, currentHeader.replace(' | **缓存读取**', ' | **缓存写入** 元/百万 tokens | **缓存读取**')],
+    [separator, '| :- | :-: | :-: |'],
+    [m4Row, `\n${m4Row}`],
+    [m4Row, `${m4Row}\n> ${m4Row}`],
+  ]) {
+    const edited = overviewText.replace(from, to);
+    assert.notEqual(edited, overviewText);
+    assert.equal(resultFor(await runM4(Buffer.from(edited)), m4Id).status, 'failed', to);
+  }
   const missingRow = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |\n', ''));
   assert.equal(resultFor(await runM4(missingRow), m4Id).status, 'failed');
   const badNumber = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |', '| **MiniMax-M4** | TBD | 20.00 | 0.30 |'));
@@ -971,11 +1002,30 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
   const cacheWriteCharge = Buffer.from(cacheText.replace('输出 Token：按标准输出价格计费', '输出 Token：按标准输出价格计费\n* 缓存写入 Token：按写入单价计费'));
   assert.equal(resultFor(await runM4(overview20261204, cacheWriteCharge), m4Id).status, 'failed');
 
-  // 6. Cache condition change: removing prefix match fails closed; adding a minimum threshold applicable to M4 is detected as changed.
-  const noPrefix = Buffer.from(cacheText.replace('缓存采用前缀匹配的方式', '缓存方式待定'));
-  assert.equal(resultFor(await runM4(overview20261204, noPrefix), m4Id).status, 'failed');
-  const addedMinimum = Buffer.from(cacheText.replace('# 注意事项\n', '# 注意事项\n\n* 缓存适用于包含 1024 个及以上的输入 token 数量。\n'));
-  const changedRes = resultFor(await runM4(overview20261204, addedMinimum), m4Id);
-  assert.equal(changedRes.status, 'changed');
-  assert.equal(changedRes.observed.conditions.cacheMinimumInputTokens, 1024);
+  // SDK samples can name a different model. Applicability comes from the documented rules.
+  const generic = await runM4(overview20261204, Buffer.from(cacheText.replaceAll('MiniMax-M4', 'MiniMax-M3.1-Flash')));
+  assert.equal(resultFor(generic, m4Id).status, 'unchanged');
+
+  const cacheMutations = [
+    ['cache hit multiplier', '缓存命中 Token 数 × 缓存命中单价', '缓存命中 Token 数 × 缓存命中单价 × 2'],
+    ['output multiplier', '输出 Token 数 × 输出单价', '输出 Token 数 × 输出单价 × 2'],
+    ['input multiplier', '新增输入 Token 数 × 输入单价', '新增输入 Token 数 × 输入单价 × 2'],
+    ['new formula term', '输出 Token 数 × 输出单价 )', '输出 Token 数 × 输出单价 + 缓存存储费 )'],
+    ['divisor', '÷ 1,000,000', '÷ 1,000'],
+    ['formula price unit', '各项单价以「元/百万 tokens」计', '各项单价以「元/千 tokens」计'],
+    ['new input relation', '总输入 Token 数 − 缓存命中 Token 数', '总输入 Token 数 + 缓存命中 Token 数'],
+    ['prefix condition', '缓存采用前缀匹配的方式', '缓存方式待定'],
+    ['minimum input', '# 注意事项\n', '# 注意事项\n\n* 缓存适用于包含 1024 个及以上的输入 token 数量。\n'],
+    ['M4 excluded from caching', '# 注意事项\n', '# 注意事项\n\n* 缓存规则不适用于 MiniMax-M4。\n'],
+    ['formula scope restricted', 'prompt 缓存采用差异化的计费策略：', 'prompt 缓存采用差异化的计费策略，仅适用于 MiniMax-M3.1-Flash：'],
+    ['M4 excluded after example', '缓存命中 Token 数可从响应的', '此公式不适用于 MiniMax-M4。\n\n缓存命中 Token 数可从响应的'],
+  ];
+  const outcomes = [];
+  for (const [name, from, to] of cacheMutations) {
+    const edited = cacheText.replace(from, to);
+    assert.notEqual(edited, cacheText, name);
+    const report = await runM4(overview20261204, Buffer.from(edited));
+    outcomes.push([name, resultFor(report, m4Id).status, report.changes.some((row) => row.id === m4Id)]);
+  }
+  assert.deepEqual(outcomes, cacheMutations.map(([name]) => [name, 'failed', false]));
 });
