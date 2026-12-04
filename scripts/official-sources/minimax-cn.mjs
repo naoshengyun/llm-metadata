@@ -197,6 +197,15 @@ const cells = (line) =>
     .map((cell) => cell.trim());
 const header =
   '| **模型** | **输入价格**  元/百万 tokens | **输出价格**  元/百万 tokens | **缓存读取**  元/百万 tokens |';
+const normalizeProse = (text) => text.replace(/\s+/g, ' ').trim();
+const m4PriceScope = `[立即充值](https://platform.minimax.cn/user-center/payment/balance)
+
+> [!NOTE]
+>
+> 请注意：
+>
+> 1. 计费项是token数；tokens字符比值根据使用场景的不同略有浮动，以实际消耗为准，字符数包括标点等
+> 2. Token与字符比（估算）：1600 中文字符约消耗 1000 tokens`;
 
 function charges(row, parse) {
   const parts = cells(row);
@@ -331,7 +340,6 @@ const workedCacheExample =
   /^以 `[\w.-]+` 为例（输入 [\d.]+ 元、缓存读取 [\d.]+ 元、输出 [\d.]+ 元，均为每百万 tokens），一次请求总输入 [\d,]+ tokens，其中缓存命中 [\d,]+ tokens，输出 [\d,]+ tokens：\n\n```\n[\d\s.,=()+×÷费用元]+?^```[ \t]*$/m;
 
 function m4CacheConditions(cache) {
-  const normalize = (text) => text.replace(/\s+/g, ' ').trim();
   const [scope, billing, ...extra] = cache.replace(/\r\n/g, '\n').split(/^# 计费说明[ \t]*$/m);
   // SDK samples are illustrative. Any new prose alongside them still requires review.
   const generalRules = scope.replace(
@@ -344,14 +352,17 @@ function m4CacheConditions(cache) {
       }
       return '';
     },
+  ).replace(
+    /^(# 注意事项[ \t]*\n)\n?\* 以下门槛仅适用于 MiniMax-M3\.1-Flash、MiniMax-M3：缓存适用于包含 \d+ 个及以上的输入 token 数量的 API 调用；[ \t]*\n/m,
+    '$1',
   );
-  if (normalize(generalRules) !== normalize(m4CacheScope)) {
+  if (normalizeProse(generalRules) !== normalizeProse(m4CacheScope)) {
     throw Error('Missing or changed MiniMax-M4 cache scope or conditions');
   }
   if (
     !billing ||
     extra.length ||
-    normalize(billing.replace(workedCacheExample, '')) !== normalize(m4CacheBilling)
+    normalizeProse(billing.replace(workedCacheExample, '')) !== normalizeProse(m4CacheBilling)
   ) {
     throw Error('Missing or changed MiniMax-M4 cache billing formula, unit or scope');
   }
@@ -363,15 +374,25 @@ function parseM4Tariff(text, cache) {
   const row = only(
     overview
       .split('\n')
-      .filter((line) => /^\s*(?:>\s*)*\|\s*(?:\*\*)?MiniMax-M4(?=[\s*|]|$)/.test(line)),
+      .filter((line) => /^\s*(?:>\s*)*\|\s*[*_`]*MiniMax-M4(?=[\s*|_`]|$)/.test(line)),
     'MiniMax-M4 standard row',
   );
-  const currentTable = only(
-    [...overview.matchAll(/^\|[^\n]*(?:\n\|[^\n]*)*/gm)]
-      .map(([block]) => block.split('\n').map((line) => line.trimEnd()))
-      .filter((lines) => lines.slice(2).includes(row.trimEnd())),
+  const current = overview.replace(
+    /^> \[accordion\] 历史模型[ \t]*\n(?:^>[^\n]*(?:\n|$))*/m,
+    (history) => {
+      if (history.includes(m4Target.modelId)) throw Error('MiniMax-M4 in historical pricing');
+      return '';
+    },
+  );
+  const [tableText] = only(
+    [...current.matchAll(/^\|[^\n]*(?:\n\|[^\n]*)*/gm)]
+      .filter(([block]) => block.split('\n').slice(2).includes(row)),
     'MiniMax-M4 current pricing table',
   );
+  if (normalizeProse(current.replace(tableText, '')) !== normalizeProse(m4PriceScope)) {
+    throw Error('Missing or changed MiniMax-M4 standard pricing scope');
+  }
+  const currentTable = tableText.split('\n').map((line) => line.trimEnd());
   const [tableHeader, separator] = currentTable;
   if (![tableHeader, separator, row.trimEnd()].every((line) => line.endsWith('|'))) {
     throw Error('Incomplete MiniMax-M4 pricing table');

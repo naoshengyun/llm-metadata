@@ -971,16 +971,29 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
   }
   const m4Row = '| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |';
   const separator = '| :- | :-: | :-: | :-: |';
+  const flashRow = '| **MiniMax-M3.1-Flash** | 1.00 | 4.00 | 0.10 |';
+  const tableTail = `${flashRow}\n\n> [!NOTE]`;
+  assert.ok(overviewText.includes(tableTail));
   for (const [from, to] of [
     [currentHeader, currentHeader.replace(' | **缓存读取**', ' | **缓存写入** 元/百万 tokens | **缓存读取**')],
     [separator, '| :- | :-: | :-: |'],
     [m4Row, `\n${m4Row}`],
     [m4Row, `${m4Row}\n> ${m4Row}`],
+    [m4Row, `${m4Row}\n> | \`MiniMax-M4\` | 5.00 | 20.00 | 0.30 |`],
+    [currentHeader, `以下价格仅为限时促销价，原价未公布。\n\n${currentHeader}`],
+    [currentHeader, `### 优先服务专属价格（不适用于标准服务）\n\n${currentHeader}`],
+    [tableTail, `${flashRow}\n\n**MiniMax-M4 缓存写入另按 1 元/百万 tokens 计费。**\n\n> [!NOTE]`],
+    [tableTail, `${flashRow}\n\`\`\`\n\n> [!NOTE]`],
   ]) {
     const edited = overviewText.replace(from, to);
     assert.notEqual(edited, overviewText);
     assert.equal(resultFor(await runM4(Buffer.from(edited)), m4Id).status, 'failed', to);
   }
+  const fenced = overviewText
+    .replace(currentHeader, `\`\`\`markdown\n${currentHeader}`)
+    .replace(tableTail, `${flashRow}\n\`\`\`\n\n> [!NOTE]`);
+  assert.notEqual(fenced, overviewText);
+  assert.equal(resultFor(await runM4(Buffer.from(fenced)), m4Id).status, 'failed');
   const missingRow = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |\n', ''));
   assert.equal(resultFor(await runM4(missingRow), m4Id).status, 'failed');
   const badNumber = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |', '| **MiniMax-M4** | TBD | 20.00 | 0.30 |'));
@@ -1005,6 +1018,14 @@ test('MiniMax-M4 China official tariff parses independently, rejects malformed/n
   // SDK samples can name a different model. Applicability comes from the documented rules.
   const generic = await runM4(overview20261204, Buffer.from(cacheText.replaceAll('MiniMax-M4', 'MiniMax-M3.1-Flash')));
   assert.equal(resultFor(generic, m4Id).status, 'unchanged');
+  const legacyMinimum = cacheText.replace(
+    '# 注意事项\n',
+    '# 注意事项\n\n* 以下门槛仅适用于 MiniMax-M3.1-Flash、MiniMax-M3：缓存适用于包含 512 个及以上的输入 token 数量的 API 调用；\n',
+  );
+  assert.notEqual(legacyMinimum, cacheText);
+  const alongsideLegacy = resultFor(await runM4(overview20261204, Buffer.from(legacyMinimum)), m4Id);
+  assert.equal(alongsideLegacy.status, 'unchanged', alongsideLegacy.reason);
+  assert.deepEqual(alongsideLegacy.observed.conditions, { cachePrefixMatch: true });
 
   const cacheMutations = [
     ['cache hit multiplier', '缓存命中 Token 数 × 缓存命中单价', '缓存命中 Token 数 × 缓存命中单价 × 2'],
