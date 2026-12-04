@@ -101,3 +101,44 @@ JS
 | [来源 7 可用和退役型号](https://platform.minimax.io/docs/faq/models.md) | 11:05:39 | 6605 | `0f4811d5013b166b07d1300580f1ca8ae86f5c107520252f4ef72021cd148350` |
 | [来源 8 视频 V2 接口](https://platform.minimax.io/docs/api-reference/video-generation-v2-create.md) | 11:05:01 | 26770 | `05b30b27bb5c810dd1f504b2f47b9f51735a49adc9c247b8c51fe19127f045c7` |
 | [来源 9 API 常见问题](https://platform.minimax.io/docs/faq/about-apis.md) | 11:05:39 | 6216 | `30dc8555eb9fb92bdb3930c2110cc9e4277b050f4c7439e548d1671497925824` |
+
+## 第三轮核对（2026-12-04）
+
+**建议继续保留待核状态。** 新找到国际 M3 本身支持自动缓存的直接证据。对决定整次请求价阶的两个问题，本轮没有找到足以定案的新证据。复取的按量价表、缓存指南、Messages 规范与第二轮逐字节一致，仍应保留[国际 M3 的精确展示阻断](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/data/cny/unified-policy.json#L1521-L1536)。
+
+### 新证据能确认到哪一步
+
+- **自动缓存适用于 M3。** [国际型号页](https://www.minimax.io/models/text/m3)的 API 接入说明明确无需配置。该页提到的最低 512K 描述上下文容量。结合[缓存指南](https://platform.minimax.io/docs/api-reference/text-prompt-caching.md) L193–235，可确认按实际命中计读价。两页均未给国际 M3 的缓存最短前缀、固定有效期或续期承诺。不能据此设成零门槛或给缓存写入另加费用。若已拿到实际命中量，这些技术条件影响能否命中，无需自行预测命中量。
+- **按价表的写法，恰好 512k 属低价档，精确整数仍待确认。** [按量规则与 FAQ](https://platform.minimax.io/docs/pricing/overview.md) L77–93、743–757、783–791 将请求输入长度与 Standard / Priority 分开。每百万 Token 的换算除数明确为 1,000,000，未定义价阶缩写 k。[Messages](https://platform.minimax.io/docs/api-reference/text-chat-anthropic.md) L768–778 的 524,288 是最大输出。[客户端配置示例](https://platform.minimax.io/docs/m-plan/codex.md) L133–144 的 524,288 是建议窗口，成本对比使用 M3.1 Flash。这两处都无法证明国际 M3 按量输入切档。固定[解析器](https://github.com/naoshengyun/llm-metadata/blob/4b7687d8d2074d44d2a2ea82f7f9c3597f5d0717/scripts/official-sources/minimax-international.mjs#L108-L140)按 512,000 处理，这是仓库解释。
+- **能还原总输入，尚不能确证按哪个数选档。** 在本票固定的 Anthropic 兼容口径，按缓存指南可由新输入加缓存读取还原总输入。价表写请求输入，按总输入选档有文字依据，但未见明确包含命中量的条款或跨档算例。[Responses 规范](https://platform.minimax.io/docs/api-reference/responses-create.md) L1092–1094、1221–1227、1439–1453 将缓存路由标识、服务档和命中量分别列出，均不能直接读出长上下文价阶。L123–160 的短输入命中示例使用 M4，不能推定 M3 最低门槛。[输入量估算说明](https://platform.minimax.io/docs/api-reference/responses-input-tokens.md) L148–161 只返回估算量，[型号详情示例](https://platform.minimax.io/docs/api-reference/models/anthropic/retrieve-model.md)也不返回计价阈值。查阅[型号更新](https://platform.minimax.io/docs/release-notes/models.md)和 [API 更新](https://platform.minimax.io/docs/release-notes/apis.md)未找到补充定价条款。
+
+### 两个可分别核实的计费问题
+
+以下是**假设算例**，均取第二轮国际 Standard 未打折原价、输出 1,000 Token，整次请求按相应一档核算。括号内为乘 7 一次的 CNY 基础金额。未调用推理服务或读取账单。
+
+| 待核问题 | 假设用量 | 两种解释下的单次金额 |
+| --- | --- | --- |
+| 512k 的精确整数 | 输入 520,000，无命中 | 分界为 512,000 时走高档，USD 0.6288（CNY 4.4016）。分界为 524,288 时走低档，USD 0.3144（CNY 2.2008）。两种解释只在选档长度为 512,001 至 524,288 时分歧。 |
+| 命中是否参与选档 | 总输入 530,000，命中 30,000，新输入 500,000 | 两个候选分界下，总输入均入高档，USD 0.612（CNY 4.284）。若仅新输入决定档位，则均入低档，USD 0.306（CNY 2.142）。两种解释都按各自档位单列读取费。 |
+
+两个算例中，高档金额都是低档的两倍。确认国际按量价表的整数分界和选档量定义，或取得能分别区分上述情况的官方计价示例，才足以核准逐 Token 公式。缓存技术门槛与有效期可单列为未披露。上述调查不改变适配器复跑失败、已选国内价及国外报价展示阻断状态。
+
+<details>
+<summary>本轮复核的十份官方响应</summary>
+
+均于 2026-12-04 公开 GET，HTTP 200，链接为最终 URL。请求使用 `Accept-Encoding: identity`，直接计算正文 SHA-256。行号指本轮 Markdown 正文。HTML 型号页可定位到上下文介绍和 API 接入说明。未调用型号查询、用量估算、账户或推理接口。
+
+| 官方来源 | UTC | 字节 | SHA-256 |
+| --- | --- | ---: | --- |
+| [M3 国际型号页](https://www.minimax.io/models/text/m3) | 11:25:00 | 140934 | `27826d816e8dff72c64b55722213d71d4a9e502f0076a06062efde4095cb7f93` |
+| [按量价表和计费 FAQ](https://platform.minimax.io/docs/pricing/overview.md) | 11:24:56 | 25687 | `d78af5929dde68de71b0005c8a667e423f93f9c781b7b5e65cb4acc2c036200a` |
+| [前缀缓存与计量](https://platform.minimax.io/docs/api-reference/text-prompt-caching.md) | 11:24:56 | 8183 | `8d90857eece1d2661ee562ef1b41bcbdb1fb5b898142399e5d32e6a890edc65f` |
+| [Messages 规范](https://platform.minimax.io/docs/api-reference/text-chat-anthropic.md) | 11:24:58 | 51516 | `7f3575d38a68f3a22de8ac49af9af79eae4f27157496bd95cdfb5a9a678bb1dc` |
+| [Responses 规范](https://platform.minimax.io/docs/api-reference/responses-create.md) | 11:24:57 | 65175 | `99959a4ecf9e2817b932887e5b67880e7adaea1fe54eca4d848d204a879d141f` |
+| [输入量估算说明](https://platform.minimax.io/docs/api-reference/responses-input-tokens.md) | 11:25:18 | 11860 | `5a1654198ecddd34d0fe0477449433203cedbfb5cef59faf8e2710f9c8f2d7ec` |
+| [客户端窗口示例](https://platform.minimax.io/docs/m-plan/codex.md) | 11:24:44 | 7915 | `7bec71584bb394b9fc0cdbfe0cb793062cf9b271797b39286eb78e164c2add0e` |
+| [型号详情的返回结构](https://platform.minimax.io/docs/api-reference/models/anthropic/retrieve-model.md) | 11:24:43 | 2318 | `ed14ea385ea2043bdb2dac4ed6c8850057083697b944ba9f55b958f684a6f7f2` |
+| [型号更新](https://platform.minimax.io/docs/release-notes/models.md) | 11:24:49 | 5522 | `23bc4db9fc871199a804dae7f5678a6a6838c8fbefc2063713ad573a88651862` |
+| [API 更新](https://platform.minimax.io/docs/release-notes/apis.md) | 11:24:49 | 2105 | `46bb93b8d8ea0d6ee78921c0b2795446d42da809f612c7937b12066494bb6010` |
+
+</details>
