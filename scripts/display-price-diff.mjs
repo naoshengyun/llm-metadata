@@ -123,11 +123,13 @@ function extractDispositionChanges(prior, current) {
   const allSources = [
     ...new Set([...prior.ledgerBySource.keys(), ...current.ledgerBySource.keys()]),
   ].sort();
+  const isHidden = (record) =>
+    record.disposition ? record.disposition !== 'displayed' : record.displayed === false;
   for (const sourceRecordId of allSources) {
     const before = prior.ledgerBySource.get(sourceRecordId) ?? null;
     const after = current.ledgerBySource.get(sourceRecordId) ?? null;
     if (!before || !after) continue;
-    if (before.displayed !== false || after.displayed !== false) continue;
+    if (!isHidden(before) || !isHidden(after)) continue;
     if ((before.notDisplayedReason ?? null) === (after.notDisplayedReason ?? null)) continue;
     changes.push({
       kind: 'hidden-reason-changed',
