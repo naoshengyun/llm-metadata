@@ -8193,6 +8193,40 @@
       }
     },
     {
+      "id": "cn-minimax-MiniMax-M4-standard",
+      "provider": "minimax-cn",
+      "model": "MiniMax-M4",
+      "priceList": "MiniMax China standard original online tariff",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://platform.minimax.cn/docs/pricing/overview.md",
+        "checkedAt": "2026-12-04",
+        "sha256": "0ec492d2b3a12ce78c4b2045fbe19449df00216bbe577b977300b95058be4b3a",
+        "supplemental": [
+          {
+            "url": "https://platform.minimax.cn/docs/api-reference/text-prompt-caching.md",
+            "sha256": "d40528c738e13f123e5589bd140b0de0957581fbeca2a26dffda3ae47b91cbd0",
+            "checkedAt": "2026-12-04"
+          }
+        ]
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 5,
+        "output": 20,
+        "cache_read": 0.3
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "cachePrefixMatch": true
+      }
+    },
+    {
       "id": "cn-zhipu-glm-5.3-flashx-standard",
       "provider": "zhipuai",
       "model": "glm-5.3-flashx",

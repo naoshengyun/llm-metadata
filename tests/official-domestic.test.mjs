@@ -886,3 +886,96 @@ test('MiniMax M2 launch evidence preserves exact original CNY without inventing 
   const edited = await run(Buffer.from(fixture.toString().replaceAll('¥2.1 RMB', '$2.1 USD')));
   assert.equal(resultFor(edited, id).status, 'failed');
 });
+
+test('MiniMax-M4 China official tariff parses independently, rejects malformed/new charges, and isolates M3/M3.1 failures', async () => {
+  const m4Id = 'cn-minimax-MiniMax-M4-standard';
+  const m3Id = 'cn-minimax-MiniMax-M3-standard';
+  const flashId = 'cn-minimax-MiniMax-M3.1-Flash-standard';
+  const overview20261204 = gunzipSync(
+    readFileSync(
+      new URL('./fixtures/official-check/domestic/minimax-2026-12-04.gz', import.meta.url),
+    ),
+  );
+  const cache20261204 = gunzipSync(
+    readFileSync(
+      new URL('./fixtures/official-check/domestic/minimax-cache-2026-12-04.gz', import.meta.url),
+    ),
+  );
+  const video20261118 = gunzipSync(
+    readFileSync(
+      new URL('./fixtures/official-check/domestic/minimax-video-2026-11-18.gz', import.meta.url),
+    ),
+  );
+  const runM4 = (overviewBuf = overview20261204, cacheBuf = cache20261204) =>
+    checkOfficialPrices({
+      baseline,
+      attemptedAt: '2026-12-04T08:00:00Z',
+      getResponse: async ({ id, url }) => {
+        if (id === 'minimax-cn') return { url, body: overviewBuf, obtainedAt: '2026-12-04T08:00:00Z' };
+        if (id === 'minimax-cn--cache') return { url, body: cacheBuf, obtainedAt: '2026-12-04T08:00:00Z' };
+        if (id === 'minimax-cn--video') return { url, body: video20261118, obtainedAt: '2026-12-04T08:00:00Z' };
+        throw Error('Response outside MiniMax-M4 fixture scope: ' + id);
+      },
+    });
+
+  // 1. Normal 2026-12-04 official price: unchanged, exact CNY 5/20/0.3, cachePrefixMatch only (no inherited M3 512 threshold).
+  const normal = await runM4();
+  const m4 = resultFor(normal, m4Id);
+  assert.equal(m4.status, 'unchanged', m4.reason);
+  assert.equal(m4.selected, true);
+  assert.equal(m4.observed.identity.endpoint, 'https://api.minimax.cn/anthropic/v1');
+  assert.deepEqual(m4.observed.sourcePrice, { input: 5, output: 20, cache_read: 0.3 });
+  assert.deepEqual(m4.observed.cnyCost, { input: 5, output: 20, cache_read: 0.3, currency: 'CNY' });
+  assert.equal(m4.observed.sourceUnit, 'per_million_tokens');
+  assert.deepEqual(m4.observed.conditions, { cachePrefixMatch: true });
+  assert.equal(m4.observed.conditions.cacheMinimumInputTokens, undefined);
+  // M3/M3.1 legacy cache-doc mismatch on 2026-12-04 does NOT block M4.
+  assert.equal(resultFor(normal, m3Id).status, 'failed');
+  assert.equal(resultFor(normal, flashId).status, 'failed');
+
+  // 2. M3/M3.1 section removal does NOT block M4.
+  const withoutM3 = Buffer.from(
+    overview20261204
+      .toString('utf8')
+      .replace(/> \[accordion\] 历史模型[\s\S]*?(?=## 视频)/, '')
+      .replace('| **MiniMax-M3.1-Flash** | 1.00 | 4.00 | 0.10 |\n', ''),
+  );
+  assert.equal(resultFor(await runM4(withoutM3), m4Id).status, 'unchanged');
+
+  // 3. Reverse isolation: on 2026-11-18 fixture (no M4 row), M4 fails without blocking M3 or M3.1-Flash.
+  const legacy = await check('minimax');
+  assert.equal(resultFor(legacy, m4Id).status, 'failed');
+  assert.equal(resultFor(legacy, flashId).status, 'unchanged');
+  assert.equal(resultFor(legacy, m3Id).status, listedStatus(resultFor(legacy, m3Id)));
+
+  // 4. Malformed responses (missing row, non-numeric rate, struck-through discount) fail closed for M4.
+  const overviewText = overview20261204.toString('utf8');
+  const missingRow = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |\n', ''));
+  assert.equal(resultFor(await runM4(missingRow), m4Id).status, 'failed');
+  const badNumber = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |', '| **MiniMax-M4** | TBD | 20.00 | 0.30 |'));
+  assert.equal(resultFor(await runM4(badNumber), m4Id).status, 'failed');
+  const discounted = Buffer.from(overviewText.replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |', '| **MiniMax-M4** | ~~5.00~~ 2.50 | 20.00 | 0.30 |'));
+  assert.equal(resultFor(await runM4(discounted), m4Id).status, 'failed');
+
+  // 5. New charge (extra cache-write column or cache-write in billing explanation) fails closed for M4.
+  const extraCol = Buffer.from(
+    overviewText
+      .replace(
+        '| **模型** | **输入价格**  元/百万 tokens | **输出价格**  元/百万 tokens | **缓存读取**  元/百万 tokens |',
+        '| **模型** | **输入价格**  元/百万 tokens | **输出价格**  元/百万 tokens | **缓存读取**  元/百万 tokens | **缓存写入**  元/百万 tokens |',
+      )
+      .replace('| **MiniMax-M4** | 5.00 | 20.00 | 0.30 |', '| **MiniMax-M4** | 5.00 | 20.00 | 0.30 | 0.50 |'),
+  );
+  assert.equal(resultFor(await runM4(extraCol), m4Id).status, 'failed');
+  const cacheText = cache20261204.toString('utf8');
+  const cacheWriteCharge = Buffer.from(cacheText.replace('输出 Token：按标准输出价格计费', '输出 Token：按标准输出价格计费\n* 缓存写入 Token：按写入单价计费'));
+  assert.equal(resultFor(await runM4(overview20261204, cacheWriteCharge), m4Id).status, 'failed');
+
+  // 6. Cache condition change: removing prefix match fails closed; adding a minimum threshold applicable to M4 is detected as changed.
+  const noPrefix = Buffer.from(cacheText.replace('缓存采用前缀匹配的方式', '缓存方式待定'));
+  assert.equal(resultFor(await runM4(overview20261204, noPrefix), m4Id).status, 'failed');
+  const addedMinimum = Buffer.from(cacheText.replace('# 注意事项\n', '# 注意事项\n\n* 缓存适用于包含 1024 个及以上的输入 token 数量。\n'));
+  const changedRes = resultFor(await runM4(overview20261204, addedMinimum), m4Id);
+  assert.equal(changedRes.status, 'changed');
+  assert.equal(changedRes.observed.conditions.cacheMinimumInputTokens, 1024);
+});
