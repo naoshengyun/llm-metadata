@@ -91,11 +91,15 @@ function publishedCacheConditions(supplemental) {
   return conditions;
 }
 
-const expectedPricingShapeSha256 =
+export const ZAI_CURRENT_PRICING_SHAPE =
+  'f725e24513f2d4e34f402833564ce9b1c4f07153af219fd499723e5280f7e41b';
+export const ZAI_INITIAL_PRICING_SHA256 =
+  '47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f';
+export const ZAI_INITIAL_PRICING_SHAPE =
   'f725e24513f2d4e34f402833564ce9b1c4f07153af219fd499723e5280f7e41b';
 const usdCell = /^\\\$(\d+(?:\.\d+)?)$/;
 
-function verifyPricingShape(body) {
+export function zaiPricingShapeSha256(body) {
   // Only the three approved rate cells can change without separate review.
   const shape = markdown(body)
     .split('\n')
@@ -108,12 +112,10 @@ function verifyPricingShape(body) {
       return columns.join(' | ');
     })
     .join('\n');
-  if (createHash('sha256').update(shape).digest('hex') !== expectedPricingShapeSha256) {
-    throw Error('Z.AI pricing text or structure changed; review required');
-  }
+  return createHash('sha256').update(shape).digest('hex');
 }
 
-export function readZaiStandardPrices(body) {
+export function readZaiStandardPrices(body, reviewedShape = ZAI_CURRENT_PRICING_SHAPE) {
   const rows = readRates(body);
   const results = new Map(
     adapter.targets.map(({ quoteId, modelId }) => {
@@ -143,7 +145,8 @@ export function readZaiStandardPrices(body) {
     }),
   );
   try {
-    verifyPricingShape(body);
+    if (zaiPricingShapeSha256(body) !== reviewedShape)
+      throw Error('Z.AI pricing text or structure changed; review required');
   } catch (error) {
     for (const [quoteId, result] of results) {
       if (!result.error) results.set(quoteId, { error: error.message });

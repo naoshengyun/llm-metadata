@@ -32,13 +32,20 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm --prefix web ci --ignore-scripts
-      - name: Run price and publication regressions
-        run: npm run test:cny
       - name: Read the preceding immutable price candidate
         if: github.repository == 'naoshengyun/llm-metadata'
         run: |
           set -o pipefail
           node scripts/cny-pages-release.mjs snapshot https://naoshengyun.github.io/llm-metadata/ "$RUNNER_TEMP/prior" "" retain 2>&1 | tee "$RUNNER_TEMP/snapshot-diagnostics.log"
+      - name: Verify Z.AI prices independently of the proposed policy
+        run: |
+          set -euo pipefail
+          prior=""
+          if test -f "$RUNNER_TEMP/prior/current.json"; then prior="$RUNNER_TEMP/prior"; fi
+          node scripts/zai-price-evidence.mjs "$RUNNER_TEMP/zai-evidence" "$prior"
+          printf 'CNY_ZAI_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/zai-evidence" >> "$GITHUB_ENV"
+      - name: Run price and publication regressions
+        run: npm run test:cny
       - name: Build the simulated merge and fixed candidate
         run: |
           node scripts/build-reviewed-cny.mjs "$RUNNER_TEMP" --check-base
@@ -53,6 +60,13 @@ jobs:
             "$RUNNER_TEMP/site" \
             "$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" \
             "$RUNNER_TEMP/browser-evidence"
+      - name: Upload independently verified Z.AI pricing responses
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cny-zai-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zai-evidence
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload checked file hashes and review evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

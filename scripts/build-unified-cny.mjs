@@ -27,6 +27,7 @@ import {
   SEEDANCE_REFERENCE_QUOTE_ID,
 } from './pricing-view.mjs';
 import { buildDisplayPriceDiff } from './display-price-diff.mjs';
+import { trustedZaiPricingShapes } from './zai-price-evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['en', 'zh', 'ja'];
@@ -1128,6 +1129,7 @@ function buildCandidate({
   const selected = selectPrices(records, quotes, selection, policy, lifecycle);
   const publicSelected = publicSelectedPrices(selected, policy);
   checkSelectionContinuity(previous, selected, records, selection, policy, lifecycle);
+  const zaiPricingShapes = trustedZaiPricingShapes(previous?.policy, process.env.CNY_ZAI_EVIDENCE_DIR);
   const display = buildDisplayData({
     records,
     quotes,
@@ -1136,6 +1138,7 @@ function buildCandidate({
     policy,
     expressions,
     upstream: snapshots.en,
+    zaiPricingShapes,
   });
   const billing_mode = Object.fromEntries(entries(publicSelected).map(([key]) => [key, 'tiered_expr']));
   const billing_expr = Object.fromEntries(
@@ -1190,6 +1193,7 @@ function buildCandidate({
   catalogFiles(files, snapshots, records, quotes, selected, releaseDates, display.views);
   renameNativeBillingOutputs(files, policy);
   const reconciledDisplay = reconcileDisplayCoverage({
+    zaiPricingShapes,
     official,
     policy,
     selection,

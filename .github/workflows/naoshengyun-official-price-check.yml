@@ -107,7 +107,10 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "Review current official prices" -m "CNY official semantic change: $digest"
           prior="$work/published/$(jq -er .fixedBase "$work/published/current.json")"
-          node scripts/build-unified-cny.mjs "$work/candidate" data/cny/unified-policy.json \
+          raw="$work/result/responses/zai-international-standard.body"
+          if ! test -f "$raw"; then raw=""; fi
+          node scripts/zai-price-evidence.mjs "$work/zai-evidence" "$work/published" "$raw"
+          CNY_ZAI_EVIDENCE_DIR="$work/zai-evidence" node scripts/build-unified-cny.mjs "$work/candidate" data/cny/unified-policy.json \
             data/cny/official-catalog.json data/cny/proposed-selection.json \
             "$(jq -er .upstreamDirectory data/cny/unified-policy.json)" "$prior"
           node scripts/prepare-official-cny.mjs validate "$work/published" "$plan" "$work/candidate"

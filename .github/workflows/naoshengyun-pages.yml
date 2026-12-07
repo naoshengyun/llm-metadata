@@ -167,6 +167,18 @@ jobs:
           name: ${{ steps.backup.outputs.restore_artifact }}
           path: ${{ runner.temp }}/recovery-artifact/artifact.tar
           if-no-files-found: error
+      - name: Retrieve exact Z.AI evidence from the verified review run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/evidence/reviewed-build.json"
+          run="$(jq -er .runId "$receipt")"
+          tested="$(jq -er .testedSha "$receipt")"
+          attempt="$(jq -er .runAttempt "$receipt")"
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" \
+            --name "cny-zai-evidence-$tested-$attempt" --dir "$RUNNER_TEMP/zai-evidence"
+          printf 'CNY_ZAI_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/zai-evidence" >> "$GITHUB_ENV"
       - name: Build the exact merge commit from its locked inputs
         run: |
           set -euo pipefail

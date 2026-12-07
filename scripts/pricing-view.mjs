@@ -18,7 +18,9 @@ import {
   ZAI_STANDARD_PRICE_LIST,
   ZAI_STANDARD_PRICING_URL,
   ZAI_STANDARD_SUPPLEMENTAL,
+  zaiPricingShapeSha256,
 } from './official-sources/zai-international-standard.mjs';
+import { trustedZaiPricingShapes } from './zai-price-evidence.mjs';
 import {
   nativeBillingKey,
   nativeBillingRename,
@@ -1032,12 +1034,18 @@ function hasVerifiedMoonshotCacheWrites(quote) {
   );
 }
 
-function reviewedZaiPrices(approval) {
+function reviewedZaiPrices(approval, trustedShapes) {
   const prices = new Map();
-  for (const [sha256, body] of Object.entries(approval.reviewedPricingResponses ?? {})) {
-    if (typeof body !== 'string' || createHash('sha256').update(body).digest('hex') !== sha256)
+  for (const [sha256, { body, shapeSha256 }] of Object.entries(approval.reviewedPricingResponses ?? {})) {
+    if (
+      !trustedShapes?.has(sha256) ||
+      trustedShapes.get(sha256) !== shapeSha256 ||
+      typeof body !== 'string' ||
+      createHash('sha256').update(body).digest('hex') !== sha256 ||
+      zaiPricingShapeSha256(Buffer.from(body)) !== shapeSha256
+    )
       throw Error('Unverified official display tariff evidence: ' + sha256);
-    prices.set(sha256, readZaiStandardPrices(Buffer.from(body)));
+    prices.set(sha256, readZaiStandardPrices(Buffer.from(body), shapeSha256));
   }
   return prices;
 }
@@ -1071,11 +1079,18 @@ function matchesZaiSource(actual, expected) {
   );
 }
 
+// These tariffs publish only independently verified rates and structured conditions.
+const ZAI_STANDARD_RECORD_FIELDS = new Set([
+  'conditions', 'cost', 'currency', 'endpoint', 'id', 'model', 'officialServiceTier',
+  'origin', 'priceList', 'provider', 'required', 'source', 'unit',
+]);
+
 function hasVerifiedZaiAutomaticCache(quote, approval, zaiPrices) {
   const terms = quote.originalQuote.conditions;
   const expectedRates = approval.sourcePriceByModel?.[quote.modelId];
   const evidencedRates = zaiPrices.get(quote.source?.sha256)?.get(quote.quoteId)?.sourcePrice;
   return (
+    Object.keys(quote.originalQuote).every((key) => ZAI_STANDARD_RECORD_FIELDS.has(key)) &&
     quote.endpoint === 'https://api.z.ai/api/paas/v4' &&
     quote.originalQuote.priceList === ZAI_STANDARD_PRICE_LIST &&
     quote.originalQuote.officialServiceTier === 'standard' &&
@@ -1168,12 +1183,12 @@ function allowsOfficialDisplay(model) {
 
 // A display approval names one exact tariff. Never promote the first ready record or
 // fall back to another endpoint, service or cache mode when that tariff is unavailable.
-function officialDisplayPrimaries(policy, quotes, expressions, upstream, models, rowsFor) {
+function officialDisplayPrimaries(policy, quotes, expressions, upstream, models, rowsFor, zaiPricingShapes) {
   const approved = new Map();
   const seen = new Set();
   for (const approval of policy.regionalDisplayPolicy?.officialPrimaries ?? []) {
     const { providerId, endpoint, priceList, conditions, byModel } = approval;
-    const zaiPrices = providerId === 'zai' ? reviewedZaiPrices(approval) : undefined;
+    const zaiPrices = providerId === 'zai' ? reviewedZaiPrices(approval, zaiPricingShapes) : undefined;
     for (const [modelId, quoteId] of Object.entries(byModel)) {
       const key = identity(providerId, modelId);
       if (seen.has(key)) throw Error('Multiple official display approvals for ' + key);
@@ -1578,6 +1593,7 @@ export function buildDisplayData({
   policy,
   expressions,
   upstream,
+  zaiPricingShapes = trustedZaiPricingShapes(null, process.env.CNY_ZAI_EVIDENCE_DIR),
 }) {
   const models = [];
   const views = new Map();
@@ -1621,6 +1637,7 @@ export function buildDisplayData({
     upstream,
     records,
     displayRowsFor,
+    zaiPricingShapes,
   );
   for (const record of records.values()) {
     const globalSelected = selected[record.modelId] ?? null;
@@ -2195,6 +2212,7 @@ function referenceExclusionReason(source, inCatalog, policy) {
  * derives or mutates New API billing configuration.
  */
 export function reconcileDisplayCoverage({
+  zaiPricingShapes = trustedZaiPricingShapes(null, process.env.CNY_ZAI_EVIDENCE_DIR),
   official,
   policy,
   selection,
@@ -2465,6 +2483,7 @@ export function reconcileDisplayCoverage({
     upstream,
     dispositionsByModel,
     expectedDisplayRows,
+    zaiPricingShapes,
   );
   const expectedSources = [];
   for (const source of official.records ?? []) {

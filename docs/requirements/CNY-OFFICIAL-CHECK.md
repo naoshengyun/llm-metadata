@@ -40,6 +40,12 @@ npm run cny:official:check -- /tmp/cny-unified /tmp/cny-official-recheck /tmp/cn
 
 `targets` 可用 `referenceOnlyReason` 标明已成功提取、但完整收费条件超出现有原生计费能力的价目。这些结果以 `unsupported` 报告。未到正式生效时间的新价以 `future-effective` 报告，附原价和有效时间，候选中没有替代表达式。
 
+### 智谱国际展示报价的独立证据
+
+首次核价沿用 [#146 固定研究](https://github.com/naoshengyun/llm-metadata/blob/f7be836484543b9c346ccc4eaefcf77be4a31f99/docs/research/2026-12-04-zai-limited-free.md) 的原始价表哈希。后续调价用独立核价任务保存的响应准备候选。PR 审核从当前官方页独立取得新响应，与提案哈希和当期已审结构核对，并保存同一次审核的凭证。以前已发布的响应按固定候选的清单和该响应原来审核通过的结构复核。Pages 复用同一已核验审核运行的证据。
+
+本地复跑有新价表哈希的候选时，把独立取得的原始响应保存为 `<SHA-256>.md`，通过 `CNY_ZAI_EVIDENCE_DIR` 指向该目录。有固定前驱时，构建可直接复用前驱 Manifest 验证过的历史响应。核价调价计划须与最终候选三个语言版本的主报价、费率、公式、审批及来源一致。国内正式价与国外展示价可在同一个计划中各自变动。
+
 DeepSeek 四个具名目标使用 `weeklyScheduleException` 记录用户批准的周历偏差。解析和比较仍只使用官网原始 CNY、UTC/Asia-Shanghai 对应周历及节假日证据；业务适用条件不混入官方 chargingConditions 差异。官网金额或条件真实变化继续独立报告，批准的忽略节假日/调休规则本身不视为变价或撤价。
 
 ## 每日核价和审核

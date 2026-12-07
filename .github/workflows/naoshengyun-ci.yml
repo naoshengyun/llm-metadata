@@ -37,6 +37,11 @@ jobs:
           node-version: '22'
       - name: Locked dependencies without lifecycle scripts
         run: npm ci --ignore-scripts
+      - name: Load independently verified Z.AI pricing evidence
+        run: |
+          set -euo pipefail
+          node scripts/zai-price-evidence.mjs "$RUNNER_TEMP/zai-evidence" published
+          printf 'CNY_ZAI_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/zai-evidence" >> "$GITHUB_ENV"
       - name: Price-source regression tests
         run: npm run test:cny
       - name: Offline immutable candidate build
