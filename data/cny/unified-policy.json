@@ -1551,6 +1551,25 @@
         }
       },
       {
+        "providerId": "stepfun",
+        "endpoint": "https://api.stepfun.com/v1",
+        "priceList": "StepFun China online pay-as-you-go",
+        "officialServiceTier": "standard",
+        "conditions": {
+          "cacheMode": "implicit",
+          "cacheMinimumInputTokens": 257,
+          "cacheBlockTokens": 256,
+          "cachePrefixMatch": true,
+          "cacheEviction": "LRU",
+          "cacheTtl": "no fixed TTL",
+          "cacheWriteIncludedInInput": true
+        },
+        "byModel": {
+          "step-5": "cn-stepfun-step-5-standard",
+          "step-1o-turbo-vision": "cn-stepfun-step-1o-turbo-vision-standard"
+        }
+      },
+      {
         "providerId": "moonshotai",
         "endpoint": "https://api.moonshot.ai/v1",
         "priceList": "Kimi international standard synchronous pay-as-you-go",

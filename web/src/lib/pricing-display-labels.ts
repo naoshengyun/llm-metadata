@@ -321,6 +321,12 @@ const condition: LabelMap = {
     '缓存所需最少输入 Token',
     'キャッシュに必要な最小入力トークン数',
   ],
+  cacheBlockTokens: [
+    'Minimum cache block size (tokens)',
+    '最小缓存块大小（Token）',
+    '最小キャッシュブロックサイズ（トークン）',
+  ],
+  cacheEviction: ['Cache eviction policy', '缓存淘汰策略', 'キャッシュの削除方式'],
   cachePrefixMatch: ['Cache prefix matching', '缓存前缀匹配', 'キャッシュのプレフィックス一致'],
   cacheStorage: ['Cache storage', '缓存存储', 'キャッシュ保存'],
   cacheStorageUnit: ['Cache storage unit', '缓存存储单位', 'キャッシュ保存単位'],
