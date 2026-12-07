@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { canonical, hash } from '../.cache/cny-build/cny/generate.js';
+import { isZaiStandardQuote } from './official-sources/zai-international-standard.mjs';
 
 const inputNames = ['official-catalog.json', 'proposed-selection.json', 'unified-policy.json'];
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
@@ -99,7 +100,7 @@ function modelRecord(change, source, providerAliases) {
   return record;
 }
 
-function syncRegionalDisplayReview(policy, record) {
+function syncRegionalDisplayReview(policy, record, evidence, readResponse) {
   for (const approval of policy.regionalDisplayPolicy?.officialPrimaries ?? []) {
     if (
       approval.providerId !== record.provider ||
@@ -113,10 +114,24 @@ function syncRegionalDisplayReview(policy, record) {
     // The display approval advances only with the same official-check candidate as the quote.
     approval.reviewedSourceByModel[record.model] = structuredClone(record.source);
     approval.sourcePriceByModel[record.model] = structuredClone(record.cost);
+    if (isZaiStandardQuote(record.provider, record.model, record.id)) {
+      const body = readResponse?.(evidence.file)?.toString('utf8');
+      assert.ok(
+        body && sha256(body) === record.source.sha256,
+        'Missing verified Z.AI price response',
+      );
+      const responses = { ...approval.reviewedPricingResponses, [record.source.sha256]: body };
+      const used = new Set(
+        Object.values(approval.reviewedSourceByModel).map(({ sha256 }) => sha256),
+      );
+      approval.reviewedPricingResponses = Object.fromEntries(
+        Object.entries(responses).filter(([digest]) => used.has(digest)),
+      );
+    }
   }
 }
 
-export function prepareOfficialChanges(published, report, inputs) {
+export function prepareOfficialChanges(published, report, inputs, { readResponse } = {}) {
   assert.equal(report.schemaVersion, 1);
   assert.deepEqual(report.publishedVersion, published.version);
   const { attemptedAt } = report;
@@ -209,7 +224,7 @@ export function prepareOfficialChanges(published, report, inputs) {
       } else {
         records.set(record.id, record);
       }
-      syncRegionalDisplayReview(policy, record);
+      syncRegionalDisplayReview(policy, record, change.evidence, readResponse);
       if (selected || status === 'restoration') selection.selection[nativeKey] = record.id;
     }
     if (selected || lifecycle) {
@@ -278,7 +293,8 @@ export function validateOfficialBuild(published, plan, candidateRoot) {
     assert.equal(selected[key], published.selection[key], key);
   }
   for (const change of plan.changes) {
-    if (!changed.has(change.nativeKey)) continue;
+    if (!changed.has(change.nativeKey) || (change.status === 'changed' && !change.selected))
+      continue;
     const key = change.nativeKey;
     if (change.status === 'withdrawal') {
       assert.ok(!Object.hasOwn(config.billing_expr, key) && !Object.hasOwn(selected, key));
@@ -370,20 +386,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     });
     const [catalog, selection, policy] = values.map((value) => JSON.parse(value));
     const report = read(source);
+    const readResponse = (file) => readFileSync(join(dirname(source), file));
     for (const [id, response] of Object.entries(report.responses)) {
       assert.match(id, /^[a-z0-9][a-z0-9-]*$/);
       assert.equal(response.file, 'responses/' + id + '.body');
       assert.equal(
-        sha256(readFileSync(join(dirname(source), response.file))),
+        sha256(readResponse(response.file)),
         response.sha256,
         'Official response hash mismatch: ' + id,
       );
     }
-    const proposal = prepareOfficialChanges(published, report, {
-      catalog,
-      selection,
-      policy,
-    });
+    const proposal = prepareOfficialChanges(
+      published,
+      report,
+      { catalog, selection, policy },
+      { readResponse },
+    );
     mkdirSync(destination);
     writeFileSync(join(destination, 'plan.json'), json(proposal.plan));
     if (proposal.plan.changes.length) {

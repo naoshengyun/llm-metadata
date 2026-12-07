@@ -84,11 +84,6 @@ const kimiK3Fixtures = {
   'kimi-global-k3--cache': 'kimi-global-k3-cache-2026-12-07',
   'kimi-global-k3--chat': 'kimi-global-k3-chat-2026-12-07',
 };
-const zaiStandardFixtures = {
-  'zai-international-standard': 'zai-2026-12-04',
-  'zai-international-standard--cache': 'zai-cache-2026-12-07',
-  'zai-international-standard--chat': 'zai-chat-2026-12-07',
-};
 const mistralLegacyFixtures = Object.fromEntries(
   [
     'devstral-small-2-25-12',
@@ -118,7 +113,6 @@ function run(mutate = (body) => body, options = {}) {
     getResponse: async ({ id, url }) => {
       const filename =
         options.fixtures?.[id] ??
-        zaiStandardFixtures[id] ??
         kimiK3Fixtures[id] ??
         (fixtures[id] && fixtures[id] + '-2026-11-18');
       if (!filename) throw Error('Outside foreign fixture scope');
@@ -1127,7 +1121,8 @@ test('the undiscounted Gemini cache storage rate replaces its satisfied announce
   );
 });
 
-test('every proposed official change builds together, as the reconcile job applies them', async () => {
+// Z.AI standard Chat uses its own fixed baseline and exercises preparation with the raw response.
+test('every proposed change from the historical source fixtures builds together', async () => {
   const report = await run();
   buildWithCandidate(
     report.changes.filter((entry) => entry.candidate).map((entry) => entry.candidate.record),
