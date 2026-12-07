@@ -990,6 +990,25 @@ function verifiedInputBands(cost, bands) {
   );
 }
 
+function hasVerifiedMoonshotCacheWrites(quote) {
+  const terms = quote.originalQuote.conditions;
+  const price = quote.sourcePrice;
+  return (
+    quote.providerId === 'moonshotai' &&
+    terms?.cacheMode === 'implicit' &&
+    price.cache_write > 0 &&
+    price.cache_write_1h > 0 &&
+    price.cache_write_12h == null &&
+    canonical(terms.cacheWriteTtlSeconds) === canonical({ cache_write: 300, cache_write_1h: 3600 }) &&
+    terms.defaultCacheTtlSeconds === 300 &&
+    terms.cacheWriteIncludedInInput === false &&
+    terms.cacheHitRenewsTtl === true &&
+    terms.chargeWriteOnCacheHit === false &&
+    terms.cacheEntryTtlLocked === true &&
+    terms.inputCacheChargesMutuallyExclusive === true
+  );
+}
+
 // The thinking and ordinary branches share the same input tiers, but use different output rates.
 function verifiedOfficialFormula(quote, rowsFor) {
   const rows = rowsFor(quote);
@@ -997,6 +1016,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
   if (!rows.length || rows.some((row) => !supported.has(row.usageKey) || !(row.amount > 0)))
     return false;
   const terms = quote.originalQuote.conditions;
+  const moonshotCacheWrites = hasVerifiedMoonshotCacheWrites(quote);
   if (!verifiedInputBands(quote.sourcePrice, terms?.inputBands)) return false;
   if (
     terms?.cacheMode === 'explicit' &&
@@ -1007,6 +1027,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
     return false;
   if (
     terms?.cacheMode === 'implicit' &&
+    !moonshotCacheWrites &&
     (!terms.cacheWriteIncludedInInput || !terms.cacheTtl || quote.sourcePrice.cache_write != null)
   )
     return false;
@@ -1014,7 +1035,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
     (terms?.cacheMode || quote.sourcePrice.cache_read != null) &&
     (!['explicit', 'implicit'].includes(terms?.cacheMode) ||
       !(quote.sourcePrice.cache_read > 0) ||
-      !(terms.cacheMinimumInputTokens > 0))
+      (!moonshotCacheWrites && !(terms.cacheMinimumInputTokens > 0)))
   )
     return false;
   const toggle = quote.originalQuote.thinkingToggle;
