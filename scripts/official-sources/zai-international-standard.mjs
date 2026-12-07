@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   exactRow,
   markdown,
@@ -82,12 +83,23 @@ function publishedCacheConditions(supplemental) {
   return conditions;
 }
 
+const expectedPricingShapeSha256 =
+  '372f68893dad94b45c0a345c82e3721d98524415b1ce4e643a16e454a5515975';
+
+function verifyPricingShape(body) {
+  // Pure rate edits remain reviewable; pricing prose and charge-structure changes fail closed.
+  const shape = markdown(body).replace(/\\?\$\d+(?:\.\d+)?/g, () => '\\$<rate>');
+  if (createHash('sha256').update(shape).digest('hex') !== expectedPricingShapeSha256) {
+    throw Error('Z.AI pricing text or structure changed; review required');
+  }
+}
+
 function parse({ body, supplemental }) {
   const targets = adapter.targets;
   try {
     const rows = readRates(body);
     const cacheConditions = publishedCacheConditions(supplemental);
-    return new Map(
+    const results = new Map(
       targets.map(({ quoteId, modelId }) => {
         try {
           const [, input, read, storage, output] = exactRow(
@@ -118,6 +130,9 @@ function parse({ body, supplemental }) {
         }
       }),
     );
+    if ([...results.values()].some((result) => result.error)) return results;
+    verifyPricingShape(body);
+    return results;
   } catch (error) {
     return new Map(targets.map(({ quoteId }) => [quoteId, { error: error.message }]));
   }

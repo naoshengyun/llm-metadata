@@ -99,6 +99,23 @@ function modelRecord(change, source, providerAliases) {
   return record;
 }
 
+function syncRegionalDisplayReview(policy, record) {
+  for (const approval of policy.regionalDisplayPolicy?.officialPrimaries ?? []) {
+    if (
+      approval.providerId !== record.provider ||
+      approval.endpoint !== record.endpoint ||
+      approval.priceList !== record.priceList ||
+      approval.byModel?.[record.model] !== record.id ||
+      !approval.reviewedSourceByModel ||
+      !approval.sourcePriceByModel
+    )
+      continue;
+    // The display approval advances only with the same official-check candidate as the quote.
+    approval.reviewedSourceByModel[record.model] = structuredClone(record.source);
+    approval.sourcePriceByModel[record.model] = structuredClone(record.cost);
+  }
+}
+
 export function prepareOfficialChanges(published, report, inputs) {
   assert.equal(report.schemaVersion, 1);
   assert.deepEqual(report.publishedVersion, published.version);
@@ -192,6 +209,7 @@ export function prepareOfficialChanges(published, report, inputs) {
       } else {
         records.set(record.id, record);
       }
+      syncRegionalDisplayReview(policy, record);
       if (selected || status === 'restoration') selection.selection[nativeKey] = record.id;
     }
     if (selected || lifecycle) {

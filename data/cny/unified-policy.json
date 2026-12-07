@@ -1606,6 +1606,226 @@
           "cacheMode": "implicit",
           "cacheWriteIncludedInInput": true
         },
+        "reviewedSourceByModel": {
+          "glm-4.5-air": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-4.5v": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-4.6v": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-4.7": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-4.7-flashx": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5.1": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5.2": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5.3": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5.3-flash": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5.3-flashx": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          },
+          "glm-5.4": {
+            "url": "https://docs.z.ai/guides/overview/pricing.md",
+            "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+            "checkedAt": "2026-12-07",
+            "supplemental": [
+              {
+                "url": "https://docs.z.ai/guides/capabilities/cache.md",
+                "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+                "checkedAt": "2026-12-07"
+              },
+              {
+                "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+                "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+                "checkedAt": "2026-12-07"
+              }
+            ]
+          }
+        },
+        "sourcePriceByModel": {
+          "glm-4.5-air": { "input": 0.2, "output": 1.1, "cache_read": 0.03 },
+          "glm-4.5v": { "input": 0.6, "output": 1.8, "cache_read": 0.11 },
+          "glm-4.6v": { "input": 0.3, "output": 0.9, "cache_read": 0.05 },
+          "glm-4.7": { "input": 0.6, "output": 2.2, "cache_read": 0.11 },
+          "glm-4.7-flashx": { "input": 0.07, "output": 0.4, "cache_read": 0.01 },
+          "glm-5": { "input": 1, "output": 3.2, "cache_read": 0.2 },
+          "glm-5.1": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+          "glm-5.2": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+          "glm-5.3": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+          "glm-5.3-flash": { "input": 0.15, "output": 0.5, "cache_read": 0.03 },
+          "glm-5.3-flashx": { "input": 0.37, "output": 1.25, "cache_read": 0.075 },
+          "glm-5.4": { "input": 1.4, "output": 4.4, "cache_read": 0.26 }
+        },
         "byModel": {
           "glm-4.5-air": "us-zai-glm-4.5-air-international-standard",
           "glm-4.5v": "us-zai-glm-4.5v-international-standard",

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
+import { prepareOfficialChanges } from '../scripts/prepare-official-cny.mjs';
 import { adapter } from '../scripts/official-sources/zai-international-standard.mjs';
 
 const endpoint = 'https://api.z.ai/api/paas/v4';
@@ -98,6 +99,35 @@ function buildCandidate(t, editOfficial, editPolicy) {
   };
 }
 
+function buildPreparedCandidate(t, previous, proposal) {
+  const directory = mkdtempSync(join(tmpdir(), 'zai-official-review-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const candidate = join(directory, 'candidate');
+  const policyPath = join(directory, 'policy.json');
+  const catalogPath = join(directory, 'catalog.json');
+  const selectionPath = join(directory, 'selection.json');
+  writeFileSync(policyPath, JSON.stringify(proposal.policy));
+  writeFileSync(catalogPath, JSON.stringify(proposal.catalog));
+  writeFileSync(selectionPath, JSON.stringify(proposal.selection));
+  execFileSync(
+    process.execPath,
+    [
+      'scripts/build-unified-cny.mjs',
+      candidate,
+      policyPath,
+      catalogPath,
+      selectionPath,
+      proposal.policy.upstreamDirectory,
+      previous,
+    ],
+    { stdio: 'pipe' },
+  );
+  return {
+    read: (name) => JSON.parse(readFileSync(join(candidate, name), 'utf8')),
+    bytes: (name) => readFileSync(join(candidate, name)),
+  };
+}
+
 function check(baseline, { pricingBody = pricing, cacheBody = cache, chatBody = chat } = {}) {
   return checkOfficialPrices({
     baseline,
@@ -156,6 +186,13 @@ test('Z.AI standard Chat rejects charged storage, missing rows, changed usage se
       glm53Row,
       '| GLM-5.3 | TBD | \\$0.26 | Limited-time Free | \\$4.4 |',
       /USD/,
+    ],
+    [
+      'pricing prose adds storage and cache threshold conditions',
+      'pricing',
+      '### Latest Models',
+      'GLM-5.4 Cached Input Storage is charged separately. Caching requires at least 4096 tokens.\n\n### Latest Models',
+      /pricing text or structure changed/,
     ],
     [
       'minimum cache input appears',
@@ -225,15 +262,19 @@ test('Z.AI standard Chat rejects charged storage, missing rows, changed usage se
 
 test('all 12 Z.AI international tariffs display their own formulas in three locales while formal billing remains byte-identical', (t) => {
   const { read, bytes } = buildCandidate(t);
-  const configBytes = bytes('api/newapi/ratio_config.json');
-  assert.equal(configBytes.length, 35789);
-  assert.equal(
-    createHash('sha256').update(configBytes).digest('hex'),
-    '2d1b1681b3f7547943001e4865b926e00d6a42ddd5d19ebc5603337ecd593550',
+  const withoutZaiDisplay = buildCandidate(t, undefined, (policy) => {
+    const approvals = policy.regionalDisplayPolicy.officialPrimaries;
+    const index = approvals.findIndex(({ providerId }) => providerId === 'zai');
+    assert.ok(index >= 0);
+    approvals.splice(index, 1);
+  });
+  assert.deepEqual(
+    bytes('api/newapi/ratio_config.json'),
+    withoutZaiDisplay.bytes('api/newapi/ratio_config.json'),
   );
+  assert.deepEqual(bytes('selection.json'), withoutZaiDisplay.bytes('selection.json'));
   const config = read('api/newapi/ratio_config.json').data.billing_expr;
   const selection = read('selection.json');
-  assert.equal(Object.keys(config).length, 227);
   for (const file of ['api/all.json', 'api/i18n/zh/all.json', 'api/i18n/ja/all.json']) {
     const catalog = read(file);
     for (const [modelId, rates] of tariffs) {
@@ -293,6 +334,12 @@ test('Z.AI display guard rejects incomplete rates, substituted evidence and unve
       'missing output rate',
       (quote) => {
         delete quote.cost.output;
+      },
+    ],
+    [
+      'unapproved input rate',
+      (quote) => {
+        quote.cost.input = 14;
       },
     ],
     [
@@ -381,6 +428,62 @@ test('Z.AI cache omission exception cannot be reused by glm-5v-turbo', (t) => {
   );
 });
 
+test('an official Z.AI rate change advances the quote and display approval in the same review candidate', async (t) => {
+  const baseline = buildCandidate(t);
+  const repriced = Buffer.from(
+    pricing
+      .toString('utf8')
+      .replace(
+        '| GLM-5.3 | \\$1.4 | \\$0.26 | Limited-time Free | \\$4.4 |',
+        '| GLM-5.3 | \\$1.5 | \\$0.26 | Limited-time Free | \\$4.4 |',
+      ),
+  );
+  const report = await check(baseline.candidate, { pricingBody: repriced });
+  const target = report.results.find(({ id }) => id === quoteId('glm-5.3'));
+  assert.equal(target.status, 'changed', target.reason);
+  const change = report.changes.find(({ id }) => id === quoteId('glm-5.3'));
+  assert.ok(change);
+  assert.equal(change.candidate.record.cost.input, 1.5);
+  const manifest = baseline.read('manifest.json');
+  const published = {
+    version: {
+      candidateId: manifest.candidateId,
+      sourceSha: manifest.sourceSha,
+      coverageSha256: manifest.files['coverage.json'].sha256,
+    },
+    policy: baseline.read('policy.json'),
+    selection: baseline.read('selection.json'),
+  };
+  const proposal = prepareOfficialChanges(published, report, {
+    catalog: JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8')),
+    selection: JSON.parse(readFileSync('data/cny/proposed-selection.json', 'utf8')),
+    policy: JSON.parse(readFileSync('data/cny/unified-policy.json', 'utf8')),
+  });
+  assert.equal(proposal.plan.changes.length, 1);
+  const approval = proposal.policy.regionalDisplayPolicy.officialPrimaries.find(
+    ({ providerId }) => providerId === 'zai',
+  );
+  assert.equal(approval.sourcePriceByModel['glm-5.3'].input, 1.5);
+  assert.equal(approval.reviewedSourceByModel['glm-5.3'].sha256, target.evidence.sha256);
+  assert.equal(
+    proposal.catalog.records.find(({ id }) => id === quoteId('glm-5.3')).cost.input,
+    1.5,
+  );
+
+  const reviewed = buildPreparedCandidate(t, baseline.candidate, proposal);
+  const quote = reviewed
+    .read('api/all.json')
+    .zai.models['glm-5.3'].pricing_view.groups.flatMap(({ quotes }) => quotes)
+    .find(({ quoteId }) => quoteId === target.id);
+  assert.equal(quote.sourcePrice.input, 1.5);
+  assert.equal(quote.source.sha256, target.evidence.sha256);
+  assert.equal(quote.billing_expr, formula({ input: 1.5, output: 4.4, cache_read: 0.26 }));
+  assert.deepEqual(
+    reviewed.bytes('api/newapi/ratio_config.json'),
+    baseline.bytes('api/newapi/ratio_config.json'),
+  );
+});
+
 test('official checking keeps all 12 display-only tariffs unchanged and fails closed when storage starts charging', async (t) => {
   const { candidate, read } = buildCandidate(t);
   const report = await check(candidate);
@@ -425,4 +528,18 @@ test('official checking keeps all 12 display-only tariffs unchanged and fails cl
   assert.equal(target.status, 'failed');
   assert.match(target.reason, /no longer limited-time free/);
   assert.ok(!changed.changes.some(({ id }) => id === quoteId('glm-5.3')));
+
+  const pricingWithNewConditions = Buffer.from(
+    pricing
+      .toString('utf8')
+      .replace(
+        '### Latest Models',
+        'GLM-5.4 Cached Input Storage is charged separately. Caching requires at least 4096 tokens.\n\n### Latest Models',
+      ),
+  );
+  const notice = await check(candidate, { pricingBody: pricingWithNewConditions });
+  const noticeTarget = notice.results.find(({ id }) => id === quoteId('glm-5.4'));
+  assert.equal(noticeTarget.status, 'failed');
+  assert.match(noticeTarget.reason, /pricing text or structure changed/);
+  assert.ok(!notice.changes.some(({ id }) => id === quoteId('glm-5.4')));
 });
