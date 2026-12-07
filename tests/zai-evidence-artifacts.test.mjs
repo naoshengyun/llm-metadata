@@ -12,12 +12,13 @@ import {
 import {
   readVerifiedZaiPredecessor,
   stageZaiEvidence,
-  trustedZaiPricingShapes,
+  trustedZaiPricingEvidence,
 } from '../scripts/zai-price-evidence.mjs';
 import {
   zaiPricingShapeSha256,
   ZAI_STANDARD_PRICE_LIST,
   ZAI_STANDARD_PRICING_URL,
+  ZAI_STANDARD_SUPPLEMENTAL,
 } from '../scripts/official-sources/zai-international-standard.mjs';
 
 const repo = 'naoshengyun/llm-metadata';
@@ -26,6 +27,28 @@ const json = (path, object) => writeFileSync(path, JSON.stringify(object));
 const fixture = gunzipSync(
   readFileSync(new URL('./fixtures/official-check/zai-2026-12-04.gz', import.meta.url)),
 );
+const support = new Map(['cache', 'chat'].map((id) => [
+  id,
+  gunzipSync(readFileSync(new URL('./fixtures/official-check/zai-' + id + '-2026-12-07.gz', import.meta.url))),
+]));
+const sourceFor = (bytes, date = '2026-12-07') => ({
+  url: ZAI_STANDARD_PRICING_URL,
+  sha256: sha(bytes),
+  checkedAt: date,
+  supplemental: ZAI_STANDARD_SUPPLEMENTAL.map(({ url, sha256 }) => ({
+    url, sha256, checkedAt: date,
+  })),
+});
+const quoteId = 'us-zai-glm-5.3-international-standard';
+const checkFor = (bytes, date) => ({
+  observed: { identity: { modelId: 'glm-5.3' } },
+  evidence: { sha256: sha(bytes), finalUrl: ZAI_STANDARD_PRICING_URL },
+  candidate: { record: { source: sourceFor(bytes, date) } },
+});
+const evidenceResponse = (body, url, obtainedAt = '2026-12-07T08:00:00Z') => ({
+  body,
+  evidence: { requestedUrl: url, finalUrl: url, sha256: sha(body), status: 200, obtainedAt },
+});
 const oldHead = 'a'.repeat(40);
 const first = 'b'.repeat(40);
 const second = 'c'.repeat(40);
@@ -86,14 +109,25 @@ test('a self-consistent deployed pointer cannot replace the independently verifi
 test('the proposal commit pins an exact successful price-check attempt and original raw response', async (t) => {
   const root = directory(t);
   mkdirSync(join(root, 'result', 'responses'), { recursive: true });
-  const file = 'responses/zai-international-standard.body';
-  const pricing = { file, status: 200, sha256: sha(fixture), finalUrl: ZAI_STANDARD_PRICING_URL };
+  const writeResponse = (id, url, body) => {
+    const evidence = evidenceResponse(body, url).evidence;
+    evidence.file = 'responses/' + id + '.body';
+    writeFileSync(join(root, 'result', evidence.file), body);
+    return evidence;
+  };
+  const pricing = writeResponse('zai-international-standard', ZAI_STANDARD_PRICING_URL, fixture);
+  const responses = { 'zai-international-standard': pricing };
+  pricing.supplemental = {};
+  for (const { id, url } of ZAI_STANDARD_SUPPLEMENTAL) {
+    const name = 'zai-international-standard--' + id;
+    responses[name] = pricing.supplemental[id] = writeResponse(name, url, support.get(id));
+  }
   json(join(root, 'result', 'official-check.json'), {
+    attemptedAt: '2026-12-07T07:00:00Z',
     publishedVersion: { sourceSha: oldHead },
-    responses: { 'zai-international-standard': pricing },
-    changes: [{ evidence: pricing }],
+    responses,
+    changes: [{ ...checkFor(fixture), evidence: pricing }],
   });
-  writeFileSync(join(root, 'result', file), fixture);
   const get = async (path) => {
     assert.match(path, /\/runs\/31\/attempts\/1(?:\/jobs\?per_page=100)?$/);
     if (path.includes('/jobs?'))
@@ -142,37 +176,69 @@ test('the proposal commit pins an exact successful price-check attempt and origi
   );
 });
 
+function policy(bytes, date) {
+  return {
+    regionalDisplayPolicy: {
+      officialPrimaries: [{
+        providerId: 'zai',
+        priceList: ZAI_STANDARD_PRICE_LIST,
+        reviewedSourceByModel: { 'glm-5.3': sourceFor(bytes, date) },
+        reviewedPricingResponses: {
+          [sha(bytes)]: { body: bytes.toString('utf8'), shapeSha256: zaiPricingShapeSha256(bytes) },
+        },
+      }],
+    },
+  };
+}
+
+const repriced = (price) =>
+  Buffer.from(fixture.toString().replace('| GLM-5.3 | \\$1.4 |', '| GLM-5.3 | \\$' + price + ' |'));
+
+test('manual Z.AI evidence uses the same supplemental guard and binds all three dates', async (t) => {
+  const root = directory(t);
+  const price = repriced('1.5');
+  const responses = new Map([
+    [ZAI_STANDARD_PRICING_URL, price],
+    ...ZAI_STANDARD_SUPPLEMENTAL.map(({ id, url }) => [url, support.get(id)]),
+  ]);
+  const options = { previousPolicy: policy(fixture), policy: policy(price, '2026-12-08') };
+  const fetchWith = (changed, changedDate) => async (url) => {
+    const body = responses.get(url);
+    return evidenceResponse(
+      url === changed ? Buffer.concat([body, Buffer.from('\n')]) : body,
+      url,
+      url === changedDate ? '2026-12-09T00:00:00Z' : '2026-12-08T08:00:00Z',
+    );
+  };
+  const staged = join(root, 'success');
+  await stageZaiEvidence(staged, { ...options, getResponse: fetchWith() });
+  const receipt = trustedZaiPricingEvidence(null, staged).get(sha(price));
+  assert.deepEqual(receipt.sources, [sourceFor(price, '2026-12-08')]);
+  for (const { id, url } of ZAI_STANDARD_SUPPLEMENTAL) {
+    await assert.rejects(
+      stageZaiEvidence(join(root, id), { ...options, getResponse: fetchWith(url) }),
+      /supplemental evidence changed; review required/,
+    );
+  }
+  for (const [index, url] of [...responses.keys()].entries()) {
+    await assert.rejects(
+      stageZaiEvidence(join(root, 'date-' + index), { ...options, getResponse: fetchWith(null, url) }),
+      /checked dates or response differ/,
+    );
+  }
+});
+
 test('a failed Pages deployment still allows a follow-up review to load approved business-base evidence', async (t) => {
   const root = directory(t);
-  const repriced = (price) =>
-    Buffer.from(
-      fixture.toString().replace('| GLM-5.3 | \\$1.4 |', '| GLM-5.3 | \\$' + price + ' |'),
-    );
   const earlier = repriced('1.6');
   const current = repriced('1.7');
-  const policy = (bytes) => ({
-    regionalDisplayPolicy: {
-      officialPrimaries: [
-        {
-          providerId: 'zai',
-          priceList: ZAI_STANDARD_PRICE_LIST,
-          reviewedPricingResponses: {
-            [sha(bytes)]: {
-              body: bytes.toString('utf8'),
-              shapeSha256: zaiPricingShapeSha256(bytes),
-            },
-          },
-        },
-      ],
-    },
-  });
   const staged = join(root, 'evidence');
   await stageZaiEvidence(staged, {
     policy: policy(current),
     previousPolicy: policy(fixture),
     reviewBase: first,
     basePolicy: policy(earlier),
-    checkResponse: current,
+    checkReceipt: { bytes: current, checks: [checkFor(current)], source: sourceFor(current) },
     readBase: (base, digests) => {
       assert.equal(base, first);
       assert.deepEqual(digests, [sha(earlier)]);
@@ -180,6 +246,7 @@ test('a failed Pages deployment still allows a follow-up review to load approved
         {
           digest: sha(earlier),
           bytes: earlier,
+          sources: [sourceFor(earlier)],
           runId: '51',
           attempt: '1',
           artifact: 'review-artifact',
@@ -187,7 +254,7 @@ test('a failed Pages deployment still allows a follow-up review to load approved
       ];
     },
   });
-  const stagedShapes = trustedZaiPricingShapes(policy(fixture), staged);
+  const stagedShapes = trustedZaiPricingEvidence(policy(fixture), staged);
   assert.ok(stagedShapes.has(sha(earlier)) && stagedShapes.has(sha(current)));
   const receipts = JSON.parse(readFileSync(join(staged, 'evidence.json')));
   assert.equal(
@@ -209,6 +276,7 @@ test('business base evidence uses the review artifact for its exact merged tree'
   };
   const digest = sha(fixture);
   writeFileSync(join(root, digest + '.md'), fixture);
+  json(join(root, 'evidence.json'), [{ sha256: digest, sources: [sourceFor(fixture)] }]);
   const receipts = await readMergedReviewEvidence(first, [digest], {
     api: async (path) => {
       if (path.endsWith('/pulls')) return [producer];
@@ -259,4 +327,5 @@ test('business base evidence uses the review artifact for its exact merged tree'
   });
   assert.deepEqual(receipts[0].bytes, fixture);
   assert.equal(receipts[0].runId, '51');
+  assert.deepEqual(receipts[0].sources, [sourceFor(fixture)]);
 });

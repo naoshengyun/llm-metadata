@@ -22,10 +22,10 @@ if [ -n "$run" ]; then
     rm -rf -- "$scratch/download" "$scratch/site"
     if gh run download "$run" --repo "$repo" --name "$archive_name" --dir "$scratch/download"; then
       archive="$(find "$scratch/download" -maxdepth 1 -type f -name '*.tar')"
-      test -n "$archive" && test "$(wc -l <<< "$archive")" -eq 1
+      if ! test -n "$archive" || ! test "$(wc -l <<< "$archive")" -eq 1; then continue; fi
       mkdir "$scratch/site"
-      tar -xf "$archive" -C "$scratch/site"
-      if node scripts/cny-pages-release.mjs verify-local "$scratch/site" "$source" "$site_hash"; then
+      if tar -xf "$archive" -C "$scratch/site" &&
+        node scripts/cny-pages-release.mjs verify-local "$scratch/site" "$source" "$site_hash"; then
         mv "$scratch/site" "$destination"
         exit
       fi

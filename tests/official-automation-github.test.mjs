@@ -130,6 +130,132 @@ test('an App price review is reused until a previously merged change genuinely r
   assert.equal(pushes, 2);
 });
 
+test('the App replaces an expired Z.AI proposal with a fresh independently archived review', async () => {
+  const head = 'codex/official-prices/' + digest;
+  const next = head + '-refresh-99';
+  const refreshed = 'f'.repeat(40);
+  const api = '/repos/' + repo;
+  const refs = new Map();
+  const pulls = new Map();
+  const updated = [];
+  let currentRun = '31';
+  let commit = revision;
+  let expired = false;
+  let failClose = true;
+  const message = (run) => 'Review current official prices\n\nCNY official semantic change: ' +
+    digest + '\n\nCNY official evidence run: ' + run + '/attempts/1';
+  const author = { login: 'github-actions[bot]', id: 41898282, type: 'Bot' };
+  const identity = { name: author.login, email: '41898282+github-actions[bot]@users.noreply.github.com' };
+  const fetchApi = async (raw, options) => {
+    const url = new URL(raw);
+    const path = url.pathname;
+    const method = options.method;
+    const body = options.body && JSON.parse(options.body);
+    if (path === api + '/git/ref/heads/naoshengyun')
+      return reply({ ref: 'refs/heads/naoshengyun', object: { type: 'commit', sha: base } });
+    if (path.startsWith(api + '/git/ref/heads/' + head)) {
+      const branch = path.slice((api + '/git/ref/heads/').length);
+      if (refs.has(branch))
+        return reply({ ref: 'refs/heads/' + branch, object: { type: 'commit', sha: refs.get(branch) } });
+      return reply({}, 404);
+    }
+    if (path === api + '/pulls' && method === 'GET') {
+      const branch = url.searchParams.get('head').slice('naoshengyun:'.length);
+      return reply(pulls.has(branch) ? [pulls.get(branch)] : []);
+    }
+    if (path.startsWith(api + '/commits/')) {
+      const sha = path.split('/').at(-1);
+      return reply({
+        sha,
+        commit: { message: message(sha === revision ? '31' : '32'), author: identity, committer: identity },
+        author,
+        committer: author,
+        parents: [{ sha: base }],
+        files: [{ filename: 'data/cny/unified-policy.json', status: 'modified' }],
+      });
+    }
+    if (path.startsWith(api + '/actions/runs/')) {
+      const run = path.split('/').at(-2);
+      const name = 'cny-official-check-' + run + '-1';
+      assert.equal(url.searchParams.get('name'), name);
+      return reply({ artifacts: [{ name, expired: run === '31' && expired }] });
+    }
+    if (path === api + '/pulls/99') {
+      const pull = pulls.get(head);
+      if (method === 'PATCH') {
+        assert.ok(pulls.has(next), 'Successor must exist before closing the expired review');
+        assert.equal(options.headers.Authorization, 'Bearer test-app-token');
+        if (failClose) {
+          failClose = false;
+          return reply({}, 503);
+        }
+        assert.deepEqual(body, { state: 'closed' });
+        pull.state = 'closed';
+        updated.push(pull.number);
+      }
+      return reply(pull);
+    }
+    const app = appResponse(path, method, body);
+    if (app) return app;
+    if (path === api + '/pulls' && method === 'POST') {
+      const number = body.head === head ? 99 : 100;
+      assert.equal(options.headers.Authorization, 'Bearer test-app-token');
+      const pull = {
+        state: 'open',
+        number,
+        html_url: 'https://github.com/' + repo + '/pull/' + number,
+        head: { ref: body.head, sha: refs.get(body.head), repo: repository },
+        base: { ref: 'naoshengyun', repo: repository },
+        user: { login: 'naoshengyun-cny-pr-codex[bot]', type: 'Bot' },
+        body: body.body,
+      };
+      assert(!pulls.has(body.head));
+      if (number === 100) assert.match(body.body, /#99/);
+      pulls.set(body.head, pull);
+      return reply(pull, 201);
+    }
+    throw Error('Unexpected fixture operation: ' + method + ' ' + path);
+  };
+  const execGit = (_, args) => {
+    if (args[0] === 'rev-list') return commit + ' ' + base;
+    if (args[0] === 'diff') return 'data/cny/unified-policy.json';
+    if (args[0] === 'show') return message(currentRun);
+    const branch = args.at(-1).slice((commit + ':refs/heads/').length);
+    assert.equal(branch, currentRun === '31' ? head : next);
+    assert(!refs.has(branch));
+    refs.set(branch, commit);
+    return '';
+  };
+  const plan = {
+    version: { sourceSha: base, candidateId: 'd'.repeat(64) },
+    digest,
+    attemptedAt: '2026-12-07T08:00:00Z',
+    changes: [{
+      id: 'us-zai-glm-5.3-international-standard',
+      nativeKey: 'glm-5.3',
+      status: 'changed',
+      observed: { identity: { providerId: 'zai', modelId: 'glm-5.3' } },
+    }],
+  };
+  const publish = () => publishOfficialProposal(plan, {
+    fetchApi, execGit, env: { ...appEnv, GITHUB_RUN_ID: currentRun },
+  });
+  assert.equal((await publish()).number, 99);
+  assert.equal((await publish()).status, 'reused');
+  assert.equal(refs.size, 1);
+  expired = true;
+  currentRun = '32';
+  commit = refreshed;
+  await assert.rejects(publish, /close superseded official price review failed/);
+  assert.equal(pulls.get(head).state, 'open');
+  assert.equal(pulls.get(next).head.sha, refreshed);
+  assert.equal((await publish()).number, 100);
+  assert.equal((await publish()).number, 100);
+  assert.deepEqual(updated, [99]);
+  assert.equal(refs.get(head), revision);
+  assert.equal(refs.size, 2);
+});
+
 test('an interrupted App proposal can recover across business advancement without overwriting manual work', async () => {
   const head = 'codex/official-prices/' + digest;
   const candidateRef = 'refs/heads/' + head;

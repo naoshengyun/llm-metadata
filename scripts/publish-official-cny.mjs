@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isZaiStandardQuote } from './official-sources/zai-international-standard.mjs';
+import { officialProposalEvidence } from './zai-evidence-artifacts.mjs';
 import { candidateGit, githubApi, pushCandidate, withAppToken } from './publish-upstream-sync.mjs';
 
 const repo = 'naoshengyun/llm-metadata';
@@ -30,7 +32,7 @@ const safeJson = (row) =>
     (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
   );
 
-function reviewBody(plan, runId) {
+function reviewBody(plan, runId, replaces) {
   const evidence = url + '/actions/runs/' + runId;
   const lines = [
     bodyMarker(plan.digest),
@@ -39,6 +41,7 @@ function reviewBody(plan, runId) {
     '已发布版本 `' + plan.version.candidateId + '`',
     '本次尝试 `' + plan.attemptedAt + '`',
     '',
+    ...(replaces ? ['本提案接续原始核价工件已过期的 #' + replaces + '。', ''] : []),
     '合并由人工审核后执行。完整原始响应、来源哈希、收费条件和逐条差异见 [核价运行与产物](' +
       evidence +
       ')。',
@@ -102,6 +105,21 @@ async function checkInterruptedCandidate(github, current, parent, digest) {
       'Existing official proposal parent is not an ancestor of the current business branch',
     );
   }
+  return officialProposalEvidence(existing.commit.message);
+}
+
+async function producerArtifactAvailable(github, producer) {
+  assert.ok(producer, 'Expected a pinned Z.AI proposal producer');
+  const { runId, attempt } = producer;
+  const name = 'cny-official-check-' + runId + '-' + attempt;
+  const { artifacts } = await github(
+    'read exact official producer artifact',
+    '/actions/runs/' + runId + '/artifacts?' + new URLSearchParams({ name }),
+  );
+  assert.ok(Array.isArray(artifacts));
+  const matching = artifacts.filter((artifact) => artifact.name === name);
+  assert.ok(matching.length <= 1, 'Ambiguous official producer artifact');
+  return matching.some(({ expired }) => expired === false);
 }
 
 export async function publishOfficialProposal(
@@ -158,16 +176,18 @@ export async function publishOfficialProposal(
     item.head.repo?.full_name === repo &&
     item.base?.ref === base &&
     item.base.repo?.full_name === repo;
-  const inspect = async () => {
+  const inspect = async (branch = head) => {
     const query = new URLSearchParams({
       state: 'all',
-      head: 'naoshengyun:' + head,
+      head: 'naoshengyun:' + branch,
       base,
       per_page: '100',
     });
     const pulls = await github('list official price PRs', '/pulls?' + query);
     assert.ok(Array.isArray(pulls));
-    const matches = pulls.filter(exact);
+    const matches = pulls.filter((item) =>
+      item.head?.ref === branch && item.head.repo?.full_name === repo &&
+      item.base?.ref === base && item.base.repo?.full_name === repo);
     assert.ok(matches.length <= 1, 'Multiple pull requests for this semantic change');
     return matches[0];
   };
@@ -189,18 +209,68 @@ export async function publishOfficialProposal(
       digest: plan.digest,
     };
   };
+  const usesZaiEvidence = plan.changes.some(({ id, observed }) =>
+    isZaiStandardQuote(observed?.identity?.providerId, observed?.identity?.modelId, id),
+  );
+  const superseded = [];
+  let replaces;
+  const privateKey = env.CNY_UPSTREAM_PR_APP_PRIVATE_KEY;
+  const finish = async (result, appApi) => {
+    if (!superseded.length || result.status === 'closed') return result;
+    const close = async (app) => {
+      for (const previous of superseded) {
+        const details = await github('verify superseded official price review', '/pulls/' + previous.number);
+        assert.equal(details.head.sha, previous.head.sha, 'Superseded official proposal changed');
+        assert.equal(details.head.ref, previous.head.ref);
+        assert.equal(details.user?.login, bot);
+        if (details.state === 'closed') {
+          assert.ok(!details.merged_at, 'Superseded official proposal was merged');
+          continue;
+        }
+        const closed = await app('close superseded official price review', api + '/pulls/' + previous.number, {
+          method: 'PATCH',
+          body: { state: 'closed' },
+        });
+        assert.equal(closed.number, previous.number);
+        assert.equal(closed.state, 'closed');
+      }
+      return result;
+    };
+    return appApi ? close(appApi) : withAppToken(fetchApi, privateKey, close);
+  };
+
   await checkBase();
   let previousNumber = 0;
   for (let prior = await inspect(); prior; prior = await inspect()) {
     const result = link(prior);
-    if (result.status !== 'closed') return result;
-    const details = await github('read closed price review', '/pulls/' + result.number);
-    assert.deepEqual(link(details), result);
-    if (!details.merged_at) return result;
-    // A new publication can reintroduce the earlier rate. Start a new review cycle.
+    const retryBranch = headPrefix + '-refresh-' + result.number;
+    if (result.status === 'reused') {
+      if (!usesZaiEvidence) return finish(result);
+      const producer = await checkInterruptedCandidate(github, prior.head.sha, parent, plan.digest);
+      if (await producerArtifactAvailable(github, producer)) return finish(result);
+      // The successor retains a fresh attestation and its App-created PR starts a new required check.
+      // Leave the old PR open until the successor exists so a failed attempt can resume.
+      const message = git(['show', '-s', '--format=%B', commit], 'Could not read the candidate proof');
+      const replacement = officialProposalEvidence(message);
+      assert.equal(replacement?.runId, env.GITHUB_RUN_ID, 'The refreshed candidate must pin this check');
+      assert.ok(await producerArtifactAvailable(github, replacement), 'Replacement producer artifact unavailable');
+      superseded.push(prior);
+      replaces = result.number;
+      head = retryBranch;
+    } else {
+      const details = await github('read closed price review', '/pulls/' + result.number);
+      assert.deepEqual(link(details), result);
+      if (!details.merged_at) {
+        // A maintainer's manually closed review stays closed unless a bot successor already exists.
+        if (!usesZaiEvidence || !(await inspect(retryBranch))) return result;
+        replaces = result.number;
+        head = retryBranch;
+      } else {
+        head = headPrefix + '-after-' + result.number;
+      }
+    }
     assert.ok(result.number > previousNumber, 'Official price review history is out of order');
     previousNumber = result.number;
-    head = headPrefix + '-after-' + result.number;
   }
   let current = await getRef(head, true);
   if (current === null) {
@@ -211,17 +281,17 @@ export async function publishOfficialProposal(
   } else if (current !== commit) {
     await checkInterruptedCandidate(github, current, parent, plan.digest);
     const alreadyOpen = await inspect();
-    if (alreadyOpen) return link(alreadyOpen);
+    if (alreadyOpen) return finish(link(alreadyOpen));
     await checkBase();
     pushCandidate(git, token, commit, ref(head), current);
     current = await getRef(head);
     assert.equal(current, commit);
   }
   const reused = await inspect();
-  if (reused) return link(reused);
+  if (reused) return finish(link(reused));
   await checkBase();
   assert.equal(await getRef(head), current, 'Official proposal head changed before review');
-  return withAppToken(fetchApi, env.CNY_UPSTREAM_PR_APP_PRIVATE_KEY, async (appApi) => {
+  return withAppToken(fetchApi, privateKey, async (appApi) => {
     let created;
     try {
       created = await appApi('create official price review PR', api + '/pulls', {
@@ -231,16 +301,16 @@ export async function publishOfficialProposal(
           head,
           draft: false,
           title: '官方价目更新 · ' + plan.digest.slice(0, 12),
-          body: reviewBody(plan, env.GITHUB_RUN_ID),
+          body: reviewBody(plan, env.GITHUB_RUN_ID, replaces),
         },
       });
     } catch (error) {
       const discovered = await inspect();
       if (!discovered) throw error;
-      return link(discovered);
+      return finish(link(discovered), appApi);
     }
     assert.equal(created.head.sha, current);
-    return link(created, true);
+    return finish(link(created, true), appApi);
   });
 }
 

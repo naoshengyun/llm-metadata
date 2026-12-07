@@ -84,6 +84,7 @@ jobs:
     environment: cny-upstream-sync
     permissions:
       contents: write
+      actions: read
       pull-requests: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -122,10 +123,8 @@ jobs:
             commit -m "Review current official prices" -m "CNY official semantic change: $digest" \
               -m "CNY official evidence run: $GITHUB_RUN_ID/attempts/$CHECK_ATTEMPT"
           prior="$work/published/$(jq -er .fixedBase "$work/published/current.json")"
-          raw="$work/result/responses/zai-international-standard.body"
-          if ! test -f "$raw"; then raw=""; fi
           CNY_VERIFIED_RELEASE="$work/verified-predecessor.json" \
-            node scripts/zai-price-evidence.mjs "$work/zai-evidence" "$work/published" "$raw"
+            node scripts/zai-price-evidence.mjs "$work/zai-evidence" "$work/published" "$report"
           CNY_ZAI_EVIDENCE_DIR="$work/zai-evidence" node scripts/build-unified-cny.mjs "$work/candidate" data/cny/unified-policy.json \
             data/cny/official-catalog.json data/cny/proposed-selection.json \
             "$(jq -er .upstreamDirectory data/cny/unified-policy.json)" "$prior"

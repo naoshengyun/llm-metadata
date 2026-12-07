@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import {
+  adapter,
+  verifyZaiResponseSet,
+} from './official-sources/zai-international-standard.mjs';
 import { findReviewedBuild, gitCommands } from './check-reviewed-build.mjs';
 
 const positiveId = /^[1-9]\d*$/;
@@ -43,6 +48,32 @@ function download(runId, name, consume) {
   }
 }
 
+export function readZaiCheckEvidence(reportPath, base) {
+  const report = JSON.parse(readFileSync(reportPath));
+  if (base) assert.equal(report.publishedVersion.sourceSha, base);
+  const pricing = report.responses[adapter.id];
+  const checks = report.changes.filter(({ evidence }) => evidence?.file === pricing?.file);
+  if (!checks.length) return { bytes: null, checks: [], source: null };
+
+  const response = (id, url) => {
+    const evidence = report.responses[id];
+    assert.equal(evidence?.file, 'responses/' + id + '.body');
+    assert.equal(evidence.requestedUrl, url);
+    assert.ok(Date.parse(evidence.obtainedAt) >= Date.parse(report.attemptedAt));
+    return { body: readFileSync(join(dirname(reportPath), evidence.file)), evidence };
+  };
+  const primary = response(adapter.id, adapter.url);
+  const supplemental = new Map(
+    adapter.supplemental.map(({ id, url }) => [id, response(adapter.id + '--' + id, url)]),
+  );
+  const source = verifyZaiResponseSet(primary, supplemental);
+  for (const check of checks) {
+    assert.ok(isDeepStrictEqual(check.evidence, pricing), 'Z.AI report response mismatch');
+    assert.ok(isDeepStrictEqual(check.candidate?.record?.source, source), 'Z.AI report date mismatch');
+  }
+  return { bytes: primary.body, checks, source };
+}
+
 export async function readProposalPriceEvidence(head, options = {}) {
   const apiRead = options.api ?? api;
   const gitRead = options.git ?? git;
@@ -81,21 +112,11 @@ export async function readProposalPriceEvidence(head, options = {}) {
     'Official proposal evidence did not come from a successful price check',
   );
   const artifact = 'cny-official-check-' + producer.runId + '-' + producer.attempt;
-  return downloadArtifact(producer.runId, artifact, (directory) => {
-    const report = JSON.parse(readFileSync(join(directory, 'result', 'official-check.json')));
-    assert.equal(report.publishedVersion.sourceSha, parent);
-    const pricing = report.responses['zai-international-standard'];
-    const changes = report.changes.filter(({ evidence }) => evidence?.file === pricing?.file);
-    if (!changes.length) return { ...producer, artifact, bytes: null, checks: [] };
-    assert.equal(pricing.file, 'responses/zai-international-standard.body');
-    assert.equal(pricing.status, 200);
-    return {
-      ...producer,
-      artifact,
-      bytes: readFileSync(join(directory, 'result', pricing.file)),
-      checks: changes,
-    };
-  });
+  return downloadArtifact(producer.runId, artifact, (directory) => ({
+    ...producer,
+    artifact,
+    ...readZaiCheckEvidence(join(directory, 'result', 'official-check.json'), parent),
+  }));
 }
 
 export async function readMergedReviewEvidence(base, digests, options = {}) {
@@ -116,13 +137,15 @@ export async function readMergedReviewEvidence(base, digests, options = {}) {
     merge: base,
   });
   const artifact = 'cny-zai-evidence-' + review.testedSha + '-' + review.runAttempt;
-  return downloadArtifact(review.runId, artifact, (directory) =>
-    digests.map((digest) => ({
+  return downloadArtifact(review.runId, artifact, (directory) => {
+    const ledger = JSON.parse(readFileSync(join(directory, 'evidence.json')));
+    return digests.map((digest) => ({
       digest,
       bytes: readFileSync(join(directory, digest + '.md')),
+      sources: ledger.find(({ sha256 }) => sha256 === digest)?.sources ?? [],
       runId: String(review.runId),
       attempt: String(review.runAttempt),
       artifact,
-    })),
-  );
+    }));
+  });
 }

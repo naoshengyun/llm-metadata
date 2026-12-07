@@ -131,7 +131,20 @@ function buildPreparedCandidate(t, previous, proposal, independentResponse) {
   if (independentResponse) {
     const evidence = join(directory, 'evidence');
     mkdirSync(evidence);
-    writeFileSync(join(evidence, sha256(independentResponse) + '.md'), independentResponse);
+    const digest = sha256(independentResponse);
+    const checkedAt = '2026-12-07';
+    writeFileSync(join(evidence, digest + '.md'), independentResponse);
+    writeFileSync(join(evidence, 'evidence.json'), JSON.stringify([{
+      sha256: digest,
+      shapeSha256: zaiPricingShapeSha256(independentResponse),
+      sources: [{
+        url: pricingUrl, sha256: digest, checkedAt,
+        supplemental: [
+          { url: cacheUrl, sha256: sha256(cache), checkedAt },
+          { url: chatUrl, sha256: sha256(chat), checkedAt },
+        ],
+      }],
+    }]));
     env.CNY_ZAI_EVIDENCE_DIR = evidence;
   }
   execFileSync(
@@ -632,6 +645,21 @@ function reviseZaiFixture(inputs, model, body) {
   return digest;
 }
 
+test('coordinated approval edits cannot change the independently reviewed source dates', (t) => {
+  const inputs = fixtureInputs();
+  const edited = structuredClone(inputs);
+  const model = 'glm-5.4';
+  const record = edited.catalog.records.find(({ id }) => id === quoteId(model));
+  record.source = structuredClone(record.source);
+  record.source.checkedAt = '2026-12-06';
+  record.source.supplemental[0].checkedAt = '2026-12-06';
+  zaiApproval(edited.policy).reviewedSourceByModel[model] = record.source;
+  assert.throws(
+    () => buildPreparedCandidate(t, undefined, edited),
+    /Unverified official display tariff: us-zai-glm-5.4/,
+  );
+});
+
 test('coordinated replacement of a Z.AI response and rates requires an independent receipt', (t) => {
   const inputs = fixtureInputs();
   const before = buildPreparedCandidate(t, undefined, inputs);
@@ -741,12 +769,12 @@ test('an official Z.AI rate change advances the quote and display approval in th
     baseline.bytes('api/newapi/ratio_config.json'),
   );
 
-  const localePath = 'api/i18n/zh/all.json';
-  const goodCatalog = reviewed.read(localePath);
-  const { candidateId: originalId, ...manifest } = reviewed.read('manifest.json');
-  const tamper = (change, reason) => {
-    const catalog = structuredClone(goodCatalog);
-    const view = catalog.zai.models['glm-5.3'].pricing_view;
+  const tamper = (change, reason, localePath = 'api/i18n/zh/all.json') => {
+    const goodBytes = reviewed.bytes(localePath);
+    const goodManifest = reviewed.bytes('manifest.json');
+    const { candidateId: originalId, ...manifest } = JSON.parse(goodManifest);
+    const catalog = JSON.parse(goodBytes);
+    const view = (catalog.zai ?? catalog).models['glm-5.3'].pricing_view;
     const localized = view.groups
       .flatMap(({ quotes }) => quotes)
       .find(({ quoteId }) => quoteId === target.id);
@@ -758,10 +786,12 @@ test('an official Z.AI rate change advances the quote and display approval in th
       join(reviewed.candidate, 'manifest.json'),
       JSON.stringify({ ...manifest, candidateId: hash(manifest) }),
     );
-    assert.throws(
-      () => validateOfficialBuild(published, proposal.plan, reviewed.candidate),
-      reason,
-    );
+    try {
+      assert.throws(() => validateOfficialBuild(published, proposal.plan, reviewed.candidate), reason);
+    } finally {
+      writeFileSync(join(reviewed.candidate, localePath), goodBytes);
+      writeFileSync(join(reviewed.candidate, 'manifest.json'), goodManifest);
+    }
   };
   tamper((view) => {
     view.summary.input = 9.8;
@@ -774,6 +804,15 @@ test('an official Z.AI rate change advances the quote and display approval in th
   tamper((_, quote) => {
     quote.sourcePrice.input = 1.4;
   }, /Candidate still displays the old tariff/);
+  tamper((_, quote) => {
+    quote.sourcePrice.input = 1.4;
+    quote.displayRows.find(({ usageKey }) => usageKey === 'input').amount = 1.4;
+  }, /Candidate still displays the old tariff/, 'api/i18n/zh/providers/zai.json');
+  for (const name of ['api/i18n/zh/all.json', 'api/i18n/zh/providers/zai.json']) {
+    tamper((_, quote) => {
+      quote.originalQuote.conditions.cacheTtl = '5m';
+    }, /Wrong regional original quote conditions/, name);
+  }
 
   const crlf = Buffer.from(repriced.toString('utf8').replaceAll('\n', '\r\n'));
   const laterReport = await check(baseline.candidate, { pricingBody: crlf });
@@ -792,11 +831,12 @@ test('an official Z.AI rate change advances the quote and display approval in th
     readProducer: async () => ({
       bytes: repriced,
       checks: report.changes,
+      source: proposal.plan.changes[0].candidate.record.source,
       runId: '31',
       attempt: '1',
       artifact: 'cny-official-check-31-1',
     }),
-    fetchCurrent: async () => assert.fail('An existing proposal must use its producer artifact'),
+    getResponse: async () => assert.fail('An existing proposal must use its producer artifact'),
   });
   assert.deepEqual(readFileSync(join(evidenceDir, sha256(repriced) + '.md')), repriced);
   assert.equal(JSON.parse(readFileSync(join(evidenceDir, 'evidence.json'))).at(-1).runId, '31');

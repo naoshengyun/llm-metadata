@@ -1,26 +1,45 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import {
+  adapter,
+  verifyZaiResponseSet,
   ZAI_CURRENT_PRICING_SHAPE,
   ZAI_INITIAL_PRICING_SHA256,
   ZAI_INITIAL_PRICING_SHAPE,
   ZAI_STANDARD_PRICE_LIST,
   ZAI_STANDARD_PRICING_URL,
+  ZAI_STANDARD_SUPPLEMENTAL,
   zaiPricingShapeSha256,
 } from './official-sources/zai-international-standard.mjs';
-import { readMergedReviewEvidence, readProposalPriceEvidence } from './zai-evidence-artifacts.mjs';
+import { readMergedReviewEvidence, readProposalPriceEvidence, readZaiCheckEvidence } from './zai-evidence-artifacts.mjs';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const zaiResponses = (policy) =>
-  Object.entries(
-    policy?.regionalDisplayPolicy?.officialPrimaries?.find(
-      ({ providerId, priceList }) => providerId === 'zai' && priceList === ZAI_STANDARD_PRICE_LIST,
-    )?.reviewedPricingResponses ?? {},
+const zaiApproval = (policy) =>
+  policy?.regionalDisplayPolicy?.officialPrimaries?.find(
+    ({ providerId, priceList }) => providerId === 'zai' && priceList === ZAI_STANDARD_PRICE_LIST,
   );
+const zaiResponses = (policy) => Object.entries(zaiApproval(policy)?.reviewedPricingResponses ?? {});
+const approvedSources = (policy, digest) =>
+  Object.values(zaiApproval(policy)?.reviewedSourceByModel ?? {}).filter(
+    (source) => source.sha256 === digest,
+  );
+const includesSource = (sources, source) =>
+  sources.some((entry) => isDeepStrictEqual(entry, source));
+
+const initialDate = '2026-12-07';
+const initialSource = {
+  url: ZAI_STANDARD_PRICING_URL,
+  sha256: ZAI_INITIAL_PRICING_SHA256,
+  checkedAt: initialDate,
+  supplemental: ZAI_STANDARD_SUPPLEMENTAL.map(({ url, sha256 }) => ({
+    url, sha256, checkedAt: initialDate,
+  })),
+};
 
 function verifyResponse(digest, response) {
   assert.ok(
@@ -31,27 +50,51 @@ function verifyResponse(digest, response) {
   );
 }
 
-export function trustedZaiPricingShapes(previousPolicy, evidenceDir) {
-  const trusted = new Map([[ZAI_INITIAL_PRICING_SHA256, ZAI_INITIAL_PRICING_SHAPE]]);
-  // The predecessor policy is bound to the verified fixed candidate by its manifest.
+export function trustedZaiPricingEvidence(previousPolicy, evidenceDir) {
+  const trusted = new Map();
+  const register = (digest, shapeSha256, sources) => {
+    assert.ok(sources.every((source) => source.sha256 === digest), 'Z.AI receipt source digest mismatch');
+    const existing = trusted.get(digest);
+    if (existing) assert.equal(existing.shapeSha256, shapeSha256);
+    trusted.set(digest, { shapeSha256, sources: [...(existing?.sources ?? []), ...sources] });
+  };
+  register(ZAI_INITIAL_PRICING_SHA256, ZAI_INITIAL_PRICING_SHAPE, [initialSource]);
+  // A verified predecessor manifest binds the previously approved response and its source dates.
   for (const [digest, response] of zaiResponses(previousPolicy)) {
     verifyResponse(digest, response);
-    trusted.set(digest, response.shapeSha256);
+    register(digest, response.shapeSha256, approvedSources(previousPolicy, digest));
   }
-  for (const file of evidenceDir ? readdirSync(evidenceDir) : []) {
-    if (!/^[0-9a-f]{64}\.md$/.test(file)) continue;
-    const bytes = readFileSync(join(evidenceDir, file));
-    const digest = file.slice(0, -3);
+  const receipts = evidenceDir ? JSON.parse(readFileSync(join(evidenceDir, 'evidence.json'))) : [];
+  for (const { sha256: digest, shapeSha256, sources } of receipts) {
+    assert.match(digest, /^[a-f0-9]{64}$/);
+    const bytes = readFileSync(join(evidenceDir, digest + '.md'));
     assert.equal(sha256(bytes), digest, 'Independent Z.AI pricing response digest mismatch');
-    trusted.set(digest, zaiPricingShapeSha256(bytes));
+    assert.equal(zaiPricingShapeSha256(bytes), shapeSha256);
+    register(digest, shapeSha256, sources);
   }
   return trusted;
 }
 
 async function fetchEvidence(url) {
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30_000) });
-  assert.ok(response.ok, 'Pricing evidence returned HTTP ' + response.status + ': ' + url);
-  return Buffer.from(await response.arrayBuffer());
+  const body = Buffer.from(await response.arrayBuffer());
+  return {
+    body,
+    evidence: {
+      finalUrl: response.url,
+      status: response.status,
+      sha256: sha256(body),
+      obtainedAt: new Date().toISOString(),
+    },
+  };
+}
+
+async function readLiveZaiEvidence(getResponse) {
+  const [pricing, ...support] = await Promise.all(
+    [adapter.url, ...adapter.supplemental.map(({ url }) => url)].map(getResponse),
+  );
+  const supplemental = new Map(adapter.supplemental.map(({ id }, index) => [id, support[index]]));
+  return { bytes: pricing.body, source: verifyZaiResponseSet(pricing, supplemental) };
 }
 
 export function readVerifiedZaiPredecessor(snapshot, receipt) {
@@ -101,81 +144,95 @@ export async function stageZaiEvidence(
   {
     policy = JSON.parse(readFileSync('data/cny/unified-policy.json')),
     previousPolicy,
-    checkResponse,
+    checkReceipt,
     reviewBase,
     basePolicy,
     reviewHead,
     readBase = readMergedReviewEvidence,
     readProducer = readProposalPriceEvidence,
-    fetchCurrent = () => fetchEvidence(ZAI_STANDARD_PRICING_URL),
+    getResponse = fetchEvidence,
   } = {},
 ) {
   const proposed = new Map(zaiResponses(policy));
   const base = new Map(zaiResponses(basePolicy));
   const predecessor = new Map(zaiResponses(previousPolicy));
-  const baseMissing = [...base.keys()].filter(
-    (digest) => digest !== ZAI_INITIAL_PRICING_SHA256 && !predecessor.has(digest),
+  const trusted = trustedZaiPricingEvidence(previousPolicy);
+  const inheritedSources = (digest, baseProof) => [
+    ...(trusted.get(digest)?.sources ?? []),
+    ...(baseProof?.sources ?? []),
+  ];
+  const unconfirmed = (input, digest, available) =>
+    approvedSources(input, digest).filter((source) => !includesSource(available, source));
+  const baseMissing = [...base.keys()].filter((digest) =>
+    !trusted.has(digest) || unconfirmed(basePolicy, digest, inheritedSources(digest)).length,
   );
   const baseResponses = new Map(
     (await readBase(reviewBase, baseMissing)).map((entry) => [entry.digest, entry]),
   );
-  const needsCurrent = [...proposed.keys()].some(
-    (digest) =>
-      digest !== ZAI_INITIAL_PRICING_SHA256 &&
-      !predecessor.has(digest) &&
-      !baseResponses.has(digest),
+  const needsCurrent = [...proposed.keys()].some((digest) =>
+    unconfirmed(policy, digest, inheritedSources(digest, baseResponses.get(digest))).length,
   );
   const producer = needsCurrent && reviewHead ? await readProducer(reviewHead) : null;
-  let fresh = checkResponse ?? producer?.bytes;
+  let fresh = checkReceipt ?? producer;
   const confirmed = [];
   mkdirSync(directory);
   for (const [digest, declared] of new Map([...base, ...proposed])) {
     verifyResponse(digest, declared);
-    if (digest === ZAI_INITIAL_PRICING_SHA256) {
-      assert.equal(declared.shapeSha256, ZAI_INITIAL_PRICING_SHAPE);
-      confirmed.push({
-        sha256: digest,
-        shapeSha256: ZAI_INITIAL_PRICING_SHAPE,
-        from: 'pinned-initial-review',
-      });
-      continue;
-    }
-
     const older = predecessor.get(digest);
     const baseProof = baseResponses.get(digest);
-    if (older) verifyResponse(digest, older);
-    if (base.has(digest) && !older)
-      assert.ok(baseProof, 'Missing independently reviewed business base evidence');
-    if (!older && !baseProof && !fresh) {
-      assert(!producer, 'The official proposal did not archive this Z.AI price response');
-      fresh = await fetchCurrent();
+    const inherited = inheritedSources(digest, baseProof);
+    const baseSources = approvedSources(basePolicy, digest);
+    assert.ok(
+      baseSources.every((source) => includesSource(inherited, source)),
+      'Missing independently reviewed business base evidence',
+    );
+    const candidateSources = approvedSources(policy, digest);
+    const newSources = unconfirmed(policy, digest, inherited);
+    if (newSources.length && !fresh) fresh = await readLiveZaiEvidence(getResponse);
+    assert.ok(
+      newSources.every((source) => isDeepStrictEqual(fresh?.source, source)),
+      'Z.AI checked dates or response differ from the independently reviewed evidence',
+    );
+    if (newSources.length && (producer || checkReceipt)) {
+      const priorSources = zaiApproval(previousPolicy)?.reviewedSourceByModel ?? {};
+      const approvals = zaiApproval(policy)?.reviewedSourceByModel ?? {};
+      for (const [modelId, source] of Object.entries(approvals)) {
+        if (source.sha256 === digest && includesSource(newSources, source) &&
+            !isDeepStrictEqual(priorSources[modelId], source))
+          assert.ok(
+            fresh.checks.some(({ observed, evidence }) =>
+              observed?.identity.modelId === modelId &&
+              evidence.sha256 === digest && evidence.finalUrl === ZAI_STANDARD_PRICING_URL),
+            'Z.AI price response is absent from the proposal producer report: ' + modelId,
+          );
+      }
     }
-    const bytes = older ? Buffer.from(older.body) : (baseProof?.bytes ?? fresh);
+    const bytes = newSources.length
+      ? fresh.bytes
+      : baseProof?.bytes ?? Buffer.from(older?.body ?? declared.body);
     assert.equal(sha256(bytes), digest, 'Z.AI price response differs from the proposed evidence');
-    const shapeSha256 =
-      older?.shapeSha256 ?? (baseProof ? base.get(digest).shapeSha256 : ZAI_CURRENT_PRICING_SHAPE);
+    const shapeSha256 = trusted.get(digest)?.shapeSha256 ??
+      (baseProof ? base.get(digest).shapeSha256 : ZAI_CURRENT_PRICING_SHAPE);
     assert.equal(declared.shapeSha256, shapeSha256, 'Unreviewed Z.AI pricing response structure');
-    if (!older && !baseProof && producer) {
-      assert.ok(
-        producer.checks.some(
-          ({ evidence }) =>
-            evidence.sha256 === digest && evidence.finalUrl === ZAI_STANDARD_PRICING_URL,
-        ),
-        'Z.AI price response is absent from the proposal producer report',
-      );
-    }
+    assert.ok(trusted.has(digest) || baseProof || newSources.length, 'Missing independently reviewed Z.AI evidence');
+    const sources = [...baseSources, ...candidateSources].filter(
+      (source, index, all) => !includesSource(all.slice(0, index), source),
+    );
     writeFileSync(join(directory, digest + '.md'), bytes);
     confirmed.push({
       sha256: digest,
       shapeSha256,
-      from: older
-        ? 'verified-predecessor'
+      sources,
+      from: newSources.length
+        ? ZAI_STANDARD_PRICING_URL
         : baseProof
           ? 'reviewed-business-base'
-          : ZAI_STANDARD_PRICING_URL,
-      ...(baseProof
+          : digest === ZAI_INITIAL_PRICING_SHA256
+            ? 'pinned-initial-review'
+            : 'verified-predecessor',
+      ...(baseProof && !newSources.length
         ? { runId: baseProof.runId, attempt: baseProof.attempt, artifact: baseProof.artifact }
-        : !older && producer
+        : producer && newSources.length
           ? { runId: producer.runId, attempt: producer.attempt, artifact: producer.artifact }
           : {}),
     });
@@ -187,7 +244,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const [, , output, snapshot, response] = process.argv;
   assert(
     output,
-    'Usage: zai-price-evidence.mjs <exclusive-output> [verified-snapshot [official-check-response]]',
+    'Usage: zai-price-evidence.mjs <exclusive-output> [verified-snapshot [official-check-report]]',
   );
   const {
     CNY_VERIFIED_RELEASE: receiptFile,
@@ -198,7 +255,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (reviewBase) assert.match(reviewBase, /^[0-9a-f]{40}$/);
   await stageZaiEvidence(output, {
     previousPolicy: readVerifiedZaiPredecessor(snapshot, receipt),
-    checkResponse: response ? readFileSync(response) : undefined,
+    checkReceipt: response ? readZaiCheckEvidence(response) : undefined,
     reviewBase,
     basePolicy: reviewBase
       ? JSON.parse(execFileSync('git', ['show', reviewBase + ':data/cny/unified-policy.json']))

@@ -306,7 +306,9 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
     return JSON.parse(bytes);
   };
   const policy = file('policy.json');
-  const catalogs = ['api/all.json', 'api/i18n/zh/all.json', 'api/i18n/ja/all.json'].map(file);
+  const prefixes = ['api/', 'api/i18n/zh/', 'api/i18n/ja/'];
+  const catalogs = prefixes.map((prefix) => file(prefix + 'all.json'));
+  const providers = prefixes.map((prefix) => file(prefix + 'providers/zai.json'));
   for (const { id, observed, candidate } of regional) {
     const { providerId, modelId, endpoint } = observed.identity;
     const { source, cost } = candidate.record;
@@ -333,8 +335,9 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
       'Missing reviewed display response: ' + id,
     );
 
-    for (const catalog of catalogs) {
-      const view = catalog[providerId]?.models?.[modelId]?.pricing_view;
+    const regionalProviders = [...catalogs.map((catalog) => catalog[providerId]), ...providers];
+    for (const provider of regionalProviders) {
+      const view = provider?.models?.[modelId]?.pricing_view;
       assert.equal(view?.summary.quoteId, id, 'Missing primary regional quote: ' + id);
       assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + id);
       const quotes = view.groups
@@ -366,6 +369,12 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
         expectedDisplayRows(expected),
         'Wrong regional amount rows: ' + id,
       );
+      assert.deepEqual(
+        quote.originalQuote?.conditions,
+        candidate.record.conditions,
+        'Wrong regional original quote conditions: ' + id,
+      );
+      assert.equal(quote.conditions, undefined, 'Unexpected alternate regional conditions: ' + id);
       assert.deepEqual(quote.originalQuote?.cost, cost, 'Wrong public source rates: ' + id);
       assert.deepEqual(
         {

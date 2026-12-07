@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
   exactRow,
@@ -64,6 +65,28 @@ export const adapter = {
   })),
   parse,
 };
+
+// Reuse the scheduled adapter's exact same structural and supplemental checks
+// for a live manual review and for the response files archived by Actions.
+export function verifyZaiResponseSet(pricing, supplemental) {
+  const sources = [
+    { url: adapter.url, response: pricing },
+    ...adapter.supplemental.map(({ id, url }) => ({ url, response: supplemental.get(id) })),
+  ];
+  const receipt = sources.map(({ url, response }) => {
+    const { evidence, body } = response;
+    assert.equal(evidence.finalUrl, url);
+    assert.equal(evidence.status, 200);
+    assert.equal(evidence.sha256, createHash('sha256').update(body).digest('hex'));
+    assert.ok(Number.isFinite(Date.parse(evidence.obtainedAt)), 'Invalid Z.AI response time');
+    return { url, sha256: evidence.sha256, checkedAt: evidence.obtainedAt.slice(0, 10) };
+  });
+  const results = adapter.parse({ body: pricing.body, supplemental });
+  for (const [quoteId, result] of results)
+    assert.ok(!result.error, quoteId + ': ' + result.error);
+  const [primary, ...support] = receipt;
+  return { ...primary, supplemental: support };
+}
 
 function publishedCacheConditions(supplemental) {
   const cache = markdown(supplemental.get('cache').body);
