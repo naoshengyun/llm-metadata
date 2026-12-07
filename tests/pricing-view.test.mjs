@@ -8,17 +8,27 @@ import { test } from 'node:test';
 import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { buildDisplayData, reconcileDisplayCoverage } from '../scripts/pricing-view.mjs';
 
-function buildCandidate(t, editOfficial) {
+function buildCandidate(t, editOfficial, editPolicy) {
   const directory = mkdtempSync(join(tmpdir(), 'pricing-view-test-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const output = join(directory, 'candidate');
   const args = [];
-  if (editOfficial) {
-    const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
-    editOfficial(official);
-    const path = join(directory, 'official.json');
-    writeFileSync(path, JSON.stringify(official));
-    args.push('data/cny/unified-policy.json', path);
+  if (editOfficial || editPolicy) {
+    let policyPath = 'data/cny/unified-policy.json';
+    if (editPolicy) {
+      const policy = JSON.parse(readFileSync(policyPath, 'utf8'));
+      editPolicy(policy);
+      policyPath = join(directory, 'policy.json');
+      writeFileSync(policyPath, JSON.stringify(policy));
+    }
+    let officialPath = 'data/cny/official-catalog.json';
+    if (editOfficial) {
+      const official = JSON.parse(readFileSync(officialPath, 'utf8'));
+      editOfficial(official);
+      officialPath = join(directory, 'official.json');
+      writeFileSync(officialPath, JSON.stringify(official));
+    }
+    args.push(policyPath, officialPath);
   }
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', output, ...args], {
     encoding: 'utf8',
@@ -297,6 +307,98 @@ test('an approved tariff rejects mismatched service and inconsistent input bands
           ),
         ),
       /Official display identity mismatch|Unverified official display tariff/,
+    );
+  }
+});
+
+test('Moonshot display-only pricing reconciles paid automatic writes with the official TTL conditions', (t) => {
+  const model = 'kimi-k3';
+  const providerId = 'moonshotai';
+  const id = 'test-kimi-international-k3-standard';
+  const endpoint = 'https://api.moonshot.ai/v1';
+  const priceList = 'Kimi International online fixture';
+  const identityConditions = { region: 'International', cacheMode: 'implicit' };
+  const regions = (policy) => {
+    const approvals = policy.regionalDisplayPolicy.officialPrimaries;
+    for (const approval of approvals) {
+      if (approval.providerId === providerId) delete approval.byModel[model];
+    }
+    approvals.push({ providerId, endpoint, priceList, conditions: identityConditions, byModel: { [model]: id } });
+  };
+  const pricing = (catalog, edit = () => {}) => {
+    const conditions = {
+      ...identityConditions,
+      cacheWriteTtlSeconds: { cache_write: 300, cache_write_1h: 3600 },
+      defaultCacheTtlSeconds: 300,
+      cacheWriteIncludedInInput: false,
+      cacheHitRenewsTtl: true,
+      chargeWriteOnCacheHit: false,
+      cacheEntryTtlLocked: true,
+      cacheTtlTiersIndependent: true,
+      inputCacheChargesMutuallyExclusive: true,
+      cacheWriteWholeBlocksOnly: true,
+    };
+    const source = {
+      url: 'https://example.com/kimi-official-price',
+      checkedAt: '2026-12-07',
+      sha256: 'a'.repeat(64),
+      supplemental: [
+        {
+          url: 'https://platform.kimi.ai/docs/guide/context-caching.md',
+          checkedAt: '2026-12-07',
+          sha256: 'b'.repeat(64),
+        },
+        {
+          url: 'https://platform.kimi.ai/docs/api/chat.md',
+          checkedAt: '2026-12-07',
+          sha256: 'c'.repeat(64),
+        },
+      ],
+    };
+    edit(conditions, source);
+    catalog.records.push({
+      id,
+      provider: providerId,
+      model,
+      endpoint,
+      priceList,
+      origin: 'foreign',
+      currency: 'USD',
+      unit: 'per_million_tokens',
+      conditions,
+      required: ['input', 'output', 'cache_read', 'cache_write', 'cache_write_1h'],
+      cost: { input: 3, output: 15, cache_read: 0.3, cache_write: 3, cache_write_1h: 6 },
+      source,
+    });
+  };
+  const read = buildCandidate(t, pricing, regions);
+  const view = read('api/all.json')[providerId].models[model].pricing_view;
+  assert.equal(view.summary.quoteId, id);
+  assert.equal(view.selectedQuoteId, null);
+  const quote = view.groups.flatMap((group) => group.quotes).find(({ quoteId }) => quoteId === id);
+  assert.equal(quote.billing_expr, 'tier("standard", p * 21 + cr * 2.1 + cc * 21 + cc1h * 42 + c * 105)');
+  assert.equal(read('selection.json')[model], 'cn-moonshot-kimi-k3-standard');
+  for (const edit of [
+    (conditions) => delete conditions.cacheWriteTtlSeconds.cache_write_1h,
+    (conditions) => { conditions.cacheEntryTtlLocked = false; },
+    (conditions) => { conditions.inputCacheChargesMutuallyExclusive = false; },
+    (conditions) => {
+      conditions.cacheWriteWholeBlocksOnly = false;
+    },
+    (conditions) => delete conditions.cacheWriteWholeBlocksOnly,
+    (conditions) => {
+      conditions.cacheTtlTiersIndependent = false;
+    },
+    (conditions) => delete conditions.cacheTtlTiersIndependent,
+    (_, source) => delete source.supplemental,
+    (_, source) => source.supplemental.pop(),
+    (_, source) => {
+      source.supplemental[0].sha256 = 'invalid-hash';
+    },
+  ]) {
+    assert.throws(
+      () => buildCandidate(t, (catalog) => pricing(catalog, edit), regions),
+      /Unverified official display tariff/,
     );
   }
 });

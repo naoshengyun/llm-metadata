@@ -5386,6 +5386,195 @@
       ]
     },
     {
+      "id": "usd-moonshot-kimi-k3-online",
+      "provider": "moonshotai",
+      "endpoint": "https://api.moonshot.ai/v1",
+      "model": "kimi-k3",
+      "priceList": "Kimi international standard synchronous pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": [
+        "input",
+        "output",
+        "cache_read",
+        "cache_write",
+        "cache_write_1h"
+      ],
+      "cost": {
+        "input": 3,
+        "output": 15,
+        "cache_read": 0.3,
+        "cache_write": 3,
+        "cache_write_1h": 6
+      },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteTtlSeconds": {
+          "cache_write": 300,
+          "cache_write_1h": 3600
+        },
+        "defaultCacheTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "chargeWriteOnCacheHit": false,
+        "cacheEntryTtlLocked": true,
+        "cacheTtlTiersIndependent": true,
+        "cacheWriteIncludedInInput": false,
+        "inputCacheChargesMutuallyExclusive": true,
+        "cacheWriteWholeBlocksOnly": true
+      },
+      "source": {
+        "url": "https://platform.kimi.ai/docs/pricing/chat",
+        "sha256": "35f063081726fd01faf0107fb9e3891dc5018f33e72d05f089f8364e3f35b60f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://platform.kimi.ai/docs/api/balance.md",
+            "sha256": "18b0c3cc06be8b54c4f67cc3c9166dc901b6a643200e50f101240f0c062aca0f",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://platform.kimi.ai/docs/guide/context-caching.md",
+            "sha256": "51cd2be22d3a35d080929e3d270e8f8a990dba913c648f8823c4b2a1b8ee5084",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://platform.kimi.ai/docs/api/chat.md",
+            "sha256": "f2ae7107f07f7894a50b4ddd7a5edad66cb63913c475f6eabc8ae32110028fc4",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "usd-moonshot-kimi-k3.1-pro-online",
+      "provider": "moonshotai",
+      "endpoint": "https://api.moonshot.ai/v1",
+      "model": "kimi-k3.1-pro",
+      "priceList": "Kimi international standard synchronous pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": [
+        "input",
+        "output",
+        "cache_read",
+        "cache_write",
+        "cache_write_1h"
+      ],
+      "cost": {
+        "input": 2,
+        "output": 10,
+        "cache_read": 0.2,
+        "cache_write": 2,
+        "cache_write_1h": 4
+      },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteTtlSeconds": {
+          "cache_write": 300,
+          "cache_write_1h": 3600
+        },
+        "defaultCacheTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "chargeWriteOnCacheHit": false,
+        "cacheEntryTtlLocked": true,
+        "cacheTtlTiersIndependent": true,
+        "cacheWriteIncludedInInput": false,
+        "inputCacheChargesMutuallyExclusive": true,
+        "cacheWriteWholeBlocksOnly": true
+      },
+      "source": {
+        "url": "https://platform.kimi.ai/docs/pricing/chat",
+        "sha256": "35f063081726fd01faf0107fb9e3891dc5018f33e72d05f089f8364e3f35b60f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://platform.kimi.ai/docs/api/balance.md",
+            "sha256": "18b0c3cc06be8b54c4f67cc3c9166dc901b6a643200e50f101240f0c062aca0f",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://platform.kimi.ai/docs/guide/context-caching.md",
+            "sha256": "51cd2be22d3a35d080929e3d270e8f8a990dba913c648f8823c4b2a1b8ee5084",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://platform.kimi.ai/docs/api/chat.md",
+            "sha256": "f2ae7107f07f7894a50b4ddd7a5edad66cb63913c475f6eabc8ae32110028fc4",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "usd-moonshot-kimi-k3.1-pro-highspeed-online",
+      "provider": "moonshotai",
+      "endpoint": "https://api.moonshot.ai/v1",
+      "model": "kimi-k3.1-pro-highspeed",
+      "priceList": "Kimi international Highspeed synchronous pay-as-you-go",
+      "officialServiceTier": "highspeed",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": [
+        "input",
+        "output",
+        "cache_read",
+        "cache_write",
+        "cache_write_1h"
+      ],
+      "cost": {
+        "input": 4,
+        "output": 20,
+        "cache_read": 0.2,
+        "cache_write": 4,
+        "cache_write_1h": 8
+      },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteTtlSeconds": {
+          "cache_write": 300,
+          "cache_write_1h": 3600
+        },
+        "defaultCacheTtlSeconds": 300,
+        "cacheHitRenewsTtl": true,
+        "chargeWriteOnCacheHit": false,
+        "cacheEntryTtlLocked": true,
+        "cacheTtlTiersIndependent": true,
+        "cacheWriteIncludedInInput": false,
+        "inputCacheChargesMutuallyExclusive": true,
+        "cacheWriteWholeBlocksOnly": true
+      },
+      "source": {
+        "url": "https://platform.kimi.ai/docs/pricing/chat",
+        "sha256": "35f063081726fd01faf0107fb9e3891dc5018f33e72d05f089f8364e3f35b60f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://platform.kimi.ai/docs/api/balance.md",
+            "sha256": "18b0c3cc06be8b54c4f67cc3c9166dc901b6a643200e50f101240f0c062aca0f",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://platform.kimi.ai/docs/guide/context-caching.md",
+            "sha256": "51cd2be22d3a35d080929e3d270e8f8a990dba913c648f8823c4b2a1b8ee5084",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://platform.kimi.ai/docs/api/chat.md",
+            "sha256": "f2ae7107f07f7894a50b4ddd7a5edad66cb63913c475f6eabc8ae32110028fc4",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
       "id": "cn-moonshot-kimi-k3.1-pro-standard",
       "provider": "moonshotai-cn",
       "model": "kimi-k3.1-pro",
@@ -7962,6 +8151,90 @@
           "eligibility": "Used Step 5 Preview through the pay-as-you-go API before the effective time",
           "unit": "per_million_tokens"
         }
+      }
+    },
+    {
+      "id": "cn-stepfun-step-5-standard",
+      "provider": "stepfun",
+      "model": "step-5",
+      "endpoint": "https://api.stepfun.com/v1",
+      "priceList": "StepFun China online pay-as-you-go",
+      "origin": "domestic",
+      "currency": "CNY",
+      "officialServiceTier": "standard",
+      "source": {
+        "url": "https://platform.stepfun.com/docs/zh/guides/pricing/details.md",
+        "checkedAt": "2026-12-07",
+        "sha256": "f1962430b743ea4125859804a4faa77af94e7dd4840f9662d8317a35419306c0",
+        "supplemental": [
+          {
+            "url": "https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache.md",
+            "checkedAt": "2026-12-07",
+            "sha256": "5d72764cec67f6318389e77c7156915b0a5a945ed22bbb0b076af7140a498d76"
+          }
+        ]
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 7,
+        "output": 20,
+        "cache_read": 0.7
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "cacheMode": "implicit",
+        "cacheMinimumInputTokens": 257,
+        "cacheBlockTokens": 256,
+        "cachePrefixMatch": true,
+        "cacheEviction": "LRU",
+        "cacheTtl": "no fixed TTL",
+        "cacheWriteIncludedInInput": true
+      }
+    },
+    {
+      "id": "cn-stepfun-step-1o-turbo-vision-standard",
+      "provider": "stepfun",
+      "model": "step-1o-turbo-vision",
+      "endpoint": "https://api.stepfun.com/v1",
+      "priceList": "StepFun China online pay-as-you-go",
+      "origin": "domestic",
+      "currency": "CNY",
+      "officialServiceTier": "standard",
+      "source": {
+        "url": "https://platform.stepfun.com/docs/zh/guides/pricing/details.md",
+        "checkedAt": "2026-12-07",
+        "sha256": "f1962430b743ea4125859804a4faa77af94e7dd4840f9662d8317a35419306c0",
+        "supplemental": [
+          {
+            "url": "https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache.md",
+            "checkedAt": "2026-12-07",
+            "sha256": "5d72764cec67f6318389e77c7156915b0a5a945ed22bbb0b076af7140a498d76"
+          }
+        ]
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 2.5,
+        "output": 8,
+        "cache_read": 0.5
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "cacheMode": "implicit",
+        "cacheMinimumInputTokens": 257,
+        "cacheBlockTokens": 256,
+        "cachePrefixMatch": true,
+        "cacheEviction": "LRU",
+        "cacheTtl": "no fixed TTL",
+        "cacheWriteIncludedInInput": true
       }
     },
     {
