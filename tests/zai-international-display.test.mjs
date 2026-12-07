@@ -690,7 +690,7 @@ test('a display-only Z.AI price cannot enter formal selection', (t) => {
   assert.equal(baseline.read('selection.json')[model], 'cn-zhipu-glm-5.4-standard');
   inputs.selection.selection[model] = id;
   const record = inputs.catalog.records.find((entry) => entry.id === id);
-  record.cost.input = 14;
+  record.cost = { ...record.cost, input: 14 };
   assert.throws(
     () => buildPreparedCandidate(t, baseline.candidate, inputs),
     /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,
