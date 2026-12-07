@@ -184,11 +184,16 @@ test('BigModel China verifies GLM-5.4 list rates and exports the selected price'
       ),
     }),
   );
+  const fixedSelection = fixedBaseline + '-selection.json';
+  const selection = JSON.parse(readFileSync('data/cny/proposed-selection.json'));
+  selection.selection['glm-5.4'] = quoteId;
+  writeFileSync(fixedSelection, JSON.stringify(selection));
   execFileSync(process.execPath, [
     'scripts/build-unified-cny.mjs',
     fixedBaseline,
     'data/cny/unified-policy.json',
     fixedCatalog,
+    fixedSelection,
   ]);
   const report = await check('zhipu', undefined, 200, 200, captureAt, { comparison: fixedBaseline });
   const result = resultFor(report, quoteId);

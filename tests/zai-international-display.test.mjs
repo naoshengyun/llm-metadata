@@ -178,6 +178,8 @@ function buildPreparedCandidate(t, previous, proposal, independentResponse) {
 
 function fixtureInputs() {
   const inputs = readInputs();
+  // Captured-response scenarios own their formal selection independently of the checkout.
+  inputs.selection.selection['glm-5.4'] = 'cn-zhipu-glm-5.4-standard';
   const approval = zaiApproval(inputs.policy);
   const source = {
     url: pricingUrl,
@@ -367,7 +369,7 @@ test('Z.AI standard Chat rejects charged storage, missing rows, changed usage se
   }
 });
 
-test('all 12 Z.AI international tariffs display their own formulas in three locales while formal billing remains byte-identical', (t) => {
+test('all approved Z.AI tariffs follow formal selection in three locales while display approval leaves billing byte-identical', (t) => {
   const { read, bytes } = buildCandidate(t);
   const { sourcePriceByModel } = zaiApproval(read('policy.json'));
   const withoutZaiDisplay = buildCandidate(t, undefined, (policy) => {
@@ -390,13 +392,16 @@ test('all 12 Z.AI international tariffs display their own formulas in three loca
       const model = catalog.zai.models[modelId];
       const view = model.pricing_view;
       const id = quoteId(modelId);
-      assert.equal(view.summary.quoteId, id, `${file} ${modelId}`);
-      assert.equal(view.selectedQuoteId, null);
-      assert.equal(model.cnyPrice.exported, false);
-      assert.equal(model.cost.publication_expr, undefined);
+      const formallySelected = view.selectedQuoteId !== null;
+      assert.equal(view.summary.quoteId, formallySelected ? selection[modelId] : id, `${file} ${modelId}`);
+      assert.equal(model.cnyPrice.exported, formallySelected);
+      assert.equal(model.cost.publication_expr, formallySelected ? config[modelId] : undefined);
       const quotes = view.groups.flatMap(({ quotes }) => quotes);
-      assert.equal(quotes.length, 1, `${file} ${modelId}`);
-      const [quote] = quotes;
+      const quote = quotes.find((entry) => entry.quoteId === id);
+      assert.ok(quote, `${file} ${modelId}`);
+      if (formallySelected) {
+        assert.equal(quotes.filter((entry) => entry.quoteId === selection[modelId] && entry.selected).length, 1);
+      }
       assert.equal(quote.quoteId, id);
       assert.equal(quote.endpoint, endpoint);
       assert.equal(quote.priceList, priceList);
@@ -415,15 +420,16 @@ test('all 12 Z.AI international tariffs display their own formulas in three loca
         quote.displayRows.map(({ usageKey }) => usageKey),
         ['input', 'output', 'cache_read'],
       );
-      assert.equal(quote.billing_expr, formula(rates));
-      assert.doesNotMatch(quote.billing_expr, /\bcc\s*\*/);
+      assert.equal(quote.billing_expr, formallySelected ? undefined : formula(rates));
+      if (quote.billing_expr) assert.doesNotMatch(quote.billing_expr, /\bcc\s*\*/);
       assert.doesNotMatch(
         JSON.stringify(quote),
         /Limited-time Free|cacheStorage|cachedInputStorage|cacheMinimumInputTokens|cacheTtl|cache_write/,
       );
       const domestic = catalog.zhipuai.models[modelId];
-      assert.equal(domestic.pricing_view.selectedQuoteId, selection[modelId]);
-      assert.equal(domestic.cost.publication_expr, config[modelId]);
+      const domesticSelected = domestic.pricing_view.selectedQuoteId !== null;
+      assert.equal(domestic.pricing_view.selectedQuoteId, domesticSelected ? selection[modelId] : null);
+      assert.equal(domestic.cost.publication_expr, domesticSelected ? config[modelId] : undefined);
     }
     assert.equal(catalog.zai.models['glm-5v-turbo'].pricing_view.summary.quoteId, undefined);
     assert.equal(catalog.zai.models['glm-5v-turbo'].pricing_view.groups.length, 0);
@@ -693,7 +699,9 @@ function selectIndependentZaiGlm54(inputs) {
     cost: { ...standard.cost, input: 2 },
     source: { ...standard.source, url: 'https://docs.z.ai/enterprise-pricing', sha256: 'a'.repeat(64) },
   };
-  inputs.catalog.records.push(alternative);
+  const prior = inputs.catalog.records.findIndex((record) => record.id === alternative.id);
+  if (prior < 0) inputs.catalog.records.push(alternative);
+  else inputs.catalog.records[prior] = alternative;
   inputs.selection.selection[model] = alternative.id;
   return alternative;
 }
@@ -1021,6 +1029,36 @@ test('a same-provider formal primary stays in place when another Z.AI tariff cha
       assert.equal(reference.syncable, false);
       assert.equal(reference.billing_expr, undefined);
       assert.equal(models['glm-5.3'].cost.input, 10.5);
+    }
+  }
+  const formalChange = structuredClone(proposal);
+  const revisedFormal = formalChange.catalog.records.find((record) => record.id === formal.id);
+  revisedFormal.cost.input = 2.1;
+  const revisedExpression = formula(revisedFormal.cost);
+  formalChange.plan.changedKeys.push('glm-5.4');
+  formalChange.plan.changes.push({
+    id: formal.id, nativeKey: 'glm-5.4', status: 'changed', selected: true,
+    observed: { identity: { providerId: 'zai', modelId: 'glm-5.4' } },
+    candidate: { record: revisedFormal, expression: revisedExpression },
+  });
+  const bothChanged = buildPreparedCandidate(t, baseline.candidate, formalChange, pricingBody);
+  assert.equal(validateOfficialBuild(published, formalChange.plan, bothChanged.candidate),
+    bothChanged.read('manifest.json').candidateId);
+  for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
+    for (const file of [prefix + 'all.json', prefix + 'providers/zai.json']) {
+      assertRejectedPublicEdit(published, proposal.plan, reviewed, (view) => {
+        for (const group of view.groups) group.quotes = group.quotes.filter((q) => q.quoteId !== formal.id);
+      }, /Missing formal primary entry/, file, 'glm-5.4');
+      assertRejectedPublicEdit(published, proposal.plan, reviewed, (view) => {
+        view.summary.input = 999;
+      }, /Wrong formal primary summary/, file, 'glm-5.4');
+      assertRejectedPublicEdit(published, proposal.plan, reviewed, (_, __, model) => {
+        model.cost.input = 999;
+      }, /Wrong formal model cost/, file, 'glm-5.4');
+      assertRejectedPublicEdit(published, proposal.plan, reviewed, (view) => {
+        const quote = view.groups.flatMap((group) => group.quotes).find((q) => q.quoteId === formal.id);
+        quote.originalQuote.cost.input = 999;
+      }, /Wrong formal primary entry|Unreviewed change to a public Z.AI quote/, file, 'glm-5.4');
     }
   }
   assertRejectedPublicEdit(

@@ -1,5 +1,6 @@
 /** Browser assertions for the reviewed display contract. The caller serves a fixed candidate locally. */
 import assert from 'node:assert/strict';
+import { adapter as zaiStandardAdapter } from './official-sources/zai-international-standard.mjs';
 import { openAiOfficialRows } from './openai-official-matrix.mjs';
 import { openAiBackgroundRows } from './openai-background-matrix.mjs';
 
@@ -2079,18 +2080,21 @@ export async function checkPricingReviewFindings({
       zh: '命中部分按缓存读取价计费，仅未命中部分按普通输入价计费。',
       ja: 'ヒット分にはキャッシュ読み取り料金を適用し、未ヒット分にのみ通常の入力料金を適用します。',
     }[locale];
-    const zaiModels = Object.entries(catalog.zai.models).filter(([, model]) =>
-      model.pricing_view.summary.quoteId?.startsWith('us-zai-'),
-    );
-    assert.equal(zaiModels.length, 12);
-    for (const [modelId, model] of zaiModels) {
+    for (const { modelId, quoteId: id } of zaiStandardAdapter.targets) {
+      const model = catalog.zai.models[modelId];
       await visit('zai', modelId);
-      const id = model.pricing_view.summary.quoteId;
       const quote = model.pricing_view.groups
         .flatMap((group) => group.quotes)
         .find((entry) => entry.quoteId === id);
       assert.ok(quote, modelId);
-      assert.equal((await page.locator('[data-price-status="not-selected"]').first().innerText()), regionalNotice);
+      const regionalPrimary = model.pricing_view.summary.quoteId === id;
+      if (regionalPrimary) {
+        assert.equal(await page.locator('[data-price-status="not-selected"]').first().innerText(), regionalNotice);
+      } else {
+        assert.equal(model.pricing_view.summary.quoteId, model.pricing_view.selectedQuoteId);
+        assert.equal(quote.billing_expr, undefined);
+        assert.equal(await page.locator('[data-expr-scope="regional-reference"]').count(), 0);
+      }
       const card = quoteAt(page, id);
       assert.equal(await card.count(), 1, modelId);
       assert.equal(await card.getAttribute('data-syncable'), 'false');
@@ -2105,15 +2109,17 @@ export async function checkPricingReviewFindings({
       assert.ok(await card.locator('[data-condition="cacheWriteIncludedInInput"]').count(), modelId);
       assert.match(await page.locator('body').innerText(), new RegExp(implicitUsage.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       assert.doesNotMatch(await page.locator('body').innerText(), /Limited-time Free/);
-      const exprBlock = page.locator('[data-expr-scope="regional-reference"]').first();
-      await exprBlock.waitFor();
-      assert.equal(await exprBlock.getAttribute('data-expr-quote-id'), id);
-      assert.equal(await exprBlock.locator('[data-expr-cache-mode]').getAttribute('data-expr-cache-mode'), 'implicit');
-      assert.equal(await exprBlock.locator('[data-regional-expr-label]').innerText(), regionalExprLabel);
-      assert.equal(await exprBlock.locator('code').innerText(), quote.billing_expr);
-      assert.doesNotMatch(quote.billing_expr, /\bcc\s*\*/);
-      await exprBlock.locator('button').first().click();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), quote.billing_expr);
+      if (regionalPrimary) {
+        const exprBlock = page.locator('[data-expr-scope="regional-reference"]').first();
+        await exprBlock.waitFor();
+        assert.equal(await exprBlock.getAttribute('data-expr-quote-id'), id);
+        assert.equal(await exprBlock.locator('[data-expr-cache-mode]').getAttribute('data-expr-cache-mode'), 'implicit');
+        assert.equal(await exprBlock.locator('[data-regional-expr-label]').innerText(), regionalExprLabel);
+        assert.equal(await exprBlock.locator('code').innerText(), quote.billing_expr);
+        assert.doesNotMatch(quote.billing_expr, /\bcc\s*\*/);
+        await exprBlock.locator('button').first().click();
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), quote.billing_expr);
+      }
       await assertNoPageOverflow(page);
     }
     await visit('zai', 'glm-5v-turbo');

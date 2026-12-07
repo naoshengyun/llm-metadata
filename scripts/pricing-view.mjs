@@ -1195,7 +1195,10 @@ function officialDisplayPrimaries(policy, quotes, expressions, upstream, models,
       const key = identity(providerId, modelId);
       if (seen.has(key)) throw Error('Multiple official display approvals for ' + key);
       seen.add(key);
-      if (!allowsOfficialDisplay(models.get(key))) continue;
+      const displayPrimaryAllowed = allowsOfficialDisplay(models.get(key));
+      const formalReference = models.get(key)?.syncable &&
+        isZaiStandardQuote(providerId, modelId, quoteId);
+      if (!displayPrimaryAllowed && !formalReference) continue;
       const quote = quotes.get(quoteId);
       const source = quote?.originalQuote;
       const domestic = domesticProviders.has(providerId);
@@ -1240,7 +1243,7 @@ function officialDisplayPrimaries(policy, quotes, expressions, upstream, models,
         !verifiedOfficialFormula(display, rowsFor, approval, zaiPrices)
       )
         throw Error('Unverified official display tariff: ' + quoteId);
-      approved.set(key, display);
+      if (displayPrimaryAllowed) approved.set(key, display);
     }
   }
   return approved;

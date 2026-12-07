@@ -519,6 +519,53 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
       const quotes = visibleQuotes(model).filter((quote) => standardQuoteOwner(quote, knownQuotes));
       if (formalPrimary) {
         assert.equal(view?.summary.quoteId, formalPrimary, 'Missing formal primary quote: ' + address);
+        const primary = visibleQuotes(model).filter((quote) => quote.quoteId === formalPrimary);
+        assert.equal(primary.length, 1, 'Missing formal primary entry: ' + address);
+        const previousPrimary = visibleQuotes(prior?.models?.[modelId])
+          .find((quote) => quote.quoteId === formalPrimary);
+        const planned = changes.find((change) => change.selected &&
+          change.nativeKey === modelId && change.candidate?.record?.id === formalPrimary);
+        assert.ok(previousPrimary || planned, 'Missing verified formal primary: ' + address);
+        let expectedPrimary = previousPrimary;
+        if (planned) {
+          const record = planned.candidate.record;
+          const { output: { catalog: [normalized] } } = compileCny({
+            upstream: { providers: {} },
+            records: [record],
+            selection: { [modelId]: record.id },
+            policy: { ...published.policy, asOf: manifest.asOf },
+          });
+          expectedPrimary = {
+            quoteId: formalPrimary,
+            originalQuote: record,
+            sourceCurrency: record.currency,
+            sourceUnit: record.unit,
+            cnyCost: normalized.cnyCost,
+          };
+          assert.deepEqual(primary[0].originalQuote, record, 'Wrong formal primary record: ' + address);
+          assert.deepEqual(primary[0].sourcePrice, record.cost, 'Wrong formal source rates: ' + address);
+          assert.deepEqual(primary[0].cnyCost, normalized.cnyCost, 'Wrong formal CNY rates: ' + address);
+          assert.equal(primary[0].billing_expr, planned.candidate.expression, 'Wrong formal quote formula: ' + address);
+          assert.deepEqual(primary[0].displayRows, expectedDisplayRows(expectedPrimary),
+            'Wrong formal amount rows: ' + address);
+          assert.deepEqual(primary[0].source, { ...record.source, recordSha256: hash(record) },
+            'Wrong formal quote evidence: ' + address);
+          assert.deepEqual(primary[0].displayFeeTerms ?? [], expectedDisplayFeeTerms(record, hash(record)),
+            'Wrong formal fee terms: ' + address);
+          assert.deepEqual(primary[0].displayExamples ?? [], expectedDisplayExamples(record),
+            'Wrong formal examples: ' + address);
+        } else {
+          assert.deepEqual(primary[0], expectedPrimary, 'Wrong formal primary entry: ' + address);
+        }
+        assert.deepEqual(view.summary, expectedPricingSummary(expectedPrimary, view.status, false),
+          'Wrong formal primary summary: ' + address);
+        assert.equal(primary[0].selected, true, 'Formal primary is not selected: ' + address);
+        assert.equal(primary[0].syncable, true, 'Formal primary is not syncable: ' + address);
+        assert.deepEqual(model.cost, {
+          ...expectedPrimary.cnyCost,
+          publication_expr: publications.get(modelId).expression,
+          publication_unit: publications.get(modelId).unit,
+        }, 'Wrong formal model cost: ' + address);
       } else {
         if (!required && !quotes.length) continue;
         assert.equal(view?.summary.quoteId, quoteId, 'Missing primary regional quote: ' + address);
