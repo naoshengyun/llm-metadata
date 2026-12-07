@@ -7965,6 +7965,90 @@
       }
     },
     {
+      "id": "cn-stepfun-step-5-standard",
+      "provider": "stepfun",
+      "model": "step-5",
+      "endpoint": "https://api.stepfun.com/v1",
+      "priceList": "StepFun China online pay-as-you-go",
+      "origin": "domestic",
+      "currency": "CNY",
+      "officialServiceTier": "standard",
+      "source": {
+        "url": "https://platform.stepfun.com/docs/zh/guides/pricing/details.md",
+        "checkedAt": "2026-12-07",
+        "sha256": "f1962430b743ea4125859804a4faa77af94e7dd4840f9662d8317a35419306c0",
+        "supplemental": [
+          {
+            "url": "https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache.md",
+            "checkedAt": "2026-12-07",
+            "sha256": "5d72764cec67f6318389e77c7156915b0a5a945ed22bbb0b076af7140a498d76"
+          }
+        ]
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 7,
+        "output": 20,
+        "cache_read": 0.7
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "cacheMode": "implicit",
+        "cacheMinimumInputTokens": 257,
+        "cacheBlockTokens": 256,
+        "cachePrefixMatch": true,
+        "cacheEviction": "LRU",
+        "cacheTtl": "no fixed TTL",
+        "cacheWriteIncludedInInput": true
+      }
+    },
+    {
+      "id": "cn-stepfun-step-1o-turbo-vision-standard",
+      "provider": "stepfun",
+      "model": "step-1o-turbo-vision",
+      "endpoint": "https://api.stepfun.com/v1",
+      "priceList": "StepFun China online pay-as-you-go",
+      "origin": "domestic",
+      "currency": "CNY",
+      "officialServiceTier": "standard",
+      "source": {
+        "url": "https://platform.stepfun.com/docs/zh/guides/pricing/details.md",
+        "checkedAt": "2026-12-07",
+        "sha256": "f1962430b743ea4125859804a4faa77af94e7dd4840f9662d8317a35419306c0",
+        "supplemental": [
+          {
+            "url": "https://platform.stepfun.com/docs/zh/guides/developer/prompt-cache.md",
+            "checkedAt": "2026-12-07",
+            "sha256": "5d72764cec67f6318389e77c7156915b0a5a945ed22bbb0b076af7140a498d76"
+          }
+        ]
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 2.5,
+        "output": 8,
+        "cache_read": 0.5
+      },
+      "unit": "per_million_tokens",
+      "conditions": {
+        "cacheMode": "implicit",
+        "cacheMinimumInputTokens": 257,
+        "cacheBlockTokens": 256,
+        "cachePrefixMatch": true,
+        "cacheEviction": "LRU",
+        "cacheTtl": "no fixed TTL",
+        "cacheWriteIncludedInInput": true
+      }
+    },
+    {
       "id": "cn-tencent-hy3-standard",
       "provider": "tencent-tokenhub",
       "model": "hy3",
