@@ -26,7 +26,12 @@ if ! "${runner[@]}" --mount "type=bind,source=$work/source,target=/incoming,read
   tail -60 "$work/candidate-install.log" | sed 's/^/candidate: /'
   exit 1
 fi
-if ! "${runner[@]}" --network none \
+evidence=()
+if [ -n "${CNY_ZAI_EVIDENCE_DIR:-}" ]; then
+  evidence=(--mount "type=bind,source=$(cd "$CNY_ZAI_EVIDENCE_DIR" && pwd -P),target=/zai-evidence,readonly"
+    --env CNY_ZAI_EVIDENCE_DIR=/zai-evidence)
+fi
+if ! "${runner[@]}" --network none "${evidence[@]}" \
   --mount "type=bind,source=$work/previous,target=/previous,readonly" \
   --mount "type=bind,source=$results,target=/results" \
   "$image" bash -euc '

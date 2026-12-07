@@ -34,6 +34,7 @@ if (option === '--check-base') {
     spawnSync('git', ['cat-file', '-e', base + ':' + policyPath]).status === 0;
   if (hasUnifiedInputs && prior?.sourceSha !== base) {
     // The protected branch may be ahead of Pages after a suspended or failed deployment.
+    // The review stage passes a union of independently checked head and base evidence to both builds.
     const baseRoot = resolve(work, 'base-source');
     const baseCandidate = resolve(work, 'base-candidate');
     execFileSync('git', ['worktree', 'add', '--detach', baseRoot, base], { stdio: 'inherit' });

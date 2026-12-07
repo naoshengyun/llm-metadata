@@ -12,6 +12,7 @@ import {
   ZAI_STANDARD_PRICE_LIST,
   zaiPricingShapeSha256,
 } from './official-sources/zai-international-standard.mjs';
+import { expectedDisplayRows, expectedPricingSummary } from './pricing-view-check.mjs';
 
 const inputNames = ['official-catalog.json', 'proposed-selection.json', 'unified-policy.json'];
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
@@ -347,6 +348,34 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
         quote.sourcePrice,
         observed.sourcePrice,
         'Candidate still displays the old tariff: ' + id,
+      );
+      const expected = {
+        quoteId: id,
+        sourcePrice: observed.sourcePrice,
+        originalQuote: candidate.record,
+        sourceCurrency: observed.identity.currency,
+        sourceUnit: observed.sourceUnit,
+      };
+      assert.deepEqual(
+        view.summary,
+        expectedPricingSummary(expected, view.status, true),
+        'Wrong regional summary: ' + id,
+      );
+      assert.deepEqual(
+        quote.displayRows,
+        expectedDisplayRows(expected),
+        'Wrong regional amount rows: ' + id,
+      );
+      assert.deepEqual(quote.originalQuote?.cost, cost, 'Wrong public source rates: ' + id);
+      assert.deepEqual(
+        {
+          url: quote.source?.url,
+          sha256: quote.source?.sha256,
+          checkedAt: quote.source?.checkedAt,
+          supplemental: quote.source?.supplemental,
+        },
+        source,
+        'Wrong regional public evidence: ' + id,
       );
       assert.equal(quote.billing_expr, candidate.expression, 'Wrong regional formula: ' + id);
       assert.deepEqual(quote.originalQuote?.source, source, 'Wrong regional source: ' + id);

@@ -25,10 +25,13 @@ jobs:
       (github.event_name != 'schedule' || github.event.schedule == '47 1 * * *')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      attempt: ${{ steps.producer.outputs.attempt }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -44,7 +47,9 @@ jobs:
           set -euo pipefail
           work="$RUNNER_TEMP/official-check"
           mkdir "$work"
-          node scripts/cny-pages-release.mjs snapshot "$PAGES_ORIGIN" "$work/published" "$GITHUB_SHA" review
+          bash scripts/resolve-verified-cny-release.sh "$GITHUB_SHA" > "$work/verified-predecessor.json"
+          test "$(jq -er .sourceSha "$work/verified-predecessor.json")" = "$GITHUB_SHA"
+          bash scripts/read-verified-cny-release.sh "$work/verified-predecessor.json" "$work/published" review
           pointer="$work/published/current.json"
           previous="$work/previous.json"
           node scripts/official-check-state.mjs read "$(jq -er .releaseId "$pointer")" "$previous"
@@ -55,14 +60,19 @@ jobs:
             printf '### Official price check\n\n'
             jq -r '.summary | to_entries[] | "- " + .key + ": " + (.value | tostring)' "$work/result/official-check.json"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - name: Pin the producer attempt
+        id: producer
+        run: |
+          printf 'attempt=%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Archive official response bytes for this attempt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: cny-official-check-${{ github.run_id }}
+          name: cny-official-check-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/official-check/verified-predecessor.json
             ${{ runner.temp }}/official-check/published
             ${{ runner.temp }}/official-check/result
           if-no-files-found: error
-          overwrite: true
           retention-days: 90
 
   reconcile:
@@ -84,10 +94,12 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         id: receipt
         with:
-          name: cny-official-check-${{ github.run_id }}
+          name: cny-official-check-${{ github.run_id }}-${{ needs.check.outputs.attempt }}
           path: ${{ runner.temp }}/official-check
       - name: Build and validate proposed price changes
         id: candidate
+        env:
+          CHECK_ATTEMPT: ${{ needs.check.outputs.attempt }}
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
@@ -105,11 +117,13 @@ jobs:
           done
           node scripts/check-cny-effective-time.mjs
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Review current official prices" -m "CNY official semantic change: $digest"
+            commit -m "Review current official prices" -m "CNY official semantic change: $digest" \
+              -m "CNY official evidence run: $GITHUB_RUN_ID/attempts/$CHECK_ATTEMPT"
           prior="$work/published/$(jq -er .fixedBase "$work/published/current.json")"
           raw="$work/result/responses/zai-international-standard.body"
           if ! test -f "$raw"; then raw=""; fi
-          node scripts/zai-price-evidence.mjs "$work/zai-evidence" "$work/published" "$raw"
+          CNY_VERIFIED_RELEASE="$work/verified-predecessor.json" \
+            node scripts/zai-price-evidence.mjs "$work/zai-evidence" "$work/published" "$raw"
           CNY_ZAI_EVIDENCE_DIR="$work/zai-evidence" node scripts/build-unified-cny.mjs "$work/candidate" data/cny/unified-policy.json \
             data/cny/official-catalog.json data/cny/proposed-selection.json \
             "$(jq -er .upstreamDirectory data/cny/unified-policy.json)" "$prior"

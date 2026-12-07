@@ -65,7 +65,10 @@ jobs:
           work="$RUNNER_TEMP/upstream-sync"
           npm ci --ignore-scripts
           ./node_modules/.bin/tsc --outDir .cache/cny-build
-          node scripts/zai-price-evidence.mjs "$work/zai-evidence" published
+          bash scripts/resolve-verified-cny-release.sh "$GITHUB_SHA" > "$work/verified-predecessor.json"
+          bash scripts/read-verified-cny-release.sh "$work/verified-predecessor.json" "$work/verified-site" review
+          CNY_VERIFIED_RELEASE="$work/verified-predecessor.json" CNY_ZAI_REVIEW_BASE="$GITHUB_SHA" \
+            node scripts/zai-price-evidence.mjs "$work/zai-evidence" "$work/verified-site"
           printf 'CNY_ZAI_EVIDENCE_DIR=%s\n' "$work/zai-evidence" >> "$GITHUB_ENV"
           CNY_ZAI_EVIDENCE_DIR="$work/zai-evidence" node scripts/build-unified-cny.mjs "$work/previous"
           node scripts/price-review-state.mjs read "$work/previous-price-review.json" "$work/previous-price-review-receipt.json"

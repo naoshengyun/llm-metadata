@@ -1050,8 +1050,25 @@ function reviewedZaiPrices(approval, trustedShapes) {
   return prices;
 }
 
+const ZAI_SOURCE_FIELDS = new Set(['url', 'sha256', 'checkedAt']);
+function hasZaiSourceFields(source) {
+  return Boolean(
+    source &&
+      Object.keys(source).every((key) => key === 'supplemental' || ZAI_SOURCE_FIELDS.has(key)) &&
+      Array.isArray(source.supplemental) &&
+      source.supplemental.every((entry) =>
+        entry && Object.keys(entry).every((key) => ZAI_SOURCE_FIELDS.has(key)),
+      ),
+  );
+}
+
 function matchesZaiSource(actual, expected) {
-  if (!hasValidEvidence(actual) || !hasValidEvidence(expected)) return false;
+  if (
+    !hasValidEvidence(actual) ||
+    !hasValidEvidence(expected) ||
+    !hasZaiSourceFields(actual) ||
+    !hasZaiSourceFields(expected)
+  ) return false;
   const supplemental = actual.supplemental;
   const reviewed = expected.supplemental;
   return (
@@ -1108,7 +1125,7 @@ function hasVerifiedZaiAutomaticCache(quote, approval, zaiPrices) {
     Object.values(quote.sourcePrice).every((amount) => amount > 0) &&
     canonical(quote.sourcePrice) === canonical(expectedRates) &&
     canonical(quote.sourcePrice) === canonical(evidencedRates) &&
-    matchesZaiSource(quote.source, approval.reviewedSourceByModel?.[quote.modelId])
+    matchesZaiSource(quote.originalQuote.source, approval.reviewedSourceByModel?.[quote.modelId])
   );
 }
 

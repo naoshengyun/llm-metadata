@@ -76,8 +76,10 @@ async function checkInterruptedCandidate(github, current, parent, digest) {
   const previousParent = existing.parents?.[0]?.sha;
   assert.ok(
     existing.sha === current &&
-      existing.commit?.message?.trimEnd() ===
-        'Review current official prices\n\n' + marker(digest) &&
+      existing.commit?.message?.trimEnd().replace(
+        /\n\nCNY official evidence run: [1-9]\d*\/attempts\/[1-9]\d*$/,
+        '',
+      ) === 'Review current official prices\n\n' + marker(digest) &&
       isActionsCommitIdentity(existing.author, existing.commit.author) &&
       isActionsCommitIdentity(existing.committer, existing.commit.committer) &&
       existing.parents.length === 1 &&

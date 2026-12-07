@@ -15,6 +15,7 @@ import {
   zaiPricingShapeSha256,
 } from '../scripts/official-sources/zai-international-standard.mjs';
 import { adapter as domesticAdapter } from '../scripts/official-sources/zhipu-cn.mjs';
+import { stageZaiEvidence } from '../scripts/zai-price-evidence.mjs';
 
 const endpoint = 'https://api.z.ai/api/paas/v4';
 const priceList = 'Z.AI international standard Chat pay-as-you-go';
@@ -435,6 +436,18 @@ test('Z.AI display guard rejects incomplete rates, substituted evidence and unve
       },
     ],
     [
+      'unverified source-detail note',
+      (quote) => {
+        quote.source.detail = 'Limited-time Free storage';
+      },
+    ],
+    [
+      'unverified nested supplemental TTL',
+      (quote) => {
+        quote.source.supplemental[0].cacheTtl = '5m';
+      },
+    ],
+    [
       'unverified context note',
       (quote) => {
         quote.contextNote = 'Fixed 5-minute TTL';
@@ -729,26 +742,64 @@ test('an official Z.AI rate change advances the quote and display approval in th
   );
 
   const localePath = 'api/i18n/zh/all.json';
-  const mismatchedCatalog = reviewed.read(localePath);
-  const localized = mismatchedCatalog.zai.models['glm-5.3'].pricing_view.groups
-    .flatMap(({ quotes }) => quotes)
-    .find(({ quoteId }) => quoteId === target.id);
-  localized.sourcePrice.input = 1.4;
-  const mismatchedBytes = JSON.stringify(mismatchedCatalog);
-  writeFileSync(join(reviewed.candidate, localePath), mismatchedBytes);
-  const { candidateId: discarded, ...manifest } = reviewed.read('manifest.json');
-  manifest.files[localePath] = {
-    bytes: Buffer.byteLength(mismatchedBytes),
-    sha256: sha256(mismatchedBytes),
+  const goodCatalog = reviewed.read(localePath);
+  const { candidateId: originalId, ...manifest } = reviewed.read('manifest.json');
+  const tamper = (change, reason) => {
+    const catalog = structuredClone(goodCatalog);
+    const view = catalog.zai.models['glm-5.3'].pricing_view;
+    const localized = view.groups
+      .flatMap(({ quotes }) => quotes)
+      .find(({ quoteId }) => quoteId === target.id);
+    change(view, localized);
+    const bytes = JSON.stringify(catalog);
+    writeFileSync(join(reviewed.candidate, localePath), bytes);
+    manifest.files[localePath] = { bytes: Buffer.byteLength(bytes), sha256: sha256(bytes) };
+    writeFileSync(
+      join(reviewed.candidate, 'manifest.json'),
+      JSON.stringify({ ...manifest, candidateId: hash(manifest) }),
+    );
+    assert.throws(
+      () => validateOfficialBuild(published, proposal.plan, reviewed.candidate),
+      reason,
+    );
   };
-  writeFileSync(
-    join(reviewed.candidate, 'manifest.json'),
-    JSON.stringify({ ...manifest, candidateId: hash(manifest) }),
-  );
-  assert.throws(
-    () => validateOfficialBuild(published, proposal.plan, reviewed.candidate),
-    /Candidate still displays the old tariff/,
-  );
+  tamper((view) => {
+    view.summary.input = 9.8;
+  }, /Wrong regional summary/);
+  tamper((_, quote) => {
+    const input = quote.displayRows.find(({ usageKey }) => usageKey === 'input');
+    input.amount = 1.4;
+    input.cnyAmount = 9.8;
+  }, /Wrong regional amount rows/);
+  tamper((_, quote) => {
+    quote.sourcePrice.input = 1.4;
+  }, /Candidate still displays the old tariff/);
+
+  const crlf = Buffer.from(repriced.toString('utf8').replaceAll('\n', '\r\n'));
+  const laterReport = await check(baseline.candidate, { pricingBody: crlf });
+  const later = prepareOfficialChanges(published, laterReport, inputs, {
+    readResponse: () => crlf,
+  });
+  assert.equal(later.plan.digest, proposal.plan.digest);
+  assert.notEqual(sha256(crlf), sha256(repriced));
+  const staged = mkdtempSync(join(tmpdir(), 'zai-old-proposal-'));
+  t.after(() => rmSync(staged, { recursive: true, force: true }));
+  const evidenceDir = join(staged, 'receipts');
+  await stageZaiEvidence(evidenceDir, {
+    policy: proposal.policy,
+    previousPolicy: inputs.policy,
+    reviewHead: 'a'.repeat(40),
+    readProducer: async () => ({
+      bytes: repriced,
+      checks: report.changes,
+      runId: '31',
+      attempt: '1',
+      artifact: 'cny-official-check-31-1',
+    }),
+    fetchCurrent: async () => assert.fail('An existing proposal must use its producer artifact'),
+  });
+  assert.deepEqual(readFileSync(join(evidenceDir, sha256(repriced) + '.md')), repriced);
+  assert.equal(JSON.parse(readFileSync(join(evidenceDir, 'evidence.json'))).at(-1).runId, '31');
 });
 
 test('one daily candidate can update the domestic selection and the foreign display of the same model', async (t) => {
