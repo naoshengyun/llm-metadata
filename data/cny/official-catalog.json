@@ -5420,6 +5420,7 @@
         "cacheHitRenewsTtl": true,
         "chargeWriteOnCacheHit": false,
         "cacheEntryTtlLocked": true,
+        "cacheTtlTiersIndependent": true,
         "cacheWriteIncludedInInput": false,
         "inputCacheChargesMutuallyExclusive": true,
         "cacheWriteWholeBlocksOnly": true
@@ -5482,6 +5483,7 @@
         "cacheHitRenewsTtl": true,
         "chargeWriteOnCacheHit": false,
         "cacheEntryTtlLocked": true,
+        "cacheTtlTiersIndependent": true,
         "cacheWriteIncludedInInput": false,
         "inputCacheChargesMutuallyExclusive": true,
         "cacheWriteWholeBlocksOnly": true
@@ -5544,6 +5546,7 @@
         "cacheHitRenewsTtl": true,
         "chargeWriteOnCacheHit": false,
         "cacheEntryTtlLocked": true,
+        "cacheTtlTiersIndependent": true,
         "cacheWriteIncludedInInput": false,
         "inputCacheChargesMutuallyExclusive": true,
         "cacheWriteWholeBlocksOnly": true

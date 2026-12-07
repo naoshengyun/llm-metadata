@@ -330,6 +330,11 @@ const condition: LabelMap = {
   cachePrefixMatch: ['Cache prefix matching', '缓存前缀匹配', 'キャッシュのプレフィックス一致'],
   cacheStorage: ['Cache storage', '缓存存储', 'キャッシュ保存'],
   cacheStorageUnit: ['Cache storage unit', '缓存存储单位', 'キャッシュ保存単位'],
+  cacheTtlTiersIndependent: [
+    'Cache entries are independent across TTL tiers',
+    '各有效期档的缓存相互独立',
+    'TTL の各区分でキャッシュは独立',
+  ],
   cacheWrite: ['Cache write', '缓存写入', 'キャッシュ書き込み'],
   cacheWriteIncludedInInput: [
     'Cache write included in input',
@@ -342,9 +347,9 @@ const condition: LabelMap = {
     'キャッシュ書き込み TTL（秒）',
   ],
   cacheWriteWholeBlocksOnly: [
-    'Only full blocks can be written to cache',
-    '仅完整区块可写入缓存',
-    '完全なブロックのみキャッシュへ書き込み可',
+    'Only full blocks can be cached (partial blocks billed as ordinary input)',
+    '仅完整区块可写入缓存（不足一块的部分按普通输入计费）',
+    '完全なブロックのみキャッシュに保存（端数は通常入力として課金）',
   ],
   chargeWriteOnCacheHit: [
     'Charge cache writes on hits',

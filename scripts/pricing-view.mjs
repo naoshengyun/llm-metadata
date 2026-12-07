@@ -993,8 +993,17 @@ function verifiedInputBands(cost, bands) {
 function hasVerifiedMoonshotCacheWrites(quote) {
   const terms = quote.originalQuote.conditions;
   const price = quote.sourcePrice;
+  const supplemental = quote.source?.supplemental;
   return (
     quote.providerId === 'moonshotai' &&
+    Array.isArray(supplemental) &&
+    [
+      'https://platform.kimi.ai/docs/guide/context-caching.md',
+      'https://platform.kimi.ai/docs/api/chat.md',
+    ].every((url) => {
+      const matches = supplemental.filter((evidence) => evidence?.url === url);
+      return matches.length === 1 && hasValidEvidence(matches[0]);
+    }) &&
     terms?.cacheMode === 'implicit' &&
     price.cache_write > 0 &&
     price.cache_write_1h > 0 &&
@@ -1005,6 +1014,7 @@ function hasVerifiedMoonshotCacheWrites(quote) {
     terms.cacheHitRenewsTtl === true &&
     terms.chargeWriteOnCacheHit === false &&
     terms.cacheEntryTtlLocked === true &&
+    terms.cacheTtlTiersIndependent === true &&
     terms.cacheWriteWholeBlocksOnly === true &&
     terms.inputCacheChargesMutuallyExclusive === true
   );

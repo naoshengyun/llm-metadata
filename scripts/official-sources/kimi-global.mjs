@@ -83,7 +83,12 @@ function cacheConditions(supplemental) {
     cache,
     'cache reads, cache writes, and the uncached remainder are mutually exclusive and sum to total input tokens',
   );
-  requireText(cache, 'A portion smaller than one full block cannot be written to cache');
+  requireText(
+    cache,
+    'A portion smaller than one full block cannot be written to cache; it counts as a cache miss and is billed at the regular input (cache-miss) rate.',
+  );
+  requireText(cache, '`Msh-Usage-Cache-Write-Tokens-5m`');
+  requireText(cache, '`Msh-Usage-Cache-Write-Tokens-1h`');
   requireText(
     chat,
     'Cache Write is supported by `kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed`, and `kimi-k3`',
@@ -100,6 +105,7 @@ function cacheConditions(supplemental) {
     region: 'International',
     cacheMode: 'implicit',
     cacheEntryTtlLocked: true,
+    cacheTtlTiersIndependent: true,
     cacheWriteIncludedInInput: false,
     inputCacheChargesMutuallyExclusive: true,
     cacheWriteWholeBlocksOnly: true,

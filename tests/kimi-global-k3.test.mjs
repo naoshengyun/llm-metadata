@@ -73,6 +73,7 @@ test('the official adapter verifies all K3 rates, including independent Highspee
     assert.equal(price.conditions.cacheHitRenewsTtl, true);
     assert.equal(price.conditions.chargeWriteOnCacheHit, false);
     assert.equal(price.conditions.cacheEntryTtlLocked, true);
+    assert.equal(price.conditions.cacheTtlTiersIndependent, true);
     assert.equal(price.conditions.inputCacheChargesMutuallyExclusive, true);
     assert.equal(price.conditions.cacheWriteIncludedInInput, false);
   }
@@ -82,6 +83,12 @@ test('K3 checking fails for a missing long write column, changed default or undo
   for (const [source, original, changed, reason] of [
     ['kimi-global-k3', '1h writes', 'Writes', /Unexpected Kimi international price columns/],
     ['chat', 'supported (default `5m`)', 'supported (default `1h`)', /default `5m`/],
+    [
+      'chat',
+      'the two tiers are independent',
+      'the two tiers share cache entries',
+      /tiers are independent/,
+    ],
     [
       'cache',
       'the entry is renewed for free under the original TTL',
@@ -93,6 +100,18 @@ test('K3 checking fails for a missing long write column, changed default or undo
       'mutually exclusive and sum to total input tokens',
       'both charged',
       /mutually exclusive/,
+    ],
+    [
+      'cache',
+      'billed at the regular input (cache-miss) rate',
+      'billed at the 5m write rate',
+      /smaller than one full block/,
+    ],
+    [
+      'cache',
+      'Msh-Usage-Cache-Write-Tokens-1h',
+      'Msh-Usage-Cache-Write-Tokens',
+      /Msh-Usage-Cache-Write-Tokens-1h/,
     ],
     [
       'chat',
@@ -153,6 +172,7 @@ test('Kimi international K3 shows verified rates and formulas independently of t
       assert.equal(quote.originalQuote.conditions.cacheMode, 'implicit');
       assert.equal(quote.originalQuote.conditions.cacheHitRenewsTtl, true);
       assert.equal(quote.originalQuote.conditions.cacheEntryTtlLocked, true);
+      assert.equal(quote.originalQuote.conditions.cacheTtlTiersIndependent, true);
       assert.equal(quote.originalQuote.conditions.cacheWriteIncludedInInput, false);
       assert.equal(quote.originalQuote.conditions.inputCacheChargesMutuallyExclusive, true);
       assert.equal(quote.originalQuote.conditions.defaultCacheTtlSeconds, 300);

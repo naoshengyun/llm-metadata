@@ -334,10 +334,28 @@ test('Moonshot display-only pricing reconciles paid automatic writes with the of
       cacheHitRenewsTtl: true,
       chargeWriteOnCacheHit: false,
       cacheEntryTtlLocked: true,
+      cacheTtlTiersIndependent: true,
       inputCacheChargesMutuallyExclusive: true,
       cacheWriteWholeBlocksOnly: true,
     };
-    edit(conditions);
+    const source = {
+      url: 'https://example.com/kimi-official-price',
+      checkedAt: '2026-12-07',
+      sha256: 'a'.repeat(64),
+      supplemental: [
+        {
+          url: 'https://platform.kimi.ai/docs/guide/context-caching.md',
+          checkedAt: '2026-12-07',
+          sha256: 'b'.repeat(64),
+        },
+        {
+          url: 'https://platform.kimi.ai/docs/api/chat.md',
+          checkedAt: '2026-12-07',
+          sha256: 'c'.repeat(64),
+        },
+      ],
+    };
+    edit(conditions, source);
     catalog.records.push({
       id,
       provider: providerId,
@@ -350,7 +368,7 @@ test('Moonshot display-only pricing reconciles paid automatic writes with the of
       conditions,
       required: ['input', 'output', 'cache_read', 'cache_write', 'cache_write_1h'],
       cost: { input: 3, output: 15, cache_read: 0.3, cache_write: 3, cache_write_1h: 6 },
-      source: { url: 'https://example.com/kimi-official-price', checkedAt: '2026-12-07', sha256: 'a'.repeat(64) },
+      source,
     });
   };
   const read = buildCandidate(t, pricing, regions);
@@ -368,6 +386,15 @@ test('Moonshot display-only pricing reconciles paid automatic writes with the of
       conditions.cacheWriteWholeBlocksOnly = false;
     },
     (conditions) => delete conditions.cacheWriteWholeBlocksOnly,
+    (conditions) => {
+      conditions.cacheTtlTiersIndependent = false;
+    },
+    (conditions) => delete conditions.cacheTtlTiersIndependent,
+    (_, source) => delete source.supplemental,
+    (_, source) => source.supplemental.pop(),
+    (_, source) => {
+      source.supplemental[0].sha256 = 'invalid-hash';
+    },
   ]) {
     assert.throws(
       () => buildCandidate(t, (catalog) => pricing(catalog, edit), regions),
