@@ -38,6 +38,13 @@ test('a corrupt promoted Pages archive does not skip the verified single-deploy 
   const sourceSha = 'a'.repeat(40);
   const siteManifestSha256 = 'b'.repeat(64);
   writeFileSync(receipt, JSON.stringify({ sourceSha, siteManifestSha256, runId: '31', runAttempt: '1' }));
+  // The isolated Node image runs the suite without the Ubuntu host's jq package.
+  script('jq', [
+    'exec "' + process.execPath + '" -e',
+    "'const f = require(\"node:fs\"); console.log(JSON.parse(f.readFileSync(process.argv[2]))[process.argv[1].slice(1)])'",
+    '"$2" "$3"',
+  ].join(' '));
+
   const valid = join(root, 'valid.tar');
   writeFileSync(join(root, 'site-manifest.json'), 'verified fallback\n');
   execFileSync('tar', ['-cf', valid, '-C', root, 'site-manifest.json']);
