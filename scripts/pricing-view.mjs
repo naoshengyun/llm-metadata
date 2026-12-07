@@ -1005,6 +1005,7 @@ function hasVerifiedMoonshotCacheWrites(quote) {
     terms.cacheHitRenewsTtl === true &&
     terms.chargeWriteOnCacheHit === false &&
     terms.cacheEntryTtlLocked === true &&
+    terms.cacheWriteWholeBlocksOnly === true &&
     terms.inputCacheChargesMutuallyExclusive === true
   );
 }

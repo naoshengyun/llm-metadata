@@ -335,6 +335,7 @@ test('Moonshot display-only pricing reconciles paid automatic writes with the of
       chargeWriteOnCacheHit: false,
       cacheEntryTtlLocked: true,
       inputCacheChargesMutuallyExclusive: true,
+      cacheWriteWholeBlocksOnly: true,
     };
     edit(conditions);
     catalog.records.push({
@@ -363,6 +364,10 @@ test('Moonshot display-only pricing reconciles paid automatic writes with the of
     (conditions) => delete conditions.cacheWriteTtlSeconds.cache_write_1h,
     (conditions) => { conditions.cacheEntryTtlLocked = false; },
     (conditions) => { conditions.inputCacheChargesMutuallyExclusive = false; },
+    (conditions) => {
+      conditions.cacheWriteWholeBlocksOnly = false;
+    },
+    (conditions) => delete conditions.cacheWriteWholeBlocksOnly,
   ]) {
     assert.throws(
       () => buildCandidate(t, (catalog) => pricing(catalog, edit), regions),
