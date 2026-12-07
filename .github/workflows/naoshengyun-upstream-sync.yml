@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+  statuses: read
+  pull-requests: read
 concurrency:
   group: naoshengyun-upstream-sync
   cancel-in-progress: false

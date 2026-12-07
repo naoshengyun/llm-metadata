@@ -5,6 +5,9 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
 permissions:
   contents: read
+  actions: read
+  statuses: read
+  pull-requests: read
 jobs:
   check:
     name: CNY reviewed build

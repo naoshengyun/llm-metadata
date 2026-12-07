@@ -9,6 +9,9 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
+  statuses: read
+  pull-requests: read
 concurrency:
   group: naoshengyun-cny-candidate
   cancel-in-progress: false
