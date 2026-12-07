@@ -81,7 +81,7 @@ jobs:
           name: cny-zai-evidence-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/zai-evidence
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Upload checked file hashes and review evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -93,7 +93,7 @@ jobs:
             ${{ runner.temp }}/candidate/display-price-diff.json
             ${{ runner.temp }}/browser-evidence
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Upload snapshot diagnostics after a failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
