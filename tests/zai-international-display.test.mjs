@@ -1046,6 +1046,10 @@ test('a same-provider formal primary stays in place when another Z.AI tariff cha
     bothChanged.read('manifest.json').candidateId);
   for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
     for (const file of [prefix + 'all.json', prefix + 'providers/zai.json']) {
+      assertRejectedPublicEdit(published, formalChange.plan, bothChanged, (view) => {
+        const primary = view.groups.flatMap((group) => group.quotes).find((q) => q.quoteId === formal.id);
+        primary.sourceCurrency = 'CNY';
+      }, /Wrong formal primary entry/, file, 'glm-5.4');
       assertRejectedPublicEdit(published, proposal.plan, reviewed, (view) => {
         for (const group of view.groups) group.quotes = group.quotes.filter((q) => q.quoteId !== formal.id);
       }, /Missing formal primary entry/, file, 'glm-5.4');

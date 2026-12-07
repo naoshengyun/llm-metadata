@@ -537,26 +537,39 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
           });
           expectedPrimary = {
             quoteId: formalPrimary,
+            providerId: record.provider,
+            sourceProviderId: record.provider,
+            sourceRecordId: 'official-record:' + formalPrimary,
+            modelId,
+            nativeKey: modelId,
+            endpoint: record.endpoint,
+            priceList: record.priceList,
             originalQuote: record,
             sourceCurrency: record.currency,
             sourceUnit: record.unit,
+            sourcePrice: record.cost,
             cnyCost: normalized.cnyCost,
+            unit: publications.get(modelId).unit,
+            outputKind: 'model',
+            status: 'ready',
+            reason: null,
+            selected: true,
+            syncable: true,
+            billing_expr: planned.candidate.expression,
+            source: { ...record.source, recordSha256: hash(record) },
+            displayRows: expectedDisplayRows({
+              quoteId: formalPrimary, originalQuote: record,
+              sourceCurrency: record.currency, sourceUnit: record.unit,
+            }),
+            ...(expectedDisplayFeeTerms(record, hash(record)).length && {
+              displayFeeTerms: expectedDisplayFeeTerms(record, hash(record)),
+            }),
+            ...(expectedDisplayExamples(record).length && {
+              displayExamples: expectedDisplayExamples(record),
+            }),
           };
-          assert.deepEqual(primary[0].originalQuote, record, 'Wrong formal primary record: ' + address);
-          assert.deepEqual(primary[0].sourcePrice, record.cost, 'Wrong formal source rates: ' + address);
-          assert.deepEqual(primary[0].cnyCost, normalized.cnyCost, 'Wrong formal CNY rates: ' + address);
-          assert.equal(primary[0].billing_expr, planned.candidate.expression, 'Wrong formal quote formula: ' + address);
-          assert.deepEqual(primary[0].displayRows, expectedDisplayRows(expectedPrimary),
-            'Wrong formal amount rows: ' + address);
-          assert.deepEqual(primary[0].source, { ...record.source, recordSha256: hash(record) },
-            'Wrong formal quote evidence: ' + address);
-          assert.deepEqual(primary[0].displayFeeTerms ?? [], expectedDisplayFeeTerms(record, hash(record)),
-            'Wrong formal fee terms: ' + address);
-          assert.deepEqual(primary[0].displayExamples ?? [], expectedDisplayExamples(record),
-            'Wrong formal examples: ' + address);
-        } else {
-          assert.deepEqual(primary[0], expectedPrimary, 'Wrong formal primary entry: ' + address);
         }
+        assert.deepEqual(primary[0], expectedPrimary, 'Wrong formal primary entry: ' + address);
         assert.deepEqual(view.summary, expectedPricingSummary(expectedPrimary, view.status, false),
           'Wrong formal primary summary: ' + address);
         assert.equal(primary[0].selected, true, 'Formal primary is not selected: ' + address);
