@@ -169,8 +169,18 @@ export async function stageZaiEvidence(
   const baseResponses = new Map(
     (await readBase(reviewBase, baseMissing)).map((entry) => [entry.digest, entry]),
   );
+  const previousApprovals = zaiApproval(basePolicy ?? previousPolicy)?.reviewedSourceByModel ?? {};
+  const approvals = Object.entries(zaiApproval(policy)?.reviewedSourceByModel ?? {});
+  const needsIndependentCheck = ([modelId, source], digest, inherited) =>
+    source.sha256 === digest && (
+      !includesSource(inherited, source) ||
+      (Object.hasOwn(previousApprovals, modelId) &&
+        !isDeepStrictEqual(previousApprovals[modelId], source))
+    );
   const needsCurrent = [...proposed.keys()].some((digest) =>
-    unconfirmed(policy, digest, inheritedSources(digest, baseResponses.get(digest))).length,
+    approvals.some((entry) => needsIndependentCheck(
+      entry, digest, inheritedSources(digest, baseResponses.get(digest)),
+    )),
   );
   const producer = needsCurrent && reviewHead ? await readProducer(reviewHead) : null;
   let fresh = checkReceipt ?? producer;
@@ -187,24 +197,21 @@ export async function stageZaiEvidence(
       'Missing independently reviewed business base evidence',
     );
     const candidateSources = approvedSources(policy, digest);
-    const newSources = unconfirmed(policy, digest, inherited);
+    const requireCheck = approvals.filter((entry) => needsIndependentCheck(entry, digest, inherited));
+    const newSources = requireCheck.map(([, source]) => source);
     if (newSources.length && !fresh) fresh = await readLiveZaiEvidence(getResponse);
     assert.ok(
       newSources.every((source) => isDeepStrictEqual(fresh?.source, source)),
       'Z.AI checked dates or response differ from the independently reviewed evidence',
     );
     if (newSources.length && (producer || checkReceipt)) {
-      const priorSources = zaiApproval(previousPolicy)?.reviewedSourceByModel ?? {};
-      const approvals = zaiApproval(policy)?.reviewedSourceByModel ?? {};
-      for (const [modelId, source] of Object.entries(approvals)) {
-        if (source.sha256 === digest && includesSource(newSources, source) &&
-            !isDeepStrictEqual(priorSources[modelId], source))
-          assert.ok(
-            fresh.checks.some(({ observed, evidence }) =>
-              observed?.identity.modelId === modelId &&
-              evidence.sha256 === digest && evidence.finalUrl === ZAI_STANDARD_PRICING_URL),
-            'Z.AI price response is absent from the proposal producer report: ' + modelId,
-          );
+      for (const [modelId] of requireCheck) {
+        assert.ok(
+          fresh.checks.some(({ observed, evidence }) =>
+            observed?.identity.modelId === modelId &&
+            evidence.sha256 === digest && evidence.finalUrl === ZAI_STANDARD_PRICING_URL),
+          'Z.AI price response is absent from the proposal producer report: ' + modelId,
+        );
       }
     }
     const bytes = newSources.length

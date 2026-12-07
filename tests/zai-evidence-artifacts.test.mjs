@@ -228,6 +228,35 @@ test('manual Z.AI evidence uses the same supplemental guard and binds all three 
   }
 });
 
+test('manual repricing with a historical table still checks the current supplementary documents', async (t) => {
+  const root = directory(t);
+  const current = repriced('1.5');
+  const previous = policy(current, '2026-12-08');
+  const approval = previous.regionalDisplayPolicy.officialPrimaries[0];
+  const { reviewedSourceByModel, reviewedPricingResponses } = policy(fixture).regionalDisplayPolicy.officialPrimaries[0];
+  Object.assign(approval.reviewedPricingResponses, reviewedPricingResponses);
+  approval.reviewedSourceByModel['glm-5.4'] = reviewedSourceByModel['glm-5.3'];
+  const candidate = structuredClone(previous);
+  candidate.regionalDisplayPolicy.officialPrimaries[0].reviewedSourceByModel['glm-5.3'] =
+    reviewedSourceByModel['glm-5.3'];
+  const responses = new Map([
+    [ZAI_STANDARD_PRICING_URL, fixture],
+    ...ZAI_STANDARD_SUPPLEMENTAL.map(({ id, url }) => [url, support.get(id)]),
+  ]);
+  const cacheUrl = ZAI_STANDARD_SUPPLEMENTAL[0].url;
+  await assert.rejects(
+    stageZaiEvidence(join(root, 'manual'), {
+      previousPolicy: previous,
+      policy: candidate,
+      getResponse: async (url) => evidenceResponse(
+        url === cacheUrl ? Buffer.concat([responses.get(url), Buffer.from('\n')]) : responses.get(url),
+        url,
+      ),
+    }),
+    /supplemental evidence changed; review required/,
+  );
+});
+
 test('a failed Pages deployment still allows a follow-up review to load approved business-base evidence', async (t) => {
   const root = directory(t);
   const earlier = repriced('1.6');
