@@ -52,12 +52,13 @@ export const isZaiStandardDisplayOnlyQuote = (quoteId) => displayOnlyQuoteIds.ha
 export const isZaiStandardQuote = (provider, modelId, quoteId) =>
   provider === providerId && models.includes(modelId) && quoteId === quoteIdFor(modelId);
 
-export function isZaiStandardDisplayOnlyRecord(record, normalizedProvider = record?.provider) {
-  return normalizedProvider === providerId &&
-    isZaiStandardDisplayOnlyQuote(quoteIdFor(record?.model)) &&
-    record.endpoint === endpoint &&
-    record.priceList === ZAI_STANDARD_PRICE_LIST &&
-    record.officialServiceTier === 'standard';
+export function isZaiStandardDisplayOnlyIdentity(identity) {
+  return (
+    identity?.providerId === providerId &&
+    models.includes(identity.modelId) &&
+    identity.endpoint === endpoint &&
+    identity.priceList === ZAI_STANDARD_PRICE_LIST
+  );
 }
 
 export const adapter = {

@@ -29,7 +29,7 @@ import {
 import { buildDisplayPriceDiff } from './display-price-diff.mjs';
 import {
   isZaiStandardDisplayOnlyQuote,
-  isZaiStandardDisplayOnlyRecord,
+  isZaiStandardDisplayOnlyIdentity,
 } from './official-sources/zai-international-standard.mjs';
 import { trustedZaiPricingEvidence } from './zai-price-evidence.mjs';
 
@@ -425,6 +425,16 @@ function sameRestorationEvidence(source, evidence) {
   );
 }
 
+function resolveOfficialQuoteIdentity(quote, policy, providers) {
+  const providerId = policy.providerAliases[quote.provider] ?? quote.provider;
+  return {
+    providerId,
+    modelId: quote.model,
+    endpoint: quote.endpoint ?? providers[providerId]?.api ?? null,
+    priceList: quote.priceList,
+  };
+}
+
 function officialRows(
   officialRecords,
   selection,
@@ -461,7 +471,7 @@ function officialRows(
         quote.upstreamKey.provider !== (policy.providerAliases[quote.provider] ?? quote.provider))
     )
       throw Error('Conflicting official catalog association: ' + quote.id);
-    const providerId = policy.providerAliases[quote.provider] ?? quote.provider;
+    const { providerId, modelId, endpoint, priceList } = resolveOfficialQuoteIdentity(quote, policy, providers);
     const key = selectionById.get(quote.id);
     const tool = quote.kind === 'tool';
     const task = quote.kind === 'task';
@@ -477,10 +487,10 @@ function officialRows(
       quoteId: quote.id,
       providerId,
       sourceProviderId: quote.provider,
-      modelId: quote.model,
+      modelId,
       nativeKey: tool ? null : (key ?? quote.model),
-      priceList: quote.priceList,
-      endpoint: quote.endpoint ?? providers[providerId]?.api ?? null,
+      priceList,
+      endpoint,
       sourceCurrency: quote.currency ?? null,
       sourcePrice: task ? quote.task?.tiers : tool ? quote.tools : quote.cost,
       sourceUnit:
@@ -1094,18 +1104,6 @@ function buildCandidate({
   prior,
   previous,
 }) {
-  const displayOnlyIds = new Set(official.records
-    .filter((quote) => isZaiStandardDisplayOnlyRecord(
-      quote,
-      policy.providerAliases[quote.provider] ?? quote.provider,
-    ))
-    .map(({ id }) => id));
-  for (const [key, quoteId] of [...entries(selection), ...entries(policy.upstreamSelection)]) {
-    if (isZaiStandardDisplayOnlyQuote(quoteId) || displayOnlyIds.has(quoteId))
-      throw Error(
-        'Display-only Z.AI tariff cannot be selected for formal billing: ' + key + ' / ' + quoteId,
-      );
-  }
   validateServiceScope(policy, selection);
   const lifecycle = lifecycleState(policy, selection, legacy.selection, previous);
   const excludedProviderIds = new Set(policy.outOfScopeProviders);
@@ -1126,6 +1124,19 @@ function buildCandidate({
       !excludedProviderIds.has(provider) &&
       !excludedProviderIds.has(policy.providerAliases[provider]),
   );
+  const displayOnlyIds = new Set(
+    officialRecords
+      .filter((quote) => isZaiStandardDisplayOnlyIdentity(
+        resolveOfficialQuoteIdentity(quote, policy, snapshots.en),
+      ))
+      .map(({ id }) => id),
+  );
+  for (const [key, quoteId] of [...entries(selection), ...entries(policy.upstreamSelection)]) {
+    if (isZaiStandardDisplayOnlyQuote(quoteId) || displayOnlyIds.has(quoteId))
+      throw Error(
+        'Display-only Z.AI tariff cannot be selected for formal billing: ' + key + ' / ' + quoteId,
+      );
+  }
   const records = upstreamRows(snapshots.en, policy, source);
   const { quotes, expressions } = officialRows(
     officialRecords,

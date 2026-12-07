@@ -114,9 +114,9 @@ function buildCandidate(t, editOfficial, editPolicy) {
     writeFileSync(officialPath, JSON.stringify(official));
   }
   const args = editOfficial || editPolicy ? [policyPath, officialPath] : [];
+  // These regressions use the actual checkout's rates and may need the CI review receipt.
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', candidate, ...args], {
     stdio: 'pipe',
-    env: withoutZaiEvidence(),
   });
   return {
     candidate,
@@ -695,13 +695,19 @@ test('a display-only Z.AI price cannot enter formal selection', (t) => {
     () => buildPreparedCandidate(t, baseline.candidate, inputs),
     /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,
   );
-  // The tariff retains the same approved model, endpoint and service even if its catalog ID changes.
-  record.id = 'zai-glm-5.4-renamed';
-  inputs.selection.selection[model] = record.id;
-  assert.throws(
-    () => buildPreparedCandidate(t, baseline.candidate, inputs),
-    /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,
-  );
+  // Neither optional catalog field changes the approved vendor and price-list identity.
+  for (const field of ['endpoint', 'officialServiceTier']) {
+    const renamed = structuredClone(inputs);
+    const renamedRecord = renamed.catalog.records.find((entry) => entry.id === id);
+    renamedRecord.id = 'zai-glm-5.4-renamed';
+    delete renamedRecord[field];
+    renamed.selection.selection[model] = renamedRecord.id;
+    assert.throws(
+      () => buildPreparedCandidate(t, baseline.candidate, renamed),
+      /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,
+      'Missing ' + field,
+    );
+  }
 });
 
 test('a newly reviewed price table structure keeps separate historical evidence for unchanged models', (t) => {
@@ -736,6 +742,31 @@ test('a newly reviewed price table structure keeps separate historical evidence 
     before.bytes('api/newapi/ratio_config.json'),
   );
 });
+
+function assertRejectedPublicEdit(published, plan, reviewed, change, reason, localePath, model) {
+  const goodBytes = reviewed.bytes(localePath);
+  const goodManifest = reviewed.bytes('manifest.json');
+  const { candidateId: originalId, ...manifest } = JSON.parse(goodManifest);
+  const catalog = JSON.parse(goodBytes);
+  const view = (catalog.zai ?? catalog).models[model].pricing_view;
+  const localized = view.groups
+    .flatMap(({ quotes }) => quotes)
+    .find(({ quoteId: id }) => id === quoteId(model));
+  change(view, localized);
+  const bytes = JSON.stringify(catalog);
+  writeFileSync(join(reviewed.candidate, localePath), bytes);
+  manifest.files[localePath] = { bytes: Buffer.byteLength(bytes), sha256: sha256(bytes) };
+  writeFileSync(
+    join(reviewed.candidate, 'manifest.json'),
+    JSON.stringify({ ...manifest, candidateId: hash(manifest) }),
+  );
+  try {
+    assert.throws(() => validateOfficialBuild(published, plan, reviewed.candidate), reason);
+  } finally {
+    writeFileSync(join(reviewed.candidate, localePath), goodBytes);
+    writeFileSync(join(reviewed.candidate, 'manifest.json'), goodManifest);
+  }
+}
 
 test('an official Z.AI rate change advances the quote and display approval in the same review candidate', async (t) => {
   const inputs = fixtureInputs();
@@ -799,30 +830,8 @@ test('an official Z.AI rate change advances the quote and display approval in th
     baseline.bytes('api/newapi/ratio_config.json'),
   );
 
-  const tamper = (change, reason, localePath = 'api/i18n/zh/all.json', model = 'glm-5.3') => {
-    const goodBytes = reviewed.bytes(localePath);
-    const goodManifest = reviewed.bytes('manifest.json');
-    const { candidateId: originalId, ...manifest } = JSON.parse(goodManifest);
-    const catalog = JSON.parse(goodBytes);
-    const view = (catalog.zai ?? catalog).models[model].pricing_view;
-    const localized = view.groups
-      .flatMap(({ quotes }) => quotes)
-      .find(({ quoteId: id }) => id === quoteId(model));
-    change(view, localized);
-    const bytes = JSON.stringify(catalog);
-    writeFileSync(join(reviewed.candidate, localePath), bytes);
-    manifest.files[localePath] = { bytes: Buffer.byteLength(bytes), sha256: sha256(bytes) };
-    writeFileSync(
-      join(reviewed.candidate, 'manifest.json'),
-      JSON.stringify({ ...manifest, candidateId: hash(manifest) }),
-    );
-    try {
-      assert.throws(() => validateOfficialBuild(published, proposal.plan, reviewed.candidate), reason);
-    } finally {
-      writeFileSync(join(reviewed.candidate, localePath), goodBytes);
-      writeFileSync(join(reviewed.candidate, 'manifest.json'), goodManifest);
-    }
-  };
+  const tamper = (edit, reason, file = 'api/i18n/zh/all.json', model = 'glm-5.3') =>
+    assertRejectedPublicEdit(published, proposal.plan, reviewed, edit, reason, file, model);
   tamper((view) => {
     view.summary.input = 9.8;
   }, /Wrong regional summary/);
@@ -854,6 +863,15 @@ test('an official Z.AI rate change advances the quote and display approval in th
       quote.source.recordSha256 = hash(quote.originalQuote);
     }, /Unexpected public regional record fields/, prefix + 'all.json', 'glm-5.4');
   }
+
+  tamper((_, quote) => {
+    quote.displayFeeTerms = [{
+      usageKey: 'cache_read', condition: 'Limited-time Free storage', retentionMinutes: 5,
+    }];
+  }, /Wrong regional fee terms/, 'api/i18n/zh/providers/zai.json');
+  tamper((_, quote) => {
+    quote.displayRows[0].conditions.cacheTtl = '5m';
+  }, /Wrong regional amount rows/, 'api/i18n/ja/all.json', 'glm-5.4');
 
   const crlf = Buffer.from(repriced.toString('utf8').replaceAll('\n', '\r\n'));
   const laterReport = await check(baseline.candidate, { pricingBody: crlf });
@@ -994,6 +1012,23 @@ test('an invalid Z.AI shared table blocks its other change while domestic repric
   );
   const view = reviewed.read('api/providers/zai.json').models['glm-5.3'].pricing_view;
   assert.equal(view.groups[0].quotes[0].sourcePrice.input, 1.4);
+
+  const tamper = (change, reason, file) =>
+    assertRejectedPublicEdit(published, proposal.plan, reviewed, change, reason, file, 'glm-5.3');
+  tamper((_, quote) => {
+    quote.displayFeeTerms = [{ usageKey: 'cache_read', retentionMinutes: 5 }];
+  }, /Wrong regional fee terms/, 'api/i18n/zh/providers/zai.json');
+  tamper((_, quote) => {
+    quote.displayRows[0].conditions.cacheTtl = '5m';
+  }, /Wrong regional amount rows/, 'api/i18n/ja/all.json');
+  tamper((view, quote) => {
+    const renamed = 'zai-glm-5.3-renamed-public';
+    quote.quoteId = renamed;
+    quote.sourceRecordId = renamed;
+    quote.originalQuote.id = renamed;
+    quote.source.recordSha256 = hash(quote.originalQuote);
+    view.summary.quoteId = renamed;
+  }, /Missing primary regional quote/, 'api/i18n/zh/providers/zai.json');
 });
 
 test('official checking keeps all 12 display-only tariffs unchanged and fails closed when storage starts charging', async (t) => {
