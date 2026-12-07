@@ -1549,6 +1549,33 @@
         "byModel": {
           "qwen-max": "dashscope--qwen-max--sg-international-online-original-implicit"
         }
+      },
+      {
+        "providerId": "moonshotai",
+        "endpoint": "https://api.moonshot.ai/v1",
+        "priceList": "Kimi international standard synchronous pay-as-you-go",
+        "officialServiceTier": "standard",
+        "conditions": {
+          "region": "International",
+          "cacheMode": "implicit"
+        },
+        "byModel": {
+          "kimi-k3": "usd-moonshot-kimi-k3-online",
+          "kimi-k3.1-pro": "usd-moonshot-kimi-k3.1-pro-online"
+        }
+      },
+      {
+        "providerId": "moonshotai",
+        "endpoint": "https://api.moonshot.ai/v1",
+        "priceList": "Kimi international Highspeed synchronous pay-as-you-go",
+        "officialServiceTier": "highspeed",
+        "conditions": {
+          "region": "International",
+          "cacheMode": "implicit"
+        },
+        "byModel": {
+          "kimi-k3.1-pro-highspeed": "usd-moonshot-kimi-k3.1-pro-highspeed-online"
+        }
       }
     ],
     "blockedQuotes": [

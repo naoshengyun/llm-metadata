@@ -78,6 +78,12 @@ const fixtures = {
   'morph-list--api-docs': 'morph-docs',
   'kimi-global--currency': 'kimi-balance',
 };
+const kimiK3Fixtures = {
+  'kimi-global-k3': 'kimi-global-k3-2026-12-07',
+  'kimi-global-k3--currency': 'kimi-balance-2026-11-18',
+  'kimi-global-k3--cache': 'kimi-global-k3-cache-2026-12-07',
+  'kimi-global-k3--chat': 'kimi-global-k3-chat-2026-12-07',
+};
 const mistralLegacyFixtures = Object.fromEntries(
   [
     'devstral-small-2-25-12',
@@ -105,7 +111,8 @@ function run(mutate = (body) => body, options = {}) {
     attemptedAt: checkedAt,
     previous: options.previous,
     getResponse: async ({ id, url }) => {
-      const filename = options.fixtures?.[id] ?? (fixtures[id] && fixtures[id] + '-2026-11-18');
+      const filename =
+        options.fixtures?.[id] ?? kimiK3Fixtures[id] ?? (fixtures[id] && fixtures[id] + '-2026-11-18');
       if (!filename) throw Error('Outside foreign fixture scope');
       const fixture = new URL('./fixtures/official-check/' + filename + '.gz', import.meta.url);
       return {
@@ -163,17 +170,16 @@ test('verifies precise OpenAI Standard and direct image quotes, Claude global qu
   );
 });
 
-test('Kimi international checks both cache TTL rates on the matching USD endpoint', async () => {
+test('Kimi international K2 preserves cache-read-only quotes on the matching USD endpoint', async () => {
   const report = await run();
   const results = report.results.filter((row) => row.sourceId === 'kimi-global');
-  assert.equal(results.length, 6);
-  assert.ok(results.every(({ status }) => ['unchanged', 'changed'].includes(status)));
-  const result = results.find(({ nativeKey }) => nativeKey === 'kimi-k3.1-pro');
+  assert.equal(results.length, 3);
+  assert.ok(results.every(({ status }) => status === 'unchanged'));
+  const result = results.find(({ nativeKey }) => nativeKey === 'kimi-k2.7-code-highspeed');
   assert.equal(result.selected, false);
   assert.equal(result.observed.identity.endpoint, 'https://api.moonshot.ai/v1');
-  assert.equal(result.observed.sourcePrice.cache_write_1h, 4);
-  assert.equal(result.observed.cnyCost.cache_write_1h, 28);
-  assert.equal(result.observed.conditions.defaultCacheTtlSeconds, 300);
+  assert.deepEqual(result.observed.sourcePrice, { input: 1.9, output: 8, cache_read: 0.38 });
+  assert.deepEqual(result.observed.conditions, { cacheHitRenewsTtl: true });
 });
 
 test('xAI task quotes preserve media units and per-resolution original USD rates', async () => {

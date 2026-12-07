@@ -309,6 +309,11 @@ const condition: LabelMap = {
   audioCacheRead: ['Audio cache read', '音频缓存读取', '音声キャッシュ読み取り'],
   audioInputFree: ['Free audio input', '免费音频输入', '無料音声入力'],
   billedAsModel: ['Billed as', '计费采用型号', '適用する課金モデル'],
+  cacheEntryTtlLocked: [
+    'TTL fixed on first write',
+    '缓存有效期由首次写入锁定',
+    '初回書き込み時の TTL に固定',
+  ],
   cacheHit: ['Cache hit', '缓存命中', 'キャッシュヒット'],
   cacheHitRenewsTtl: ['Cache hit renews TTL', '命中后刷新缓存有效期', 'ヒット時に TTL を更新'],
   cacheMinimumInputTokens: [
@@ -329,6 +334,22 @@ const condition: LabelMap = {
     'Cache write TTL in seconds',
     '缓存写入有效期（秒）',
     'キャッシュ書き込み TTL（秒）',
+  ],
+  cacheWriteWholeBlocksOnly: [
+    'Only full blocks can be written to cache',
+    '仅完整区块可写入缓存',
+    '完全なブロックのみキャッシュへ書き込み可',
+  ],
+  chargeWriteOnCacheHit: [
+    'Charge cache writes on hits',
+    '命中时收取写入费',
+    'ヒット時に書き込み料金を請求',
+  ],
+  defaultCacheTtlSeconds: ['Default cache TTL', '默认缓存有效期', '既定のキャッシュ TTL'],
+  inputCacheChargesMutuallyExclusive: [
+    'Ordinary input, cache reads and both write tiers are mutually exclusive',
+    '普通输入、缓存读取和两档缓存写入互斥',
+    '通常入力、キャッシュ読み取り、2 種類の書き込みは相互に排他的',
   ],
   chineseLegalHolidays: ['Chinese statutory holidays', '中国法定节假日', '中国の法定休日'],
   cacheAvailability: ['Cache availability', '缓存适用限制', 'キャッシュの利用条件'],

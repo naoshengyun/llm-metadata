@@ -131,6 +131,7 @@ const serviceTiers = [
   { key: 'flex', name: 'Flex' },
   { key: 'fast', name: 'Fast' },
   { key: 'ultrafast', name: 'Ultrafast' },
+  { key: 'highspeed', name: 'Highspeed' },
   { key: 'priority', name: 'Priority' },
 ];
 const quoteOrder = serviceTiers.map(({ key }) => key);
@@ -277,6 +278,10 @@ function quoteEntries(groupId: string, quote: DisplayPriceQuote): QuoteEntry[] {
 function conditionValue(value: unknown, locale: Locale, key: string): ReactNode {
   if (key === 'cacheTtl' && value === 'no fixed TTL')
     return localizePrice(['No fixed TTL', '有效期不固定', '有効期間は固定されていません'], locale);
+  if (key === 'defaultCacheTtlSeconds' && typeof value === 'number' && value % 60 === 0) {
+    const minutes = value / 60;
+    return localizePrice([`${minutes} minutes`, `${minutes} 分钟`, `${minutes} 分`], locale);
+  }
   if (value === null || value === undefined) return '—';
   if (key === 'processing' && value === 'standard') return 'Standard';
   if (key === 'serviceTier' && value === 'default') return 'default (Standard)';
