@@ -297,13 +297,122 @@ export function prepareOfficialChanges(published, report, inputs, { readResponse
   };
 }
 
+function readCandidateFile(root, manifest, name) {
+  const bytes = readFileSync(join(root, name));
+  assert.deepEqual(
+    { bytes: bytes.length, sha256: sha256(bytes) },
+    manifest.files[name],
+    'File does not match its manifest: ' + name,
+  );
+  return JSON.parse(bytes);
+}
+
 function zaiApproval(policy) {
   return policy?.regionalDisplayPolicy?.officialPrimaries?.find(
     ({ providerId, priceList }) => providerId === 'zai' && priceList === ZAI_STANDARD_PRICE_LIST,
   );
 }
 
-function validateZaiDisplayChanges(published, changes, candidateRoot, manifest) {
+function formalPublications(published, changes, previousCoverage, config, selection) {
+  const formerRows = new Map(previousCoverage.models.filter(({ syncable }) => syncable)
+    .map((row) => [row.nativeKey, row]));
+  const formerQuotes = new Map(previousCoverage.quotes.map((quote) => [quote.quoteId, quote]));
+  const updates = new Map(changes.filter(({ selected, status }) => selected || status === 'restoration')
+    .map((change) => [change.nativeKey, change]));
+  return new Map(Object.entries(config.billing_expr).map(([modelId, expression]) => {
+    const change = updates.get(modelId);
+    const former = formerRows.get(modelId);
+    let providerId;
+    let unit;
+    if (change) {
+      providerId = change.observed.identity.providerId;
+      const { record } = change.candidate;
+      unit = record.kind === 'task' ? 'task' : record.cost?.per_image !== undefined ? 'image' : 'token';
+    } else {
+      assert.ok(former && former.selectedQuoteId === published.selection[modelId],
+        'Missing verified publication owner: ' + modelId);
+      providerId = former.providerId;
+      const quote = formerQuotes.get(former.selectedQuoteId) ?? former.upstreamPrice;
+      unit = quote.unit;
+    }
+    return [modelId, { providerId, unit, expression, quoteId: selection[modelId] }];
+  }));
+}
+
+function validatePublications(name, providers, expected, providerOnly) {
+  const seen = new Set();
+  for (const [providerId, provider] of Object.entries(providers)) {
+    for (const [modelId, model] of Object.entries(provider.models)) {
+      const publication = expected.get(modelId);
+      const owner = publication?.providerId === providerId ? publication : undefined;
+      const address = name + ': ' + providerId + '/' + modelId;
+      assert.equal(model.cost?.publication_expr, owner?.expression, 'Wrong provider copy expression: ' + address);
+      assert.equal(model.cost?.publication_unit, owner?.unit, 'Wrong provider copy unit: ' + address);
+      assert.equal(model.cnyPrice?.expr, owner?.expression, 'Wrong public billing expression: ' + address);
+      assert.equal(model.cnyPrice?.exported ?? false, Boolean(owner), 'Wrong public export flag: ' + address);
+      assert.equal(model.cnyPrice?.selectedQuoteId ?? null, owner?.quoteId ?? null, 'Wrong public billing owner: ' + address);
+      assert.equal(model.pricing_view?.selectedQuoteId ?? null, owner?.quoteId ?? null, 'Wrong public selected quote: ' + address);
+      if (owner) seen.add(modelId);
+    }
+  }
+  for (const [modelId, publication] of expected) {
+    if (providerOnly && publication.providerId !== providerOnly) continue;
+    assert.ok(seen.has(modelId), 'Missing public billing owner: ' + name + ': ' + modelId);
+  }
+}
+
+const visibleQuotes = (model) => model?.pricing_view?.groups.flatMap(({ quotes }) => quotes) ?? [];
+
+function standardQuoteOwner(quote, knownQuotes) {
+  for (const id of [quote.quoteId, quote.originalQuote?.id, quote.sourceRecordId?.replace(/^official-record:/, '')]) {
+    const registered = knownQuotes.get(id);
+    if (registered) return registered;
+  }
+  if (isZaiStandardDisplayOnlyIdentity(quote)) return knownQuotes.get(quote.modelId);
+  const record = quote.originalQuote;
+  if (record && isZaiStandardDisplayOnlyIdentity({
+    providerId: record.provider,
+    modelId: record.model,
+    endpoint: record.endpoint,
+    priceList: record.priceList,
+  })) return knownQuotes.get(record.model);
+}
+
+function validatePublicQuoteOwners(name, providers, knownQuotes, priorZai, changes) {
+  const plannedZai = new Map(changes.filter(({ candidate, observed }) =>
+    candidate?.record && observed.identity.providerId === 'zai',
+  ).map(({ candidate }) => [candidate.record.id, candidate.record.model]));
+  for (const [providerId, provider] of Object.entries(providers)) {
+    for (const [modelId, model] of Object.entries(provider.models)) {
+      const formerQuotes = providerId === 'zai'
+        ? new Map(visibleQuotes(priorZai?.models[modelId]).map((quote) => [quote.quoteId, quote]))
+        : undefined;
+      const seen = new Set();
+      for (const quote of visibleQuotes(model)) {
+        const owner = standardQuoteOwner(quote, knownQuotes);
+        const address = name + ': ' + providerId + '/' + modelId + '/' + quote.quoteId;
+        if (owner) {
+          assert.ok(
+            providerId === owner.providerId && modelId === owner.modelId,
+            'Misplaced Z.AI regional quote: ' + address,
+          );
+        } else if (formerQuotes && plannedZai.get(quote.quoteId) !== modelId) {
+          const former = formerQuotes.get(quote.quoteId);
+          assert.ok(former, 'Unexpected public Z.AI quote: ' + address);
+          assert.deepEqual(quote, former, 'Unreviewed change to a public Z.AI quote: ' + address);
+        }
+        if (formerQuotes || owner) {
+          assert.ok(!seen.has(quote.quoteId), 'Duplicate public Z.AI quote: ' + address);
+          assert.equal(quote.providerId, providerId, 'Wrong public quote provider: ' + address);
+          assert.equal(quote.modelId, modelId, 'Wrong public quote model: ' + address);
+          seen.add(quote.quoteId);
+        }
+      }
+    }
+  }
+}
+
+function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, config, selection) {
   const previousApproval = zaiApproval(published.policy);
   const regional = new Map(changes.filter(
     ({ observed, id, selected, status }) =>
@@ -315,20 +424,17 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest) 
     previousApproval?.byModel[modelId] || regional.has(quoteId),
   );
   if (!targets.length) return;
-  const file = (name, root = candidateRoot, inventory = manifest) => {
-    const bytes = readFileSync(join(root, name));
-    assert.deepEqual(
-      { bytes: bytes.length, sha256: sha256(bytes) },
-      inventory.files[name],
-      'File does not match its manifest: ' + name,
-    );
-    return JSON.parse(bytes);
-  };
+  const file = (name) => readCandidateFile(candidateRoot, manifest, name);
   // The verified predecessor tells us which approvals were visible before this plan.
   // A planned formal lifecycle change may explicitly hide or restore a native model.
-  const prior = previousApproval
-    ? file('api/all.json', published.root, read(join(published.root, 'manifest.json'))).zai
-    : undefined;
+  const previousManifest = read(join(published.root, 'manifest.json'));
+  const prior = readCandidateFile(published.root, previousManifest, 'api/all.json').zai;
+  const previousCoverage = readCandidateFile(published.root, previousManifest, 'coverage.json');
+  const publications = formalPublications(published, changes, previousCoverage, config, selection);
+  const knownQuotes = new Map(zaiStandardAdapter.targets.flatMap((target) => [
+    [target.quoteId, target],
+    [target.modelId, target],
+  ]));
   const lifecycle = new Map(
     changes.filter(({ status }) => status === 'withdrawal' || status === 'restoration')
       .map(({ nativeKey, status }) => [nativeKey, status]),
@@ -375,10 +481,17 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest) 
   });
 
   const prefixes = ['api/', 'api/i18n/zh/', 'api/i18n/ja/'];
-  const providers = prefixes.flatMap((prefix) => [
-    [prefix + 'all.json', file(prefix + 'all.json').zai],
-    [prefix + 'providers/zai.json', file(prefix + 'providers/zai.json')],
-  ]);
+  const providers = prefixes.flatMap((prefix) => {
+    const catalogName = prefix + 'all.json';
+    const supplierName = prefix + 'providers/zai.json';
+    const catalog = file(catalogName);
+    const supplier = file(supplierName);
+    validatePublications(catalogName, catalog, publications);
+    validatePublications(supplierName, { zai: supplier }, publications, 'zai');
+    validatePublicQuoteOwners(catalogName, catalog, knownQuotes, prior, changes);
+    validatePublicQuoteOwners(supplierName, { zai: supplier }, knownQuotes, prior, changes);
+    return [[catalogName, catalog.zai], [supplierName, supplier]];
+  });
   for (const [index, { target, record, required, plannedExpression }] of approved.entries()) {
     const { quoteId, modelId } = target;
     const expected = {
@@ -399,12 +512,9 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest) 
     const examples = expectedDisplayExamples(record);
     for (const [name, provider] of providers) {
       const address = name + ': ' + quoteId;
-      const view = provider?.models?.[modelId]?.pricing_view;
-      const quotes = view?.groups.flatMap(({ quotes }) => quotes).filter((quote) =>
-        quote.quoteId === quoteId ||
-        quote.originalQuote?.id === quoteId ||
-        isZaiStandardDisplayOnlyIdentity(quote),
-      ) ?? [];
+      const model = provider?.models?.[modelId];
+      const view = model?.pricing_view;
+      const quotes = visibleQuotes(model).filter((quote) => standardQuoteOwner(quote, knownQuotes));
       if (!required && !quotes.length) continue;
       assert.equal(view?.summary.quoteId, quoteId, 'Missing primary regional quote: ' + address);
       assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + address);
@@ -420,39 +530,54 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest) 
         ZAI_STANDARD_CONDITIONS,
         'Wrong regional original quote conditions: ' + address,
       );
-      assert.equal(quote.conditions, undefined, 'Unexpected alternate regional conditions: ' + address);
-      assert.equal(quote.reason, null, 'Unexpected regional price note: ' + address);
-      assert.equal(quote.selected, false, address);
-      assert.equal(quote.syncable, false, address);
-      for (const field of ['providerId', 'modelId', 'priceList', 'endpoint', 'sourceCurrency', 'sourceUnit'])
-        assert.equal(quote[field], target[field] ?? expected[field], 'Wrong regional quote ' + field + ': ' + address);
-      assert.deepEqual(quote.sourcePrice, record.cost, 'Candidate still displays the old tariff: ' + address);
-      assert.deepEqual(quote.cnyCost, cnyCost, 'Wrong regional CNY rates: ' + address);
+      const { sourcePrice, cnyCost: actualCnyCost, displayRows, displayFeeTerms, displayExamples,
+        originalQuote, source, billing_expr, ...metadata } = quote;
+      assert.deepEqual(metadata, {
+        quoteId,
+        providerId: target.providerId,
+        modelId,
+        nativeKey: modelId,
+        priceList: target.priceList,
+        endpoint: target.endpoint,
+        sourceProviderId: target.providerId,
+        sourceRecordId: 'official-record:' + quoteId,
+        sourceCurrency: expected.sourceCurrency,
+        sourceUnit: expected.sourceUnit,
+        unit: 'token',
+        outputKind: 'model',
+        status: 'ready',
+        reason: null,
+        selected: false,
+        syncable: false,
+      }, 'Wrong public regional quote fields: ' + address);
+      assert.deepEqual(model.cost, cnyCost, 'Wrong regional model cost: ' + address);
+      assert.deepEqual(sourcePrice, record.cost, 'Candidate still displays the old tariff: ' + address);
+      assert.deepEqual(actualCnyCost, cnyCost, 'Wrong regional CNY rates: ' + address);
       assert.deepEqual(
         view.summary,
         expectedPricingSummary(expected, view.status, true),
         'Wrong regional summary: ' + address,
       );
-      assert.deepEqual(quote.displayRows, rows, 'Wrong regional amount rows: ' + address);
-      assert.deepEqual(quote.displayFeeTerms ?? [], terms, 'Wrong regional fee terms: ' + address);
-      assert.deepEqual(quote.displayExamples ?? [], examples, 'Wrong regional examples: ' + address);
-      assert.deepEqual(quote.originalQuote, record, 'Wrong regional original quote: ' + address);
+      assert.deepEqual(displayRows, rows, 'Wrong regional amount rows: ' + address);
+      assert.deepEqual(displayFeeTerms ?? [], terms, 'Wrong regional fee terms: ' + address);
+      assert.deepEqual(displayExamples ?? [], examples, 'Wrong regional examples: ' + address);
+      assert.deepEqual(originalQuote, record, 'Wrong regional original quote: ' + address);
       assert.deepEqual(
-        quote.source,
+        source,
         { ...record.source, recordSha256 },
         'Wrong regional public evidence: ' + address,
       );
-      assert.equal(quote.billing_expr, expression, 'Wrong regional formula: ' + address);
+      assert.equal(billing_expr, expression, 'Wrong regional formula: ' + address);
     }
   }
 }
 
 export function validateOfficialBuild(published, plan, candidateRoot) {
   assert.deepEqual(plan.version, published.version);
-  const config = read(join(candidateRoot, 'api/newapi/ratio_config.json')).data;
-  const selected = read(join(candidateRoot, 'selection.json'));
   const { candidateId, ...manifest } = read(join(candidateRoot, 'manifest.json'));
   assert.equal(hash(manifest), candidateId, 'Invalid candidate manifest identity');
+  const config = readCandidateFile(candidateRoot, manifest, 'api/newapi/ratio_config.json').data;
+  const selected = readCandidateFile(candidateRoot, manifest, 'selection.json');
   assert.deepEqual(
     manifest.inputs['previous/manifest.json'],
     published.manifestSha256 ?? sha256(readFileSync(join(published.root, 'manifest.json'))),
@@ -476,10 +601,10 @@ export function validateOfficialBuild(published, plan, candidateRoot) {
     } else {
       assert.equal(selected[key], change.candidate.record.id);
       assert.equal(config.billing_mode[key], 'tiered_expr');
-      assert.ok(config.billing_expr[key]);
+      assert.equal(config.billing_expr[key], change.candidate.expression, 'Wrong planned billing expression: ' + key);
     }
   }
-  validateZaiDisplayChanges(published, plan.changes, candidateRoot, manifest);
+  validateZaiDisplayChanges(published, plan.changes, candidateRoot, manifest, config, selected);
   return candidateId;
 }
 

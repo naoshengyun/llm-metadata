@@ -30,6 +30,7 @@ import { buildDisplayPriceDiff } from './display-price-diff.mjs';
 import {
   isZaiStandardDisplayOnlyQuote,
   isZaiStandardDisplayOnlyIdentity,
+  ZAI_STANDARD_PRICE_LIST,
 } from './official-sources/zai-international-standard.mjs';
 import { trustedZaiPricingEvidence } from './zai-price-evidence.mjs';
 
@@ -1124,10 +1125,15 @@ function buildCandidate({
       !excludedProviderIds.has(provider) &&
       !excludedProviderIds.has(policy.providerAliases[provider]),
   );
+  const regionalApproval = policy.regionalDisplayPolicy?.officialPrimaries?.find(
+    ({ providerId, priceList }) => providerId === 'zai' && priceList === ZAI_STANDARD_PRICE_LIST,
+  );
   const displayOnlyIds = new Set(
     officialRecords
       .filter((quote) => isZaiStandardDisplayOnlyIdentity(
         resolveOfficialQuoteIdentity(quote, policy, snapshots.en),
+        quote,
+        regionalApproval?.reviewedSourceByModel?.[quote.model],
       ))
       .map(({ id }) => id),
   );

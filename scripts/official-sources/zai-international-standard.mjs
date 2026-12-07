@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import {
   exactRow,
   markdown,
@@ -52,12 +53,36 @@ export const isZaiStandardDisplayOnlyQuote = (quoteId) => displayOnlyQuoteIds.ha
 export const isZaiStandardQuote = (provider, modelId, quoteId) =>
   provider === providerId && models.includes(modelId) && quoteId === quoteIdFor(modelId);
 
-export function isZaiStandardDisplayOnlyIdentity(identity) {
-  return (
-    identity?.providerId === providerId &&
-    models.includes(identity.modelId) &&
-    identity.endpoint === endpoint &&
-    identity.priceList === ZAI_STANDARD_PRICE_LIST
+const standardEndpoint = new URL(endpoint);
+const priceListKey = (label) => label.trim().replace(/\s+/g, ' ').toLowerCase();
+const standardPriceListKey = priceListKey(ZAI_STANDARD_PRICE_LIST);
+
+function isStandardEndpoint(value) {
+  try {
+    const url = new URL(value);
+    return url.origin === standardEndpoint.origin &&
+      !url.username && !url.password && !url.search &&
+      url.pathname.replace(/\/+$/, '') === standardEndpoint.pathname;
+  } catch {
+    return false;
+  }
+}
+
+export function isZaiStandardDisplayOnlyIdentity(identity, record, reviewedSource) {
+  if (
+    identity?.providerId !== providerId ||
+    !models.includes(identity.modelId) ||
+    !isStandardEndpoint(identity.endpoint)
+  ) return false;
+  if (typeof identity.priceList === 'string' && priceListKey(identity.priceList) === standardPriceListKey)
+    return true;
+
+  // A new label alone does not independently establish a tariff from the same reviewed response.
+  return Boolean(
+    reviewedSource &&
+    record?.source?.url === reviewedSource.url &&
+    record.source.sha256 === reviewedSource.sha256 &&
+    isDeepStrictEqual(record.conditions, ZAI_STANDARD_CONDITIONS),
   );
 }
 
