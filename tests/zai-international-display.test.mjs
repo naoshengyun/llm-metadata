@@ -179,7 +179,11 @@ function buildPreparedCandidate(t, previous, proposal, independentResponse) {
 function fixtureInputs() {
   const inputs = readInputs();
   // Captured-response scenarios own their formal selection independently of the checkout.
-  inputs.selection.selection['glm-5.4'] = 'cn-zhipu-glm-5.4-standard';
+  for (const [modelId] of tariffs) {
+    const id = `cn-zhipu-${modelId}-standard`;
+    assert.ok(inputs.catalog.records.some((record) => record.id === id), id);
+    inputs.selection.selection[modelId] = id;
+  }
   const approval = zaiApproval(inputs.policy);
   const source = {
     url: pricingUrl,
@@ -689,12 +693,11 @@ test('coordinated replacement of a Z.AI response and rates requires an independe
   );
 });
 
-function selectIndependentZaiGlm54(inputs) {
-  const model = 'glm-5.4';
+function selectIndependentZai(inputs, model = 'glm-5.4') {
   const standard = inputs.catalog.records.find(({ id }) => id === quoteId(model));
   const alternative = {
     ...structuredClone(standard),
-    id: 'zai-glm-5.4-independently-reviewed',
+    id: `zai-${model}-independently-reviewed`,
     priceList: 'Independent service',
     cost: { ...standard.cost, input: 2 },
     source: { ...standard.source, url: 'https://docs.z.ai/enterprise-pricing', sha256: 'a'.repeat(64) },
@@ -759,7 +762,7 @@ test('a display-only Z.AI price cannot enter formal selection', (t) => {
   assert.equal(isZaiStandardDisplayOnlyIdentity({ ...identity, priceList: 'Independent service' }), false);
   assert.equal(isZaiStandardDisplayOnlyIdentity({ ...identity, endpoint: endpoint + '/enterprise' }), false);
   const independent = fixtureInputs();
-  const alternative = selectIndependentZaiGlm54(independent);
+  const alternative = selectIndependentZai(independent);
   const approved = buildPreparedCandidate(t, baseline.candidate, independent);
   assert.equal(approved.read('selection.json')[model], alternative.id);
 });
@@ -1002,7 +1005,7 @@ test('an official Z.AI rate change advances the quote and display approval in th
 
 test('a same-provider formal primary stays in place when another Z.AI tariff changes', async (t) => {
   const inputs = fixtureInputs();
-  const formal = selectIndependentZaiGlm54(inputs);
+  const formal = selectIndependentZai(inputs);
   const baseline = buildPreparedCandidate(t, undefined, inputs);
   const published = publishedCandidate(baseline);
   const pricingBody = Buffer.from(
@@ -1076,6 +1079,80 @@ test('a same-provider formal primary stays in place when another Z.AI tariff cha
     /Wrong regional formula/, 'api/i18n/zh/providers/zai.json', 'glm-5.4',
   );
 });
+
+for (const associated of [false, true]) {
+  test('independent formal tariff reprices, withdraws and restores' + (associated ? ' with upstream association' : ''), async (t) => {
+    const inputs = fixtureInputs();
+    const formal = selectIndependentZai(inputs);
+    if (associated) formal.upstreamKey = { provider: 'zai', model: 'glm-5.4' };
+    const baseline = buildPreparedCandidate(t, undefined, inputs);
+    const identity = {
+      providerId: 'zai', modelId: formal.model, endpoint: formal.endpoint,
+      priceList: formal.priceList, currency: formal.currency,
+    };
+    const source = {
+      id: 'independent-formal-test',
+      url: formal.source.url,
+      targets: [{ ...identity, quoteId: formal.id, group: 'model', checkWithdrawn: true }],
+      parse: ({ body }) => new Map([[formal.id, JSON.parse(body)]]),
+    };
+    const row = {
+      identity, sourcePrice: { ...formal.cost, input: 2.1 },
+      sourceUnit: formal.unit, required: formal.required, conditions: formal.conditions,
+    };
+    async function advance(previous, state, observed, hour) {
+      const published = publishedCandidate(previous);
+      const body = Buffer.from(JSON.stringify(observed));
+      const at = '2026-12-07T' + hour + ':00:00Z';
+      const report = await checkOfficialPrices({
+        baseline: previous.candidate, adapters: [source], attemptedAt: at,
+        getResponse: async () => ({ body, url: source.url, obtainedAt: at }),
+      });
+      assert.notEqual(report.results[0].status, 'failed', report.results[0].reason);
+      const proposal = prepareOfficialChanges(published, report, state);
+      const candidate = buildPreparedCandidate(t, previous.candidate, proposal);
+      assert.equal(validateOfficialBuild(published, proposal.plan, candidate.candidate),
+        candidate.read('manifest.json').candidateId);
+      return { proposal, candidate };
+    }
+    const repriced = await advance(baseline, inputs, row, '08');
+    assert.equal(repriced.candidate.read('api/all.json').zai.models[formal.model].cost.input, 14.7);
+    const stopped = await advance(repriced.candidate, repriced.proposal, {
+      identity, withdrawal: { statement: 'Independent formal tariff withdrawn.' },
+    }, '09');
+    const restored = await advance(stopped.candidate, stopped.proposal, {
+      ...row, restoration: { statement: 'Independent formal tariff restored.' },
+    }, '10');
+    assert.equal(restored.proposal.plan.changes[0].status, 'restoration');
+    assert.equal(restored.proposal.plan.changes[0].selected, false);
+    for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
+      for (const file of [prefix + 'all.json', prefix + 'providers/zai.json']) {
+        assertRejectedPublicEdit(publishedCandidate(stopped.candidate), restored.proposal.plan,
+          restored.candidate, (view) => {
+            const primary = view.groups.flatMap((group) => group.quotes)
+              .find((quote) => quote.quoteId === formal.id);
+            primary.lifecycle.state = 'withdrawn';
+          }, /Wrong formal primary entry/, file, formal.model);
+      }
+    }
+    const later = await advance(restored.candidate, restored.proposal, {
+      ...row, sourcePrice: { ...row.sourcePrice, input: 2.2 },
+    }, '11');
+    for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
+      for (const provider of [later.candidate.read(prefix + 'all.json').zai,
+        later.candidate.read(prefix + 'providers/zai.json')]) {
+        const model = provider.models[formal.model];
+        assert.equal(model.cost.input, 15.4);
+        const primary = model.pricing_view.groups.flatMap((group) => group.quotes)
+          .find((quote) => quote.quoteId === formal.id);
+        assert.equal(primary.lifecycle.state, 'restored');
+        assert.deepEqual(primary.originalQuote.upstreamKey, formal.upstreamKey);
+        assert.deepEqual(primary.originalQuote.restorationEvidence,
+          restored.proposal.policy.lifecycle[formal.model].at(-1).evidence);
+      }
+    }
+  });
+}
 
 function repriceDomesticGlm54(inputs) {
   const domesticId = 'cn-zhipu-glm-5.4-standard';

@@ -155,6 +155,22 @@ function syncRegionalDisplayReview(policy, record, evidence, readResponse) {
   }
 }
 
+function officialLifecycleEvent(change, source) {
+  return {
+    state: change.status === 'withdrawal' ? 'withdrawn' : 'restored',
+    at: change.observed.effectiveAt ?? change.evidence.obtainedAt,
+    quoteId: change.status === 'withdrawal' ? change.id : change.candidate.record.id,
+    evidence: { ...source, detail: change.observed[change.status].statement },
+  };
+}
+
+function withRestorationEvidence(record, previousPolicy, selected, nativeKey) {
+  const event = previousPolicy.lifecycle[nativeKey]?.at(-1);
+  return selected && event?.state === 'restored' && event.quoteId === record.id
+    ? { ...record, restorationEvidence: event.evidence }
+    : record;
+}
+
 export function prepareOfficialChanges(published, report, inputs, { readResponse } = {}) {
   assert.equal(report.schemaVersion, 1);
   assert.deepEqual(report.publishedVersion, published.version);
@@ -220,16 +236,7 @@ export function prepareOfficialChanges(published, report, inputs, { readResponse
       );
       const at = observed.effectiveAt ?? change.evidence.obtainedAt;
       cutoff = Math.max(cutoff, time(at));
-      const quoteId = status === 'withdrawal' ? id : change.candidate?.record.id;
-      policy.lifecycle[nativeKey] = [
-        ...history,
-        {
-          state: status === 'withdrawal' ? 'withdrawn' : 'restored',
-          at,
-          quoteId,
-          evidence: { ...source, detail: statement },
-        },
-      ];
+      policy.lifecycle[nativeKey] = [...history, officialLifecycleEvent(change, source)];
     }
     if (status !== 'withdrawal') {
       const record = modelRecord(change, source, policy.providerAliases);
@@ -237,17 +244,7 @@ export function prepareOfficialChanges(published, report, inputs, { readResponse
         assert.equal(record.id, existing.id, 'An existing official price cannot change identity');
       if (!existing && records.has(record.id))
         throw Error('Official quote collides with an existing record: ' + record.id);
-      const reviewedRestoration = published.policy.lifecycle[nativeKey]?.at(-1);
-      if (
-        selected &&
-        reviewedRestoration?.state === 'restored' &&
-        reviewedRestoration.quoteId === record.id
-      ) {
-        // Keep the lifecycle evidence when a later price has a new response hash.
-        records.set(record.id, { ...record, restorationEvidence: reviewedRestoration.evidence });
-      } else {
-        records.set(record.id, record);
-      }
+      records.set(record.id, withRestorationEvidence(record, published.policy, selected, nativeKey));
       syncRegionalDisplayReview(policy, record, change.evidence, readResponse);
       if (selected || status === 'restoration') selection.selection[nativeKey] = record.id;
     }
@@ -399,7 +396,25 @@ function validatePublicQuoteOwners(name, providers, knownQuotes, priorZai, chang
         } else if (formerQuotes && plannedZai.get(quote.quoteId) !== modelId) {
           const former = formerQuotes.get(quote.quoteId);
           assert.ok(former, 'Unexpected public Z.AI quote: ' + address);
-          assert.deepEqual(quote, former, 'Unreviewed change to a public Z.AI quote: ' + address);
+          const withdrawal = changes.find((change) => change.id === quote.quoteId &&
+            change.status === 'withdrawal' && change.nativeKey === modelId &&
+            change.observed.identity.providerId === providerId);
+          if (withdrawal) {
+            const { billing_expr, unit, ...retained } = former;
+            const source = {
+              url: withdrawal.evidence.finalUrl,
+              sha256: withdrawal.evidence.sha256,
+              checkedAt: withdrawal.evidence.obtainedAt.slice(0, 10),
+            };
+            assert.deepEqual(quote, {
+              ...retained,
+              lifecycle: officialLifecycleEvent(withdrawal, source),
+              status: 'withdrawn', reason: 'official-price-withdrawn',
+              selected: false, syncable: false,
+            }, 'Wrong public withdrawn Z.AI quote: ' + address);
+          } else {
+            assert.deepEqual(quote, former, 'Unreviewed change to a public Z.AI quote: ' + address);
+          }
         }
         if (formerQuotes || owner) {
           assert.ok(!seen.has(quote.quoteId), 'Duplicate public Z.AI quote: ' + address);
@@ -439,7 +454,8 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
     changes.filter(({ status }) => status === 'withdrawal' || status === 'restoration')
       .map(({ nativeKey, status }) => [nativeKey, status]),
   );
-  const approval = zaiApproval(file('policy.json'));
+  const candidatePolicy = file('policy.json');
+  const approval = zaiApproval(candidatePolicy);
   const approved = targets.map((target) => {
     const { quoteId, providerId, modelId, endpoint, priceList, currency } = target;
     const change = regional.get(quoteId);
@@ -496,6 +512,8 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
   });
   for (const [index, { target, record, formalPrimary, required, plannedExpression }] of approved.entries()) {
     const { quoteId, modelId } = target;
+    const event = candidatePolicy.lifecycle[modelId]?.at(-1);
+    const withdrawn = event?.state === 'withdrawn';
     const expected = {
       quoteId,
       sourcePrice: record.cost,
@@ -523,17 +541,21 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
         assert.equal(primary.length, 1, 'Missing formal primary entry: ' + address);
         const previousPrimary = visibleQuotes(prior?.models?.[modelId])
           .find((quote) => quote.quoteId === formalPrimary);
-        const planned = changes.find((change) => change.selected &&
+        const planned = changes.find((change) => (change.selected || change.status === 'restoration') &&
           change.nativeKey === modelId && change.candidate?.record?.id === formalPrimary);
         assert.ok(previousPrimary || planned, 'Missing verified formal primary: ' + address);
         let expectedPrimary = previousPrimary;
         if (planned) {
-          const record = planned.candidate.record;
+          const record = withRestorationEvidence(
+            planned.candidate.record, published.policy, planned.selected, modelId,
+          );
+          // Upstream association remains in the public record. Price compilation, as in
+          // officialRows and the checker, uses only the independently verified tariff.
+          const { upstreamKey, ...compileRecord } = record;
           const { output: { catalog: [normalized] } } = compileCny({
             upstream: { providers: {} },
-            records: [record],
+            records: [compileRecord],
             selection: { [modelId]: record.id },
-            policy: { ...published.policy, asOf: manifest.asOf },
           });
           expectedPrimary = {
             quoteId: formalPrimary,
@@ -553,6 +575,9 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
             outputKind: 'model',
             status: 'ready',
             reason: null,
+            ...(planned.status === 'restoration'
+              ? { lifecycle: officialLifecycleEvent(planned, record.source) }
+              : previousPrimary?.lifecycle && { lifecycle: previousPrimary.lifecycle }),
             selected: true,
             syncable: true,
             billing_expr: planned.candidate.expression,
@@ -581,7 +606,12 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
         }, 'Wrong formal model cost: ' + address);
       } else {
         if (!required && !quotes.length) continue;
-        assert.equal(view?.summary.quoteId, quoteId, 'Missing primary regional quote: ' + address);
+        if (withdrawn) {
+          assert.deepEqual(view.summary, expectedPricingSummary(null, view.status, true),
+            'Wrong withdrawn regional summary: ' + address);
+        } else {
+          assert.equal(view?.summary.quoteId, quoteId, 'Missing primary regional quote: ' + address);
+        }
         assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + address);
       }
       assert.equal(quotes.length, 1, 'Expected one regional display quote: ' + address);
@@ -609,14 +639,15 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
         sourceRecordId: 'official-record:' + quoteId,
         sourceCurrency: expected.sourceCurrency,
         sourceUnit: expected.sourceUnit,
-        ...(!formalPrimary && { unit: 'token' }),
+        ...(!formalPrimary && !withdrawn && { unit: 'token' }),
         outputKind: 'model',
-        status: 'ready',
-        reason: null,
+        status: withdrawn ? 'withdrawn' : 'ready',
+        reason: withdrawn ? 'official-price-withdrawn' : null,
+        ...(event && { lifecycle: event }),
         selected: false,
         syncable: false,
       }, 'Wrong public regional quote fields: ' + address);
-      if (!formalPrimary) {
+      if (!formalPrimary && !withdrawn) {
         assert.deepEqual(model.cost, cnyCost, 'Wrong regional model cost: ' + address);
         assert.deepEqual(
           view.summary,
@@ -635,7 +666,7 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
         { ...record.source, recordSha256 },
         'Wrong regional public evidence: ' + address,
       );
-      assert.equal(billing_expr, formalPrimary ? undefined : expression, 'Wrong regional formula: ' + address);
+      assert.equal(billing_expr, formalPrimary || withdrawn ? undefined : expression, 'Wrong regional formula: ' + address);
     }
   }
 }
@@ -644,6 +675,20 @@ export function validateOfficialBuild(published, plan, candidateRoot) {
   assert.deepEqual(plan.version, published.version);
   const { candidateId, ...manifest } = read(join(candidateRoot, 'manifest.json'));
   assert.equal(hash(manifest), candidateId, 'Invalid candidate manifest identity');
+  const expectedLifecycle = structuredClone(published.policy.lifecycle);
+  for (const change of plan.changes.filter(({ status }) =>
+    status === 'withdrawal' || status === 'restoration')) {
+    const source = {
+      url: change.evidence.finalUrl,
+      sha256: change.evidence.sha256,
+      checkedAt: change.evidence.obtainedAt.slice(0, 10),
+    };
+    expectedLifecycle[change.nativeKey] = [
+      ...(expectedLifecycle[change.nativeKey] ?? []), officialLifecycleEvent(change, source),
+    ];
+  }
+  assert.deepEqual(readCandidateFile(candidateRoot, manifest, 'policy.json').lifecycle,
+    expectedLifecycle, 'Wrong reviewed lifecycle policy');
   const config = readCandidateFile(candidateRoot, manifest, 'api/newapi/ratio_config.json').data;
   const selected = readCandidateFile(candidateRoot, manifest, 'selection.json');
   assert.deepEqual(
