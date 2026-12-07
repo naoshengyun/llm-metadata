@@ -834,20 +834,27 @@ function verifyPublicCopyAndQuotePlacement(published, plan, reviewed) {
   tamper((_, quote) => {
     quote.unit = 'image';
   }, /Wrong public regional quote fields/, 'api/i18n/zh/providers/zai.json');
-  tamper((view, quote) => {
-    const copy = {
-      ...structuredClone(quote),
-      quoteId: 'zai-glm-5.4-other',
-      sourceRecordId: 'official-record:zai-glm-5.4-other',
-      priceList: 'Additional public offer',
-    };
-    Object.assign(copy.originalQuote, {
-      id: copy.quoteId,
-      priceList: copy.priceList,
-      cache: { reason: 'Limited-time Free' },
-    });
-    view.groups[0].quotes.push(copy);
-  }, /Unexpected public Z.AI quote/, 'api/i18n/ja/all.json');
+  for (const [sourceUrl, reason] of [
+    [pricingUrl, /Expected one regional display quote/],
+    ['https://docs.z.ai/enterprise-pricing', /Unexpected public Z.AI quote/],
+  ]) {
+    tamper((view, quote) => {
+      const copy = {
+        ...structuredClone(quote),
+        quoteId: 'zai-glm-5.4-other',
+        sourceRecordId: 'official-record:zai-glm-5.4-other',
+        priceList: 'Additional public offer',
+        source: { ...quote.source, url: sourceUrl },
+      };
+      Object.assign(copy.originalQuote, {
+        id: copy.quoteId,
+        priceList: copy.priceList,
+        source: { ...copy.originalQuote.source, url: sourceUrl },
+        cache: { reason: 'Limited-time Free' },
+      });
+      view.groups[0].quotes.push(copy);
+    }, reason, 'api/i18n/ja/all.json');
+  }
 }
 
 test('an official Z.AI rate change advances the quote and display approval in the same review candidate', async (t) => {
