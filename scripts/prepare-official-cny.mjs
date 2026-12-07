@@ -8,11 +8,17 @@ import ts from 'typescript';
 import { canonical, hash } from '../.cache/cny-build/cny/generate.js';
 import {
   isZaiStandardQuote,
+  isZaiStandardDisplayOnlyQuote,
   ZAI_CURRENT_PRICING_SHAPE,
   ZAI_STANDARD_PRICE_LIST,
+  ZAI_STANDARD_CONDITIONS,
   zaiPricingShapeSha256,
 } from './official-sources/zai-international-standard.mjs';
-import { expectedDisplayRows, expectedPricingSummary } from './pricing-view-check.mjs';
+import {
+  expectedDisplayRows,
+  expectedPricingSummary,
+  hasZaiStandardRecordFields,
+} from './pricing-view-check.mjs';
 
 const inputNames = ['official-catalog.json', 'proposed-selection.json', 'unified-policy.json'];
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
@@ -288,14 +294,17 @@ export function prepareOfficialChanges(published, report, inputs, { readResponse
   };
 }
 
-function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
+function validateZaiDisplayChanges(publishedPolicy, changes, candidateRoot, manifest) {
   const regional = changes.filter(
     ({ observed, id, selected, status }) =>
       !selected &&
       status === 'changed' &&
       isZaiStandardQuote(observed.identity.providerId, observed.identity.modelId, id),
   );
-  if (!regional.length) return;
+  const previouslyApproved = publishedPolicy?.regionalDisplayPolicy?.officialPrimaries?.some(
+    ({ providerId, priceList }) => providerId === 'zai' && priceList === ZAI_STANDARD_PRICE_LIST,
+  );
+  if (!regional.length && !previouslyApproved) return;
   const file = (name) => {
     const bytes = readFileSync(join(candidateRoot, name));
     assert.deepEqual(
@@ -307,8 +316,36 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
   };
   const policy = file('policy.json');
   const prefixes = ['api/', 'api/i18n/zh/', 'api/i18n/ja/'];
-  const catalogs = prefixes.map((prefix) => file(prefix + 'all.json'));
-  const providers = prefixes.map((prefix) => file(prefix + 'providers/zai.json'));
+  const providers = prefixes.flatMap((prefix) => [
+    [prefix + 'all.json', file(prefix + 'all.json').zai],
+    [prefix + 'providers/zai.json', file(prefix + 'providers/zai.json')],
+  ]);
+
+  // Validate every published occurrence, including unchanged quotes in a mixed or domestic-only plan.
+  for (const [name, provider] of providers) {
+    for (const { pricing_view: view } of Object.values(provider?.models ?? {})) {
+      for (const quote of view?.groups.flatMap(({ quotes }) => quotes) ?? []) {
+        if (!isZaiStandardDisplayOnlyQuote(quote.quoteId)) continue;
+        const address = name + ': ' + quote.quoteId;
+        assert.ok(
+          hasZaiStandardRecordFields(quote.originalQuote),
+          'Unexpected public regional record fields: ' + address,
+        );
+        assert.deepEqual(
+          quote.originalQuote.conditions,
+          ZAI_STANDARD_CONDITIONS,
+          'Wrong regional original quote conditions: ' + address,
+        );
+        assert.equal(quote.conditions, undefined, 'Unexpected alternate regional conditions: ' + address);
+        assert.equal(quote.reason, null, 'Unexpected regional price note: ' + address);
+        assert.deepEqual(
+          quote.source,
+          { ...quote.originalQuote.source, recordSha256: hash(quote.originalQuote) },
+          'Wrong regional public evidence: ' + address,
+        );
+      }
+    }
+  }
   for (const { id, observed, candidate } of regional) {
     const { providerId, modelId, endpoint } = observed.identity;
     const { source, cost } = candidate.record;
@@ -335,8 +372,7 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
       'Missing reviewed display response: ' + id,
     );
 
-    const regionalProviders = [...catalogs.map((catalog) => catalog[providerId]), ...providers];
-    for (const provider of regionalProviders) {
+    for (const [, provider] of providers) {
       const view = provider?.models?.[modelId]?.pricing_view;
       assert.equal(view?.summary.quoteId, id, 'Missing primary regional quote: ' + id);
       assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + id);
@@ -369,25 +405,8 @@ function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
         expectedDisplayRows(expected),
         'Wrong regional amount rows: ' + id,
       );
-      assert.deepEqual(
-        quote.originalQuote?.conditions,
-        candidate.record.conditions,
-        'Wrong regional original quote conditions: ' + id,
-      );
-      assert.equal(quote.conditions, undefined, 'Unexpected alternate regional conditions: ' + id);
-      assert.deepEqual(quote.originalQuote?.cost, cost, 'Wrong public source rates: ' + id);
-      assert.deepEqual(
-        {
-          url: quote.source?.url,
-          sha256: quote.source?.sha256,
-          checkedAt: quote.source?.checkedAt,
-          supplemental: quote.source?.supplemental,
-        },
-        source,
-        'Wrong regional public evidence: ' + id,
-      );
+      assert.deepEqual(quote.originalQuote, candidate.record, 'Wrong regional original quote: ' + id);
       assert.equal(quote.billing_expr, candidate.expression, 'Wrong regional formula: ' + id);
-      assert.deepEqual(quote.originalQuote?.source, source, 'Wrong regional source: ' + id);
     }
   }
 }
@@ -424,7 +443,7 @@ export function validateOfficialBuild(published, plan, candidateRoot) {
       assert.ok(config.billing_expr[key]);
     }
   }
-  validateZaiDisplayChanges(plan.changes, candidateRoot, manifest);
+  validateZaiDisplayChanges(published.policy, plan.changes, candidateRoot, manifest);
   return candidateId;
 }
 

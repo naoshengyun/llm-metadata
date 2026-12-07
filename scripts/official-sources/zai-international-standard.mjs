@@ -26,11 +26,11 @@ export const ZAI_STANDARD_SUPPLEMENTAL = [
 ];
 const currency = 'USD';
 const required = ['input', 'output', 'cache_read'];
-const conditions = {
+export const ZAI_STANDARD_CONDITIONS = Object.freeze({
   region: 'International',
   cacheMode: 'implicit',
   cacheWriteIncludedInInput: true,
-};
+});
 const models = [
   'glm-4.5-air',
   'glm-4.5v',
@@ -47,6 +47,8 @@ const models = [
 ];
 
 const quoteIdFor = (modelId) => `us-zai-${modelId}-international-standard`;
+const displayOnlyQuoteIds = new Set(models.map(quoteIdFor));
+export const isZaiStandardDisplayOnlyQuote = (quoteId) => displayOnlyQuoteIds.has(quoteId);
 export const isZaiStandardQuote = (provider, modelId, quoteId) =>
   provider === providerId && models.includes(modelId) && quoteId === quoteIdFor(modelId);
 
@@ -111,7 +113,7 @@ function publishedCacheConditions(supplemental) {
       throw Error('Z.AI supplemental evidence changed; review required');
     }
   }
-  return conditions;
+  return ZAI_STANDARD_CONDITIONS;
 }
 
 export const ZAI_CURRENT_PRICING_SHAPE =
@@ -182,10 +184,17 @@ function parse({ body, supplemental }) {
   try {
     const cacheConditions = publishedCacheConditions(supplemental);
     const rates = readZaiStandardPrices(body);
+    // A shared table must be reviewable as a whole before any of its changes can enter a proposal.
+    const invalid = [...rates].find(([, rate]) => rate.error);
     return new Map(
       adapter.targets.map(({ quoteId, modelId, priceList }) => {
         const rate = rates.get(quoteId);
         if (rate.error) return [quoteId, rate];
+        if (invalid)
+          return [
+            quoteId,
+            { error: 'Z.AI shared pricing response requires review: ' + invalid[1].error },
+          ];
         return [
           quoteId,
           {

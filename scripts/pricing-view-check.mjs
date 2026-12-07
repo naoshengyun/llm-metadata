@@ -772,3 +772,29 @@ export function expectedPricingCategories(records, selected, status, asOf) {
     categories.add('single-token');
   return [...categories].sort();
 }
+
+// These tariffs publish only independently verified rates and structured conditions.
+const ZAI_STANDARD_RECORD_FIELDS = new Set([
+  'conditions', 'cost', 'currency', 'endpoint', 'id', 'model', 'officialServiceTier',
+  'origin', 'priceList', 'provider', 'required', 'source', 'unit',
+]);
+
+const ZAI_SOURCE_FIELDS = new Set(['url', 'sha256', 'checkedAt']);
+export function hasZaiStandardSourceFields(source) {
+  return Boolean(
+    source &&
+      Object.keys(source).every((key) => key === 'supplemental' || ZAI_SOURCE_FIELDS.has(key)) &&
+      Array.isArray(source.supplemental) &&
+      source.supplemental.every((entry) =>
+        entry && Object.keys(entry).every((key) => ZAI_SOURCE_FIELDS.has(key)),
+      ),
+  );
+}
+
+export function hasZaiStandardRecordFields(record) {
+  return Boolean(
+    record &&
+    Object.keys(record).every((key) => ZAI_STANDARD_RECORD_FIELDS.has(key)) &&
+    hasZaiStandardSourceFields(record.source),
+  );
+}

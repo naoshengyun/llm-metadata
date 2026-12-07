@@ -15,6 +15,7 @@ import {
   zaiPricingShapeSha256,
 } from '../scripts/official-sources/zai-international-standard.mjs';
 import { adapter as domesticAdapter } from '../scripts/official-sources/zhipu-cn.mjs';
+import { readZaiCheckEvidence } from '../scripts/zai-evidence-artifacts.mjs';
 import { stageZaiEvidence } from '../scripts/zai-price-evidence.mjs';
 
 const endpoint = 'https://api.z.ai/api/paas/v4';
@@ -88,6 +89,12 @@ function parse(mutate = (_, body) => body) {
   });
 }
 
+function withoutZaiEvidence() {
+  const env = { ...process.env };
+  delete env.CNY_ZAI_EVIDENCE_DIR;
+  return env;
+}
+
 function buildCandidate(t, editOfficial, editPolicy) {
   const directory = mkdtempSync(join(tmpdir(), 'zai-international-display-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -109,6 +116,7 @@ function buildCandidate(t, editOfficial, editPolicy) {
   const args = editOfficial || editPolicy ? [policyPath, officialPath] : [];
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', candidate, ...args], {
     stdio: 'pipe',
+    env: withoutZaiEvidence(),
   });
   return {
     candidate,
@@ -127,7 +135,7 @@ function buildPreparedCandidate(t, previous, proposal, independentResponse) {
   writeFileSync(policyPath, JSON.stringify(proposal.policy));
   writeFileSync(catalogPath, JSON.stringify(proposal.catalog));
   writeFileSync(selectionPath, JSON.stringify(proposal.selection));
-  const env = { ...process.env };
+  const env = withoutZaiEvidence();
   if (independentResponse) {
     const evidence = join(directory, 'evidence');
     mkdirSync(evidence);
@@ -674,6 +682,22 @@ test('coordinated replacement of a Z.AI response and rates requires an independe
   );
 });
 
+test('a display-only Z.AI price cannot enter formal selection', (t) => {
+  const inputs = fixtureInputs();
+  const baseline = buildPreparedCandidate(t, undefined, inputs);
+  const model = 'glm-5.4';
+  const id = quoteId(model);
+  assert.equal(baseline.read('selection.json')[model], 'cn-zhipu-glm-5.4-standard');
+  inputs.selection.selection[model] = id;
+  inputs.catalog.records.find((record) => record.id === id).cost = {
+    input: 14, cache_read: 0.26, output: 4.4,
+  };
+  assert.throws(
+    () => buildPreparedCandidate(t, baseline.candidate, inputs),
+    /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,
+  );
+});
+
 test('a newly reviewed price table structure keeps separate historical evidence for unchanged models', (t) => {
   const inputs = fixtureInputs();
   const older = Buffer.from(
@@ -769,15 +793,15 @@ test('an official Z.AI rate change advances the quote and display approval in th
     baseline.bytes('api/newapi/ratio_config.json'),
   );
 
-  const tamper = (change, reason, localePath = 'api/i18n/zh/all.json') => {
+  const tamper = (change, reason, localePath = 'api/i18n/zh/all.json', model = 'glm-5.3') => {
     const goodBytes = reviewed.bytes(localePath);
     const goodManifest = reviewed.bytes('manifest.json');
     const { candidateId: originalId, ...manifest } = JSON.parse(goodManifest);
     const catalog = JSON.parse(goodBytes);
-    const view = (catalog.zai ?? catalog).models['glm-5.3'].pricing_view;
+    const view = (catalog.zai ?? catalog).models[model].pricing_view;
     const localized = view.groups
       .flatMap(({ quotes }) => quotes)
-      .find(({ quoteId }) => quoteId === target.id);
+      .find(({ quoteId: id }) => id === quoteId(model));
     change(view, localized);
     const bytes = JSON.stringify(catalog);
     writeFileSync(join(reviewed.candidate, localePath), bytes);
@@ -814,6 +838,17 @@ test('an official Z.AI rate change advances the quote and display approval in th
     }, /Wrong regional original quote conditions/, name);
   }
 
+  for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
+    tamper((_, quote) => {
+      quote.originalQuote.cache = { reason: 'Limited-time Free storage with a fixed 5 minute TTL' };
+      quote.source.recordSha256 = hash(quote.originalQuote);
+    }, /Unexpected public regional record fields/, prefix + 'providers/zai.json');
+    tamper((_, quote) => {
+      quote.originalQuote.contextNote = 'Limited-time Free storage with a fixed 5 minute TTL';
+      quote.source.recordSha256 = hash(quote.originalQuote);
+    }, /Unexpected public regional record fields/, prefix + 'all.json', 'glm-5.4');
+  }
+
   const crlf = Buffer.from(repriced.toString('utf8').replaceAll('\n', '\r\n'));
   const laterReport = await check(baseline.candidate, { pricingBody: crlf });
   const later = prepareOfficialChanges(published, laterReport, inputs, {
@@ -842,17 +877,13 @@ test('an official Z.AI rate change advances the quote and display approval in th
   assert.equal(JSON.parse(readFileSync(join(evidenceDir, 'evidence.json'))).at(-1).runId, '31');
 });
 
-test('one daily candidate can update the domestic selection and the foreign display of the same model', async (t) => {
-  const model = 'glm-5.4';
+function repriceDomesticGlm54(inputs) {
   const domesticId = 'cn-zhipu-glm-5.4-standard';
-  const foreignId = quoteId(model);
-  const inputs = fixtureInputs();
   const domesticRecord = inputs.catalog.records.find(({ id }) => id === domesticId);
   const domesticRates = domesticAdapter.parse({ body: zhipuPricing }).get(domesticId);
   domesticRecord.cost = domesticRates.sourcePrice;
   domesticRecord.conditions = domesticRates.conditions;
-  const baseline = buildPreparedCandidate(t, undefined, inputs);
-  const domesticBody = Buffer.from(
+  return Buffer.from(
     zhipuPricing
       .toString('utf8')
       .replace(
@@ -860,6 +891,15 @@ test('one daily candidate can update the domestic selection and the foreign disp
         '<td>GLM-5.4</td><td data-numeric="true">1M</td><td data-numeric="true">9</td>',
       ),
   );
+}
+
+test('one daily candidate can update the domestic selection and the foreign display of the same model', async (t) => {
+  const model = 'glm-5.4';
+  const domesticId = 'cn-zhipu-glm-5.4-standard';
+  const foreignId = quoteId(model);
+  const inputs = fixtureInputs();
+  const domesticBody = repriceDomesticGlm54(inputs);
+  const baseline = buildPreparedCandidate(t, undefined, inputs);
   const pricingBody = Buffer.from(
     pricing.toString('utf8').replace('| GLM-5.4 | \\$1.4 |', '| GLM-5.4 | \\$1.5 |'),
   );
@@ -899,6 +939,55 @@ test('one daily candidate can update the domestic selection and the foreign disp
   const quote = zai.models[model].pricing_view.groups[0].quotes[0];
   assert.equal(quote.quoteId, foreignId);
   assert.equal(quote.sourcePrice.input, 1.5);
+});
+
+test('an invalid Z.AI shared table blocks its other change while domestic repricing continues', async (t) => {
+  const inputs = fixtureInputs();
+  const domesticBody = repriceDomesticGlm54(inputs);
+  const baseline = buildPreparedCandidate(t, undefined, inputs);
+  const pricingBody = Buffer.from(
+    pricing.toString('utf8')
+      .replace('| GLM-5.4 | \\$1.4 |', '| GLM-5.4 | \\$0.00 |')
+      .replace('| GLM-5.3 | \\$1.4 |', '| GLM-5.3 | \\$1.5 |'),
+  );
+  const published = publishedCandidate(baseline);
+  const report = await check(baseline.candidate, { pricingBody, domesticBody });
+  const international = report.results.filter(({ sourceId }) => sourceId === adapter.id);
+  assert.equal(international.length, 12);
+  assert.ok(international.every(({ status }) => status === 'failed'));
+  const results = new Map(report.results.map((result) => [result.id, result]));
+  assert.match(results.get(quoteId('glm-5.4')).reason, /rates must be positive/);
+  assert.match(results.get(quoteId('glm-5.3')).reason, /shared pricing response requires review/);
+  const domesticId = 'cn-zhipu-glm-5.4-standard';
+  assert.equal(results.get(domesticId).status, 'changed');
+  assert.deepEqual(report.changes.map(({ id }) => id), [domesticId]);
+
+  const proposal = prepareOfficialChanges(published, report, inputs);
+  assert.deepEqual(proposal.plan.changedKeys, ['glm-5.4']);
+  assert.deepEqual(zaiApproval(proposal.policy), zaiApproval(inputs.policy));
+
+  const work = mkdtempSync(join(tmpdir(), 'zai-mixed-check-'));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const reportPath = join(work, 'official-check.json');
+  writeFileSync(reportPath, JSON.stringify(report));
+  const checkReceipt = readZaiCheckEvidence(reportPath, published.version.sourceSha);
+  assert.deepEqual(checkReceipt, { bytes: null, checks: [], source: null });
+  await stageZaiEvidence(join(work, 'zai-evidence'), {
+    policy: proposal.policy,
+    previousPolicy: published.policy,
+    checkReceipt,
+    getResponse: async () => assert.fail('An independent domestic change needs no live Z.AI response'),
+  });
+
+  const reviewed = buildPreparedCandidate(t, baseline.candidate, proposal);
+  assert.equal(validateOfficialBuild(published, proposal.plan, reviewed.candidate), reviewed.read('manifest.json').candidateId);
+  assert.equal(reviewed.read('selection.json')['glm-5.4'], domesticId);
+  assert.notEqual(
+    reviewed.read('api/newapi/ratio_config.json').data.billing_expr['glm-5.4'],
+    published.config.billing_expr['glm-5.4'],
+  );
+  const view = reviewed.read('api/providers/zai.json').models['glm-5.3'].pricing_view;
+  assert.equal(view.groups[0].quotes[0].sourcePrice.input, 1.4);
 });
 
 test('official checking keeps all 12 display-only tariffs unchanged and fails closed when storage starts charging', async (t) => {

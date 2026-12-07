@@ -16,6 +16,7 @@ import {
   isZaiStandardQuote,
   readZaiStandardPrices,
   ZAI_STANDARD_PRICE_LIST,
+  ZAI_STANDARD_CONDITIONS,
   ZAI_STANDARD_PRICING_URL,
   ZAI_STANDARD_SUPPLEMENTAL,
   zaiPricingShapeSha256,
@@ -33,6 +34,8 @@ import {
   expectedPricingSummary,
   expectedPricingCategories,
   hasExpectedReferenceRates,
+  hasZaiStandardRecordFields,
+  hasZaiStandardSourceFields,
 } from './pricing-view-check.mjs';
 
 const identity = (providerId, modelId) => JSON.stringify([providerId, modelId]);
@@ -1053,24 +1056,12 @@ function reviewedZaiPrices(approval, trustedEvidence) {
   return prices;
 }
 
-const ZAI_SOURCE_FIELDS = new Set(['url', 'sha256', 'checkedAt']);
-function hasZaiSourceFields(source) {
-  return Boolean(
-    source &&
-      Object.keys(source).every((key) => key === 'supplemental' || ZAI_SOURCE_FIELDS.has(key)) &&
-      Array.isArray(source.supplemental) &&
-      source.supplemental.every((entry) =>
-        entry && Object.keys(entry).every((key) => ZAI_SOURCE_FIELDS.has(key)),
-      ),
-  );
-}
-
 function matchesZaiSource(actual, expected) {
   if (
     !hasValidEvidence(actual) ||
     !hasValidEvidence(expected) ||
-    !hasZaiSourceFields(actual) ||
-    !hasZaiSourceFields(expected)
+    !hasZaiStandardSourceFields(actual) ||
+    !hasZaiStandardSourceFields(expected)
   ) return false;
   const supplemental = actual.supplemental;
   const reviewed = expected.supplemental;
@@ -1099,31 +1090,20 @@ function matchesZaiSource(actual, expected) {
   );
 }
 
-// These tariffs publish only independently verified rates and structured conditions.
-const ZAI_STANDARD_RECORD_FIELDS = new Set([
-  'conditions', 'cost', 'currency', 'endpoint', 'id', 'model', 'officialServiceTier',
-  'origin', 'priceList', 'provider', 'required', 'source', 'unit',
-]);
-
 function hasVerifiedZaiAutomaticCache(quote, approval, zaiPrices) {
   const terms = quote.originalQuote.conditions;
   const expectedRates = approval.sourcePriceByModel?.[quote.modelId];
   const evidence = zaiPrices.get(quote.source?.sha256);
   const evidencedRates = evidence?.rates.get(quote.quoteId)?.sourcePrice;
   return (
-    Object.keys(quote.originalQuote).every((key) => ZAI_STANDARD_RECORD_FIELDS.has(key)) &&
+    hasZaiStandardRecordFields(quote.originalQuote) &&
     quote.endpoint === 'https://api.z.ai/api/paas/v4' &&
     quote.originalQuote.priceList === ZAI_STANDARD_PRICE_LIST &&
     quote.originalQuote.officialServiceTier === 'standard' &&
     quote.originalQuote.origin === 'foreign' &&
     quote.sourceCurrency === 'USD' &&
     quote.sourceUnit === 'per_million_tokens' &&
-    canonical(terms) ===
-      canonical({
-        region: 'International',
-        cacheMode: 'implicit',
-        cacheWriteIncludedInInput: true,
-      }) &&
+    canonical(terms) === canonical(ZAI_STANDARD_CONDITIONS) &&
     canonical(Object.keys(quote.sourcePrice).sort()) ===
       canonical(['cache_read', 'input', 'output']) &&
     Object.values(quote.sourcePrice).every((amount) => amount > 0) &&

@@ -27,6 +27,7 @@ import {
   SEEDANCE_REFERENCE_QUOTE_ID,
 } from './pricing-view.mjs';
 import { buildDisplayPriceDiff } from './display-price-diff.mjs';
+import { isZaiStandardDisplayOnlyQuote } from './official-sources/zai-international-standard.mjs';
 import { trustedZaiPricingEvidence } from './zai-price-evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -1090,6 +1091,12 @@ function buildCandidate({
   prior,
   previous,
 }) {
+  for (const [key, quoteId] of [...entries(selection), ...entries(policy.upstreamSelection)]) {
+    if (isZaiStandardDisplayOnlyQuote(quoteId))
+      throw Error(
+        'Display-only Z.AI tariff cannot be selected for formal billing: ' + key + ' / ' + quoteId,
+      );
+  }
   validateServiceScope(policy, selection);
   const lifecycle = lifecycleState(policy, selection, legacy.selection, previous);
   const excludedProviderIds = new Set(policy.outOfScopeProviders);
