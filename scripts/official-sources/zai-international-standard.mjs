@@ -50,6 +50,12 @@ export const adapter = {
   parse,
 };
 
+// These documents authorize omission of cache bounds. Any changed bytes require fresh review.
+const expectedSupplementalSha256 = {
+  cache: 'f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31',
+  chat: 'e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb',
+};
+
 function publishedCacheConditions(supplemental) {
   const cache = markdown(supplemental.get('cache').body);
   const chat = markdown(supplemental.get('chat').body);
@@ -67,6 +73,11 @@ function publishedCacheConditions(supplemental) {
   requireText(chat, 'Number of tokens served from cache');
   if (/\bTTL\b|\bminimum\b|fixed (?:cache )?(?:lifetime|expiry|expiration)/i.test(cache)) {
     throw Error('Z.AI published a cache threshold or TTL that requires review');
+  }
+  for (const [id, expected] of Object.entries(expectedSupplementalSha256)) {
+    if (supplemental.get(id)?.evidence?.sha256 !== expected) {
+      throw Error('Z.AI supplemental evidence changed; review required');
+    }
   }
   return conditions;
 }

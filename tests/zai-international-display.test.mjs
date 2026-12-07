@@ -57,22 +57,37 @@ function parse(mutate = (_, body) => body) {
   ]);
   return adapter.parse({
     body: bodies.get('pricing'),
-    supplemental: new Map(['cache', 'chat'].map((id) => [id, { body: bodies.get(id) }])),
+    supplemental: new Map(
+      ['cache', 'chat'].map((id) => [
+        id,
+        {
+          body: bodies.get(id),
+          evidence: { sha256: createHash('sha256').update(bodies.get(id)).digest('hex') },
+        },
+      ]),
+    ),
   });
 }
 
-function buildCandidate(t, editOfficial) {
+function buildCandidate(t, editOfficial, editPolicy) {
   const directory = mkdtempSync(join(tmpdir(), 'zai-international-display-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const candidate = join(directory, 'candidate');
-  const args = [];
-  if (editOfficial) {
-    const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
-    editOfficial(official);
-    const path = join(directory, 'official.json');
-    writeFileSync(path, JSON.stringify(official));
-    args.push('data/cny/unified-policy.json', path);
+  let policyPath = 'data/cny/unified-policy.json';
+  let officialPath = 'data/cny/official-catalog.json';
+  if (editPolicy) {
+    const policy = JSON.parse(readFileSync(policyPath, 'utf8'));
+    editPolicy(policy);
+    policyPath = join(directory, 'policy.json');
+    writeFileSync(policyPath, JSON.stringify(policy));
   }
+  if (editOfficial) {
+    const official = JSON.parse(readFileSync(officialPath, 'utf8'));
+    editOfficial(official);
+    officialPath = join(directory, 'official.json');
+    writeFileSync(officialPath, JSON.stringify(official));
+  }
+  const args = editOfficial || editPolicy ? [policyPath, officialPath] : [];
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', candidate, ...args], {
     stdio: 'pipe',
   });
@@ -155,6 +170,34 @@ test('Z.AI standard Chat rejects charged storage, missing rows, changed usage se
       '## Billing Information',
       'Cache entries have a fixed TTL of 5 minutes.\n\n## Billing Information',
       /cache threshold or TTL/,
+    ],
+    [
+      'minimum cache input appears with alternate wording',
+      'cache',
+      '## Billing Information',
+      'At least 1024 tokens are required for caching.\n\n## Billing Information',
+      /supplemental evidence changed/,
+    ],
+    [
+      'expiry appears with alternate wording',
+      'cache',
+      '## Billing Information',
+      'Cache entries expire after 5 minutes.\n\n## Billing Information',
+      /supplemental evidence changed/,
+    ],
+    [
+      'prompt token meaning changes',
+      'chat',
+      'description: Number of tokens in user input',
+      'description: Number of non-cached input tokens',
+      /supplemental evidence changed/,
+    ],
+    [
+      'worked arithmetic changes',
+      'cache',
+      'New content cost: 800 × 0.01/1000 = 0.008',
+      'New content cost: 2000 × 0.01/1000 = 0.008',
+      /supplemental evidence changed/,
     ],
     ['cached usage field disappears', 'chat', 'cached_tokens:', 'removed_tokens:', /cached_tokens/],
     [
@@ -244,8 +287,14 @@ test('all 12 Z.AI international tariffs display their own formulas in three loca
   }
 });
 
-test('Z.AI display guard rejects cache thresholds, TTLs, storage fields and zero write terms not in the approved tariff', async (t) => {
+test('Z.AI display guard rejects incomplete rates, substituted evidence and unverified cache fields', async (t) => {
   for (const [label, edit] of [
+    [
+      'missing output rate',
+      (quote) => {
+        delete quote.cost.output;
+      },
+    ],
     [
       'minimum input',
       (quote) => {
@@ -272,6 +321,24 @@ test('Z.AI display guard rejects cache thresholds, TTLs, storage fields and zero
       },
     ],
     [
+      'primary evidence substitution',
+      (quote) => {
+        quote.source.sha256 = '0'.repeat(64);
+      },
+    ],
+    [
+      'supplemental evidence substitution',
+      (quote) => {
+        quote.source.supplemental[0].sha256 = '0'.repeat(64);
+      },
+    ],
+    [
+      'evidence date substitution',
+      (quote) => {
+        quote.source.checkedAt = '2026-12-06';
+      },
+    ],
+    [
       'missing cache evidence',
       (quote) => {
         quote.source.supplemental.shift();
@@ -288,6 +355,30 @@ test('Z.AI display guard rejects cache thresholds, TTLs, storage fields and zero
       );
     });
   }
+});
+
+test('Z.AI cache omission exception cannot be reused by glm-5v-turbo', (t) => {
+  assert.throws(
+    () =>
+      buildCandidate(
+        t,
+        (official) => {
+          const source = official.records.find(({ id }) => id === quoteId('glm-5.4'));
+          official.records.push({
+            ...structuredClone(source),
+            id: quoteId('glm-5v-turbo'),
+            model: 'glm-5v-turbo',
+          });
+        },
+        (policy) => {
+          const approval = policy.regionalDisplayPolicy.officialPrimaries.find(
+            ({ providerId }) => providerId === 'zai',
+          );
+          approval.byModel['glm-5v-turbo'] = quoteId('glm-5v-turbo');
+        },
+      ),
+    /Unverified official display tariff/,
+  );
 });
 
 test('official checking keeps all 12 display-only tariffs unchanged and fails closed when storage starts charging', async (t) => {

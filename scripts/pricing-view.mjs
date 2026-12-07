@@ -1020,13 +1020,50 @@ function hasVerifiedMoonshotCacheWrites(quote) {
   );
 }
 
+// Only these reviewed tariffs may omit undocumented cache bounds, with byte-pinned evidence.
+const ZAI_STANDARD_MODEL_IDS = new Set([
+  'glm-4.5-air',
+  'glm-4.5v',
+  'glm-4.6v',
+  'glm-4.7',
+  'glm-4.7-flashx',
+  'glm-5',
+  'glm-5.1',
+  'glm-5.2',
+  'glm-5.3',
+  'glm-5.3-flash',
+  'glm-5.3-flashx',
+  'glm-5.4',
+]);
+const ZAI_STANDARD_PRICE_LIST = 'Z.AI international standard Chat pay-as-you-go';
+const ZAI_STANDARD_SOURCE = {
+  url: 'https://docs.z.ai/guides/overview/pricing.md',
+  sha256: '47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f',
+  checkedAt: '2026-12-07',
+};
+const ZAI_STANDARD_SUPPLEMENTAL = new Map([
+  [
+    'https://docs.z.ai/guides/capabilities/cache.md',
+    'f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31',
+  ],
+  [
+    'https://docs.z.ai/api-reference/llm/chat-completion.md',
+    'e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb',
+  ],
+]);
+const isZaiStandardQuote = (providerId, modelId, quoteId) =>
+  providerId === 'zai' &&
+  ZAI_STANDARD_MODEL_IDS.has(modelId) &&
+  quoteId === `us-zai-${modelId}-international-standard`;
+
 function hasVerifiedZaiAutomaticCache(quote) {
   const terms = quote.originalQuote.conditions;
-  const supplemental = quote.source?.supplemental;
+  const source = quote.source;
+  const supplemental = source?.supplemental;
   return (
-    quote.providerId === 'zai' &&
+    isZaiStandardQuote(quote.providerId, quote.modelId, quote.quoteId) &&
     quote.endpoint === 'https://api.z.ai/api/paas/v4' &&
-    quote.originalQuote.priceList === 'Z.AI international standard Chat pay-as-you-go' &&
+    quote.originalQuote.priceList === ZAI_STANDARD_PRICE_LIST &&
     quote.originalQuote.officialServiceTier === 'standard' &&
     quote.originalQuote.origin === 'foreign' &&
     quote.sourceCurrency === 'USD' &&
@@ -1040,14 +1077,19 @@ function hasVerifiedZaiAutomaticCache(quote) {
     canonical(Object.keys(quote.sourcePrice).sort()) ===
       canonical(['cache_read', 'input', 'output']) &&
     Object.values(quote.sourcePrice).every((amount) => amount > 0) &&
+    source?.url === ZAI_STANDARD_SOURCE.url &&
+    source.sha256 === ZAI_STANDARD_SOURCE.sha256 &&
+    source.checkedAt === ZAI_STANDARD_SOURCE.checkedAt &&
     Array.isArray(supplemental) &&
-    supplemental.length === 2 &&
-    [
-      'https://docs.z.ai/guides/capabilities/cache.md',
-      'https://docs.z.ai/api-reference/llm/chat-completion.md',
-    ].every((url) => {
+    supplemental.length === ZAI_STANDARD_SUPPLEMENTAL.size &&
+    [...ZAI_STANDARD_SUPPLEMENTAL].every(([url, sha256]) => {
       const matches = supplemental.filter((evidence) => evidence?.url === url);
-      return matches.length === 1 && hasValidEvidence(matches[0]);
+      return (
+        matches.length === 1 &&
+        hasValidEvidence(matches[0]) &&
+        matches[0].sha256 === sha256 &&
+        matches[0].checkedAt === ZAI_STANDARD_SOURCE.checkedAt
+      );
     })
   );
 }
@@ -1161,8 +1203,11 @@ function officialDisplayPrimaries(policy, quotes, expressions, upstream, models,
         userHiddenReason(source) ||
         quote.sourceUnit !== 'per_million_tokens' ||
         matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteId)
-      )
+      ) {
+        if (isZaiStandardQuote(providerId, modelId, quoteId))
+          throw Error('Unverified official display tariff: ' + quoteId);
         continue;
+      }
       if (
         source.conditions?.cacheMode === 'implicit' &&
         [...quotes.values()].some((other) => pairedCacheTariffs(other, quote))
