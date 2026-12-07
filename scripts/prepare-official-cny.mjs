@@ -375,7 +375,7 @@ function standardQuoteOwner(quote, knownQuotes) {
     modelId: record.model,
     endpoint: record.endpoint,
     priceList: record.priceList,
-  })) return knownQuotes.get(record.model);
+  }, record.source)) return knownQuotes.get(record.model);
 }
 
 function validatePublicQuoteOwners(name, providers, knownQuotes, priorZai, changes) {
@@ -470,9 +470,11 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
       source,
     };
     const previousPrimary = prior?.models?.[modelId]?.pricing_view?.summary?.quoteId;
-    const required = lifecycle.get(modelId) !== 'withdrawal' &&
+    const publication = publications.get(modelId);
+    const formalPrimary = publication?.providerId === providerId ? publication.quoteId : null;
+    const required = !formalPrimary && lifecycle.get(modelId) !== 'withdrawal' &&
       Boolean(change || previousPrimary === quoteId || lifecycle.get(modelId) === 'restoration');
-    return { target, record, required, plannedExpression: change?.candidate.expression };
+    return { target, record, formalPrimary, required, plannedExpression: change?.candidate.expression };
   });
   const { expressions, output: compiled } = compileCny({
     upstream: { providers: {} },
@@ -492,7 +494,7 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
     validatePublicQuoteOwners(supplierName, { zai: supplier }, knownQuotes, prior, changes);
     return [[catalogName, catalog.zai], [supplierName, supplier]];
   });
-  for (const [index, { target, record, required, plannedExpression }] of approved.entries()) {
+  for (const [index, { target, record, formalPrimary, required, plannedExpression }] of approved.entries()) {
     const { quoteId, modelId } = target;
     const expected = {
       quoteId,
@@ -515,9 +517,13 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
       const model = provider?.models?.[modelId];
       const view = model?.pricing_view;
       const quotes = visibleQuotes(model).filter((quote) => standardQuoteOwner(quote, knownQuotes));
-      if (!required && !quotes.length) continue;
-      assert.equal(view?.summary.quoteId, quoteId, 'Missing primary regional quote: ' + address);
-      assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + address);
+      if (formalPrimary) {
+        assert.equal(view?.summary.quoteId, formalPrimary, 'Missing formal primary quote: ' + address);
+      } else {
+        if (!required && !quotes.length) continue;
+        assert.equal(view?.summary.quoteId, quoteId, 'Missing primary regional quote: ' + address);
+        assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + address);
+      }
       assert.equal(quotes.length, 1, 'Expected one regional display quote: ' + address);
       const [quote] = quotes;
       assert.equal(quote.quoteId, quoteId, 'Wrong public regional quote ID: ' + address);
@@ -543,21 +549,23 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
         sourceRecordId: 'official-record:' + quoteId,
         sourceCurrency: expected.sourceCurrency,
         sourceUnit: expected.sourceUnit,
-        unit: 'token',
+        ...(!formalPrimary && { unit: 'token' }),
         outputKind: 'model',
         status: 'ready',
         reason: null,
         selected: false,
         syncable: false,
       }, 'Wrong public regional quote fields: ' + address);
-      assert.deepEqual(model.cost, cnyCost, 'Wrong regional model cost: ' + address);
+      if (!formalPrimary) {
+        assert.deepEqual(model.cost, cnyCost, 'Wrong regional model cost: ' + address);
+        assert.deepEqual(
+          view.summary,
+          expectedPricingSummary(expected, view.status, true),
+          'Wrong regional summary: ' + address,
+        );
+      }
       assert.deepEqual(sourcePrice, record.cost, 'Candidate still displays the old tariff: ' + address);
       assert.deepEqual(actualCnyCost, cnyCost, 'Wrong regional CNY rates: ' + address);
-      assert.deepEqual(
-        view.summary,
-        expectedPricingSummary(expected, view.status, true),
-        'Wrong regional summary: ' + address,
-      );
       assert.deepEqual(displayRows, rows, 'Wrong regional amount rows: ' + address);
       assert.deepEqual(displayFeeTerms ?? [], terms, 'Wrong regional fee terms: ' + address);
       assert.deepEqual(displayExamples ?? [], examples, 'Wrong regional examples: ' + address);
@@ -567,7 +575,7 @@ function validateZaiDisplayChanges(published, changes, candidateRoot, manifest, 
         { ...record.source, recordSha256 },
         'Wrong regional public evidence: ' + address,
       );
-      assert.equal(billing_expr, expression, 'Wrong regional formula: ' + address);
+      assert.equal(billing_expr, formalPrimary ? undefined : expression, 'Wrong regional formula: ' + address);
     }
   }
 }

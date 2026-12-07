@@ -683,6 +683,21 @@ test('coordinated replacement of a Z.AI response and rates requires an independe
   );
 });
 
+function selectIndependentZaiGlm54(inputs) {
+  const model = 'glm-5.4';
+  const standard = inputs.catalog.records.find(({ id }) => id === quoteId(model));
+  const alternative = {
+    ...structuredClone(standard),
+    id: 'zai-glm-5.4-independently-reviewed',
+    priceList: 'Independent service',
+    cost: { ...standard.cost, input: 2 },
+    source: { ...standard.source, url: 'https://docs.z.ai/enterprise-pricing', sha256: 'a'.repeat(64) },
+  };
+  inputs.catalog.records.push(alternative);
+  inputs.selection.selection[model] = alternative.id;
+  return alternative;
+}
+
 test('a display-only Z.AI price cannot enter formal selection', (t) => {
   const inputs = fixtureInputs();
   const baseline = buildPreparedCandidate(t, undefined, inputs);
@@ -704,6 +719,21 @@ test('a display-only Z.AI price cannot enter formal selection', (t) => {
     ['trailing slash', (copy) => { copy.endpoint += '/'; }],
     ['price-list whitespace', (copy) => { copy.priceList += ' '; }],
     ['a new label on the same reviewed tariff', (copy) => { copy.priceList = 'Unverified alias'; }],
+    ['HTML version of the same price table', (copy) => {
+      copy.priceList = 'Unverified alias';
+      copy.source.url = pricingUrl.slice(0, -3);
+    }],
+    ['document query, fragment and encoded path', (copy) => {
+      copy.priceList = 'Unverified alias';
+      copy.source.url = 'https://DOCS.Z.AI/guides/overview/%70ricing.md/?version=old#latest-models';
+    }],
+    ['older response from the same price table', (copy) => {
+      copy.priceList = 'Unverified alias';
+      const oldBody = pricing.toString().replace('| GLM-5.4 | \\$1.4 |', '| GLM-5.4 | \\$1.6 |');
+      copy.source.sha256 = sha256(oldBody);
+      copy.source.checkedAt = '2026-12-06';
+      copy.cost.input = 1.6;
+    }],
   ]) {
     const candidate = fixtureInputs();
     const original = candidate.catalog.records.find((entry) => entry.id === id);
@@ -721,19 +751,9 @@ test('a display-only Z.AI price cannot enter formal selection', (t) => {
   assert.equal(isZaiStandardDisplayOnlyIdentity({ ...identity, priceList: 'Independent service' }), false);
   assert.equal(isZaiStandardDisplayOnlyIdentity({ ...identity, endpoint: endpoint + '/enterprise' }), false);
   const independent = fixtureInputs();
-  const standard = independent.catalog.records.find((entry) => entry.id === id);
-  const alternative = {
-    ...structuredClone(standard),
-    id: 'zai-glm-5.4-independently-reviewed',
-    priceList: 'Independent service',
-    cost: { ...standard.cost, input: 2 },
-    source: { ...standard.source, url: 'https://docs.z.ai/enterprise-pricing', sha256: 'a'.repeat(64) },
-  };
-  independent.catalog.records.push(alternative);
-  independent.selection.selection[model] = alternative.id;
+  const alternative = selectIndependentZaiGlm54(independent);
   const approved = buildPreparedCandidate(t, baseline.candidate, independent);
   assert.equal(approved.read('selection.json')[model], alternative.id);
-
 });
 
 test('a newly reviewed price table structure keeps separate historical evidence for unchanged models', (t) => {
@@ -963,6 +983,49 @@ test('an official Z.AI rate change advances the quote and display approval in th
   });
   assert.deepEqual(readFileSync(join(evidenceDir, sha256(repriced) + '.md')), repriced);
   assert.equal(JSON.parse(readFileSync(join(evidenceDir, 'evidence.json'))).at(-1).runId, '31');
+});
+
+test('a same-provider formal primary stays in place when another Z.AI tariff changes', async (t) => {
+  const inputs = fixtureInputs();
+  const formal = selectIndependentZaiGlm54(inputs);
+  const baseline = buildPreparedCandidate(t, undefined, inputs);
+  const published = publishedCandidate(baseline);
+  const pricingBody = Buffer.from(
+    pricing.toString().replace('| GLM-5.3 | \\$1.4 |', '| GLM-5.3 | \\$1.5 |'),
+  );
+  const report = await check(baseline.candidate, { pricingBody });
+  const proposal = prepareOfficialChanges(published, report, inputs, { readResponse: () => pricingBody });
+  assert.deepEqual(proposal.plan.changes.map(({ id }) => id), [quoteId('glm-5.3')]);
+  assert.deepEqual(proposal.plan.changedKeys, []);
+  const reviewed = buildPreparedCandidate(t, baseline.candidate, proposal, pricingBody);
+  assert.equal(validateOfficialBuild(published, proposal.plan, reviewed.candidate),
+    reviewed.read('manifest.json').candidateId);
+  assert.deepEqual(reviewed.bytes('selection.json'), baseline.bytes('selection.json'));
+  assert.deepEqual(reviewed.bytes('api/newapi/ratio_config.json'), baseline.bytes('api/newapi/ratio_config.json'));
+  for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
+    const catalog = reviewed.read(prefix + 'all.json').zai;
+    const supplier = reviewed.read(prefix + 'providers/zai.json');
+    for (const { models } of [catalog, supplier]) {
+      assert.equal(models['glm-5.4'].pricing_view.summary.quoteId, formal.id);
+      const [primary, reference] = models['glm-5.4'].pricing_view.groups.flatMap(({ quotes }) => quotes);
+      assert.equal(primary.quoteId, formal.id);
+      assert.equal(reference.quoteId, quoteId('glm-5.4'));
+      assert.equal(reference.selected, false);
+      assert.equal(reference.syncable, false);
+      assert.equal(reference.billing_expr, undefined);
+      assert.equal(models['glm-5.3'].cost.input, 10.5);
+    }
+  }
+  assertRejectedPublicEdit(
+    published, proposal.plan, reviewed,
+    (view) => { view.summary.quoteId = quoteId('glm-5.4'); },
+    /Missing formal primary quote/, 'api/i18n/zh/providers/zai.json', 'glm-5.4',
+  );
+  assertRejectedPublicEdit(
+    published, proposal.plan, reviewed,
+    (_, reference) => { reference.billing_expr = formula(reference.sourcePrice); },
+    /Wrong regional formula/, 'api/i18n/zh/providers/zai.json', 'glm-5.4',
+  );
 });
 
 function repriceDomesticGlm54(inputs) {

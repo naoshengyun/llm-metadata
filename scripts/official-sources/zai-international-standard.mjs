@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { isDeepStrictEqual } from 'node:util';
 import {
   exactRow,
   markdown,
@@ -54,35 +53,44 @@ export const isZaiStandardQuote = (provider, modelId, quoteId) =>
   provider === providerId && models.includes(modelId) && quoteId === quoteIdFor(modelId);
 
 const standardEndpoint = new URL(endpoint);
+const standardDocument = new URL(ZAI_STANDARD_PRICING_URL);
 const priceListKey = (label) => label.trim().replace(/\s+/g, ' ').toLowerCase();
 const standardPriceListKey = priceListKey(ZAI_STANDARD_PRICE_LIST);
 
-function isStandardEndpoint(value) {
+function publicUrl(value) {
   try {
     const url = new URL(value);
-    return url.origin === standardEndpoint.origin &&
-      !url.username && !url.password && !url.search &&
-      url.pathname.replace(/\/+$/, '') === standardEndpoint.pathname;
+    return !url.username && !url.password ? url : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-export function isZaiStandardDisplayOnlyIdentity(identity, record, reviewedSource) {
-  if (
-    identity?.providerId !== providerId ||
-    !models.includes(identity.modelId) ||
-    !isStandardEndpoint(identity.endpoint)
-  ) return false;
-  if (typeof identity.priceList === 'string' && priceListKey(identity.priceList) === standardPriceListKey)
-    return true;
+function normalizedPath(url) {
+  return url.pathname.replace(/%[\da-f]{2}/gi, (escape) => {
+    const char = String.fromCharCode(Number.parseInt(escape.slice(1), 16));
+    return /^[a-z0-9._~-]$/i.test(char) ? char : escape;
+  }).replace(/\/+$/, '');
+}
 
-  // A new label alone does not independently establish a tariff from the same reviewed response.
-  return Boolean(
-    reviewedSource &&
-    record?.source?.url === reviewedSource.url &&
-    record.source.sha256 === reviewedSource.sha256 &&
-    isDeepStrictEqual(record.conditions, ZAI_STANDARD_CONDITIONS),
+function isStandardPricingDocument(value) {
+  const url = publicUrl(value);
+  if (url?.origin !== standardDocument.origin) return false;
+  const path = normalizedPath(url);
+  return path === standardDocument.pathname || path + '.md' === standardDocument.pathname;
+}
+
+export function isZaiStandardDisplayOnlyIdentity(identity, source = identity?.source) {
+  if (identity?.providerId !== providerId || !models.includes(identity.modelId)) return false;
+  const api = publicUrl(identity.endpoint);
+  if (api?.origin !== standardEndpoint.origin || api.search ||
+      normalizedPath(api) !== standardEndpoint.pathname) return false;
+
+  // HTML and Markdown are the same official price table. Query, fragment and response
+  // history identify a representation or receipt, not a separate tariff.
+  return (
+    (typeof identity.priceList === 'string' && priceListKey(identity.priceList) === standardPriceListKey) ||
+    isStandardPricingDocument(source?.url)
   );
 }
 
