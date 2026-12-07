@@ -84,6 +84,11 @@ const kimiK3Fixtures = {
   'kimi-global-k3--cache': 'kimi-global-k3-cache-2026-12-07',
   'kimi-global-k3--chat': 'kimi-global-k3-chat-2026-12-07',
 };
+const zaiStandardFixtures = {
+  'zai-international-standard': 'zai-2026-12-04',
+  'zai-international-standard--cache': 'zai-cache-2026-12-07',
+  'zai-international-standard--chat': 'zai-chat-2026-12-07',
+};
 const mistralLegacyFixtures = Object.fromEntries(
   [
     'devstral-small-2-25-12',
@@ -112,7 +117,10 @@ function run(mutate = (body) => body, options = {}) {
     previous: options.previous,
     getResponse: async ({ id, url }) => {
       const filename =
-        options.fixtures?.[id] ?? kimiK3Fixtures[id] ?? (fixtures[id] && fixtures[id] + '-2026-11-18');
+        options.fixtures?.[id] ??
+        zaiStandardFixtures[id] ??
+        kimiK3Fixtures[id] ??
+        (fixtures[id] && fixtures[id] + '-2026-11-18');
       if (!filename) throw Error('Outside foreign fixture scope');
       const fixture = new URL('./fixtures/official-check/' + filename + '.gz', import.meta.url);
       return {

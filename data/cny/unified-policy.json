@@ -1595,6 +1595,31 @@
         "byModel": {
           "kimi-k3.1-pro-highspeed": "usd-moonshot-kimi-k3.1-pro-highspeed-online"
         }
+      },
+      {
+        "providerId": "zai",
+        "endpoint": "https://api.z.ai/api/paas/v4",
+        "priceList": "Z.AI international standard Chat pay-as-you-go",
+        "officialServiceTier": "standard",
+        "conditions": {
+          "region": "International",
+          "cacheMode": "implicit",
+          "cacheWriteIncludedInInput": true
+        },
+        "byModel": {
+          "glm-4.5-air": "us-zai-glm-4.5-air-international-standard",
+          "glm-4.5v": "us-zai-glm-4.5v-international-standard",
+          "glm-4.6v": "us-zai-glm-4.6v-international-standard",
+          "glm-4.7": "us-zai-glm-4.7-international-standard",
+          "glm-4.7-flashx": "us-zai-glm-4.7-flashx-international-standard",
+          "glm-5": "us-zai-glm-5-international-standard",
+          "glm-5.1": "us-zai-glm-5.1-international-standard",
+          "glm-5.2": "us-zai-glm-5.2-international-standard",
+          "glm-5.3": "us-zai-glm-5.3-international-standard",
+          "glm-5.3-flash": "us-zai-glm-5.3-flash-international-standard",
+          "glm-5.3-flashx": "us-zai-glm-5.3-flashx-international-standard",
+          "glm-5.4": "us-zai-glm-5.4-international-standard"
+        }
       }
     ],
     "blockedQuotes": [

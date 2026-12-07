@@ -1,0 +1,337 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
+import { adapter } from '../scripts/official-sources/zai-international-standard.mjs';
+
+const endpoint = 'https://api.z.ai/api/paas/v4';
+const priceList = 'Z.AI international standard Chat pay-as-you-go';
+const pricingUrl = 'https://docs.z.ai/guides/overview/pricing.md';
+const cacheUrl = 'https://docs.z.ai/guides/capabilities/cache.md';
+const chatUrl = 'https://docs.z.ai/api-reference/llm/chat-completion.md';
+const conditions = {
+  region: 'International',
+  cacheMode: 'implicit',
+  cacheWriteIncludedInInput: true,
+};
+const tariffs = [
+  ['glm-4.5-air', { input: 0.2, output: 1.1, cache_read: 0.03 }],
+  ['glm-4.5v', { input: 0.6, output: 1.8, cache_read: 0.11 }],
+  ['glm-4.6v', { input: 0.3, output: 0.9, cache_read: 0.05 }],
+  ['glm-4.7', { input: 0.6, output: 2.2, cache_read: 0.11 }],
+  ['glm-4.7-flashx', { input: 0.07, output: 0.4, cache_read: 0.01 }],
+  ['glm-5', { input: 1, output: 3.2, cache_read: 0.2 }],
+  ['glm-5.1', { input: 1.4, output: 4.4, cache_read: 0.26 }],
+  ['glm-5.2', { input: 1.4, output: 4.4, cache_read: 0.26 }],
+  ['glm-5.3', { input: 1.4, output: 4.4, cache_read: 0.26 }],
+  ['glm-5.3-flash', { input: 0.15, output: 0.5, cache_read: 0.03 }],
+  ['glm-5.3-flashx', { input: 0.37, output: 1.25, cache_read: 0.075 }],
+  ['glm-5.4', { input: 1.4, output: 4.4, cache_read: 0.26 }],
+];
+const quoteId = (model) => `us-zai-${model}-international-standard`;
+const fixture = (name) =>
+  gunzipSync(readFileSync(new URL(`./fixtures/official-check/${name}.gz`, import.meta.url)));
+const pricing = fixture('zai-2026-12-04');
+const cache = fixture('zai-cache-2026-12-07');
+const chat = fixture('zai-chat-2026-12-07');
+const cny = (amount) => Number((amount * 7).toPrecision(15));
+const cnyRates = (rates) => ({
+  input: cny(rates.input),
+  output: cny(rates.output),
+  cache_read: cny(rates.cache_read),
+  currency: 'CNY',
+});
+const formula = ({ input, output, cache_read }) =>
+  `tier("standard", p * ${cny(input)} + cr * ${cny(cache_read)} + c * ${cny(output)})`;
+
+function parse(mutate = (_, body) => body) {
+  const bodies = new Map([
+    ['pricing', mutate('pricing', pricing)],
+    ['cache', mutate('cache', cache)],
+    ['chat', mutate('chat', chat)],
+  ]);
+  return adapter.parse({
+    body: bodies.get('pricing'),
+    supplemental: new Map(['cache', 'chat'].map((id) => [id, { body: bodies.get(id) }])),
+  });
+}
+
+function buildCandidate(t, editOfficial) {
+  const directory = mkdtempSync(join(tmpdir(), 'zai-international-display-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const candidate = join(directory, 'candidate');
+  const args = [];
+  if (editOfficial) {
+    const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
+    editOfficial(official);
+    const path = join(directory, 'official.json');
+    writeFileSync(path, JSON.stringify(official));
+    args.push('data/cny/unified-policy.json', path);
+  }
+  execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', candidate, ...args], {
+    stdio: 'pipe',
+  });
+  return {
+    candidate,
+    read: (name) => JSON.parse(readFileSync(join(candidate, name), 'utf8')),
+    bytes: (name) => readFileSync(join(candidate, name)),
+  };
+}
+
+function check(baseline, { pricingBody = pricing, cacheBody = cache, chatBody = chat } = {}) {
+  return checkOfficialPrices({
+    baseline,
+    adapters: [adapter],
+    attemptedAt: '2026-12-07T05:00:00Z',
+    getResponse: async ({ id, url }) => {
+      const body = id.endsWith('--cache')
+        ? cacheBody
+        : id.endsWith('--chat')
+          ? chatBody
+          : pricingBody;
+      return { body, url, obtainedAt: '2026-12-07T05:00:00Z' };
+    },
+  });
+}
+
+test('Z.AI standard Chat adapter verifies exactly 12 three-rate tariffs without storage charges or invented cache bounds', () => {
+  const parsed = parse();
+  assert.deepEqual([...parsed.keys()].sort(), tariffs.map(([model]) => quoteId(model)).sort());
+  assert.ok(!adapter.targets.some(({ modelId }) => modelId === 'glm-5v-turbo'));
+  for (const [model, rates] of tariffs) {
+    const price = parsed.get(quoteId(model));
+    assert.equal(price.error, undefined, model);
+    assert.deepEqual(price.identity, {
+      providerId: 'zai',
+      endpoint,
+      modelId: model,
+      priceList,
+      currency: 'USD',
+    });
+    assert.deepEqual(price.sourcePrice, rates, model);
+    assert.equal(price.sourceUnit, 'per_million_tokens');
+    assert.deepEqual(price.required, ['input', 'output', 'cache_read']);
+    assert.deepEqual(price.conditions, conditions);
+    assert.equal(price.sourcePrice.cache_write, undefined);
+    assert.equal(price.conditions.cacheMinimumInputTokens, undefined);
+    assert.equal(price.conditions.cacheTtl, undefined);
+    assert.doesNotMatch(JSON.stringify(price), /Limited-time Free|cacheStorage|cachedInputStorage/);
+  }
+});
+
+test('Z.AI standard Chat rejects charged storage, missing rows, changed usage semantics and newly published cache bounds', async (t) => {
+  const glm53Row = '| GLM-5.3 | \\$1.4 | \\$0.26 | Limited-time Free | \\$4.4 |';
+  for (const [label, source, original, changed, reason] of [
+    [
+      'storage starts charging',
+      'pricing',
+      glm53Row,
+      '| GLM-5.3 | \\$1.4 | \\$0.26 | \\$0.10 | \\$4.4 |',
+      /no longer limited-time free/,
+    ],
+    ['price row disappears', 'pricing', glm53Row + '\n', '', /Exact price row/],
+    [
+      'amount becomes malformed',
+      'pricing',
+      glm53Row,
+      '| GLM-5.3 | TBD | \\$0.26 | Limited-time Free | \\$4.4 |',
+      /USD/,
+    ],
+    [
+      'minimum cache input appears',
+      'cache',
+      '## Billing Information',
+      'Minimum input for caching is 1024 tokens.\n\n## Billing Information',
+      /cache threshold or TTL/,
+    ],
+    [
+      'fixed TTL appears',
+      'cache',
+      '## Billing Information',
+      'Cache entries have a fixed TTL of 5 minutes.\n\n## Billing Information',
+      /cache threshold or TTL/,
+    ],
+    ['cached usage field disappears', 'chat', 'cached_tokens:', 'removed_tokens:', /cached_tokens/],
+    [
+      'new content billing changes',
+      'cache',
+      'New content tokens: Billed at standard prices',
+      'New content tokens: Billed at a separate write price',
+      /New content tokens/,
+    ],
+  ]) {
+    await t.test(label, () => {
+      const parsed = parse((id, body) => {
+        if (id !== source) return body;
+        const text = body.toString('utf8');
+        assert.ok(text.includes(original), label);
+        return Buffer.from(text.replace(original, changed));
+      });
+      if (source === 'pricing') assert.match(parsed.get(quoteId('glm-5.3')).error, reason);
+      else {
+        for (const [model] of tariffs) assert.match(parsed.get(quoteId(model)).error, reason);
+      }
+    });
+  }
+});
+
+test('all 12 Z.AI international tariffs display their own formulas in three locales while formal billing remains byte-identical', (t) => {
+  const { read, bytes } = buildCandidate(t);
+  const configBytes = bytes('api/newapi/ratio_config.json');
+  assert.equal(configBytes.length, 35789);
+  assert.equal(
+    createHash('sha256').update(configBytes).digest('hex'),
+    '2d1b1681b3f7547943001e4865b926e00d6a42ddd5d19ebc5603337ecd593550',
+  );
+  const config = read('api/newapi/ratio_config.json').data.billing_expr;
+  const selection = read('selection.json');
+  assert.equal(Object.keys(config).length, 227);
+  for (const file of ['api/all.json', 'api/i18n/zh/all.json', 'api/i18n/ja/all.json']) {
+    const catalog = read(file);
+    for (const [modelId, rates] of tariffs) {
+      const model = catalog.zai.models[modelId];
+      const view = model.pricing_view;
+      const id = quoteId(modelId);
+      assert.equal(view.summary.quoteId, id, `${file} ${modelId}`);
+      assert.equal(view.selectedQuoteId, null);
+      assert.equal(model.cnyPrice.exported, false);
+      assert.equal(model.cost.publication_expr, undefined);
+      const quotes = view.groups.flatMap(({ quotes }) => quotes);
+      assert.equal(quotes.length, 1, `${file} ${modelId}`);
+      const [quote] = quotes;
+      assert.equal(quote.quoteId, id);
+      assert.equal(quote.endpoint, endpoint);
+      assert.equal(quote.priceList, priceList);
+      assert.equal(quote.originalQuote.officialServiceTier, 'standard');
+      assert.equal(quote.selected, false);
+      assert.equal(quote.syncable, false);
+      assert.equal(quote.source.url, pricingUrl);
+      assert.deepEqual(
+        quote.source.supplemental.map(({ url }) => url),
+        [cacheUrl, chatUrl],
+      );
+      assert.deepEqual(quote.sourcePrice, rates);
+      assert.deepEqual(quote.cnyCost, cnyRates(rates));
+      assert.deepEqual(quote.originalQuote.conditions, conditions);
+      assert.deepEqual(
+        quote.displayRows.map(({ usageKey }) => usageKey),
+        ['input', 'output', 'cache_read'],
+      );
+      assert.equal(quote.billing_expr, formula(rates));
+      assert.doesNotMatch(quote.billing_expr, /\bcc\s*\*/);
+      assert.doesNotMatch(
+        JSON.stringify(quote),
+        /Limited-time Free|cacheStorage|cachedInputStorage|cacheMinimumInputTokens|cacheTtl|cache_write/,
+      );
+      const domestic = catalog.zhipuai.models[modelId];
+      assert.equal(domestic.pricing_view.selectedQuoteId, selection[modelId]);
+      assert.equal(domestic.cost.publication_expr, config[modelId]);
+    }
+    assert.equal(catalog.zai.models['glm-5v-turbo'].pricing_view.summary.quoteId, undefined);
+    assert.equal(catalog.zai.models['glm-5v-turbo'].pricing_view.groups.length, 0);
+    assert.equal(catalog.zai.models['glm-5.3-flashx-legal'].pricing_view.status, 'deferred');
+    for (const free of ['glm-4.6v-flash', 'glm-4.7-flash']) {
+      assert.equal(
+        catalog.zai.models[free].pricing_view.summary.quoteId,
+        `upstream:zai:${free}:USD`,
+      );
+    }
+  }
+});
+
+test('Z.AI display guard rejects cache thresholds, TTLs, storage fields and zero write terms not in the approved tariff', async (t) => {
+  for (const [label, edit] of [
+    [
+      'minimum input',
+      (quote) => {
+        quote.conditions.cacheMinimumInputTokens = 1024;
+      },
+    ],
+    [
+      'TTL',
+      (quote) => {
+        quote.conditions.cacheTtl = 'no fixed TTL';
+      },
+    ],
+    [
+      'limited-free storage',
+      (quote) => {
+        quote.conditions.cacheStorage = 'limited-time-free';
+      },
+    ],
+    [
+      'zero write rate',
+      (quote) => {
+        quote.cost.cache_write = 0;
+        quote.required.push('cache_write');
+      },
+    ],
+    [
+      'missing cache evidence',
+      (quote) => {
+        quote.source.supplemental.shift();
+      },
+    ],
+  ]) {
+    await t.test(label, () => {
+      assert.throws(
+        () =>
+          buildCandidate(t, (official) => {
+            edit(official.records.find(({ id }) => id === quoteId('glm-5.4')));
+          }),
+        /Unverified official display tariff/,
+      );
+    });
+  }
+});
+
+test('official checking keeps all 12 display-only tariffs unchanged and fails closed when storage starts charging', async (t) => {
+  const { candidate, read } = buildCandidate(t);
+  const report = await check(candidate);
+  const results = report.results.filter(({ sourceId }) => sourceId === adapter.id);
+  assert.equal(results.length, tariffs.length);
+  for (const [model, rates] of tariffs) {
+    const id = quoteId(model);
+    const result = results.find((row) => row.id === id);
+    assert.equal(result.status, 'unchanged', result.reason);
+    assert.equal(result.selected, false);
+    assert.deepEqual(result.observed.sourcePrice, rates);
+    assert.deepEqual(result.observed.conditions, conditions);
+    assert.equal(result.evidence.sha256, createHash('sha256').update(pricing).digest('hex'));
+    assert.equal(
+      result.evidence.supplemental.cache.sha256,
+      createHash('sha256').update(cache).digest('hex'),
+    );
+    assert.equal(
+      result.evidence.supplemental.chat.sha256,
+      createHash('sha256').update(chat).digest('hex'),
+    );
+    const quote = read('api/all.json')
+      .zai.models[model].pricing_view.groups.flatMap(({ quotes }) => quotes)
+      .find((row) => row.quoteId === id);
+    assert.equal(quote.billing_expr, formula(rates));
+  }
+  assert.equal(
+    report.changes.filter(({ id }) => tariffs.some(([model]) => quoteId(model) === id)).length,
+    0,
+  );
+
+  const charged = Buffer.from(
+    pricing
+      .toString('utf8')
+      .replace(
+        '| GLM-5.3 | \\$1.4 | \\$0.26 | Limited-time Free | \\$4.4 |',
+        '| GLM-5.3 | \\$1.4 | \\$0.26 | \\$0.10 | \\$4.4 |',
+      ),
+  );
+  const changed = await check(candidate, { pricingBody: charged });
+  const target = changed.results.find(({ id }) => id === quoteId('glm-5.3'));
+  assert.equal(target.status, 'failed');
+  assert.match(target.reason, /no longer limited-time free/);
+  assert.ok(!changed.changes.some(({ id }) => id === quoteId('glm-5.3')));
+});

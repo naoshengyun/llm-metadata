@@ -236,3 +236,13 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 用户确认沿用[国内优先和两侧独立报价 #134](https://github.com/naoshengyun/llm-metadata/issues/134#issuecomment-7400443715)，要求按[国内外报价和缓存展示决定 #151](https://github.com/naoshengyun/llm-metadata/issues/151#issuecomment-7410753322)补齐已收录官价的展示。首批核验百炼新加坡 14 款的 23 份价目。双模式只复制显式主公式，隐式折叠供查价。单模式使用自己的公式。展示审批和正式选价分开，腾讯暂缓。详见 [ADR 0011 补充决定](../adr/0011-separate-regional-display-and-unified-selection.md)。
 
 本次缓存说明原始响应 SHA-256 为 `8c53d3c7c679d16a03f4036deb19d95f0c79deb30114bc682740d13f62edeb2c`。复核用[压缩原文](../../tests/fixtures/official-check/bailian-sg-cache-2026-12-04.gz)。其中可选一小时的两款 Kimi 不改变这批 Qwen 的显式写入时长。
+
+### 2026-12-07 智谱国际 12 款国外主报价展示
+
+用户确认先实施 [#146](https://github.com/naoshengyun/llm-metadata/issues/146) 已有完整国际价目的 12 款，并以草稿 PR 送审：`glm-4.5-air`、`glm-4.5v`、`glm-4.6v`、`glm-4.7`、`glm-4.7-flashx`、`glm-5`、`glm-5.1`、`glm-5.2`、`glm-5.3`、`glm-5.3-flash`、`glm-5.3-flashx`、`glm-5.4`。报价供应商为 `zai`，端点为 `https://api.z.ai/api/paas/v4`，价目为国际标准按量 Chat。逐款三项未打折 USD 原价及模型元数据见[第四轮证据](../research/2026-12-07-regional-price-evidence-146-148-149.md)和[固定发布复核](../research/2026-12-07-zai-international-followup.md)。
+
+- [官方价表](https://docs.z.ai/guides/overview/pricing.md)原始响应 SHA-256 为 `47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f`；[缓存指南](https://docs.z.ai/guides/capabilities/cache.md)为 `f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31`；[Chat 规范](https://docs.z.ai/api-reference/llm/chat-completion.md)为 `e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb`。实际核对日均为 2026-12-07，后两份固定响应见[缓存夹具](../../tests/fixtures/official-check/zai-cache-2026-12-07.gz)和 [Chat 夹具](../../tests/fixtures/official-check/zai-chat-2026-12-07.gz)。
+- 每份价目只记录普通输入、缓存命中、输出三项收费。公开 Chat 的普通输入为总输入减命中量，首次建立缓存的新内容按普通输入收费。`Cached Input Storage = Limited-time Free` 只保留在原始核价证据中，不记录金额或收费条件，不生成 `cc` 公式项，也不展示。原始上游 `cache_write: 0` 与 `cc * 0` 继续供审计，不被新价目继承；存储开始收费时核价必须失败并送审。
+- 官方未公布最低缓存输入量或固定 TTL，不填 `cacheMinimumInputTokens`、`cacheTtl` 或相关时长字段。只有上述精确价目身份、三项正费率、自动隐式缓存条件及两份补充证据全部匹配时，展示守卫才允许省略这些未公布字段；新增门槛、TTL、存储字段或零写入项均阻断构建。这不是对其它供应商或价目的通用放宽。
+- `regionalDisplayPolicy.officialPrimaries` 逐项批准 12 份国外主报价。页面公式只含各自 `p`、`cr`、`c` 三项，标注“未纳入价格 API”。国内 `zhipuai` 正式选价、`selectedQuoteId`、`publication_expr`、227 个正式计费键及正式配置字节保持不变；不写 New API 实例，腾讯继续暂缓。
+- `glm-5v-turbo` 仍无同端点、同 ID 的当期国际价目及存储条件，留在 #146 跟踪，不填零、不借国内价。`glm-5.3-flashx-legal` 精确延期、两款已核全 `Free` 例外及既有生命周期范围不变。

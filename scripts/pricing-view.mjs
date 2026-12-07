@@ -1020,6 +1020,38 @@ function hasVerifiedMoonshotCacheWrites(quote) {
   );
 }
 
+function hasVerifiedZaiAutomaticCache(quote) {
+  const terms = quote.originalQuote.conditions;
+  const supplemental = quote.source?.supplemental;
+  return (
+    quote.providerId === 'zai' &&
+    quote.endpoint === 'https://api.z.ai/api/paas/v4' &&
+    quote.originalQuote.priceList === 'Z.AI international standard Chat pay-as-you-go' &&
+    quote.originalQuote.officialServiceTier === 'standard' &&
+    quote.originalQuote.origin === 'foreign' &&
+    quote.sourceCurrency === 'USD' &&
+    quote.sourceUnit === 'per_million_tokens' &&
+    canonical(terms) ===
+      canonical({
+        region: 'International',
+        cacheMode: 'implicit',
+        cacheWriteIncludedInInput: true,
+      }) &&
+    canonical(Object.keys(quote.sourcePrice).sort()) ===
+      canonical(['cache_read', 'input', 'output']) &&
+    Object.values(quote.sourcePrice).every((amount) => amount > 0) &&
+    Array.isArray(supplemental) &&
+    supplemental.length === 2 &&
+    [
+      'https://docs.z.ai/guides/capabilities/cache.md',
+      'https://docs.z.ai/api-reference/llm/chat-completion.md',
+    ].every((url) => {
+      const matches = supplemental.filter((evidence) => evidence?.url === url);
+      return matches.length === 1 && hasValidEvidence(matches[0]);
+    })
+  );
+}
+
 // The thinking and ordinary branches share the same input tiers, but use different output rates.
 function verifiedOfficialFormula(quote, rowsFor) {
   const rows = rowsFor(quote);
@@ -1028,6 +1060,8 @@ function verifiedOfficialFormula(quote, rowsFor) {
     return false;
   const terms = quote.originalQuote.conditions;
   const moonshotCacheWrites = hasVerifiedMoonshotCacheWrites(quote);
+  const zaiAutomaticCache = hasVerifiedZaiAutomaticCache(quote);
+  if (quote.providerId === 'zai' && !zaiAutomaticCache) return false;
   if (!verifiedInputBands(quote.sourcePrice, terms?.inputBands)) return false;
   if (
     terms?.cacheMode === 'explicit' &&
@@ -1039,6 +1073,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
   if (
     terms?.cacheMode === 'implicit' &&
     !moonshotCacheWrites &&
+    !zaiAutomaticCache &&
     (!terms.cacheWriteIncludedInInput || !terms.cacheTtl || quote.sourcePrice.cache_write != null)
   )
     return false;
@@ -1046,7 +1081,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
     (terms?.cacheMode || quote.sourcePrice.cache_read != null) &&
     (!['explicit', 'implicit'].includes(terms?.cacheMode) ||
       !(quote.sourcePrice.cache_read > 0) ||
-      (!moonshotCacheWrites && !(terms.cacheMinimumInputTokens > 0)))
+      (!moonshotCacheWrites && !zaiAutomaticCache && !(terms.cacheMinimumInputTokens > 0)))
   )
     return false;
   const toggle = quote.originalQuote.thinkingToggle;
