@@ -689,9 +689,15 @@ test('a display-only Z.AI price cannot enter formal selection', (t) => {
   const id = quoteId(model);
   assert.equal(baseline.read('selection.json')[model], 'cn-zhipu-glm-5.4-standard');
   inputs.selection.selection[model] = id;
-  inputs.catalog.records.find((record) => record.id === id).cost = {
-    input: 14, cache_read: 0.26, output: 4.4,
-  };
+  const record = inputs.catalog.records.find((entry) => entry.id === id);
+  record.cost.input = 14;
+  assert.throws(
+    () => buildPreparedCandidate(t, baseline.candidate, inputs),
+    /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,
+  );
+  // The tariff retains the same approved model, endpoint and service even if its catalog ID changes.
+  record.id = 'zai-glm-5.4-renamed';
+  inputs.selection.selection[model] = record.id;
   assert.throws(
     () => buildPreparedCandidate(t, baseline.candidate, inputs),
     /Display-only Z.AI tariff cannot be selected for formal billing: glm-5.4/,

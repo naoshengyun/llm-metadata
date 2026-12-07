@@ -27,7 +27,10 @@ import {
   SEEDANCE_REFERENCE_QUOTE_ID,
 } from './pricing-view.mjs';
 import { buildDisplayPriceDiff } from './display-price-diff.mjs';
-import { isZaiStandardDisplayOnlyQuote } from './official-sources/zai-international-standard.mjs';
+import {
+  isZaiStandardDisplayOnlyQuote,
+  isZaiStandardDisplayOnlyRecord,
+} from './official-sources/zai-international-standard.mjs';
 import { trustedZaiPricingEvidence } from './zai-price-evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -1091,8 +1094,14 @@ function buildCandidate({
   prior,
   previous,
 }) {
+  const displayOnlyIds = new Set(official.records
+    .filter((quote) => isZaiStandardDisplayOnlyRecord(
+      quote,
+      policy.providerAliases[quote.provider] ?? quote.provider,
+    ))
+    .map(({ id }) => id));
   for (const [key, quoteId] of [...entries(selection), ...entries(policy.upstreamSelection)]) {
-    if (isZaiStandardDisplayOnlyQuote(quoteId))
+    if (isZaiStandardDisplayOnlyQuote(quoteId) || displayOnlyIds.has(quoteId))
       throw Error(
         'Display-only Z.AI tariff cannot be selected for formal billing: ' + key + ' / ' + quoteId,
       );
