@@ -655,6 +655,50 @@ test('user display scope separates unified selected upstream prices from eligibl
   );
 });
 
+test('Qwen4 35B-A3B Singapore incomplete cache quote stays in audit but not regional display', (t) => {
+  const modelId = 'qwen4-35b-a3b';
+  const quoteId = `upstream:alibaba:${modelId}:USD`;
+  const read = buildCandidate(t);
+  const unblocked = buildCandidate(t, null, (policy) => {
+    policy.regionalDisplayPolicy.blockedQuotes = policy.regionalDisplayPolicy.blockedQuotes.filter(
+      (entry) => entry.quoteId !== quoteId,
+    );
+  });
+  for (const locale of ['en', 'zh', 'ja']) {
+    const path = locale === 'en' ? 'api/all.json' : `api/i18n/${locale}/all.json`;
+    const catalog = read(path);
+    const before = unblocked(path);
+    const model = catalog.alibaba.models[modelId];
+    assert.equal(model.name, 'Qwen4 35B-A3B');
+    assert.equal(model.pricing_view.summary.kind, 'unavailable', locale);
+    assert.equal(model.pricing_view.selectedQuoteId, null, locale);
+    assert.deepEqual(model.pricing_view.groups, [], locale);
+    assert.deepEqual(model.cost, before.alibaba.models[modelId].cost, locale);
+    assert.equal(model.publication_expr, undefined, locale);
+    assert.equal(model.cnyPrice.exported, false, locale);
+    assert.equal(before.alibaba.models[modelId].pricing_view.summary.quoteId, quoteId);
+    assert.equal(
+      before.alibaba.models[modelId].pricing_view.groups[0].quotes[0].billing_expr,
+      'tier("standard", p * 0.42 + cr * 0.021 + cc * 0.525 + c * 2.52)',
+    );
+    for (const [providerId, provider] of Object.entries(catalog)) {
+      for (const [otherId, other] of Object.entries(provider.models)) {
+        if (providerId === 'alibaba' && otherId === modelId) continue;
+        assert.deepEqual(other, before[providerId].models[otherId], `${locale}/${providerId}/${otherId}`);
+      }
+    }
+  }
+  const ledger = read('display-coverage.json').sourceRecords.find(
+    (record) => record.sourceRecordId === `upstream:${quoteId}`,
+  );
+  assert.equal(ledger.disposition, 'not-displayed');
+  assert.equal(ledger.notDisplayedReason, 'regional-display-blocked:incomplete-official-cache-conditions');
+  assert.deepEqual(ledger.locations, []);
+  for (const path of ['coverage.json', 'selection.json', 'api/newapi/ratio_config.json', 'price-diff.json']) {
+    assert.deepEqual(read.bytes(path), unblocked.bytes(path), path);
+  }
+});
+
 test('reviewed Flex references retain exact source content and an exact display location', (t) => {
   const read = buildCandidate(t);
   const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
