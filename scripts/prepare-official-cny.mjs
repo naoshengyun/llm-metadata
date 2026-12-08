@@ -6,7 +6,13 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { canonical, hash } from '../.cache/cny-build/cny/generate.js';
-import { isZaiStandardQuote } from './official-sources/zai-international-standard.mjs';
+import {
+  isZaiStandardQuote,
+  ZAI_CURRENT_PRICING_SHAPE,
+  ZAI_STANDARD_PRICE_LIST,
+  zaiPricingShapeSha256,
+} from './official-sources/zai-international-standard.mjs';
+import { expectedDisplayRows, expectedPricingSummary } from './pricing-view-check.mjs';
 
 const inputNames = ['official-catalog.json', 'proposed-selection.json', 'unified-policy.json'];
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
@@ -120,7 +126,16 @@ function syncRegionalDisplayReview(policy, record, evidence, readResponse) {
         body && sha256(body) === record.source.sha256,
         'Missing verified Z.AI price response',
       );
-      const responses = { ...approval.reviewedPricingResponses, [record.source.sha256]: body };
+      const shapeSha256 = zaiPricingShapeSha256(Buffer.from(body));
+      assert.equal(
+        shapeSha256,
+        ZAI_CURRENT_PRICING_SHAPE,
+        'Unreviewed Z.AI price response structure',
+      );
+      const responses = {
+        ...approval.reviewedPricingResponses,
+        [record.source.sha256]: { body, shapeSha256 },
+      };
       const used = new Set(
         Object.values(approval.reviewedSourceByModel).map(({ sha256 }) => sha256),
       );
@@ -273,11 +288,116 @@ export function prepareOfficialChanges(published, report, inputs, { readResponse
   };
 }
 
+function validateZaiDisplayChanges(changes, candidateRoot, manifest) {
+  const regional = changes.filter(
+    ({ observed, id, selected, status }) =>
+      !selected &&
+      status === 'changed' &&
+      isZaiStandardQuote(observed.identity.providerId, observed.identity.modelId, id),
+  );
+  if (!regional.length) return;
+  const file = (name) => {
+    const bytes = readFileSync(join(candidateRoot, name));
+    assert.deepEqual(
+      { bytes: bytes.length, sha256: sha256(bytes) },
+      manifest.files[name],
+      'Candidate file does not match its manifest: ' + name,
+    );
+    return JSON.parse(bytes);
+  };
+  const policy = file('policy.json');
+  const prefixes = ['api/', 'api/i18n/zh/', 'api/i18n/ja/'];
+  const catalogs = prefixes.map((prefix) => file(prefix + 'all.json'));
+  const providers = prefixes.map((prefix) => file(prefix + 'providers/zai.json'));
+  for (const { id, observed, candidate } of regional) {
+    const { providerId, modelId, endpoint } = observed.identity;
+    const { source, cost } = candidate.record;
+    const approval = policy.regionalDisplayPolicy?.officialPrimaries.find(
+      (entry) =>
+        entry.providerId === providerId &&
+        entry.endpoint === endpoint &&
+        entry.priceList === ZAI_STANDARD_PRICE_LIST &&
+        entry.byModel[modelId] === id,
+    );
+    assert.deepEqual(
+      approval?.sourcePriceByModel[modelId],
+      cost,
+      'Wrong reviewed display rates: ' + id,
+    );
+    assert.deepEqual(
+      approval.reviewedSourceByModel[modelId],
+      source,
+      'Wrong reviewed display evidence: ' + id,
+    );
+    const response = approval.reviewedPricingResponses[source.sha256];
+    assert.ok(
+      response?.body && sha256(response.body) === source.sha256,
+      'Missing reviewed display response: ' + id,
+    );
+
+    const regionalProviders = [...catalogs.map((catalog) => catalog[providerId]), ...providers];
+    for (const provider of regionalProviders) {
+      const view = provider?.models?.[modelId]?.pricing_view;
+      assert.equal(view?.summary.quoteId, id, 'Missing primary regional quote: ' + id);
+      assert.equal(view.selectedQuoteId, null, 'Regional display became formal billing: ' + id);
+      const quotes = view.groups
+        .flatMap(({ quotes }) => quotes)
+        .filter(({ quoteId }) => quoteId === id);
+      assert.equal(quotes.length, 1, 'Expected one regional display quote: ' + id);
+      const [quote] = quotes;
+      assert.equal(quote.selected, false);
+      assert.equal(quote.syncable, false);
+      assert.deepEqual(
+        quote.sourcePrice,
+        observed.sourcePrice,
+        'Candidate still displays the old tariff: ' + id,
+      );
+      const expected = {
+        quoteId: id,
+        sourcePrice: observed.sourcePrice,
+        originalQuote: candidate.record,
+        sourceCurrency: observed.identity.currency,
+        sourceUnit: observed.sourceUnit,
+      };
+      assert.deepEqual(
+        view.summary,
+        expectedPricingSummary(expected, view.status, true),
+        'Wrong regional summary: ' + id,
+      );
+      assert.deepEqual(
+        quote.displayRows,
+        expectedDisplayRows(expected),
+        'Wrong regional amount rows: ' + id,
+      );
+      assert.deepEqual(
+        quote.originalQuote?.conditions,
+        candidate.record.conditions,
+        'Wrong regional original quote conditions: ' + id,
+      );
+      assert.equal(quote.conditions, undefined, 'Unexpected alternate regional conditions: ' + id);
+      assert.deepEqual(quote.originalQuote?.cost, cost, 'Wrong public source rates: ' + id);
+      assert.deepEqual(
+        {
+          url: quote.source?.url,
+          sha256: quote.source?.sha256,
+          checkedAt: quote.source?.checkedAt,
+          supplemental: quote.source?.supplemental,
+        },
+        source,
+        'Wrong regional public evidence: ' + id,
+      );
+      assert.equal(quote.billing_expr, candidate.expression, 'Wrong regional formula: ' + id);
+      assert.deepEqual(quote.originalQuote?.source, source, 'Wrong regional source: ' + id);
+    }
+  }
+}
+
 export function validateOfficialBuild(published, plan, candidateRoot) {
   assert.deepEqual(plan.version, published.version);
   const config = read(join(candidateRoot, 'api/newapi/ratio_config.json')).data;
   const selected = read(join(candidateRoot, 'selection.json'));
-  const manifest = read(join(candidateRoot, 'manifest.json'));
+  const { candidateId, ...manifest } = read(join(candidateRoot, 'manifest.json'));
+  assert.equal(hash(manifest), candidateId, 'Invalid candidate manifest identity');
   assert.deepEqual(
     manifest.inputs['previous/manifest.json'],
     published.manifestSha256 ?? sha256(readFileSync(join(published.root, 'manifest.json'))),
@@ -304,7 +424,8 @@ export function validateOfficialBuild(published, plan, candidateRoot) {
       assert.ok(config.billing_expr[key]);
     }
   }
-  return manifest.candidateId;
+  validateZaiDisplayChanges(plan.changes, candidateRoot, manifest);
+  return candidateId;
 }
 
 // Replace changed JSON values while preserving unrelated lines in the review diff.

@@ -9,6 +9,9 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
+  statuses: read
+  pull-requests: read
 concurrency:
   group: naoshengyun-cny-candidate
   cancel-in-progress: false
@@ -30,6 +33,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Node 22
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -37,6 +41,16 @@ jobs:
           node-version: '22'
       - name: Locked dependencies without lifecycle scripts
         run: npm ci --ignore-scripts
+      - name: Load independently verified Z.AI pricing evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/resolve-verified-cny-release.sh "$GITHUB_SHA" > "$RUNNER_TEMP/verified-predecessor.json"
+          bash scripts/read-verified-cny-release.sh "$RUNNER_TEMP/verified-predecessor.json" "$RUNNER_TEMP/verified-site" review
+          CNY_VERIFIED_RELEASE="$RUNNER_TEMP/verified-predecessor.json" CNY_ZAI_REVIEW_BASE="$GITHUB_SHA" \
+            node scripts/zai-price-evidence.mjs "$RUNNER_TEMP/zai-evidence" "$RUNNER_TEMP/verified-site"
+          printf 'CNY_ZAI_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/zai-evidence" >> "$GITHUB_ENV"
       - name: Price-source regression tests
         run: npm run test:cny
       - name: Offline immutable candidate build

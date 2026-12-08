@@ -1143,12 +1143,14 @@ test('the publication build reuses the merged PR review build instead of rerunni
 test('only verified releases become predecessors and Actions stay pinned', () => {
   const workflow = readFileSync('.github/workflows/naoshengyun-pages.yml', 'utf8');
   assert.equal((workflow.match(/-f state=success -f context=cny-pages\/verified/g) ?? []).length, 1);
+  const resolver = readFileSync('scripts/resolve-verified-cny-release.sh', 'utf8');
+  assert.match(workflow, /scripts\/resolve-verified-cny-release\.sh/);
   assert.deepEqual(
-    [...workflow.matchAll(/\.context == "([^"]+)"/g)].map((match) => match[1]),
+    [...resolver.matchAll(/\.context == "([^"]+)"/g)].map((match) => match[1]),
     ['cny-pages/verified'],
     'only verified releases can become publication predecessors',
   );
-  assert.match(workflow, /\.state == "success"/);
+  assert.match(resolver, /\.state == "success"/);
   const allowed = new Set([
     'actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
     'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020',
