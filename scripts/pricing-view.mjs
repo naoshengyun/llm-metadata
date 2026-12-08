@@ -6,12 +6,24 @@ import {
   hash,
   PRICE_KEYS,
 } from '../.cache/cny-build/cny/generate.js';
+import { createHash } from 'node:crypto';
 import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { adaptPrice, domesticProviders } from './upstream-cny.mjs';
 import { weeklyScheduleException } from './weekly-schedule-exceptions.mjs';
 import { upstreamTariffEvidence } from './upstream-tariff-evidence.mjs';
 import { cacheTermsByRecord } from './pricing-display-evidence.mjs';
-import { nativeBillingKey, nativeBillingRename, officialModelKey } from './native-billing-identity.mjs';
+import {
+  isZaiStandardQuote,
+  readZaiStandardPrices,
+  ZAI_STANDARD_PRICE_LIST,
+  ZAI_STANDARD_PRICING_URL,
+  ZAI_STANDARD_SUPPLEMENTAL,
+} from './official-sources/zai-international-standard.mjs';
+import {
+  nativeBillingKey,
+  nativeBillingRename,
+  officialModelKey,
+} from './native-billing-identity.mjs';
 import {
   expectedDisplayRows,
   expectedDisplayFeeTerms,
@@ -1020,14 +1032,81 @@ function hasVerifiedMoonshotCacheWrites(quote) {
   );
 }
 
+function reviewedZaiPrices(approval) {
+  const prices = new Map();
+  for (const [sha256, body] of Object.entries(approval.reviewedPricingResponses ?? {})) {
+    if (typeof body !== 'string' || createHash('sha256').update(body).digest('hex') !== sha256)
+      throw Error('Unverified official display tariff evidence: ' + sha256);
+    prices.set(sha256, readZaiStandardPrices(Buffer.from(body)));
+  }
+  return prices;
+}
+
+function matchesZaiSource(actual, expected) {
+  if (!hasValidEvidence(actual) || !hasValidEvidence(expected)) return false;
+  const supplemental = actual.supplemental;
+  const reviewed = expected.supplemental;
+  return (
+    actual.url === ZAI_STANDARD_PRICING_URL &&
+    actual.url === expected.url &&
+    actual.sha256 === expected.sha256 &&
+    actual.checkedAt === expected.checkedAt &&
+    Array.isArray(supplemental) &&
+    Array.isArray(reviewed) &&
+    supplemental.length === ZAI_STANDARD_SUPPLEMENTAL.length &&
+    reviewed.length === ZAI_STANDARD_SUPPLEMENTAL.length &&
+    ZAI_STANDARD_SUPPLEMENTAL.every(({ url, sha256 }) => {
+      const actualMatches = supplemental.filter((evidence) => evidence?.url === url);
+      const expectedMatches = reviewed.filter((evidence) => evidence?.url === url);
+      return (
+        actualMatches.length === 1 &&
+        expectedMatches.length === 1 &&
+        hasValidEvidence(actualMatches[0]) &&
+        hasValidEvidence(expectedMatches[0]) &&
+        actualMatches[0].sha256 === sha256 &&
+        expectedMatches[0].sha256 === sha256 &&
+        actualMatches[0].checkedAt === expectedMatches[0].checkedAt
+      );
+    })
+  );
+}
+
+function hasVerifiedZaiAutomaticCache(quote, approval, zaiPrices) {
+  const terms = quote.originalQuote.conditions;
+  const expectedRates = approval.sourcePriceByModel?.[quote.modelId];
+  const evidencedRates = zaiPrices.get(quote.source?.sha256)?.get(quote.quoteId)?.sourcePrice;
+  return (
+    quote.endpoint === 'https://api.z.ai/api/paas/v4' &&
+    quote.originalQuote.priceList === ZAI_STANDARD_PRICE_LIST &&
+    quote.originalQuote.officialServiceTier === 'standard' &&
+    quote.originalQuote.origin === 'foreign' &&
+    quote.sourceCurrency === 'USD' &&
+    quote.sourceUnit === 'per_million_tokens' &&
+    canonical(terms) ===
+      canonical({
+        region: 'International',
+        cacheMode: 'implicit',
+        cacheWriteIncludedInInput: true,
+      }) &&
+    canonical(Object.keys(quote.sourcePrice).sort()) ===
+      canonical(['cache_read', 'input', 'output']) &&
+    Object.values(quote.sourcePrice).every((amount) => amount > 0) &&
+    canonical(quote.sourcePrice) === canonical(expectedRates) &&
+    canonical(quote.sourcePrice) === canonical(evidencedRates) &&
+    matchesZaiSource(quote.source, approval.reviewedSourceByModel?.[quote.modelId])
+  );
+}
+
 // The thinking and ordinary branches share the same input tiers, but use different output rates.
-function verifiedOfficialFormula(quote, rowsFor) {
+function verifiedOfficialFormula(quote, rowsFor, approval, zaiPrices) {
   const rows = rowsFor(quote);
   const supported = new Set([...Object.values(BILLING_VAR_TO_FIELD), 'reasoning']);
   if (!rows.length || rows.some((row) => !supported.has(row.usageKey) || !(row.amount > 0)))
     return false;
   const terms = quote.originalQuote.conditions;
   const moonshotCacheWrites = hasVerifiedMoonshotCacheWrites(quote);
+  const zaiAutomaticCache = isZaiStandardQuote(quote.providerId, quote.modelId, quote.quoteId);
+  if (zaiAutomaticCache && !hasVerifiedZaiAutomaticCache(quote, approval, zaiPrices)) return false;
   if (!verifiedInputBands(quote.sourcePrice, terms?.inputBands)) return false;
   if (
     terms?.cacheMode === 'explicit' &&
@@ -1039,6 +1118,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
   if (
     terms?.cacheMode === 'implicit' &&
     !moonshotCacheWrites &&
+    !zaiAutomaticCache &&
     (!terms.cacheWriteIncludedInInput || !terms.cacheTtl || quote.sourcePrice.cache_write != null)
   )
     return false;
@@ -1046,7 +1126,7 @@ function verifiedOfficialFormula(quote, rowsFor) {
     (terms?.cacheMode || quote.sourcePrice.cache_read != null) &&
     (!['explicit', 'implicit'].includes(terms?.cacheMode) ||
       !(quote.sourcePrice.cache_read > 0) ||
-      (!moonshotCacheWrites && !(terms.cacheMinimumInputTokens > 0)))
+      (!moonshotCacheWrites && !zaiAutomaticCache && !(terms.cacheMinimumInputTokens > 0)))
   )
     return false;
   const toggle = quote.originalQuote.thinkingToggle;
@@ -1093,6 +1173,7 @@ function officialDisplayPrimaries(policy, quotes, expressions, upstream, models,
   const seen = new Set();
   for (const approval of policy.regionalDisplayPolicy?.officialPrimaries ?? []) {
     const { providerId, endpoint, priceList, conditions, byModel } = approval;
+    const zaiPrices = providerId === 'zai' ? reviewedZaiPrices(approval) : undefined;
     for (const [modelId, quoteId] of Object.entries(byModel)) {
       const key = identity(providerId, modelId);
       if (seen.has(key)) throw Error('Multiple official display approvals for ' + key);
@@ -1126,15 +1207,21 @@ function officialDisplayPrimaries(policy, quotes, expressions, upstream, models,
         userHiddenReason(source) ||
         quote.sourceUnit !== 'per_million_tokens' ||
         matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteId)
-      )
+      ) {
+        if (isZaiStandardQuote(providerId, modelId, quoteId))
+          throw Error('Unverified official display tariff: ' + quoteId);
         continue;
+      }
       if (
         source.conditions?.cacheMode === 'implicit' &&
         [...quotes.values()].some((other) => pairedCacheTariffs(other, quote))
       )
         throw Error('Explicit cache must remain primary for ' + key);
       const display = { ...quote, billing_expr: expressions.get(quoteId), unit: 'token' };
-      if (!hasValidEvidence(quote.source) || !verifiedOfficialFormula(display, rowsFor))
+      if (
+        !hasValidEvidence(quote.source) ||
+        !verifiedOfficialFormula(display, rowsFor, approval, zaiPrices)
+      )
         throw Error('Unverified official display tariff: ' + quoteId);
       approved.set(key, display);
     }

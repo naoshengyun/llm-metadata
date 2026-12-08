@@ -112,7 +112,9 @@ function run(mutate = (body) => body, options = {}) {
     previous: options.previous,
     getResponse: async ({ id, url }) => {
       const filename =
-        options.fixtures?.[id] ?? kimiK3Fixtures[id] ?? (fixtures[id] && fixtures[id] + '-2026-11-18');
+        options.fixtures?.[id] ??
+        kimiK3Fixtures[id] ??
+        (fixtures[id] && fixtures[id] + '-2026-11-18');
       if (!filename) throw Error('Outside foreign fixture scope');
       const fixture = new URL('./fixtures/official-check/' + filename + '.gz', import.meta.url);
       return {
@@ -1119,7 +1121,8 @@ test('the undiscounted Gemini cache storage rate replaces its satisfied announce
   );
 });
 
-test('every proposed official change builds together, as the reconcile job applies them', async () => {
+// Z.AI standard Chat uses its own fixed baseline and exercises preparation with the raw response.
+test('every proposed change from the historical source fixtures builds together', async () => {
   const report = await run();
   buildWithCandidate(
     report.changes.filter((entry) => entry.candidate).map((entry) => entry.candidate.record),

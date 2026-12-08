@@ -49,6 +49,7 @@ const sampleModels = [
   ['google', 'gemini-3.8-flash'],
   ['xai', 'grok-4.20-0309-non-reasoning'],
   ['zhipuai', 'glm-4.7'],
+  ['zai', 'glm-5.4'],
 ];
 const keyFor = (providerId, modelId) => JSON.stringify([providerId, modelId]);
 const quoteAt = (page, id) => page.locator(`[data-quote-id="${id}"]`);
@@ -714,7 +715,8 @@ export async function checkDisplayPricing({
     if (
       sampleModels
         .slice(0, 4)
-        .some(([provider, model]) => provider === providerId && model === modelId)
+        .some(([provider, model]) => provider === providerId && model === modelId) ||
+      (providerId === 'zai' && modelId === 'glm-5.4')
     ) {
       await page
         .getByRole('heading', { name: labels.heading, exact: true })
@@ -2060,6 +2062,63 @@ export async function checkPricingReviewFindings({
     assert.equal(await intlExpr.locator('code').innerText(), intlQuote.billing_expr);
     await intlExpr.locator('button').first().click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), intlQuote.billing_expr);
+  });
+  await verify('Z.AI international Chat tariffs show only verified rates and independent formulas', async () => {
+    const regionalNotice = {
+      en: 'International price · not in pricing API',
+      zh: '国外报价 · 未纳入价格 API',
+      ja: '海外料金 · 価格 API 対象外',
+    }[locale];
+    const regionalExprLabel = {
+      en: 'Reference formula · not in unified pricing API',
+      zh: '参考公式 · 未纳入统一价格 API',
+      ja: '参考計算式・統一価格 API 対象外',
+    }[locale];
+    const implicitUsage = {
+      en: 'Cache hits use the read rate. Only misses are charged at the ordinary input rate.',
+      zh: '命中部分按缓存读取价计费，仅未命中部分按普通输入价计费。',
+      ja: 'ヒット分にはキャッシュ読み取り料金を適用し、未ヒット分にのみ通常の入力料金を適用します。',
+    }[locale];
+    const zaiModels = Object.entries(catalog.zai.models).filter(([, model]) =>
+      model.pricing_view.summary.quoteId?.startsWith('us-zai-'),
+    );
+    assert.equal(zaiModels.length, 12);
+    for (const [modelId, model] of zaiModels) {
+      await visit('zai', modelId);
+      const id = model.pricing_view.summary.quoteId;
+      const quote = model.pricing_view.groups
+        .flatMap((group) => group.quotes)
+        .find((entry) => entry.quoteId === id);
+      assert.ok(quote, modelId);
+      assert.equal((await page.locator('[data-price-status="not-selected"]').first().innerText()), regionalNotice);
+      const card = quoteAt(page, id);
+      assert.equal(await card.count(), 1, modelId);
+      assert.equal(await card.getAttribute('data-syncable'), 'false');
+      for (const usage of ['input', 'output', 'cache_read']) {
+        const rate = row(card, `cost:${usage}`);
+        assert.equal(await rate.getAttribute('data-source-amount'), String(quote.sourcePrice[usage]), modelId);
+        assert.equal(await rate.getAttribute('data-cny-amount'), String(quote.cnyCost[usage]), modelId);
+      }
+      assert.equal(await row(card, 'cost:cache_write').count(), 0, modelId);
+      for (const condition of ['cacheMinimumInputTokens', 'cacheTtl', 'cacheStorage', 'cachedInputStorage'])
+        assert.equal(await card.locator(`[data-condition="${condition}"]`).count(), 0, modelId);
+      assert.ok(await card.locator('[data-condition="cacheWriteIncludedInInput"]').count(), modelId);
+      assert.match(await page.locator('body').innerText(), new RegExp(implicitUsage.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.doesNotMatch(await page.locator('body').innerText(), /Limited-time Free/);
+      const exprBlock = page.locator('[data-expr-scope="regional-reference"]').first();
+      await exprBlock.waitFor();
+      assert.equal(await exprBlock.getAttribute('data-expr-quote-id'), id);
+      assert.equal(await exprBlock.locator('[data-expr-cache-mode]').getAttribute('data-expr-cache-mode'), 'implicit');
+      assert.equal(await exprBlock.locator('[data-regional-expr-label]').innerText(), regionalExprLabel);
+      assert.equal(await exprBlock.locator('code').innerText(), quote.billing_expr);
+      assert.doesNotMatch(quote.billing_expr, /\bcc\s*\*/);
+      await exprBlock.locator('button').first().click();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), quote.billing_expr);
+      await assertNoPageOverflow(page);
+    }
+    await visit('zai', 'glm-5v-turbo');
+    assert.equal(await page.locator('[data-quote-id]').count(), 0);
+    assert.equal(await page.locator('[data-expr-scope]').count(), 0);
   });
   await verify('Deferred zai/glm-5.3-flashx-legal shows localized deferred notice with no zero price or formula', async () => {
     const deferredText = {

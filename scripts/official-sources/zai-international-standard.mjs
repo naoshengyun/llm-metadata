@@ -1,0 +1,179 @@
+import { createHash } from 'node:crypto';
+import {
+  exactRow,
+  markdown,
+  requireText,
+  usd,
+} from '../official-source-helpers/markdown-table.mjs';
+import { readRates } from './zai-international.mjs';
+
+const providerId = 'zai';
+const endpoint = 'https://api.z.ai/api/paas/v4';
+export const ZAI_STANDARD_PRICE_LIST = 'Z.AI international standard Chat pay-as-you-go';
+export const ZAI_STANDARD_PRICING_URL = 'https://docs.z.ai/guides/overview/pricing.md';
+export const ZAI_STANDARD_SUPPLEMENTAL = [
+  {
+    id: 'cache',
+    url: 'https://docs.z.ai/guides/capabilities/cache.md',
+    sha256: 'f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31',
+  },
+  {
+    id: 'chat',
+    url: 'https://docs.z.ai/api-reference/llm/chat-completion.md',
+    sha256: 'e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb',
+  },
+];
+const currency = 'USD';
+const required = ['input', 'output', 'cache_read'];
+const conditions = {
+  region: 'International',
+  cacheMode: 'implicit',
+  cacheWriteIncludedInInput: true,
+};
+const models = [
+  'glm-4.5-air',
+  'glm-4.5v',
+  'glm-4.6v',
+  'glm-4.7',
+  'glm-4.7-flashx',
+  'glm-5',
+  'glm-5.1',
+  'glm-5.2',
+  'glm-5.3',
+  'glm-5.3-flash',
+  'glm-5.3-flashx',
+  'glm-5.4',
+];
+
+const quoteIdFor = (modelId) => `us-zai-${modelId}-international-standard`;
+export const isZaiStandardQuote = (provider, modelId, quoteId) =>
+  provider === providerId && models.includes(modelId) && quoteId === quoteIdFor(modelId);
+
+export const adapter = {
+  id: 'zai-international-standard',
+  url: ZAI_STANDARD_PRICING_URL,
+  supplemental: ZAI_STANDARD_SUPPLEMENTAL.map(({ id, url }) => ({ id, url })),
+  targets: models.map((modelId) => ({
+    quoteId: quoteIdFor(modelId),
+    providerId,
+    endpoint,
+    modelId,
+    priceList: ZAI_STANDARD_PRICE_LIST,
+    currency,
+    group: 'standard-chat',
+  })),
+  parse,
+};
+
+function publishedCacheConditions(supplemental) {
+  const cache = markdown(supplemental.get('cache').body);
+  const chat = markdown(supplemental.get('chat').body);
+  requireText(cache, 'Automatic Cache Recognition');
+  requireText(cache, 'Implicit caching');
+  requireText(cache, 'New content tokens: Billed at standard prices');
+  requireText(cache, 'Cache hit tokens: Billed at discounted prices');
+  requireText(cache, 'Output tokens: Billed at standard prices');
+  requireText(cache, 'Total input tokens: 2000');
+  requireText(cache, 'Cache hit tokens: 1200');
+  requireText(cache, 'New content tokens: 800');
+  requireText(chat, 'prompt_tokens:');
+  requireText(chat, 'completion_tokens:');
+  requireText(chat, 'cached_tokens:');
+  requireText(chat, 'Number of tokens served from cache');
+  if (/\bTTL\b|\bminimum\b|fixed (?:cache )?(?:lifetime|expiry|expiration)/i.test(cache)) {
+    throw Error('Z.AI published a cache threshold or TTL that requires review');
+  }
+  for (const { id, sha256 } of ZAI_STANDARD_SUPPLEMENTAL) {
+    if (supplemental.get(id)?.evidence?.sha256 !== sha256) {
+      throw Error('Z.AI supplemental evidence changed; review required');
+    }
+  }
+  return conditions;
+}
+
+const expectedPricingShapeSha256 =
+  'f725e24513f2d4e34f402833564ce9b1c4f07153af219fd499723e5280f7e41b';
+const usdCell = /^\\\$(\d+(?:\.\d+)?)$/;
+
+function verifyPricingShape(body) {
+  // Only the three approved rate cells can change without separate review.
+  const shape = markdown(body)
+    .split('\n')
+    .map((line) => {
+      const columns = line.split(' | ');
+      if (!models.includes(columns[0].replace(/^(?:> )?\| /, '').toLowerCase())) return line;
+      for (const column of [1, 2, 4]) {
+        columns[column] = columns[column]?.replace(usdCell, '\\$<rate>');
+      }
+      return columns.join(' | ');
+    })
+    .join('\n');
+  if (createHash('sha256').update(shape).digest('hex') !== expectedPricingShapeSha256) {
+    throw Error('Z.AI pricing text or structure changed; review required');
+  }
+}
+
+export function readZaiStandardPrices(body) {
+  const rows = readRates(body);
+  const results = new Map(
+    adapter.targets.map(({ quoteId, modelId }) => {
+      try {
+        const [, input, read, storage, output] = exactRow(
+          rows,
+          ([name]) => name.toLowerCase() === modelId,
+          modelId,
+          5,
+        );
+        if (storage !== 'Limited-time Free') {
+          throw Error('Z.AI cache storage is no longer limited-time free for ' + modelId);
+        }
+        const [inputRate, readRate, outputRate] = [input, read, output].map((cell) =>
+          usd(cell, usdCell),
+        );
+        if (![inputRate, readRate, outputRate].every((rate) => Number.isFinite(rate) && rate > 0)) {
+          throw Error('Z.AI standard Chat rates must be positive; review required for ' + modelId);
+        }
+        return [
+          quoteId,
+          { sourcePrice: { input: inputRate, output: outputRate, cache_read: readRate } },
+        ];
+      } catch (error) {
+        return [quoteId, { error: error.message }];
+      }
+    }),
+  );
+  try {
+    verifyPricingShape(body);
+  } catch (error) {
+    for (const [quoteId, result] of results) {
+      if (!result.error) results.set(quoteId, { error: error.message });
+    }
+  }
+  return results;
+}
+
+function parse({ body, supplemental }) {
+  try {
+    const cacheConditions = publishedCacheConditions(supplemental);
+    const rates = readZaiStandardPrices(body);
+    return new Map(
+      adapter.targets.map(({ quoteId, modelId, priceList }) => {
+        const rate = rates.get(quoteId);
+        if (rate.error) return [quoteId, rate];
+        return [
+          quoteId,
+          {
+            ...rate,
+            identity: { providerId, endpoint, modelId, priceList, currency },
+            recordId: quoteId,
+            sourceUnit: 'per_million_tokens',
+            required,
+            conditions: cacheConditions,
+          },
+        ];
+      }),
+    );
+  } catch (error) {
+    return new Map(adapter.targets.map(({ quoteId }) => [quoteId, { error: error.message }]));
+  }
+}

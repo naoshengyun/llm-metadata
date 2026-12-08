@@ -813,7 +813,11 @@ function QuoteArticle({
   const { quote, groupId, rows: entryRows, serviceName } = entry;
   const { locale } = useI18n();
   const displayName = entryDisplayName(entry, locale);
-  const mode = onlineCacheMode(quote);
+  const mode =
+    quote.providerId === 'zai' &&
+    quote.priceList === 'Z.AI international standard Chat pay-as-you-go'
+      ? cacheMode(quote)
+      : onlineCacheMode(quote);
   const sections = new Map<string, DisplayPriceRow[]>();
   for (const row of entryRows) {
     // Keep legacy fields in the raw audit record, not alongside their authoritative tiers.

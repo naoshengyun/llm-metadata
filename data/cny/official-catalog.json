@@ -9065,6 +9065,426 @@
       }
     },
     {
+      "id": "us-zai-glm-4.5-air-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.5-air",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.2, "output": 1.1, "cache_read": 0.03 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-4.5v-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.5v",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.6, "output": 1.8, "cache_read": 0.11 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-4.6v-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.6v",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.3, "output": 0.9, "cache_read": 0.05 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-4.7-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.7",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.6, "output": 2.2, "cache_read": 0.11 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-4.7-flashx-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.7-flashx",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.07, "output": 0.4, "cache_read": 0.01 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 1, "output": 3.2, "cache_read": 0.2 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5.1-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5.1",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5.2-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5.2",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5.3-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5.3",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5.3-flash-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5.3-flash",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.15, "output": 0.5, "cache_read": 0.03 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5.3-flashx-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5.3-flashx",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 0.37, "output": 1.25, "cache_read": 0.075 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-zai-glm-5.4-international-standard",
+      "provider": "zai",
+      "endpoint": "https://api.z.ai/api/paas/v4",
+      "model": "glm-5.4",
+      "priceList": "Z.AI international standard Chat pay-as-you-go",
+      "officialServiceTier": "standard",
+      "origin": "foreign",
+      "currency": "USD",
+      "unit": "per_million_tokens",
+      "required": ["input", "output", "cache_read"],
+      "cost": { "input": 1.4, "output": 4.4, "cache_read": 0.26 },
+      "conditions": {
+        "region": "International",
+        "cacheMode": "implicit",
+        "cacheWriteIncludedInInput": true
+      },
+      "source": {
+        "url": "https://docs.z.ai/guides/overview/pricing.md",
+        "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+        "checkedAt": "2026-12-07",
+        "supplemental": [
+          {
+            "url": "https://docs.z.ai/guides/capabilities/cache.md",
+            "sha256": "f8a6ec50993c2767e2e07f52566613050a096094757a11e4beab3e5952620b31",
+            "checkedAt": "2026-12-07"
+          },
+          {
+            "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+            "sha256": "e7d934a503b38665232690a42a292e35ceda1f30c49eac87f22b3255ab439deb",
+            "checkedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    {
       "id": "dashscope--qwen-doc-turbo--cn-beijing-online-original-implicit",
       "provider": "dashscope",
       "model": "qwen-doc-turbo",
