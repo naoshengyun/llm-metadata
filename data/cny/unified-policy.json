@@ -1509,7 +1509,7 @@
       }
     ]
   },
-  "upstreamDirectory": "data/upstream/f1101735",
+  "upstreamDirectory": "data/upstream/6d80a46e",
   "fixedEvidence": {
     "cn-moonshot-kimi-k3.1-pro-standard": {
       "recordSha256": "f6a0a0e7180789de355e241629a65a501ed9725aee49b4083b474ef221a55b3b",
@@ -1849,6 +1849,27 @@
       }
     ],
     "blockedQuotes": [
+      {
+        "providerId": "alibaba",
+        "modelId": "qwen4-35b-a3b",
+        "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "quoteId": "upstream:alibaba:qwen4-35b-a3b:USD",
+        "reason": "incomplete-official-cache-conditions",
+        "evidence": {
+          "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen4-35b-a3b.md",
+          "sha256": "a4aebcd349597341b8f2599dcfc2850a597b0d381354cea97fffb061f1538e41",
+          "checkedAt": "2026-12-08",
+          "detail": "Singapore International lists USD 0.075/M for explicit 5m creation and 0.12/M for 1h creation, but upstream has one unqualified cache_write rate and no cache mode, TTL, minimum length or renewal conditions. The cache guide requires 1024 tokens, mutually exclusive explicit/implicit modes and default 5m hit renewal; its optional 1h wording names Kimi, leaving Qwen4 applicability to review.",
+          "supplemental": [
+            {
+              "url": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/context-cache.md",
+              "sha256": "d6822f6c2a406563c0e180ccfb500f82fdf25954f0a435248d69c863011e02dc",
+              "checkedAt": "2026-12-08"
+            }
+          ]
+        },
+        "unblockCriteria": "Record a reviewed Singapore International official quote with independently verified cache modes, read/write rates, minimum length, TTL applicability and renewal conditions before restoring regional display and its reference formula."
+      },
       {
         "providerId": "minimax",
         "modelId": "MiniMax-M3",
