@@ -358,3 +358,19 @@ test('business base evidence uses the review artifact for its exact merged tree'
   assert.equal(receipts[0].runId, '51');
   assert.deepEqual(receipts[0].sources, [sourceFor(fixture)]);
 });
+
+test('a predecessor published with string Z.AI responses is still trusted by digest', () => {
+  const legacy = (bytes, body = bytes.toString('utf8')) => {
+    const value = policy(bytes);
+    value.regionalDisplayPolicy.officialPrimaries[0].reviewedPricingResponses = { [sha(bytes)]: body };
+    return value;
+  };
+  const trusted = trustedZaiPricingEvidence(legacy(fixture));
+  assert.equal(trusted.get(sha(fixture)).shapeSha256, zaiPricingShapeSha256(fixture));
+  const current = repriced('1.6');
+  assert.ok(trustedZaiPricingEvidence(legacy(current)).has(sha(current)));
+  assert.throws(
+    () => trustedZaiPricingEvidence(legacy(current, repriced('1.7').toString('utf8'))),
+    /Unverified Z\.AI pricing evidence body or structure/,
+  );
+});

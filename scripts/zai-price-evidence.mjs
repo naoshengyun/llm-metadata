@@ -23,7 +23,14 @@ const zaiApproval = (policy) =>
   policy?.regionalDisplayPolicy?.officialPrimaries?.find(
     ({ providerId, priceList }) => providerId === 'zai' && priceList === ZAI_STANDARD_PRICE_LIST,
   );
-const zaiResponses = (policy) => Object.entries(zaiApproval(policy)?.reviewedPricingResponses ?? {});
+// Releases published before receipts were bound store each reviewed response as its body string.
+const zaiResponses = (policy) =>
+  Object.entries(zaiApproval(policy)?.reviewedPricingResponses ?? {}).map(([digest, response]) => [
+    digest,
+    typeof response === 'string'
+      ? { body: response, shapeSha256: zaiPricingShapeSha256(Buffer.from(response)) }
+      : response,
+  ]);
 const approvedSources = (policy, digest) =>
   Object.values(zaiApproval(policy)?.reviewedSourceByModel ?? {}).filter(
     (source) => source.sha256 === digest,
