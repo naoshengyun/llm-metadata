@@ -3,8 +3,9 @@
 Issues and specs live in https://github.com/naoshengyun/llm-metadata.
 Use the `gh` CLI with an explicit `--repo naoshengyun/llm-metadata`.
 
-The `origin` remote points to `basellm/llm-metadata`, the upstream project.
-The `naoshengyun` remote and `gh` default target point to the organization fork.
+The `origin` remote and `gh` default target point to the organization fork.
+The upstream project `basellm/llm-metadata` needs no local remote; the upstream
+sync workflow fetches it by URL.
 Before the first tracker write in a session, verify the target:
 `gh repo view naoshengyun/llm-metadata --json nameWithOwner`
 

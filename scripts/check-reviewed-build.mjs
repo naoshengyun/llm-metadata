@@ -111,7 +111,7 @@ export async function findReviewedBuild({ api, git, repository, pull, merge }) {
   );
 }
 
-function gitCommands(cwd = process.cwd()) {
+export function gitCommands(cwd = process.cwd()) {
   const run = (args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
   return {
     revParse: (rev) => run(['rev-parse', '--verify', rev]),
@@ -133,7 +133,7 @@ function gitCommands(cwd = process.cwd()) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [repository, pullPath, merge] = process.argv.slice(2);
   assert.ok(
     repository && pullPath && merge,

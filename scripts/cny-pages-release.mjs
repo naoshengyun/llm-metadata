@@ -162,7 +162,7 @@ async function snapshot(origin, destination, source, mode, expectedHash) {
     origin,
     source,
   );
-  if (mode === 'backup') {
+  if (mode === 'backup' || expectedHash) {
     assert.match(expectedHash, digest);
     assert.equal(sha(manifestBytes), expectedHash, 'Public site inventory hash');
   }
@@ -194,6 +194,7 @@ async function snapshot(origin, destination, source, mode, expectedHash) {
     }
   }
   write(destination, 'current.json', pointerBytes);
+  if (expectedHash) write(destination, 'site-manifest.json', manifestBytes);
   console.log(JSON.stringify(pointer));
 }
 

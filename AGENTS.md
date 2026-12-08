@@ -34,4 +34,4 @@ Always verify model metadata and quotation independently. A selected price does 
 
 Use official undiscounted prices. Foreign original USD is normalized to CNY once at the approved factor of 7; domestic original CNY stays unchanged. Limited-time-free cache storage or writes have no recorded amount, charging condition, formula term or display text, while the official-source adapter must still fail for review if the source starts charging.
 
-All changes use the reviewed PR path, including documentation. The established App/bot opens the PR, an agent reviews the actual candidate and evidence, and a User merges with a merge commit after `CNY reviewed build` succeeds. Neither a merged PR nor a deployment response alone proves public release acceptance.
+All changes use the reviewed PR path, including documentation. Automated upstream and official-price candidates are opened by their App/bot; manual changes may be opened by a User or agent. An agent reviews the actual candidate and evidence, and a User merges with a merge commit after `CNY reviewed build` succeeds. Neither a merged PR nor a deployment response alone proves public release acceptance.

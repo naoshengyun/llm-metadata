@@ -87,33 +87,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bootstrap="$(node scripts/cny-pages-release.mjs bootstrap)"
-          source="$(jq -er .sourceSha <<< "$bootstrap")"
-          site_hash="$(jq -er .siteManifestSha256 <<< "$bootstrap")"
-          verified_run=""
-          git merge-base --is-ancestor "$source" "$GITHUB_SHA"
-          git rev-list --first-parent "$GITHUB_SHA" "^$source" > "$RUNNER_TEMP/publication-ancestors"
-          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/"
-          while read -r sha; do
-            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$sha/statuses?per_page=100" > "$RUNNER_TEMP/commit-statuses.json"
-            verified="$(jq -c --arg run_url "$run_url" '
-              add | map(select(.context == "cny-pages/verified" and .state == "success" and
-                .creator.login == "github-actions[bot]" and .creator.type == "Bot" and
-                ((.description // "") | test("^[0-9a-f]{64}$")) and
-                ((.target_url // "") | startswith($run_url) and
-                  (ltrimstr($run_url) | test("^[0-9]+/attempts/[0-9]+$"))))) |
-              .[0] // empty | {hash: .description, run: (.target_url | ltrimstr($run_url))}
-            ' "$RUNNER_TEMP/commit-statuses.json")"
-            if [ -n "$verified" ]; then
-              test "$sha" != "$GITHUB_SHA"
-              source="$sha"
-              site_hash="$(jq -er .hash <<< "$verified")"
-              verified_run="$(jq -er .run <<< "$verified")"
-              break
-            fi
-          done < "$RUNNER_TEMP/publication-ancestors"
-          printf 'source=%s\nsite_hash=%s\nrun=%s\n' "$source" "$site_hash" "${verified_run%%/*}" >> "$GITHUB_OUTPUT"
-          printf 'attempt=%s\n' "${verified_run##*/}" >> "$GITHUB_OUTPUT"
+          receipt="$RUNNER_TEMP/evidence/verified-predecessor.json"
+          bash scripts/resolve-verified-cny-release.sh "$(git rev-parse HEAD^1)" > "$receipt"
+          jq -r '"source=\(.sourceSha)", "site_hash=\(.siteManifestSha256)", "run=\(.runId)", "attempt=\(.runAttempt)"' \
+            "$receipt" >> "$GITHUB_OUTPUT"
       - name: Reject a future review cutoff
         run: node scripts/check-cny-effective-time.mjs
       - name: Install the locked dependencies
@@ -167,6 +144,18 @@ jobs:
           name: ${{ steps.backup.outputs.restore_artifact }}
           path: ${{ runner.temp }}/recovery-artifact/artifact.tar
           if-no-files-found: error
+      - name: Retrieve exact Z.AI evidence from the verified review run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/evidence/reviewed-build.json"
+          run="$(jq -er .runId "$receipt")"
+          tested="$(jq -er .testedSha "$receipt")"
+          attempt="$(jq -er .runAttempt "$receipt")"
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" \
+            --name "cny-zai-evidence-$tested-$attempt" --dir "$RUNNER_TEMP/zai-evidence"
+          printf 'CNY_ZAI_EVIDENCE_DIR=%s\n' "$RUNNER_TEMP/zai-evidence" >> "$GITHUB_ENV"
       - name: Build the exact merge commit from its locked inputs
         run: |
           set -euo pipefail

@@ -309,6 +309,11 @@ const condition: LabelMap = {
   audioCacheRead: ['Audio cache read', '音频缓存读取', '音声キャッシュ読み取り'],
   audioInputFree: ['Free audio input', '免费音频输入', '無料音声入力'],
   billedAsModel: ['Billed as', '计费采用型号', '適用する課金モデル'],
+  cacheEntryTtlLocked: [
+    'TTL fixed on first write',
+    '缓存有效期由首次写入锁定',
+    '初回書き込み時の TTL に固定',
+  ],
   cacheHit: ['Cache hit', '缓存命中', 'キャッシュヒット'],
   cacheHitRenewsTtl: ['Cache hit renews TTL', '命中后刷新缓存有效期', 'ヒット時に TTL を更新'],
   cacheMinimumInputTokens: [
@@ -316,9 +321,20 @@ const condition: LabelMap = {
     '缓存所需最少输入 Token',
     'キャッシュに必要な最小入力トークン数',
   ],
+  cacheBlockTokens: [
+    'Minimum cache block size (tokens)',
+    '最小缓存块大小（Token）',
+    '最小キャッシュブロックサイズ（トークン）',
+  ],
+  cacheEviction: ['Cache eviction policy', '缓存淘汰策略', 'キャッシュの削除方式'],
   cachePrefixMatch: ['Cache prefix matching', '缓存前缀匹配', 'キャッシュのプレフィックス一致'],
   cacheStorage: ['Cache storage', '缓存存储', 'キャッシュ保存'],
   cacheStorageUnit: ['Cache storage unit', '缓存存储单位', 'キャッシュ保存単位'],
+  cacheTtlTiersIndependent: [
+    'Cache entries are independent across TTL tiers',
+    '各有效期档的缓存相互独立',
+    'TTL の各区分でキャッシュは独立',
+  ],
   cacheWrite: ['Cache write', '缓存写入', 'キャッシュ書き込み'],
   cacheWriteIncludedInInput: [
     'Cache write included in input',
@@ -329,6 +345,22 @@ const condition: LabelMap = {
     'Cache write TTL in seconds',
     '缓存写入有效期（秒）',
     'キャッシュ書き込み TTL（秒）',
+  ],
+  cacheWriteWholeBlocksOnly: [
+    'Only full blocks can be cached (partial blocks billed as ordinary input)',
+    '仅完整区块可写入缓存（不足一块的部分按普通输入计费）',
+    '完全なブロックのみキャッシュに保存（端数は通常入力として課金）',
+  ],
+  chargeWriteOnCacheHit: [
+    'Charge cache writes on hits',
+    '命中时收取写入费',
+    'ヒット時に書き込み料金を請求',
+  ],
+  defaultCacheTtlSeconds: ['Default cache TTL', '默认缓存有效期', '既定のキャッシュ TTL'],
+  inputCacheChargesMutuallyExclusive: [
+    'Ordinary input, cache reads and both write tiers are mutually exclusive',
+    '普通输入、缓存读取和两档缓存写入互斥',
+    '通常入力、キャッシュ読み取り、2 種類の書き込みは相互に排他的',
   ],
   chineseLegalHolidays: ['Chinese statutory holidays', '中国法定节假日', '中国の法定休日'],
   cacheAvailability: ['Cache availability', '缓存适用限制', 'キャッシュの利用条件'],

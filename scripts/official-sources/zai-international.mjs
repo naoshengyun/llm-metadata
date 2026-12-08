@@ -53,7 +53,7 @@ export const adapter = {
   parse,
 };
 
-function readRates(body) {
+export function readRates(body) {
   const text = markdown(body);
   requireText(text, 'All prices are in USD.');
   const [current, other, ...extra] = text.split('> [accordion] Other Pricing\n');
