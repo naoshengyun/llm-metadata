@@ -178,7 +178,7 @@ https://naoshengyun.github.io/llm-metadata/#p=<provider-id>&m=<model-id>
 ## PR、合并和公网发布
 
 1. 手工维护分支使用 `add/<model>-official-price`；上游和每日核价候选沿用各自自动分支。
-2. PR 由仓库既定 GitHub App/bot 发起。文档改动也走 PR，不直接推业务分支。
+2. 上游同步和每日核价候选由各自的 App/bot 发起 PR；手工维护的改动可由 User 或 agent 发起。文档改动也走 PR，不直接推业务分支。
 3. agent 审核实际来源、目标元数据、固定候选、价格差异和浏览器证据，确认 `CNY reviewed build` 成功。当前规则不强制人类批准数量，但 agent 审核和必需检查不能省略。
 4. 使用 **merge commit** 由 User 合并，不使用 squash，不直接推送 `naoshengyun`。
 5. 合并后 Pages 只部署一次。确认 Actions 成功、公网 `current.json` 指向本次源码/release，并存在绑定同一源码和 run/attempt 的 `cny-pages/verified`。
