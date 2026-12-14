@@ -396,8 +396,25 @@ test('reviewed sync refuses upstream edits to owned policy and Git checkout conf
   result = prepareReviewed(f, upstream);
   assert.equal(result.status, 1);
   assert.equal(result.report.stage, 'protected-data');
-  assert.match(result.report.error, /Unsupported Git entry.*dist\/\.gitattributes/);
+  assert.match(result.report.error, /Unsupported \.gitattributes payload.*dist\/\.gitattributes/);
   assert.equal(existsSync(join(f.root, 'candidate')), false);
+});
+
+test('reviewed sync accepts whitelisted .gitattributes payloads but strips them from the candidate', t => {
+  const f = reviewedFixture(t);
+  // Matches the basellm/llm-metadata@2939a1e423 payload whitelisted in
+  // scripts/reviewed-upstream-sync.mjs (`* text=auto eol=lf\n`).
+  put(f.repo, '.gitattributes', '* text=auto eol=lf\n');
+  const upstream = commit(f.repo, 'upstream adds a whitelisted .gitattributes');
+  const result = prepareReviewed(f, upstream);
+  assert.equal(result.status, 0, result.report.error);
+  assert.equal(result.report.status, 'candidate-ready');
+  const candidateRepo = join(f.root, 'candidate');
+  // The candidate must NOT carry the `.gitattributes` path; upstream's attribute
+  // configuration is projected back to the previously reviewed state.
+  const listing = git(candidateRepo, 'ls-tree', '-r', '--name-only', 'HEAD');
+  assert.ok(!listing.split('\n').some(path => path.toLowerCase().split('/').includes('.gitattributes')),
+    `.gitattributes leaked into candidate: ${listing}`);
 });
 
 test('reviewed sync rejects malformed snapshot inputs and commits outside the pinned lineage', t => {

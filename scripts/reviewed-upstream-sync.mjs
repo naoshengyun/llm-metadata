@@ -14,6 +14,14 @@ const snapshotPaths = {
 const activeWorkflows = '.github/workflows/';
 const quarantine = '.github/upstream-workflows/';
 const protectedRoots = ['data/cny', 'data/upstream', 'data/naoshengyun', 'scripts', 'src/cny', 'tests', '.github'];
+// `.gitattributes` may appear in the upstream tree, but only when its bytes match an
+// explicitly reviewed payload. Anything outside this set forces a fresh review and
+// blocks the sync, so upstream can never push filter=/merge=/export-subst or other
+// behaviour-changing attributes downstream without approval.
+const allowedGitattributesSha256 = new Set([
+  // basellm/llm-metadata@2939a1e423 — "* text=auto eol=lf\n"
+  'd60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c',
+]);
 const gitEnv = {
   ...process.env,
   GIT_CONFIG_NOSYSTEM: '1',
@@ -112,8 +120,24 @@ function intersects(path, root) {
 
 function validateTree(entries) {
   for (const [path, entry] of entries) {
-    if (!['100644', '100755'].includes(entry.mode) || path.toLowerCase().split('/').includes('.gitattributes'))
+    if (!['100644', '100755'].includes(entry.mode))
       throw new Error(`Unsupported Git entry in reviewed sync: ${path}`);
+  }
+}
+
+function isGitattributesPath(path) {
+  return path.toLowerCase().split('/').includes('.gitattributes');
+}
+
+// `.gitattributes` content is whitelisted by sha256 so that upstream can never push
+// filter=/merge=/export-subst or other behaviour-changing attributes downstream
+// without explicit review. Unknown payloads block the sync.
+function validateGitattributes(repo, entries) {
+  for (const [path, entry] of entries) {
+    if (!isGitattributesPath(path)) continue;
+    const digest = sha256(gitBytes(repo, ['cat-file', 'blob', entry.oid]));
+    if (!allowedGitattributesSha256.has(digest))
+      throw new Error(`Unsupported .gitattributes payload in reviewed sync: ${path} (sha256=${digest})`);
   }
 }
 
@@ -201,7 +225,7 @@ function semanticDescriptionChanges(repo, previousTree, businessTree, upstreamTr
   return changes;
 }
 
-function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkflows, previousTree, date) {
+function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, previousTree, date) {
   const semanticChanges = semanticDescriptionChanges(
     repo,
     previousTree,
@@ -212,7 +236,11 @@ function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkf
   const businessTree = writeTree(repo, business, semanticChanges);
   // Projects the upstream workflow changes out of the merge. Upstream workflow
   // changes have a separate review path, including modify/delete collisions.
-  const normalizedUpstream = writeTree(repo, upstream, upstreamWorkflows.map(path => [path, previousTree.get(path)]));
+  // `.gitattributes` paths are also projected back to the previously reviewed state
+  // so that upstream can never introduce or modify Git attribute configuration in
+  // the business tree; whitelisted payloads are accepted but not propagated.
+  const projected = [...upstreamWorkflows, ...upstreamGitattributes];
+  const normalizedUpstream = writeTree(repo, upstream, projected.map(path => [path, previousTree.get(path)]));
   const upstreamTree = writeTree(repo, normalizedUpstream, semanticChanges);
   // The pinned catalog can precede or follow the business Git merge base.
   // Give merge-tree the pinned base without importing upstream into candidate ancestry.
@@ -294,9 +322,15 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
   const upstreamTree = treeEntries(repo, upstream);
   const businessTree = treeEntries(repo, business);
   for (const tree of [previousTree, upstreamTree, businessTree]) validateTree(tree);
+  // Only the upstream side needs the payload whitelist; business/merged trees keep
+  // whatever attributes we already reviewed or wrote ourselves.
+  validateGitattributes(repo, upstreamTree);
   const upstreamChanges = changedPaths(previousTree, upstreamTree);
   const upstreamWorkflows = upstreamChanges.filter(path => path.startsWith(activeWorkflows));
-  protectChanges(upstreamChanges.filter(path => !path.startsWith(activeWorkflows)), roots);
+  // Whitelisted `.gitattributes` paths are projected out of the merge below; the
+  // business tree keeps its own attribute configuration regardless of upstream.
+  const upstreamGitattributes = [...upstreamTree.keys()].filter(isGitattributesPath);
+  protectChanges(upstreamChanges.filter(path => !path.startsWith(activeWorkflows) && !isGitattributesPath(path)), roots);
 
   const date = new Date(git(repo, 'show', '-s', '--format=%cI', upstream)).toISOString().replace('.000Z', 'Z');
   report.stage = 'clone';
@@ -304,12 +338,13 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
   try {
     gitBytes(repo, ['clone', '--no-hardlinks', '--no-checkout', '--template=', '--', repo, output]);
     report.stage = 'merge';
-    const merge = simulateMerge(output, upstream, business, previousUpstream, upstreamWorkflows, previousTree, date);
+    const merge = simulateMerge(output, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, previousTree, date);
     const merged = merge.tree;
     report.semanticMerges = merge.semanticMerges;
     const mergedTree = treeEntries(output, merged);
     report.stage = 'protected-data';
     validateTree(mergedTree);
+    validateGitattributes(output, mergedTree);
     protectChanges(changedPaths(businessTree, mergedTree), roots);
 
     report.stage = 'snapshot';
