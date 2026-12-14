@@ -13,6 +13,11 @@ const snapshotPaths = {
 };
 const activeWorkflows = '.github/workflows/';
 const quarantine = '.github/upstream-workflows/';
+// Non-workflow files upstream drops under `.github/` (dependabot.yml, CODEOWNERS,
+// ISSUE_TEMPLATE/, etc.) are mirrored here instead of being merged into our own
+// `.github/`. They remain reviewable in the candidate but never take effect.
+const githubMirror = '.github/upstream-mirror/';
+const githubRoot = '.github/';
 const protectedRoots = ['data/cny', 'data/upstream', 'data/naoshengyun', 'scripts', 'src/cny', 'tests', '.github'];
 // `.gitattributes` may appear in the upstream tree, but only when its bytes match an
 // explicitly reviewed payload. Anything outside this set forces a fresh review and
@@ -129,6 +134,15 @@ function isGitattributesPath(path) {
   return path.toLowerCase().split('/').includes('.gitattributes');
 }
 
+// Paths under `.github/` that are neither workflows nor our own quarantine areas
+// are routed to `githubMirror` instead of being merged into the business tree.
+function isGithubNonWorkflowPath(path) {
+  return path.startsWith(githubRoot) &&
+    !path.startsWith(activeWorkflows) &&
+    !path.startsWith(quarantine) &&
+    !path.startsWith(githubMirror);
+}
+
 // `.gitattributes` content is whitelisted by sha256 so that upstream can never push
 // filter=/merge=/export-subst or other behaviour-changing attributes downstream
 // without explicit review. Unknown payloads block the sync.
@@ -225,7 +239,7 @@ function semanticDescriptionChanges(repo, previousTree, businessTree, upstreamTr
   return changes;
 }
 
-function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, previousTree, date) {
+function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, upstreamNonWorkflowGithub, previousTree, date) {
   const semanticChanges = semanticDescriptionChanges(
     repo,
     previousTree,
@@ -239,7 +253,10 @@ function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkf
   // `.gitattributes` paths are also projected back to the previously reviewed state
   // so that upstream can never introduce or modify Git attribute configuration in
   // the business tree; whitelisted payloads are accepted but not propagated.
-  const projected = [...upstreamWorkflows, ...upstreamGitattributes];
+  // Non-workflow `.github/` files (dependabot.yml, CODEOWNERS, ISSUE_TEMPLATE/, …)
+  // are projected back too — they are mirrored under `githubMirror` for review
+  // instead of being merged into our own `.github/`.
+  const projected = [...upstreamWorkflows, ...upstreamGitattributes, ...upstreamNonWorkflowGithub];
   const normalizedUpstream = writeTree(repo, upstream, projected.map(path => [path, previousTree.get(path)]));
   const upstreamTree = writeTree(repo, normalizedUpstream, semanticChanges);
   // The pinned catalog can precede or follow the business Git merge base.
@@ -330,7 +347,17 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
   // Whitelisted `.gitattributes` paths are projected out of the merge below; the
   // business tree keeps its own attribute configuration regardless of upstream.
   const upstreamGitattributes = [...upstreamTree.keys()].filter(isGitattributesPath);
-  protectChanges(upstreamChanges.filter(path => !path.startsWith(activeWorkflows) && !isGitattributesPath(path)), roots);
+  // Upstream must not write into our quarantine areas directly — that would let
+  // them tamper with pending review artefacts.
+  const quarantineCollision = upstreamChanges.filter(path =>
+    path.startsWith(quarantine) || path.startsWith(githubMirror));
+  if (quarantineCollision.length)
+    throw new Error(`Upstream attempts to write into quarantine area: ${quarantineCollision.join(', ')}`);
+  // Non-workflow `.github/` files are mirrored under `githubMirror` for review
+  // instead of being merged into our own `.github/`.
+  const upstreamNonWorkflowGithub = upstreamChanges.filter(isGithubNonWorkflowPath);
+  protectChanges(upstreamChanges.filter(path =>
+    !path.startsWith(activeWorkflows) && !isGitattributesPath(path) && !isGithubNonWorkflowPath(path)), roots);
 
   const date = new Date(git(repo, 'show', '-s', '--format=%cI', upstream)).toISOString().replace('.000Z', 'Z');
   report.stage = 'clone';
@@ -338,7 +365,7 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
   try {
     gitBytes(repo, ['clone', '--no-hardlinks', '--no-checkout', '--template=', '--', repo, output]);
     report.stage = 'merge';
-    const merge = simulateMerge(output, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, previousTree, date);
+    const merge = simulateMerge(output, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, upstreamNonWorkflowGithub, previousTree, date);
     const merged = merge.tree;
     report.semanticMerges = merge.semanticMerges;
     const mergedTree = treeEntries(output, merged);
@@ -350,6 +377,7 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
     report.stage = 'snapshot';
     const changes = snapshotEntries(output, upstream, snapshot, mergedTree, date);
     const quarantinedWorkflows = [];
+    const mirroredGithubFiles = [];
     const occupied = new Set(mergedTree.keys());
     for (const path of upstreamWorkflows) {
       const entry = upstreamTree.get(path);
@@ -362,10 +390,20 @@ export function prepareReviewedSync({ repo, upstream, business, output, protect 
       occupied.add(target);
       quarantinedWorkflows.push(name);
     }
+    for (const path of upstreamNonWorkflowGithub) {
+      const entry = upstreamTree.get(path);
+      if (!entry) continue;
+      const target = `${githubMirror}${path.slice(githubRoot.length)}`;
+      if ([...occupied].some(p => p !== target && intersects(p, target)))
+        throw new Error(`GitHub mirror path conflicts with existing data: ${target}`);
+      changes.push([target, { mode: entry.mode, oid: entry.oid }]);
+      occupied.add(target);
+      mirroredGithubFiles.push(path.slice(githubRoot.length));
+    }
     const tree = writeTree(output, merged, changes);
     const candidate = commitTree(output, tree, business, date, `Review upstream ${upstream}`);
     git(output, '-c', 'core.protectHFS=true', '-c', 'core.protectNTFS=true', 'switch', '--discard-changes', '-c', 'naoshengyun-sync-candidate', candidate);
-    Object.assign(report, { status: 'candidate-ready', stage: 'review', candidate, mergeCommit: candidate, quarantinedWorkflows });
+    Object.assign(report, { status: 'candidate-ready', stage: 'review', candidate, mergeCommit: candidate, quarantinedWorkflows, mirroredGithubFiles });
   } catch (error) {
     rmSync(output, { recursive: true, force: true });
     throw error;

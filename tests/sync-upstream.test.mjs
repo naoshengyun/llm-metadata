@@ -417,6 +417,38 @@ test('reviewed sync accepts whitelisted .gitattributes payloads but strips them 
     `.gitattributes leaked into candidate: ${listing}`);
 });
 
+test('reviewed sync mirrors non-workflow .github/ files instead of merging them into the business tree', t => {
+  const f = reviewedFixture(t);
+  put(f.repo, '.github/dependabot.yml', 'version: 2\nupdates: []\n');
+  put(f.repo, '.github/CODEOWNERS', '* @upstream\n');
+  put(f.repo, '.github/ISSUE_TEMPLATE/bug.md', '---\nname: bug\n---\n');
+  const upstream = commit(f.repo, 'upstream adds dependabot, CODEOWNERS and an issue template');
+  const { status, report } = prepareReviewed(f, upstream);
+  assert.equal(status, 0, report.error);
+  assert.equal(report.status, 'candidate-ready');
+  assert.deepEqual(report.mirroredGithubFiles.sort(), ['CODEOWNERS', 'ISSUE_TEMPLATE/bug.md', 'dependabot.yml']);
+  // None of these files may appear at their original location in the candidate.
+  for (const original of ['.github/dependabot.yml', '.github/CODEOWNERS', '.github/ISSUE_TEMPLATE/bug.md'])
+    assert.equal(existsSync(join(report.output, original)), false, `${original} leaked into business tree`);
+  // They are mirrored under .github/upstream-mirror/ preserving the relative path.
+  assert.equal(readFileSync(join(report.output, '.github/upstream-mirror/dependabot.yml'), 'utf8'), 'version: 2\nupdates: []\n');
+  assert.equal(readFileSync(join(report.output, '.github/upstream-mirror/CODEOWNERS'), 'utf8'), '* @upstream\n');
+  assert.equal(readFileSync(join(report.output, '.github/upstream-mirror/ISSUE_TEMPLATE/bug.md'), 'utf8'), '---\nname: bug\n---\n');
+});
+
+test('reviewed sync refuses upstream writes into our quarantine areas', t => {
+  for (const path of ['.github/upstream-workflows/sneaky.yml', '.github/upstream-mirror/sneaky.yml']) {
+    const f = reviewedFixture(t);
+    put(f.repo, path, 'on: [push]\n');
+    const upstream = commit(f.repo, `upstream tries to write into ${path}`);
+    const result = prepareReviewed(f, upstream);
+    assert.equal(result.status, 1, `expected refusal for ${path}`);
+    assert.equal(result.report.stage, 'protected-data');
+    assert.match(result.report.error, /Upstream attempts to write into quarantine area/);
+    assert.equal(existsSync(join(f.root, 'candidate')), false);
+  }
+});
+
 test('reviewed sync rejects malformed snapshot inputs and commits outside the pinned lineage', t => {
   const f = reviewedFixture(t);
   let result = prepareReviewed(f, f.common);
