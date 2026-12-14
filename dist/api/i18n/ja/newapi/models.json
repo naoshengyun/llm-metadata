@@ -1,16 +1,6 @@
 {
   "data": [
     {
-      "description": "低遅延の支援、抽出、定型業務の自動化向けの効率的なモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "antdigital/Ling-3.1-flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
       "description": "プロンプトを適切なバックエンドと予算に振り分ける自動モデルルーター",
       "endpoints": null,
       "icon": "Morph.Color",
@@ -361,14 +351,144 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
+      "description": "deepseek-r1 は deepseek によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "deepseek-v4-1-flash-1017",
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-r1",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,ベータ,1M",
-      "vendor_name": "Mistral"
+      "tags": "推論,ツール,オープンウェイト,128K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-r1-0528 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-r1-0528",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-R1-0528 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-R1-0528",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,164K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3-0324 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3-0324",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3-0324 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3-0324",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.1 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,オープンウェイト,131.1K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3.1 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.1-terminus は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.1-terminus",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3.1-Terminus は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3.1-Terminus",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,164K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.2 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,128K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3.2 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3.2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.2-exp は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.2-exp",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,163.8K",
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
@@ -378,6 +498,36 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4-Flash は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v4-flash-0731 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4-flash-0731",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4-Flash-0731 は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Flash-0731",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
       "vendor_name": "DeepSeek"
     },
     {
@@ -391,134 +541,114 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "コーディングと長時間のエージェント実行向け、100万トークンのコンテキストを備えたオープンなMoEフラッグシップ",
+      "description": "DeepSeek-V4-Flash-Vision-Exp は deepseek によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Flash-Vision-Exp",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4-pro",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4-Pro は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4-pro-0813",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "推論とエージェント型コーディング向けのDeepSeek V4.1 Flashモデル",
+      "description": "DeepSeek-V4-Pro-0813 は deepseek によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Pro-0813",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v4.1-flash は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4.1-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4.1-Flash は deepseek によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4.1-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4.1-flash-1017",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
+      "description": "DeepSeek-V4.1-Flash-1017 は deepseek によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "deepseek/deepseek-flash",
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4.1-Flash-1017",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
+      "description": "deepseek-v4.1-flash-1017-fast は deepseek によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "deepseek/deepseek-v4-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent TokenHub"
-    },
-    {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "deepseekv4.1-flash-1017",
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4.1-flash-1017-fast",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Sarvam AI"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
+      "description": "deepseek-v4.1-flash-fast は deepseek によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "",
-      "model_name": "deepseekv4.1-flash-1017-interactive",
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4.1-flash-fast",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Sarvam AI"
-    },
-    {
-      "description": "doubao-seed-1-6-251015 は volcengine によって提供される AI モデルです。",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-6-251015",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-1-6-flash-250828 は volcengine によって提供される AI モデルです。",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-6-flash-250828",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-1-6-vision-250815 は volcengine によって提供される AI モデルです。",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-6-vision-250815",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-1-8-251228 は volcengine によって提供される AI モデルです。",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-8-251228",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-2-0-code-preview-260215 は volcengine によって提供される AI モデルです。",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-2-0-code-preview-260215",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "本番環境のチャット、分析、構造化生成向けのコスト効率に優れた ByteDance Seed 2.0 モデル",
@@ -527,7 +657,7 @@
       "model_name": "doubao-seed-2-0-lite-260428",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,256K",
+      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -537,7 +667,7 @@
       "model_name": "doubao-seed-2-0-mini-260428",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,256K",
+      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -547,7 +677,7 @@
       "model_name": "doubao-seed-2-0-pro-260215",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,256K",
+      "tags": "推論,ツール,ファイル,ビジョン,非推奨,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -567,7 +697,7 @@
       "model_name": "doubao-seed-2-1-pro-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,256K",
+      "tags": "推論,ツール,ファイル,ビジョン,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -587,7 +717,7 @@
       "model_name": "doubao-seed-2-1-turbo-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,256K",
+      "tags": "推論,ツール,ファイル,ビジョン,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -597,7 +727,7 @@
       "model_name": "doubao-seed-2.0-mini",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,256K",
+      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,262.1K",
       "vendor_name": "Volcengine Ark Coding Plan"
     },
     {
@@ -627,7 +757,7 @@
       "model_name": "doubao-seed-character-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,128K",
+      "tags": "推論,ツール,ファイル,ビジョン,131.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -891,6 +1021,26 @@
       "vendor_name": "Google"
     },
     {
+      "description": "Gemini 3.8 Flash TTS は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemini-3.8-flash-tts",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オーディオ,8.2K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "Gemini 3.8 Live は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemini-3.8-live",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ビジョン,オーディオ,131.1K",
+      "vendor_name": "Google"
+    },
+    {
       "description": "複雑なソフトウェアエンジニアリング、深い数学・科学、長期的な自律エージェント向けのGoogleのフラッグシップ推論モデル",
       "endpoints": null,
       "icon": "Gemini.Color",
@@ -981,6 +1131,46 @@
       "vendor_name": "Google"
     },
     {
+      "description": "gemma-2-27b-it は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-2-27b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,8.2K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-3-12b-it は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-3-12b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,131.1K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-3-27b-it は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-3-27b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,131.1K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-3-4b-it は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-3-4b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ファイル,オープンウェイト,ビジョン,131.1K",
+      "vendor_name": "Google"
+    },
+    {
       "description": "効率的なチャットとセルフホスト展開向けのオープン Gemma 指示追従モデル",
       "endpoints": null,
       "icon": "Gemini.Color",
@@ -991,10 +1181,30 @@
       "vendor_name": "Google"
     },
     {
+      "description": "gemma-4-26B-A4B-it は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-4-26B-A4B-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Google"
+    },
+    {
       "description": "オープンでセルフホスト可能なチャットと推論向けの最大規模 Gemma 4 指示追従モデル",
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "gemma-4-31b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-4-31B-it は google によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-4-31B-it",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
@@ -1041,6 +1251,16 @@
       "vendor_name": "Z.AI"
     },
     {
+      "description": "GLM-4.5-Air は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-4.5-Air",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131K",
+      "vendor_name": "Z.AI"
+    },
+    {
       "description": "高速な推論、コーディング、エージェントワークフロー向けの効率的な GLM モデル",
       "endpoints": null,
       "icon": "ZAI",
@@ -1065,6 +1285,16 @@
       "endpoints": null,
       "icon": "ZAI",
       "model_name": "glm-4.6",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,202.8K",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-4.6 は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-4.6",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,202.8K",
@@ -1101,6 +1331,16 @@
       "vendor_name": "Z.AI"
     },
     {
+      "description": "GLM-4.7 は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-4.7",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,202.8K",
+      "vendor_name": "Z.AI"
+    },
+    {
       "description": "高速なコーディング支援、ルーティング、日常の自動化向けの低価格 GLM",
       "endpoints": null,
       "icon": "ZAI",
@@ -1131,24 +1371,14 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
+      "description": "GLM-5 は zai によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "glm-5-2",
+      "icon": "ZAI",
+      "model_name": "GLM-5",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent Token Plan"
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "glm-5-3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent Token Plan"
+      "tags": "推論,ツール,オープンウェイト,202.8K",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "より低い遅延を求めるコーディングエージェント向けの高速版 GLM-5",
@@ -1171,54 +1401,104 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
+      "description": "GLM-5.1 は zai によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "glm-5.2",
+      "icon": "ZAI",
+      "model_name": "GLM-5.1",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent TokenHub"
+      "tags": "推論,ツール,オープンウェイト,202.8K",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
       "endpoints": null,
       "icon": "ZAI",
-      "model_name": "glm-5.2-highspeed",
+      "model_name": "glm-5.2",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,オープンウェイト,非推奨,1M",
-      "vendor_name": "Z.AI Coding Plan"
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.2 は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "glm-5.2-fast は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "glm-5.2-fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.2-Fast は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.2-Fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.3",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.3 は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.3-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.3-Flash は zai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.3-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "コーディングとエージェントワークフロー向けの GLM-5.3-Flash 高速提供オプション",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.3-flashx",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
     },
     {
       "description": "法律調査、契約レビュー、文書作成などの法務ワークフロー向けに調整されたGLM-5.3-FlashX",
@@ -1231,24 +1511,14 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "endpoints": null,
-      "icon": "ZAI",
-      "model_name": "glm-5.3-highspeed",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,非推奨,1M",
-      "vendor_name": "Z.AI Coding Plan"
-    },
-    {
       "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.4",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
     },
     {
       "description": "スクリーンショット、文書、マルチモーダルエージェントタスク向けの高速 GLM ビジョンモデル",
@@ -1338,46 +1608,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "ツール,ファイル,ビジョン,非推奨,128K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "推論、コーディング、文章作成、ツールワークフロー向けの初代 GPT-5 主力モデル",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "応答性の高いエージェント、コーディング支援、日常の自動化向けの小型 GPT-5",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5-mini",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "ルーティング、抽出、分類、バッチ処理向けの超小型 GPT-5",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5-nano",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "難度の高い分析、コードレビュー、計画向けの高精度 GPT-5 ティア",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1551,6 +1781,16 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "GPT-6 Luna paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6-luna-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "複雑なコーディングとエージェント型ワークフロー向けのOpenAIモデル",
       "endpoints": null,
       "icon": "OpenAI",
@@ -1585,6 +1825,16 @@
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-6.1-terra",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "GPT-6.1 Terra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.1-terra-healthcare",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,1.1M",
@@ -1631,6 +1881,26 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "複雑なコーディング、ビジュアルデザイン、リサーチ、専門業務向けのOpenAIのフラッグシップ推論モデル。ネイティブな音声理解に対応。",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.3-astra",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "GPT-6.3 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.3-astra-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "防御的なサイバーセキュリティ業務向けの安全対策を備えたフラッグシップ汎用モデルのエイリアス",
       "endpoints": null,
       "icon": "OpenAI",
@@ -1661,6 +1931,66 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "gpt-oss-120b は openai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-120b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,131.1K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "gpt-oss-20b は openai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-20b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,131.1K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "gpt-oss-safeguard-120b は openai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-safeguard-120b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,128K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "gpt-oss-safeguard-20b は openai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-safeguard-20b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,131.1K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "推論の強度とツール利用を設定可能な音声エージェント向けリアルタイム音声対音声モデル",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-realtime-2.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ビジョン,オーディオ,128K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "より高速かつ低コストの音声インタラクション向けに蒸留されたリアルタイム推論モデル",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-realtime-2.1-mini",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ビジョン,オーディオ,128K",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "エージェント型ツール利用、推論、コーディング、リアルタイム支援向けの Grok モデル",
       "endpoints": null,
       "icon": "XAI",
@@ -1668,7 +1998,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "ツール,ファイル,ビジョン,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "文書中心の分析と長期のツール利用向けの推論型 Grok",
@@ -1678,7 +2008,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "エージェント型ツール利用、推論、コーディング、リアルタイム支援向けの Grok モデル",
@@ -1688,7 +2018,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ファイル,ビジョン,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "チャット、コーディング、エージェント型ツール利用向けで、ハルシネーションのリスクが低い xAI の Grok",
@@ -1698,7 +2028,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "チャット、コーディング、エージェント型ツール利用向けで、ハルシネーションのリスクが低い xAI の Grok モデル",
@@ -1708,7 +2038,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,500K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "長時間稼働のエージェント、コーディング、知的業務、ビジュアルプロジェクト向けの xAI フロンティアモデル",
@@ -1718,7 +2048,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,500K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "長時間稼働のエージェント、コーディング、知的業務、ビジュアルプロジェクト向けの xAI フロンティアモデル",
@@ -1728,7 +2058,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,500K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Grok Build向けに、より高速なインフラで提供されるGrok 4.7。公開xAI APIでは利用できません。",
@@ -1737,8 +2067,8 @@
       "model_name": "grok-4.7-build-fast",
       "name_rule": 0,
       "status": 1,
-      "tags": "",
-      "vendor_name": "xAI"
+      "tags": "500K",
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "プロンプト主導の生成、編集、ビジュアルデザインワークフロー向けの画像モデル",
@@ -1748,17 +2078,27 @@
       "name_rule": 0,
       "status": 1,
       "tags": "ファイル,ビジョン,16K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
-      "description": "プロンプト主導の生成、編集、ビジュアルデザインワークフロー向けの画像モデル",
+      "description": "Grok Imagine Image 2.0 は xai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "XAI",
+      "model_name": "grok-imagine-image-2.0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ビジョン",
+      "vendor_name": "SpaceXSI"
+    },
+    {
+      "description": "テキストから動画、画像から動画、動画編集、動画延長に対応する、ネイティブな同期音声付き動画モデル",
       "endpoints": null,
       "icon": "XAI",
       "model_name": "grok-imagine-video",
       "name_rule": 0,
       "status": 1,
-      "tags": "ファイル,ビジョン,1K",
-      "vendor_name": "xAI"
+      "tags": "ファイル,ビジョン",
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "テキストから動画、画像から動画、リファレンスから動画を生成でき、音声リファレンスにも対応した動画モデル",
@@ -1768,7 +2108,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "ファイル,ビジョン,オーディオ,1K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "text-to-videoおよびimage-to-video生成向けの、コスト効率に優れた動画モデル",
@@ -1778,7 +2118,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "ファイル,ビジョン,1K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "image-to-video 生成向けの動画モデル",
@@ -1881,16 +2221,6 @@
       "vendor_name": "Tencent TokenHub"
     },
     {
-      "description": "Agent 能力と複雑なタスク実行能力を大幅に強化した次世代の生産性モデル。",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "hy4-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,非推奨,1M",
-      "vendor_name": "Tencent TokenHub"
-    },
-    {
       "description": "精細なテキストからの画像生成と、被写体参照による画像からの画像生成向けの MiniMax 画像モデル",
       "endpoints": null,
       "icon": "Minimax.Color",
@@ -1911,6 +2241,126 @@
       "vendor_name": "MiniMax (minimax.cn)"
     },
     {
+      "description": "1Mコンテキストと常時思考機能を備え、長期的なエージェント業務に対応するマルチモーダルKimiモデル",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "256Kコンテキスト版のKimi K3、短いコーディングセッションでのトークン消費を削減",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3-256k",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3.1-pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "1Mトークンのコンテキストウィンドウと常時推論を備え、より高速に提供されるKimi K3.1 Pro",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3.1-pro-highspeed",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "より効率的な思考と最大1Mコンテキストを備えたKimiのコーディングモデル、Kimi Code経由で利用可能",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "kimi-for-coding",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "インタラクティブな編集とコーディングエージェントのループ向けにレイテンシを低減したKimi Codeバリアント",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "kimi-for-coding-highspeed",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "kimi-k2 は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2-0905 は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2-0905",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2-instruct は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2-thinking は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2-thinking",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,256K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2.5 は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2.5",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Kimi-K2.5 は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K2.5",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
       "description": "エージェントループ、コーディングタスク、視覚コンテキスト向けのマルチモーダル Kimi 主力モデル",
       "endpoints": null,
       "icon": "Moonshot",
@@ -1918,6 +2368,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Kimi-K2.6 は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K2.6",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
       "vendor_name": "Moonshot AI"
     },
     {
@@ -1931,6 +2391,16 @@
       "vendor_name": "Moonshot AI"
     },
     {
+      "description": "Kimi-K2.7-Code は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K2.7-Code",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
       "description": "インタラクティブな編集とコーディングエージェントのループ向けにレイテンシを低減したKimi Codeバリアント",
       "endpoints": null,
       "icon": "Moonshot",
@@ -1939,16 +2409,6 @@
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
       "vendor_name": "Moonshot AI"
-    },
-    {
-      "description": "より効率的な思考と最大1Mコンテキストを備え、Kimi Codeから利用できるKimiのコーディングモデル",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "kimi-k2.8-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "1Mコンテキストと常時思考機能を備え、長期的なエージェント業務に対応するマルチモーダルKimiモデル",
@@ -1961,20 +2421,40 @@
       "vendor_name": "Moonshot AI"
     },
     {
-      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
+      "description": "Kimi-K3 は moonshotai によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "kimi-k3-1-pro-261024",
+      "icon": "Moonshot",
+      "model_name": "Kimi-K3",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Volcengine Ark"
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k3-fast は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k3-fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Moonshot AI"
     },
     {
       "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
       "endpoints": null,
       "icon": "Moonshot",
       "model_name": "kimi-k3.1-pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Kimi-K3.1-Pro は moonshotai によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K3.1-Pro",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
@@ -2037,8 +2517,118 @@
       "model_name": "Ling-3.2-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,1M",
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
       "vendor_name": "Bailing"
+    },
+    {
+      "description": "llama-3.1-70b-instruct は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.1-70b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-3.1-8b-instruct は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.1-8b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-3.2-3b-instruct は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.2-3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-3.3-70b-instruct は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.3-70b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Llama-3.3-70B-Instruct は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "Llama-3.3-70B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,128K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Llama-3.3-70B-Instruct-Turbo は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "Llama-3.3-70B-Instruct-Turbo",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-maverick は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-maverick",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,128K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-maverick-17b-128e-instruct-fp8 は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-maverick-17b-128e-instruct-fp8",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-scout は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-scout",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,327.7K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-scout-17b-16e-instruct は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-scout-17b-16e-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,128K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-guard-4-12b は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-guard-4-12b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ファイル,オープンウェイト,ビジョン,163.8K",
+      "vendor_name": "Meta"
     },
     {
       "description": "ツール呼び出しと 100 万トークンのコンテキストウィンドウを備えた Meituan の推論モデル LongCat-2.0",
@@ -2081,7 +2671,7 @@
       "vendor_name": "Google"
     },
     {
-      "description": "透明性の高い分析、数学、複雑な意思決定向けの Mistral 推論モデル",
+      "description": "エンタープライズアシスタント、多言語業務、ツール利用向けのバランス型 Mistral モデル",
       "endpoints": null,
       "icon": "Mistral.Color",
       "model_name": "magistral-medium-latest",
@@ -2131,34 +2721,24 @@
       "vendor_name": "Inception"
     },
     {
-      "description": "マルチモーダル推論とコーディングエージェント実行向けの、より強力な MiMo Pro ティア",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "mimo-v2.5-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Tencent TokenHub"
-    },
-    {
       "description": "マルチモーダルコーディングエージェントと長文脈自動化向けのMiMo Flashモデル",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "XiaomiMiMo",
       "model_name": "mimo-v2.6-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,オーディオ,1M",
+      "vendor_name": "Xiaomi"
     },
     {
-      "description": "マルチモーダル推論とコーディングエージェント実行向けの、より強力な MiMo Pro ティア",
+      "description": "マルチモーダルコーディングエージェントと長文脈自動化向けのMiMo Proモデル",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "XiaomiMiMo",
       "model_name": "mimo-v2.6-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,オーディオ,1M",
+      "vendor_name": "Xiaomi"
     },
     {
       "description": "強力なマルチモーダル推論とエージェント実行向けの MiMo Pro モデル",
@@ -2169,46 +2749,6 @@
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,オーディオ,1M",
       "vendor_name": "Xiaomi"
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたQwen3.6ベースのMixture-of-LoRAモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1-tall",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,262.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたGLM-5.3ベースのMixture-of-LoRAモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1.1-coding-venti",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたGLM-5.3ベースのMixture-of-LoRAモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1.1-venti",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたGLM-5.3ベースのMixture-of-LoRAモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1.1-venti-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Alibaba"
     },
     {
       "description": "最大 2K の text-to-video、image-to-video、マルチモーダル参照からの動画生成に対応したオープンな汎用 MiniMax 動画モデル",
@@ -2231,16 +2771,6 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "長文コンテキストのコーディング、知覚、エージェント計画向けの MiniMax マルチモーダルモデル",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "minimax-m-3-0",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent Token Plan"
-    },
-    {
       "description": "コーディングエージェントとツール多用のワークフロー向けに構築された効率的なオープン MiniMax モデル",
       "endpoints": null,
       "icon": "Minimax.Color",
@@ -2261,10 +2791,10 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "低遅延のコーディングとエージェントワークフロー向けの高速 MiniMax モデル",
+      "description": "minimax-m2.5 は minimax によって提供される AI モデルです。",
       "endpoints": null,
       "icon": "Minimax.Color",
-      "model_name": "MiniMax-M2.1-highspeed",
+      "model_name": "minimax-m2.5",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,204.8K",
@@ -2291,6 +2821,16 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
+      "description": "minimax-m2.7 は minimax によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Minimax.Color",
+      "model_name": "minimax-m2.7",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,204.8K",
+      "vendor_name": "MiniMax (minimax.io)"
+    },
+    {
       "description": "コーディングエージェント、オフィス自動化、複雑な環境向けのオープン MiniMax フラッグシップモデル",
       "endpoints": null,
       "icon": "Minimax.Color",
@@ -2311,14 +2851,14 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "長文コンテキストのコーディング、知覚、エージェント計画向けの MiniMax マルチモーダルモデル",
+      "description": "minimax-m3 は minimax によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "Minimax.Color",
       "model_name": "minimax-m3",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "MiniMax (minimax.io)"
     },
     {
       "description": "長文コンテキストのコーディング、知覚、エージェント計画向けの MiniMax マルチモーダルモデル",
@@ -2331,14 +2871,14 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "1Mコンテキストウィンドウと調整可能な思考深度を備えた最先端のマルチモーダルコーディングモデル",
+      "description": "minimax-m3.1-flash は minimax によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "Minimax.Color",
       "model_name": "minimax-m3.1-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "MiniMax (minimax.io)"
     },
     {
       "description": "1Mコンテキストウィンドウと調整可能な思考深度を備えた最先端のマルチモーダルコーディングモデル",
@@ -2359,16 +2899,6 @@
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,非推奨,1M",
       "vendor_name": "MiniMax Token Plan (minimax.io)"
-    },
-    {
-      "description": "MiniMaxのフラッグシップ、長期的なコーディングとエージェントタスク向けのネイティブなマルチモーダルモデル",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "minimax-m4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "MiniMaxのフラッグシップ、長期的なコーディングとエージェントタスク向けのネイティブなマルチモーダルモデル",
@@ -2451,6 +2981,16 @@
       "vendor_name": "Mistral"
     },
     {
+      "description": "推論、コーディング、エージェント型業務向けのMistralの1Tパラメータ・マルチモーダルMoE",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "mistral-large",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Mistral"
+    },
+    {
       "description": "エンタープライズエージェント、コーディング、多言語推論向けの Mistral 最大規模汎用モデル",
       "endpoints": null,
       "icon": "Mistral.Color",
@@ -2474,6 +3014,16 @@
       "description": "推論、コーディング、エージェント型業務向けのMistralの1Tパラメータ・マルチモーダルMoE",
       "endpoints": null,
       "icon": "Mistral.Color",
+      "model_name": "mistral-large-4-0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Mistral"
+    },
+    {
+      "description": "推論、コーディング、エージェント型業務向けのMistralの1Tパラメータ・マルチモーダルMoE",
+      "endpoints": null,
+      "icon": "Mistral.Color",
       "model_name": "mistral-large-latest",
       "name_rule": 0,
       "status": 1,
@@ -2485,6 +3035,16 @@
       "endpoints": null,
       "icon": "Mistral.Color",
       "model_name": "mistral-medium-2604",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
+      "vendor_name": "Mistral"
+    },
+    {
+      "description": "エンタープライズアシスタント、多言語業務、ツール利用向けのバランス型 Mistral モデル",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "mistral-medium-3-5",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
@@ -2651,7 +3211,7 @@
       "vendor_name": "Morph"
     },
     {
-      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
       "endpoints": null,
       "icon": "Morph.Color",
       "model_name": "morph-qwen4-35b-a3b",
@@ -2688,6 +3248,26 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,オーディオ,1M",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Muse Ember 1.1は、大量のエージェント業務向けのMetaの効率的な推論モデルです。ツール呼び出し、コーディングのサブタスク、ルーティング、抽出、ドキュメントおよび画像の理解に対応します。Muse Ember 1.0と比べて、エージェントタスクの完了率が向上しています。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "muse-ember-1.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,オーディオ,1M",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Muse Image は meta によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "muse-image-1.0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ビジョン",
       "vendor_name": "Meta"
     },
     {
@@ -2891,26 +3471,6 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "難解な数学、コーディング、多段階分析向けの熟考型 o シリーズ推論モデル",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "難度の高い技術的推論と慎重な回答向けの高強度 o3 ティア",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o3-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,非推奨,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
       "description": "セルフホスト型エージェントと制御可能なデプロイ向けのオープンGPT推論モデル",
       "endpoints": null,
       "icon": "",
@@ -2969,6 +3529,16 @@
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,262.1K",
       "vendor_name": "Poolside"
+    },
+    {
+      "description": "qwen-2.5-72b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen-2.5-72b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,32.8K",
+      "vendor_name": "Alibaba"
     },
     {
       "description": "多言語チャット、推論、ツール利用向けの Qwen 指示追従モデル",
@@ -3101,7 +3671,7 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "多言語チャット、推論、ツール利用向けの Qwen 指示追従モデル",
+      "description": "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen-plus-character-ja",
@@ -3241,6 +3811,176 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "Qwen/Qwen4-35B-A3B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,65.5K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "Qwen/Qwen4-35B-A3B:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Qwen2.5-72B-Instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen2.5-72B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen2.5-coder-32b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen2.5-coder-32b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen2.5-vl-72b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen2.5-vl-72b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ファイル,オープンウェイト,ビジョン,32K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-14b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-14b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-14B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-14B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-235b-a22b-2507 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-235b-a22b-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-235b-a22b-instruct-2507 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-235b-a22b-instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-235B-A22B-Instruct-2507 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-235B-A22B-Instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-235b-a22b-thinking-2507 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-235b-a22b-thinking-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-30b-a3b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-30b-a3b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-30b-a3b-instruct-2507 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-30b-a3b-instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-30B-A3B-Instruct-2507 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-30B-A3B-Instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-32b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-32b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,131.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-32B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-32B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-8B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-8B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,131K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "正確な音声書き起こしと字幕ワークフロー向けの音声認識モデル",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3248,6 +3988,46 @@
       "name_rule": 0,
       "status": 1,
       "tags": "ファイル,オーディオ,非推奨,53.2K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-coder は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-coder-30b-a3b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder-30b-a3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-Coder-30B-A3B-Instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-Coder-30B-A3B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-coder-480b-a35b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder-480b-a35b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3261,6 +4041,66 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "qwen3-coder-next は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder-next",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-embedding-8b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-embedding-8b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-Embedding-8B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-Embedding-8B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-next-80b-a3b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-next-80b-a3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-Next-80B-A3B-Instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-Next-80B-A3B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,オープンウェイト,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-next-80b-a3b-thinking は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-next-80b-a3b-thinking",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,65.5K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "テキスト、視覚、音声、マルチモーダルエージェントタスク向けの Qwen オムニモデル",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3271,6 +4111,26 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "qwen3-vl-235b-a22b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-vl-235b-a22b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-VL-235B-A22B-Instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-VL-235B-A22B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "視覚推論、文書理解、エージェントタスク向けの Qwen 視覚言語モデル",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3278,6 +4138,46 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,131.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-vl-30b-a3b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-vl-30b-a3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-VL-30B-A3B-Instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-VL-30B-A3B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-vl-8b-instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-vl-8b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-VL-8B-Instruct は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-VL-8B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "ツール,ファイル,オープンウェイト,ビジョン,262K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3301,6 +4201,16 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.5-122B-A10B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-122B-A10B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "視覚推論、文書理解、エージェントタスク向けの Qwen 視覚言語モデル",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3308,6 +4218,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.5-27B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-27B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3321,6 +4241,16 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.5-35B-A3B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-35B-A3B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "ビジュアルエージェントと長期の技術タスク向けの大規模オープン Qwen マルチモーダル MoE モデル",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3328,6 +4258,36 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.5-397B-A17B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-397B-A17B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.5-9b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.5-9b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.5-9B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-9B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3381,10 +4341,40 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.6-27B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.6-27B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "視覚、音声、コード能力を必要とするローカルエージェント向けのオープンマルチモーダル Qwen MoE モデル",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen3.6-35b-a3b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.6-35B-A3B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.6-35B-A3B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.6-35B-A3B-FP8 は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.6-35B-A3B-FP8",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
@@ -3421,10 +4411,30 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "高スループットのテキスト、画像、動画タスク向けの軽量マルチモーダル Qwen モデル",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.7-flash-2026-07-15",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "エージェントフレームワーク、コーディングアシスタント、長期タスク向けに調整された Qwen フロンティアモデル",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen3.7-max",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "エージェントフレームワーク、コーディングアシスタント、長期タスク向けに調整された Qwen フロンティアモデル",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.7-max-2026-05-20",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,1M",
@@ -3441,6 +4451,56 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "長文コンテキストエージェント、視覚入力、コーディング向けのマルチモーダル Qwen 主力モデル",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.7-plus-2026-05-26",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,ビジョン,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.8-2.4t-a95b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.8-2.4t-a95b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.8-2.4T-A95B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.8-2.4T-A95B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,オープンウェイト,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.8-27b は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.8-27b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.8-27B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.8-27B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "視覚推論、文書理解、エージェントタスク向けの Qwen 視覚言語モデル",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3448,6 +4508,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,ビジョン,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.8-flash-next は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.8-flash-next",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3471,10 +4541,20 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen4-35b-a3b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen4-35B-A3B は alibaba によって提供される AI モデルです。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen4-35B-A3B",
       "name_rule": 0,
       "status": 1,
       "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
@@ -3531,44 +4611,14 @@
       "vendor_name": "SenseNova (China)"
     },
     {
-      "description": "数学、コーディング、推論を改善した、2025年5月のDeepSeek R1アップデート",
+      "description": "Upstageのエージェント用途向け、コスト効率に優れたコンパクトモデル",
       "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-r1-0528",
+      "icon": "Upstage.Color",
+      "model_name": "solar-mini-4-5",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,オープンウェイト,163.8K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "推論とコーディングを改善した、2025年3月のDeepSeek-V3チェックポイント",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-v3-0324",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "ツール,オープンウェイト,163.8K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "ハイブリッド推論モデルDeepSeek-V3.1のアップデート。より安定した言語出力と、より強力なコード・検索エージェントを実現",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-v3.1-terminus",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,163.8K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "思考モードと非思考モード、スパースアテンション、ツール使用に対応するハイブリッド推論DeepSeekモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-v3.2",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,163.8K",
-      "vendor_name": "Alibaba (China)"
+      "tags": "推論,ツール,524.3K",
+      "vendor_name": "Upstage"
     },
     {
       "description": "エージェント用途向けのUpstageのコンパクトでコスト効率に優れたモデル",
@@ -3701,7 +4751,7 @@
       "vendor_name": "StepFun (Global)"
     },
     {
-      "description": "素早いマルチモーダル推論とコーディング支援向けの StepFun Flash",
+      "description": "迅速な推論とコーディング支援向けのStepFun flash lane",
       "endpoints": null,
       "icon": "Stepfun",
       "model_name": "step-3.5-flash",
@@ -3711,13 +4761,13 @@
       "vendor_name": "StepFun (Global)"
     },
     {
-      "description": "効率的なマルチモーダル推論、コーディング、ツール利用向けの StepFun Flash モデル",
+      "description": "効率的な推論、コーディング、ツール利用向けのStepFun flashモデル",
       "endpoints": null,
       "icon": "Stepfun",
       "model_name": "step-3.5-flash-2603",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,オープンウェイト,256K",
+      "tags": "推論,ツール,256K",
       "vendor_name": "StepFun (Global)"
     },
     {
@@ -3757,7 +4807,7 @@
       "model_name": "step-router-v1",
       "name_rule": 0,
       "status": 1,
-      "tags": "ツール,256K",
+      "tags": "推論,ツール,256K",
       "vendor_name": "StepFun Step Plan (China)"
     },
     {
@@ -3767,7 +4817,7 @@
       "model_name": "step-tts-2",
       "name_rule": 0,
       "status": 1,
-      "tags": "オーディオ",
+      "tags": "オーディオ,非推奨",
       "vendor_name": "StepFun (China)"
     },
     {
@@ -3799,16 +4849,6 @@
       "status": 1,
       "tags": "オーディオ",
       "vendor_name": "StepFun (Global)"
-    },
-    {
-      "description": "より高速なエージェント、コーディング、マルチモーダルプロンプト向けの StepFun 新世代 Flash モデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "stepfun/step-3.7-flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
-      "vendor_name": "Alibaba (China)"
     },
     {
       "description": "プロンプトを適切なバックエンドと予算に振り分ける自動モデルルーター",
@@ -3861,7 +4901,7 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "エージェント型コーディング、vision、ナレッジワーク向けのLooped MoE推論モデル（総パラメータ数26.4B、アクティブ3.4B）",
+      "description": "エージェント型コーディング、ビジョン、知識業務向けのループ型MoE推論モデル（総計26.4B、ループ処理時のアクティブパラメータ5.4B）",
       "endpoints": null,
       "icon": "",
       "model_name": "thinkingmachines/Inkling-2-Mini",
@@ -3871,7 +4911,27 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "エージェント型コーディング、vision、ナレッジワーク向けのLooped MoE推論モデル（総パラメータ数26.4B、アクティブ3.4B）",
+      "description": "ファインチューニングと研究向けの事前学習済みInkling 2 Miniベースチェックポイント。事後学習なし",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini-Base",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,524.3K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "ファインチューニングと研究向けの事前学習済みInkling 2 Miniベースチェックポイント。事後学習なし",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini-Base:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "オープンウェイト,524.3K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "エージェント型コーディング、ビジョン、知識業務向けのループ型MoE推論モデル（総計26.4B、ループ処理時のアクティブパラメータ5.4B）",
       "endpoints": null,
       "icon": "",
       "model_name": "thinkingmachines/Inkling-2-Mini:peft:262144",
@@ -3927,7 +4987,7 @@
       "model_name": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3947,7 +5007,7 @@
       "model_name": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,262.1K",
+      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,非推奨,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -4071,44 +5131,14 @@
       "vendor_name": "Alibaba Token Plan"
     },
     {
-      "description": "強力なマルチモーダル推論とエージェント実行向けの MiMo Pro モデル",
+      "description": "whisper-large-v3 は openai によって提供される AI モデルです。",
       "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "xiaomi/mimo-v2.6-pro-ultraspeed",
+      "icon": "OpenAI",
+      "model_name": "whisper-large-v3",
       "name_rule": 0,
       "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,オーディオ,1M",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "zai-glm-5-3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "zai-glm-5-3-flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "zai-glm-5-4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "Mistral"
+      "tags": "ファイル,オープンウェイト,オーディオ,448",
+      "vendor_name": "OpenAI"
     },
     {
       "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
@@ -4129,46 +5159,6 @@
       "status": 1,
       "tags": "推論,ツール,オープンウェイト,262.1K",
       "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.2",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,オープンウェイト,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.3-Flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,オープンウェイト,ビジョン,1M",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推論,ツール,ファイル,ビジョン,1M",
-      "vendor_name": "Alibaba (China)"
     }
   ],
   "message": "",

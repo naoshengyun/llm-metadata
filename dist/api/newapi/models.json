@@ -1,16 +1,6 @@
 {
   "data": [
     {
-      "description": "Efficient model for low-latency assistance, extraction, and routine automation",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "antdigital/Ling-3.1-flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
       "description": "Automatic model router for matching prompts to suitable backends and budgets",
       "endpoints": null,
       "icon": "Morph.Color",
@@ -361,14 +351,144 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+      "description": "deepseek-r1 is an AI model provided by deepseek.",
       "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "deepseek-v4-1-flash-1017",
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-r1",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Beta,1M",
-      "vendor_name": "Mistral"
+      "tags": "Reasoning,Tools,Open Weights,128K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-r1-0528 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-r1-0528",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-R1-0528 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-R1-0528",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,164K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3-0324 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3-0324",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3-0324 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3-0324",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.1 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Open Weights,131.1K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3.1 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.1-terminus is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.1-terminus",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3.1-Terminus is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3.1-Terminus",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,164K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.2 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,128K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V3.2 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V3.2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v3.2-exp is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v3.2-exp",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,163.8K",
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
@@ -378,6 +498,36 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4-Flash is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v4-flash-0731 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4-flash-0731",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4-Flash-0731 is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Flash-0731",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
       "vendor_name": "DeepSeek"
     },
     {
@@ -391,134 +541,114 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "Open MoE flagship with million-token context for coding and long agent runs",
+      "description": "DeepSeek-V4-Flash-Vision-Exp is an AI model provided by deepseek.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Flash-Vision-Exp",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4-pro",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4-Pro is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4-pro-0813",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+      "description": "DeepSeek-V4-Pro-0813 is an AI model provided by deepseek.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4-Pro-0813",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v4.1-flash is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4.1-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4.1-Flash is an AI model provided by deepseek.",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4.1-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4.1-flash-1017",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+      "description": "DeepSeek-V4.1-Flash-1017 is an AI model provided by deepseek.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "deepseek/deepseek-flash",
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4.1-Flash-1017",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
+      "description": "deepseek-v4.1-flash-1017-fast is an AI model provided by deepseek.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "deepseek/deepseek-v4-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent TokenHub"
-    },
-    {
-      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "deepseekv4.1-flash-1017",
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4.1-flash-1017-fast",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Sarvam AI"
+      "vendor_name": "DeepSeek"
     },
     {
-      "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+      "description": "deepseek-v4.1-flash-fast is an AI model provided by deepseek.",
       "endpoints": null,
-      "icon": "",
-      "model_name": "deepseekv4.1-flash-1017-interactive",
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4.1-flash-fast",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Sarvam AI"
-    },
-    {
-      "description": "doubao-seed-1-6-251015 is an AI model provided by volcengine.",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-6-251015",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-1-6-flash-250828 is an AI model provided by volcengine.",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-6-flash-250828",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-1-6-vision-250815 is an AI model provided by volcengine.",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-6-vision-250815",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-1-8-251228 is an AI model provided by volcengine.",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-1-8-251228",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
-    },
-    {
-      "description": "doubao-seed-2-0-code-preview-260215 is an AI model provided by volcengine.",
-      "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "doubao-seed-2-0-code-preview-260215",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "",
-      "vendor_name": "Volcengine Ark"
+      "vendor_name": "DeepSeek"
     },
     {
       "description": "Cost-efficient ByteDance Seed 2.0 model for production chat, analysis, and structured generation",
@@ -527,7 +657,7 @@
       "model_name": "doubao-seed-2-0-lite-260428",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -537,7 +667,7 @@
       "model_name": "doubao-seed-2-0-mini-260428",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -547,7 +677,7 @@
       "model_name": "doubao-seed-2-0-pro-260215",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Deprecated,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -567,7 +697,7 @@
       "model_name": "doubao-seed-2-1-pro-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "tags": "Reasoning,Tools,Files,Vision,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -587,7 +717,7 @@
       "model_name": "doubao-seed-2-1-turbo-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,256K",
+      "tags": "Reasoning,Tools,Files,Vision,262.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -597,7 +727,7 @@
       "model_name": "doubao-seed-2.0-mini",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Audio,256K",
+      "tags": "Reasoning,Tools,Files,Vision,Audio,262.1K",
       "vendor_name": "Volcengine Ark Coding Plan"
     },
     {
@@ -627,7 +757,7 @@
       "model_name": "doubao-seed-character-260628",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,128K",
+      "tags": "Reasoning,Tools,Files,Vision,131.1K",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -891,6 +1021,26 @@
       "vendor_name": "Google"
     },
     {
+      "description": "Gemini 3.8 Flash TTS is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemini-3.8-flash-tts",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Audio,8.2K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "Gemini 3.8 Live is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemini-3.8-live",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Vision,Audio,131.1K",
+      "vendor_name": "Google"
+    },
+    {
       "description": "Google's flagship reasoning model for complex software engineering, deep math and science, and long-horizon autonomous agents",
       "endpoints": null,
       "icon": "Gemini.Color",
@@ -981,6 +1131,46 @@
       "vendor_name": "Google"
     },
     {
+      "description": "gemma-2-27b-it is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-2-27b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,8.2K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-3-12b-it is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-3-12b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,131.1K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-3-27b-it is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-3-27b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,131.1K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-3-4b-it is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-3-4b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Files,Open Weights,Vision,131.1K",
+      "vendor_name": "Google"
+    },
+    {
       "description": "Open Gemma instruction model for efficient chat and self-hosted deployments",
       "endpoints": null,
       "icon": "Gemini.Color",
@@ -991,10 +1181,30 @@
       "vendor_name": "Google"
     },
     {
+      "description": "gemma-4-26B-A4B-it is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-4-26B-A4B-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Google"
+    },
+    {
       "description": "Largest Gemma 4 instruction model for open, self-hosted chat and reasoning",
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "gemma-4-31b-it",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "gemma-4-31B-it is an AI model provided by google.",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemma-4-31B-it",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
@@ -1041,6 +1251,16 @@
       "vendor_name": "Z.AI"
     },
     {
+      "description": "GLM-4.5-Air is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-4.5-Air",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131K",
+      "vendor_name": "Z.AI"
+    },
+    {
       "description": "Efficient GLM model for fast reasoning, coding, and agent workflows",
       "endpoints": null,
       "icon": "ZAI",
@@ -1065,6 +1285,16 @@
       "endpoints": null,
       "icon": "ZAI",
       "model_name": "glm-4.6",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,202.8K",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-4.6 is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-4.6",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,202.8K",
@@ -1101,6 +1331,16 @@
       "vendor_name": "Z.AI"
     },
     {
+      "description": "GLM-4.7 is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-4.7",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,202.8K",
+      "vendor_name": "Z.AI"
+    },
+    {
       "description": "Budget GLM lane for fast coding help, routing, and everyday automation",
       "endpoints": null,
       "icon": "ZAI",
@@ -1131,24 +1371,14 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+      "description": "GLM-5 is an AI model provided by zai.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "glm-5-2",
+      "icon": "ZAI",
+      "model_name": "GLM-5",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent Token Plan"
-    },
-    {
-      "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "glm-5-3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent Token Plan"
+      "tags": "Reasoning,Tools,Open Weights,202.8K",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "Faster GLM-5 lane for coding agents that need lower latency",
@@ -1171,54 +1401,104 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+      "description": "GLM-5.1 is an AI model provided by zai.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "glm-5.2",
+      "icon": "ZAI",
+      "model_name": "GLM-5.1",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent TokenHub"
+      "tags": "Reasoning,Tools,Open Weights,202.8K",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
       "endpoints": null,
       "icon": "ZAI",
-      "model_name": "glm-5.2-highspeed",
+      "model_name": "glm-5.2",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
-      "vendor_name": "Z.AI Coding Plan"
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.2 is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "glm-5.2-fast is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "glm-5.2-fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.2-Fast is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.2-Fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.3",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.3 is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.3-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
+    },
+    {
+      "description": "GLM-5.3-Flash is an AI model provided by zai.",
+      "endpoints": null,
+      "icon": "ZAI",
+      "model_name": "GLM-5.3-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Z.AI"
     },
     {
       "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.3-flashx",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
     },
     {
       "description": "GLM-5.3-FlashX tuned for legal workflows: legal research, contract review and document drafting",
@@ -1231,24 +1511,14 @@
       "vendor_name": "Z.AI"
     },
     {
-      "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
-      "endpoints": null,
-      "icon": "ZAI",
-      "model_name": "glm-5.3-highspeed",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
-      "vendor_name": "Z.AI Coding Plan"
-    },
-    {
       "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "ZAI",
       "model_name": "glm-5.4",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "Z.AI"
     },
     {
       "description": "Fast GLM vision model for screenshots, documents, and multimodal agent tasks",
@@ -1338,46 +1608,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Tools,Files,Vision,Deprecated,128K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Original GPT-5 workhorse for reasoning, coding, writing, and tool workflows",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Small GPT-5 for responsive agents, coding help, and everyday automation",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5-mini",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Tiny GPT-5 lane for routing, extraction, classification, and bulk jobs",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5-nano",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "Higher-accuracy GPT-5 tier for tough analysis, coding reviews, and planning",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "gpt-5-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,400K",
       "vendor_name": "OpenAI"
     },
     {
@@ -1551,6 +1781,16 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "GPT-6 Luna paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6-luna-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "OpenAI model for complex coding and agentic workflows",
       "endpoints": null,
       "icon": "OpenAI",
@@ -1585,6 +1825,16 @@
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-6.1-terra",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "GPT-6.1 Terra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.1-terra-healthcare",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1.1M",
@@ -1631,6 +1881,26 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.3-astra",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,Audio,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "GPT-6.3 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-6.3-astra-healthcare",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,Audio,1.1M",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "Alias for flagship general-purpose models with safeguards for defensive cybersecurity work",
       "endpoints": null,
       "icon": "OpenAI",
@@ -1661,6 +1931,66 @@
       "vendor_name": "OpenAI"
     },
     {
+      "description": "gpt-oss-120b is an AI model provided by openai.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-120b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,131.1K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "gpt-oss-20b is an AI model provided by openai.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-20b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,131.1K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "gpt-oss-safeguard-120b is an AI model provided by openai.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-safeguard-120b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,128K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "gpt-oss-safeguard-20b is an AI model provided by openai.",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-oss-safeguard-20b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,131.1K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "Realtime speech-to-speech model with configurable reasoning effort and tool use for voice agents",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-realtime-2.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Vision,Audio,128K",
+      "vendor_name": "OpenAI"
+    },
+    {
+      "description": "Distilled realtime reasoning model for faster, lower-cost voice interactions",
+      "endpoints": null,
+      "icon": "OpenAI",
+      "model_name": "gpt-realtime-2.1-mini",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Vision,Audio,128K",
+      "vendor_name": "OpenAI"
+    },
+    {
       "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
       "endpoints": null,
       "icon": "XAI",
@@ -1668,7 +1998,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Tools,Files,Vision,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Reasoning Grok for document-heavy analysis and long-horizon tool use",
@@ -1678,7 +2008,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
@@ -1688,7 +2018,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Files,Vision,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "xAI's Grok for chat, coding, agentic tools, and lower hallucination risk",
@@ -1698,7 +2028,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "xAI's Grok model for chat, coding, agentic tools, and lower hallucination risk",
@@ -1708,7 +2038,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,500K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "xAI's frontier model for long-running agents, coding, knowledge work, and visual projects",
@@ -1718,7 +2048,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,500K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "xAI's frontier model for long-running agents, coding, knowledge work, and visual projects",
@@ -1728,7 +2058,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,500K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Grok 4.7 served on faster infrastructure for Grok Build; not available on the public xAI API.",
@@ -1737,8 +2067,8 @@
       "model_name": "grok-4.7-build-fast",
       "name_rule": 0,
       "status": 1,
-      "tags": "",
-      "vendor_name": "xAI"
+      "tags": "500K",
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Image model for prompt-driven generation, editing, and visual design workflows",
@@ -1748,17 +2078,27 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Files,Vision,16K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
-      "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+      "description": "Grok Imagine Image 2.0 is an AI model provided by xai.",
+      "endpoints": null,
+      "icon": "XAI",
+      "model_name": "grok-imagine-image-2.0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Vision",
+      "vendor_name": "SpaceXSI"
+    },
+    {
+      "description": "Video model for text-to-video, image-to-video, video editing and extension with native synchronized audio",
       "endpoints": null,
       "icon": "XAI",
       "model_name": "grok-imagine-video",
       "name_rule": 0,
       "status": 1,
-      "tags": "Files,Vision,1K",
-      "vendor_name": "xAI"
+      "tags": "Files,Vision",
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Video model for text-to-video, image-to-video, and reference-to-video generation with optional voice references",
@@ -1768,7 +2108,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Files,Vision,Audio,1K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Cost-efficient video model for text-to-video and image-to-video generation",
@@ -1778,7 +2118,7 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Files,Vision,1K",
-      "vendor_name": "xAI"
+      "vendor_name": "SpaceXSI"
     },
     {
       "description": "Video model for image-to-video generation",
@@ -1881,16 +2221,6 @@
       "vendor_name": "Tencent TokenHub"
     },
     {
-      "description": "A next-generation productivity model with significantly enhanced Agent and complex task execution capabilities.",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "hy4-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,Deprecated,1M",
-      "vendor_name": "Tencent TokenHub"
-    },
-    {
       "description": "MiniMax image model for detailed text-to-image and subject-reference image-to-image generation",
       "endpoints": null,
       "icon": "Minimax.Color",
@@ -1911,6 +2241,126 @@
       "vendor_name": "MiniMax (minimax.cn)"
     },
     {
+      "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "256K-context version of Kimi K3, reducing token consumption for shorter coding sessions",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3-256k",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3.1-pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3.1-pro-highspeed",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "Kimi coding model with more efficient thinking and up to 1M context, available through Kimi Code",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "kimi-for-coding",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "Lower-latency Kimi Code variant for interactive edits and coding-agent loops",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "kimi-for-coding-highspeed",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
+      "description": "kimi-k2 is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2-0905 is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2-0905",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2-instruct is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2-thinking is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2-thinking",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,256K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k2.5 is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k2.5",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Kimi-K2.5 is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K2.5",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
       "description": "Multimodal Kimi workhorse for agent loops, coding tasks, and visual context",
       "endpoints": null,
       "icon": "Moonshot",
@@ -1918,6 +2368,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Kimi-K2.6 is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K2.6",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
       "vendor_name": "Moonshot AI"
     },
     {
@@ -1931,6 +2391,16 @@
       "vendor_name": "Moonshot AI"
     },
     {
+      "description": "Kimi-K2.7-Code is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K2.7-Code",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Moonshot AI"
+    },
+    {
       "description": "Lower-latency Kimi Code variant for interactive edits and coding-agent loops",
       "endpoints": null,
       "icon": "Moonshot",
@@ -1939,16 +2409,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Moonshot AI"
-    },
-    {
-      "description": "Kimi coding model with more efficient thinking and up to 1M context, available through Kimi Code",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "kimi-k2.8-preview",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
@@ -1961,20 +2421,40 @@
       "vendor_name": "Moonshot AI"
     },
     {
-      "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+      "description": "Kimi-K3 is an AI model provided by moonshotai.",
       "endpoints": null,
-      "icon": "Doubao.Color",
-      "model_name": "kimi-k3-1-pro-261024",
+      "icon": "Moonshot",
+      "model_name": "Kimi-K3",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Volcengine Ark"
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "kimi-k3-fast is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "kimi-k3-fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Moonshot AI"
     },
     {
       "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
       "endpoints": null,
       "icon": "Moonshot",
       "model_name": "kimi-k3.1-pro",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Moonshot AI"
+    },
+    {
+      "description": "Kimi-K3.1-Pro is an AI model provided by moonshotai.",
+      "endpoints": null,
+      "icon": "Moonshot",
+      "model_name": "Kimi-K3.1-Pro",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
@@ -2037,8 +2517,118 @@
       "model_name": "Ling-3.2-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
       "vendor_name": "Bailing"
+    },
+    {
+      "description": "llama-3.1-70b-instruct is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.1-70b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-3.1-8b-instruct is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.1-8b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-3.2-3b-instruct is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.2-3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-3.3-70b-instruct is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-3.3-70b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Llama-3.3-70B-Instruct is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "Llama-3.3-70B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,128K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Llama-3.3-70B-Instruct-Turbo is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "Llama-3.3-70B-Instruct-Turbo",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,131.1K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-maverick is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-maverick",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,128K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-maverick-17b-128e-instruct-fp8 is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-maverick-17b-128e-instruct-fp8",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-scout is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-scout",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,327.7K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-4-scout-17b-16e-instruct is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-4-scout-17b-16e-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,128K",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "llama-guard-4-12b is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "llama-guard-4-12b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Files,Open Weights,Vision,163.8K",
+      "vendor_name": "Meta"
     },
     {
       "description": "Meituan LongCat-2.0, a reasoning model with tool calling and a 1M-token context window",
@@ -2081,7 +2671,7 @@
       "vendor_name": "Google"
     },
     {
-      "description": "Mistral reasoning model for transparent analysis, math, and complex decisions",
+      "description": "Balanced Mistral model for enterprise assistants, multilingual work, and tools",
       "endpoints": null,
       "icon": "Mistral.Color",
       "model_name": "magistral-medium-latest",
@@ -2131,34 +2721,24 @@
       "vendor_name": "Inception"
     },
     {
-      "description": "Stronger MiMo Pro tier for multimodal reasoning and coding-agent execution",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "mimo-v2.5-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Tencent TokenHub"
-    },
-    {
       "description": "MiMo Flash model for multimodal coding agents and long-context automation",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "XiaomiMiMo",
       "model_name": "mimo-v2.6-flash",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
+      "vendor_name": "Xiaomi"
     },
     {
-      "description": "Stronger MiMo Pro tier for multimodal reasoning and coding-agent execution",
+      "description": "MiMo Pro model for multimodal coding agents and long-context automation",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "XiaomiMiMo",
       "model_name": "mimo-v2.6-pro",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
+      "vendor_name": "Xiaomi"
     },
     {
       "description": "MiMo pro model for strong multimodal reasoning and agent execution",
@@ -2169,46 +2749,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
       "vendor_name": "Xiaomi"
-    },
-    {
-      "description": "Qwen3.6-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1-tall",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,262.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1.1-coding-venti",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1.1-venti",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "mindlab/macaron-v1.1-venti-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Alibaba"
     },
     {
       "description": "Open general-purpose MiniMax video model for text-, image-, and multimodal reference-to-video generation up to 2K",
@@ -2231,16 +2771,6 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "MiniMax multimodal model for long-context coding, perception, and agent planning",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "minimax-m-3-0",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent Token Plan"
-    },
-    {
       "description": "Efficient open MiniMax model built for coding agents and tool-heavy workflows",
       "endpoints": null,
       "icon": "Minimax.Color",
@@ -2261,10 +2791,10 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "High-speed MiniMax model for low-latency coding and agent workflows",
+      "description": "minimax-m2.5 is an AI model provided by minimax.",
       "endpoints": null,
       "icon": "Minimax.Color",
-      "model_name": "MiniMax-M2.1-highspeed",
+      "model_name": "minimax-m2.5",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,204.8K",
@@ -2291,6 +2821,16 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
+      "description": "minimax-m2.7 is an AI model provided by minimax.",
+      "endpoints": null,
+      "icon": "Minimax.Color",
+      "model_name": "minimax-m2.7",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,204.8K",
+      "vendor_name": "MiniMax (minimax.io)"
+    },
+    {
       "description": "Open MiniMax flagship for coding agents, office automation, and complex environments",
       "endpoints": null,
       "icon": "Minimax.Color",
@@ -2311,14 +2851,14 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "MiniMax multimodal model for long-context coding, perception, and agent planning",
+      "description": "minimax-m3 is an AI model provided by minimax.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "Minimax.Color",
       "model_name": "minimax-m3",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "MiniMax (minimax.io)"
     },
     {
       "description": "MiniMax multimodal model for long-context coding, perception, and agent planning",
@@ -2331,14 +2871,14 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
-      "description": "Frontier multimodal coding model with 1M context window and tunable thinking depth",
+      "description": "minimax-m3.1-flash is an AI model provided by minimax.",
       "endpoints": null,
-      "icon": "Hunyuan.Color",
+      "icon": "Minimax.Color",
       "model_name": "minimax-m3.1-flash",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
+      "vendor_name": "MiniMax (minimax.io)"
     },
     {
       "description": "Frontier multimodal coding model with 1M context window and tunable thinking depth",
@@ -2359,16 +2899,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,Deprecated,1M",
       "vendor_name": "MiniMax Token Plan (minimax.io)"
-    },
-    {
-      "description": "MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks",
-      "endpoints": null,
-      "icon": "Hunyuan.Color",
-      "model_name": "minimax-m4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "Tencent TokenHub"
     },
     {
       "description": "MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks",
@@ -2451,6 +2981,16 @@
       "vendor_name": "Mistral"
     },
     {
+      "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "mistral-large",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Mistral"
+    },
+    {
       "description": "Mistral's largest general model for enterprise agents, coding, and multilingual reasoning",
       "endpoints": null,
       "icon": "Mistral.Color",
@@ -2474,6 +3014,16 @@
       "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
       "endpoints": null,
       "icon": "Mistral.Color",
+      "model_name": "mistral-large-4-0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Mistral"
+    },
+    {
+      "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
+      "endpoints": null,
+      "icon": "Mistral.Color",
       "model_name": "mistral-large-latest",
       "name_rule": 0,
       "status": 1,
@@ -2485,6 +3035,16 @@
       "endpoints": null,
       "icon": "Mistral.Color",
       "model_name": "mistral-medium-2604",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
+      "vendor_name": "Mistral"
+    },
+    {
+      "description": "Balanced Mistral model for enterprise assistants, multilingual work, and tools",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "mistral-medium-3-5",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
@@ -2691,6 +3251,26 @@
       "vendor_name": "Meta"
     },
     {
+      "description": "Muse Ember 1.1 is Meta's efficient reasoning model for high-volume agent work: tool calls, coding subtasks, routing, extraction, and document and image understanding. It improves agentic task completion over Muse Ember 1.0.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "muse-ember-1.1",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,Audio,1M",
+      "vendor_name": "Meta"
+    },
+    {
+      "description": "Muse Image is an AI model provided by meta.",
+      "endpoints": null,
+      "icon": "Meta.Color",
+      "model_name": "muse-image-1.0",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Vision",
+      "vendor_name": "Meta"
+    },
+    {
       "description": "Muse Spark is a natively multimodal reasoning model with support for tool-use, visual chain of thought, and multi-agent orchestration.",
       "endpoints": null,
       "icon": "Meta.Color",
@@ -2891,26 +3471,6 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "Deliberate o-series reasoner for hard math, coding, and multi-step analysis",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
-      "description": "High-effort o3 tier for difficult technical reasoning and careful answers",
-      "endpoints": null,
-      "icon": "OpenAI",
-      "model_name": "o3-pro",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,Deprecated,200K",
-      "vendor_name": "OpenAI"
-    },
-    {
       "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
       "endpoints": null,
       "icon": "",
@@ -2969,6 +3529,16 @@
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Poolside"
+    },
+    {
+      "description": "qwen-2.5-72b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen-2.5-72b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,32.8K",
+      "vendor_name": "Alibaba"
     },
     {
       "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
@@ -3101,7 +3671,7 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
+      "description": "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen-plus-character-ja",
@@ -3241,6 +3811,176 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "Qwen/Qwen4-35B-A3B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "Qwen/Qwen4-35B-A3B:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Qwen2.5-72B-Instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen2.5-72B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen2.5-coder-32b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen2.5-coder-32b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen2.5-vl-72b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen2.5-vl-72b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Files,Open Weights,Vision,32K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-14b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-14b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-14B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-14B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-235b-a22b-2507 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-235b-a22b-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-235b-a22b-instruct-2507 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-235b-a22b-instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-235B-A22B-Instruct-2507 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-235B-A22B-Instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-235b-a22b-thinking-2507 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-235b-a22b-thinking-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-30b-a3b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-30b-a3b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-30b-a3b-instruct-2507 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-30b-a3b-instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-30B-A3B-Instruct-2507 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-30B-A3B-Instruct-2507",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-32b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-32b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,131.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-32B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-32B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,41K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-8B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-8B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,131K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3248,6 +3988,46 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Files,Audio,Deprecated,53.2K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-coder is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-coder-30b-a3b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder-30b-a3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-Coder-30B-A3B-Instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-Coder-30B-A3B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-coder-480b-a35b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder-480b-a35b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3261,6 +4041,66 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "qwen3-coder-next is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-coder-next",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-embedding-8b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-embedding-8b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-Embedding-8B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-Embedding-8B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,32.8K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-next-80b-a3b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-next-80b-a3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-Next-80B-A3B-Instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-Next-80B-A3B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Open Weights,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-next-80b-a3b-thinking is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-next-80b-a3b-thinking",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,65.5K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3271,6 +4111,26 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "qwen3-vl-235b-a22b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-vl-235b-a22b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-VL-235B-A22B-Instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-VL-235B-A22B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3278,6 +4138,46 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,131.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-vl-30b-a3b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-vl-30b-a3b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-VL-30B-A3B-Instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-VL-30B-A3B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3-vl-8b-instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3-vl-8b-instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3-VL-8B-Instruct is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3-VL-8B-Instruct",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Tools,Files,Open Weights,Vision,262K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3301,6 +4201,16 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.5-122B-A10B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-122B-A10B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3308,6 +4218,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.5-27B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-27B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3321,6 +4241,16 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.5-35B-A3B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-35B-A3B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Large open Qwen multimodal MoE for visual agents and long technical tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3328,6 +4258,36 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.5-397B-A17B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-397B-A17B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.5-9b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.5-9b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.5-9B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.5-9B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3381,10 +4341,40 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.6-27B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.6-27B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Open multimodal Qwen MoE for local agents that need vision, audio, and code",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen3.6-35b-a3b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.6-35B-A3B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.6-35B-A3B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.6-35B-A3B-FP8 is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.6-35B-A3B-FP8",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
@@ -3421,10 +4411,30 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Lightweight multimodal Qwen model for high-throughput text, image, and video tasks",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.7-flash-2026-07-15",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Qwen frontier model tuned for agent frameworks, coding assistants, and long tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen3.7-max",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen frontier model tuned for agent frameworks, coding assistants, and long tasks",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.7-max-2026-05-20",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,1M",
@@ -3441,6 +4451,56 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Multimodal Qwen workhorse for long-context agents, visual inputs, and coding",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.7-plus-2026-05-26",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.8-2.4t-a95b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.8-2.4t-a95b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.8-2.4T-A95B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.8-2.4T-A95B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Open Weights,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.8-27b is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.8-27b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen3.8-27B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.8-27B",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -3448,6 +4508,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Vision,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "qwen3.8-flash-next is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.8-flash-next",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
       "vendor_name": "Alibaba"
     },
     {
@@ -3475,6 +4545,16 @@
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen4-35b-a3b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
+      "vendor_name": "Alibaba"
+    },
+    {
+      "description": "Qwen4-35B-A3B is an AI model provided by alibaba.",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen4-35B-A3B",
       "name_rule": 0,
       "status": 1,
       "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
@@ -3531,44 +4611,14 @@
       "vendor_name": "SenseNova (China)"
     },
     {
-      "description": "May 2025 DeepSeek R1 update with improved mathematics, coding, and reasoning",
+      "description": "Upstage's cost-efficient compact model for agentic use",
       "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-r1-0528",
+      "icon": "Upstage.Color",
+      "model_name": "solar-mini-4-5",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,163.8K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "March 2025 checkpoint of DeepSeek-V3 with improved reasoning and coding",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-v3-0324",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Tools,Open Weights,163.8K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "Update to the hybrid-reasoning DeepSeek-V3.1 with steadier language output and stronger code and search agents",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-v3.1-terminus",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,163.8K",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "Hybrid-reasoning DeepSeek model with thinking and non-thinking modes, sparse attention, and tool-use",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "siliconflow/deepseek-v3.2",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,163.8K",
-      "vendor_name": "Alibaba (China)"
+      "tags": "Reasoning,Tools,524.3K",
+      "vendor_name": "Upstage"
     },
     {
       "description": "Upstage's compact, cost-efficient model for agentic use",
@@ -3701,7 +4751,7 @@
       "vendor_name": "StepFun (Global)"
     },
     {
-      "description": "StepFun flash lane for quick multimodal reasoning and coding assistance",
+      "description": "StepFun flash lane for quick reasoning and coding assistance",
       "endpoints": null,
       "icon": "Stepfun",
       "model_name": "step-3.5-flash",
@@ -3711,13 +4761,13 @@
       "vendor_name": "StepFun (Global)"
     },
     {
-      "description": "StepFun flash model for efficient multimodal reasoning, coding, and tool use",
+      "description": "StepFun flash model for efficient reasoning, coding, and tool use",
       "endpoints": null,
       "icon": "Stepfun",
       "model_name": "step-3.5-flash-2603",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,256K",
+      "tags": "Reasoning,Tools,256K",
       "vendor_name": "StepFun (Global)"
     },
     {
@@ -3757,7 +4807,7 @@
       "model_name": "step-router-v1",
       "name_rule": 0,
       "status": 1,
-      "tags": "Tools,256K",
+      "tags": "Reasoning,Tools,256K",
       "vendor_name": "StepFun Step Plan (China)"
     },
     {
@@ -3767,7 +4817,7 @@
       "model_name": "step-tts-2",
       "name_rule": 0,
       "status": 1,
-      "tags": "Audio",
+      "tags": "Audio,Deprecated",
       "vendor_name": "StepFun (China)"
     },
     {
@@ -3799,16 +4849,6 @@
       "status": 1,
       "tags": "Audio",
       "vendor_name": "StepFun (Global)"
-    },
-    {
-      "description": "Newer StepFun flash model for faster agents, coding, and multimodal prompts",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "stepfun/step-3.7-flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
-      "vendor_name": "Alibaba (China)"
     },
     {
       "description": "Automatic model router for matching prompts to suitable backends and budgets",
@@ -3861,7 +4901,7 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+      "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
       "endpoints": null,
       "icon": "",
       "model_name": "thinkingmachines/Inkling-2-Mini",
@@ -3871,7 +4911,27 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+      "description": "Pretrained Inkling 2 Mini base checkpoint for fine-tuning and research, without post-training",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini-Base",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,524.3K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Pretrained Inkling 2 Mini base checkpoint for fine-tuning and research, without post-training",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini-Base:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "Open Weights,524.3K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
       "endpoints": null,
       "icon": "",
       "model_name": "thinkingmachines/Inkling-2-Mini:peft:262144",
@@ -3927,7 +4987,7 @@
       "model_name": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3947,7 +5007,7 @@
       "model_name": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,262.1K",
+      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Deprecated,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -4071,44 +5131,14 @@
       "vendor_name": "Alibaba Token Plan"
     },
     {
-      "description": "MiMo pro model for strong multimodal reasoning and agent execution",
+      "description": "whisper-large-v3 is an AI model provided by openai.",
       "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "xiaomi/mimo-v2.6-pro-ultraspeed",
+      "icon": "OpenAI",
+      "model_name": "whisper-large-v3",
       "name_rule": 0,
       "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,Audio,1M",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "zai-glm-5-3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "zai-glm-5-3-flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Mistral"
-    },
-    {
-      "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
-      "endpoints": null,
-      "icon": "Mistral.Color",
-      "model_name": "zai-glm-5-4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "Mistral"
+      "tags": "Files,Open Weights,Audio,448",
+      "vendor_name": "OpenAI"
     },
     {
       "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
@@ -4129,46 +5159,6 @@
       "status": 1,
       "tags": "Reasoning,Tools,Open Weights,262.1K",
       "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.2",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Open Weights,1M",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.3-Flash",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Open Weights,Vision,1M",
-      "vendor_name": "Alibaba (China)"
-    },
-    {
-      "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "ZHIPU/GLM-5.4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "Reasoning,Tools,Files,Vision,1M",
-      "vendor_name": "Alibaba (China)"
     }
   ],
   "message": "",

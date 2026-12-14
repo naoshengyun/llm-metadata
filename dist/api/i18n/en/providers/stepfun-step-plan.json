@@ -1,6 +1,7 @@
 {
   "api": "https://api.stepfun.com/step_plan/v1",
   "billing": {
+    "owner": "stepfun",
     "priority": 4
   },
   "currency": "CNY",
@@ -15,7 +16,7 @@
     "step-3.5-flash": {
       "attachment": false,
       "canonical_model_id": "stepfun/step-3.5-flash",
-      "description": "StepFun flash lane for quick multimodal reasoning and coding assistance",
+      "description": "StepFun flash lane for quick reasoning and coding assistance",
       "family": "step-flash",
       "id": "step-3.5-flash",
       "interleaved": {
@@ -56,7 +57,7 @@
     "step-3.5-flash-2603": {
       "attachment": false,
       "canonical_model_id": "stepfun/step-3.5-flash-2603",
-      "description": "StepFun flash model for efficient multimodal reasoning, coding, and tool use",
+      "description": "StepFun flash model for efficient reasoning, coding, and tool use",
       "family": "step-flash",
       "id": "step-3.5-flash-2603",
       "interleaved": {
@@ -78,7 +79,7 @@
         ]
       },
       "name": "Step 3.5 Flash 2603",
-      "open_weights": true,
+      "open_weights": false,
       "reasoning": true,
       "reasoning_options": [
         {
@@ -230,6 +231,9 @@
       "attachment": false,
       "description": "StepFun routing model that dispatches requests to the appropriate Step model.",
       "id": "step-router-v1",
+      "interleaved": {
+        "field": "reasoning_content"
+      },
       "knowledge": "2025-01",
       "last_updated": "2026-05-29",
       "limit": {
@@ -247,7 +251,8 @@
       },
       "name": "Step Router v1",
       "open_weights": false,
-      "reasoning": false,
+      "reasoning": true,
+      "reasoning_options": [],
       "release_date": "2026-05-29",
       "temperature": true,
       "tool_call": true

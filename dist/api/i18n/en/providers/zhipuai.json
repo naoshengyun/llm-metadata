@@ -530,6 +530,44 @@
       "temperature": true,
       "tool_call": true
     },
+    "glm-5-turbo": {
+      "cost": {
+        "cache_read": 1.2,
+        "cache_write": 0,
+        "currency": "CNY",
+        "input": 5,
+        "output": 22,
+        "tiers": [
+          {
+            "cache_read": 1.8,
+            "input": 7,
+            "output": 26,
+            "tier": {
+              "size": 32000,
+              "type": "context"
+            }
+          }
+        ]
+      },
+      "description": "GLM-5-Turbo is an AI model provided by zhipuai.",
+      "id": "glm-5-turbo",
+      "limit": {
+        "context": 200000,
+        "output": 128000
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GLM-5-Turbo",
+      "reasoning": true,
+      "structured_output": true,
+      "tool_call": true
+    },
     "glm-5.1": {
       "attachment": false,
       "canonical_model_id": "zhipuai/glm-5.1",
@@ -599,7 +637,7 @@
       "interleaved": {
         "field": "reasoning_content"
       },
-      "last_updated": "2026-06-13",
+      "last_updated": "2026-06-16",
       "limit": {
         "context": 1000000,
         "output": 131072
@@ -627,7 +665,7 @@
           ]
         }
       ],
-      "release_date": "2026-06-13",
+      "release_date": "2026-06-16",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -904,7 +942,7 @@
       "interleaved": {
         "field": "reasoning_content"
       },
-      "last_updated": "2026-04-01",
+      "last_updated": "2026-04-02",
       "limit": {
         "context": 202752,
         "output": 131072
@@ -928,7 +966,7 @@
           "type": "toggle"
         }
       ],
-      "release_date": "2026-04-01",
+      "release_date": "2026-04-02",
       "temperature": true,
       "tool_call": true
     }
