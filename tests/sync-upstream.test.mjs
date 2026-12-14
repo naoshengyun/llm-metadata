@@ -437,7 +437,7 @@ test('reviewed sync mirrors non-workflow .github/ files instead of merging them 
 });
 
 test('reviewed sync refuses upstream writes into our quarantine areas', t => {
-  for (const path of ['.github/upstream-workflows/sneaky.yml', '.github/upstream-mirror/sneaky.yml']) {
+  for (const path of ['.github/upstream-workflows/sneaky.yml', '.github/upstream-mirror/sneaky.yml', 'docs/upstream-mirror/sneaky.md']) {
     const f = reviewedFixture(t);
     put(f.repo, path, 'on: [push]\n');
     const upstream = commit(f.repo, `upstream tries to write into ${path}`);
@@ -447,6 +447,30 @@ test('reviewed sync refuses upstream writes into our quarantine areas', t => {
     assert.match(result.report.error, /Upstream attempts to write into quarantine area/);
     assert.equal(existsSync(join(f.root, 'candidate')), false);
   }
+});
+
+test('reviewed sync keeps our AGENTS.md and mirrors the upstream version under docs/upstream-mirror/', t => {
+  const f = reviewedFixture(t);
+  // Business side carries its own AGENTS.md (added on the naoshengyun branch).
+  git(f.repo, 'switch', '-q', 'naoshengyun');
+  put(f.repo, 'AGENTS.md', '# Our fork agent rules\n');
+  f.business = commit(f.repo, 'business adds its own AGENTS.md');
+  git(f.repo, 'switch', '-q', 'main');
+  // Upstream independently adds a different AGENTS.md plus a CLAUDE.md.
+  put(f.repo, 'AGENTS.md', '# Basellm agent rules\n');
+  put(f.repo, 'CLAUDE.md', '# Basellm Claude notes\n');
+  const upstream = commit(f.repo, 'upstream adds agent workflow docs');
+  const { status, report } = prepareReviewed(f, upstream);
+  assert.equal(status, 0, report.error);
+  assert.equal(report.status, 'candidate-ready');
+  assert.deepEqual(report.mirroredAgentConfigs.sort(), ['AGENTS.md', 'CLAUDE.md']);
+  // Business copy of AGENTS.md is preserved verbatim.
+  assert.equal(readFileSync(join(report.output, 'AGENTS.md'), 'utf8'), '# Our fork agent rules\n');
+  // Upstream versions are mirrored under docs/upstream-mirror/.
+  assert.equal(readFileSync(join(report.output, 'docs/upstream-mirror/AGENTS.md'), 'utf8'), '# Basellm agent rules\n');
+  assert.equal(readFileSync(join(report.output, 'docs/upstream-mirror/CLAUDE.md'), 'utf8'), '# Basellm Claude notes\n');
+  // Upstream-only agent config does not appear at the root.
+  assert.equal(existsSync(join(report.output, 'CLAUDE.md')), false);
 });
 
 test('reviewed sync rejects malformed snapshot inputs and commits outside the pinned lineage', t => {
