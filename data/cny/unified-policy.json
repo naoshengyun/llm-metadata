@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-03T09:47:23.583Z",
+  "asOf": "2026-12-14T00:00:00+08:00",
   "sources": {
     "specification": "https://github.com/naoshengyun/llm-metadata/issues/34",
     "deferred": "https://github.com/naoshengyun/llm-metadata/issues/35",
@@ -1506,6 +1506,90 @@
           "sha256": "b37d7586af8afa73d9fa19b162e87c98dc5c94e0c4b97292d15f6e9c06e5bbb4",
           "checkedAt": "2026-11-19",
           "detail": "Mistral marks this model Deprecated and lists 2026-10-31 as the retirement date."
+        }
+      }
+    ],
+    "gpt-5": [
+      {
+        "state": "withdrawn",
+        "reason": "model-deprecated",
+        "at": "2026-12-14T00:00:00+08:00",
+        "quoteId": "upstream:openai:gpt-5:USD",
+        "evidence": {
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "sha256": "3a2debc8d890a4dc23ae1e880ebfca2bcbced2a62e73be91c9ac46c58be59d5e",
+          "checkedAt": "2026-12-14",
+          "detail": "OpenAI lists the exact API IDs with a shutdown date of 2026-12-11."
+        }
+      }
+    ],
+    "gpt-5-mini": [
+      {
+        "state": "withdrawn",
+        "reason": "model-deprecated",
+        "at": "2026-12-14T00:00:00+08:00",
+        "quoteId": "upstream:openai:gpt-5-mini:USD",
+        "evidence": {
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "sha256": "3a2debc8d890a4dc23ae1e880ebfca2bcbced2a62e73be91c9ac46c58be59d5e",
+          "checkedAt": "2026-12-14",
+          "detail": "OpenAI lists the exact API IDs with a shutdown date of 2026-12-11."
+        }
+      }
+    ],
+    "gpt-5-nano": [
+      {
+        "state": "withdrawn",
+        "reason": "model-deprecated",
+        "at": "2026-12-14T00:00:00+08:00",
+        "quoteId": "upstream:openai:gpt-5-nano:USD",
+        "evidence": {
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "sha256": "3a2debc8d890a4dc23ae1e880ebfca2bcbced2a62e73be91c9ac46c58be59d5e",
+          "checkedAt": "2026-12-14",
+          "detail": "OpenAI lists the exact API IDs with a shutdown date of 2026-12-11."
+        }
+      }
+    ],
+    "gpt-5-pro": [
+      {
+        "state": "withdrawn",
+        "reason": "model-deprecated",
+        "at": "2026-12-14T00:00:00+08:00",
+        "quoteId": "upstream:openai:gpt-5-pro:USD",
+        "evidence": {
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "sha256": "3a2debc8d890a4dc23ae1e880ebfca2bcbced2a62e73be91c9ac46c58be59d5e",
+          "checkedAt": "2026-12-14",
+          "detail": "OpenAI lists the exact API IDs with a shutdown date of 2026-12-11."
+        }
+      }
+    ],
+    "o3": [
+      {
+        "state": "withdrawn",
+        "reason": "model-deprecated",
+        "at": "2026-12-14T00:00:00+08:00",
+        "quoteId": "upstream:openai:o3:USD",
+        "evidence": {
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "sha256": "3a2debc8d890a4dc23ae1e880ebfca2bcbced2a62e73be91c9ac46c58be59d5e",
+          "checkedAt": "2026-12-14",
+          "detail": "OpenAI lists the exact API IDs with a shutdown date of 2026-12-11."
+        }
+      }
+    ],
+    "o3-pro": [
+      {
+        "state": "withdrawn",
+        "reason": "model-deprecated",
+        "at": "2026-12-14T00:00:00+08:00",
+        "quoteId": "upstream:openai:o3-pro:USD",
+        "evidence": {
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "sha256": "3a2debc8d890a4dc23ae1e880ebfca2bcbced2a62e73be91c9ac46c58be59d5e",
+          "checkedAt": "2026-12-14",
+          "detail": "OpenAI lists the exact API IDs with a shutdown date of 2026-12-11."
         }
       }
     ]
