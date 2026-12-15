@@ -481,10 +481,6 @@ test('incomplete new upstream quotes stay in the catalog without entering publis
   for (const [model, provider] of [
     ['glm-4-32b-0414-128k', 'zai'],
     ['qwen-plus-character-ja', 'alibaba'],
-    ['mindlab/macaron-v1-tall', 'alibaba'],
-    ['mindlab/macaron-v1.1-coding-venti', 'alibaba'],
-    ['mindlab/macaron-v1.1-venti', 'alibaba'],
-    ['mindlab/macaron-v1.1-venti-pro', 'alibaba'],
   ]) {
     const quoteId = `upstream:${provider}:${model}:USD`;
     assert.equal(selection[model], quoteId, model);
@@ -492,8 +488,7 @@ test('incomplete new upstream quotes stay in the catalog without entering publis
   }
 });
 
-test('Macaron upstream tariffs expose their exact cache conditions in every locale', (t) => {
-  const read = buildCandidate(t);
+test('Historical Macaron tariffs expose their exact cache conditions in every locale', (t) => {
   const expectedConditions = {
     cacheMinimumInputTokens: 1024,
     cacheWriteTtlSeconds: 300,
@@ -522,6 +517,10 @@ test('Macaron upstream tariffs expose their exact cache conditions in every loca
       sha256: '9df9428cc43b2077cf93ed1d4cf5d8935979dcf45bd4784638323388fc7a8c8f',
     },
   };
+  const read = buildCandidate(t, undefined, (policy) => {
+    policy.upstreamDirectory = 'data/upstream/6d80a46e';
+    for (const model of Object.keys(cases)) delete policy.lifecycle[model];
+  });
   for (const catalog of Object.values(localizedCatalogs(read))) {
     for (const [model, expected] of Object.entries(cases)) {
       const view = catalog.alibaba.models[model].pricing_view;

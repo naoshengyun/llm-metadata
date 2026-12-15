@@ -19,6 +19,9 @@ policy.nativeCapabilityExclusions = Object.fromEntries(
 );
 // Fixed historical responses exercise the exact immutable catalog snapshot they were captured against.
 policy.upstreamDirectory = 'data/upstream/469531fd';
+// The Omni quotes were added after this historical fixture.
+delete policy.upstreamSelection['qwen3.5-omni-flash'];
+delete policy.upstreamSelection['qwen3.5-omni-plus'];
 writeFileSync(adapterPolicy, JSON.stringify(policy));
 execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline, adapterPolicy]);
 const fixtures = {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-14T00:00:00+08:00",
+  "asOf": "2026-12-15T10:20:00+08:00",
   "sources": {
     "specification": "https://github.com/naoshengyun/llm-metadata/issues/34",
     "deferred": "https://github.com/naoshengyun/llm-metadata/issues/35",
@@ -1026,6 +1026,8 @@
     }
   },
   "upstreamSelection": {
+    "qwen3.5-omni-flash": "upstream:alibaba:qwen3.5-omni-flash:USD",
+    "qwen3.5-omni-plus": "upstream:alibaba:qwen3.5-omni-plus:USD",
     "qwen3.5-122b-a10b": "upstream:alibaba:qwen3.5-122b-a10b:USD",
     "qwen3.5-27b": "upstream:alibaba:qwen3.5-27b:USD",
     "qwen3.5-35b-a3b": "upstream:alibaba:qwen3.5-35b-a3b:USD",
@@ -1033,6 +1035,114 @@
     "qwen3.6-35b-a3b": "upstream:alibaba:qwen3.6-35b-a3b:USD"
   },
   "lifecycle": {
+    "mindlab/macaron-v1-tall": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:alibaba:mindlab/macaron-v1-tall:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "mindlab/macaron-v1.1-coding-venti": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:alibaba:mindlab/macaron-v1.1-coding-venti:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "mindlab/macaron-v1.1-venti": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:alibaba:mindlab/macaron-v1.1-venti:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "mindlab/macaron-v1.1-venti-pro": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:alibaba:mindlab/macaron-v1.1-venti-pro:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "zai-glm-5-3": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:mistral:zai-glm-5-3:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "zai-glm-5-3-flash": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:mistral:zai-glm-5-3-flash:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "zai-glm-5-4": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:mistral:zai-glm-5-4:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "ZHIPU/GLM-5.2": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:alibaba:ZHIPU/GLM-5.2:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
+    "ZHIPU/GLM-5.3": [
+      {
+        "state": "withdrawn",
+        "at": "2026-12-15T10:20:00+08:00",
+        "quoteId": "upstream:alibaba:ZHIPU/GLM-5.3:USD",
+        "evidence": {
+          "url": "https://raw.githubusercontent.com/basellm/llm-metadata/eaa95e6c887952195229928bac453ae0732479e0/dist/api/all.json",
+          "sha256": "9d75ee321f4d9e403867ca7661c92bbbe8116b3453339ae1238a95d3b53dd334",
+          "checkedAt": "2026-12-15"
+        }
+      }
+    ],
     "gemini-2.5-pro": [
       {
         "state": "withdrawn",

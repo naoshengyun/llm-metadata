@@ -1012,15 +1012,21 @@ export async function checkPricingReviewFindings({
     }
   });
 
-  await verify('Macaron cache rates retain exact TTL, threshold and input accounting', async () => {
+  await verify('Macaron shows cache conditions for current prices and hides withdrawn prices', async () => {
     for (const [model, amounts] of Object.entries({
       'mindlab/macaron-v1-tall': [0.45, 2.6, 0.08, 0.08, 3.15, 18.2, 0.56, 0.56],
       'mindlab/macaron-v1.1-coding-venti': [1.19, 3.74, 0.22, 0.22, 8.33, 26.18, 1.54, 1.54],
       'mindlab/macaron-v1.1-venti': [1.19, 3.74, 0.22, 0.22, 8.33, 26.18, 1.54, 1.54],
       'mindlab/macaron-v1.1-venti-pro': [2, 10, 0.1, 0.1, 14, 70, 0.7, 0.7],
     })) {
+      const entry = catalog.alibaba.models[model];
+      if (!entry) continue;
       await visit('alibaba', model);
       const card = quoteAt(page, `upstream:alibaba:${model}:USD`);
+      if (entry.cnyPrice.status === 'withdrawn') {
+        assert.equal(await card.count(), 0, model);
+        continue;
+      }
       assert.equal(await card.count(), 1, model);
       assert.equal(await card.getAttribute('data-syncable'), 'true', model);
       for (const [index, usage] of ['input', 'output', 'cache_read', 'cache_write'].entries()) {

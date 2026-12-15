@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -25,10 +25,16 @@ test('retired MiMo V2.5 IDs retain only the reviewed CNY image rates and exact l
   const work = mkdtempSync(join(tmpdir(), 'cny-xiaomi-history-'));
   t.after(() => rmSync(work, { recursive: true, force: true }));
   const baseline = join(work, 'baseline');
+  const policy = JSON.parse(readFileSync('data/cny/unified-policy.json'));
+  policy.upstreamDirectory = 'data/upstream/469531fd';
+  // The Omni quotes were added after this historical fixture.
+  delete policy.upstreamSelection['qwen3.5-omni-flash'];
+  delete policy.upstreamSelection['qwen3.5-omni-plus'];
+  const policyPath = join(work, 'policy.json');
+  writeFileSync(policyPath, JSON.stringify(policy));
   execFileSync(process.execPath, [
     'scripts/build-unified-cny.mjs', baseline,
-    'data/cny/unified-policy.json', 'data/cny/official-catalog.json', 'data/cny/proposed-selection.json',
-    'data/upstream/469531fd',
+    policyPath, 'data/cny/official-catalog.json', 'data/cny/proposed-selection.json',
   ]);
   const quoteId = 'upstream:xiaomi:mimo-v2.5:USD';
   const attemptedAt = '2026-11-19T06:00:00Z';

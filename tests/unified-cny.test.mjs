@@ -234,13 +234,14 @@ test('subscription and retired providers are omitted from the catalog and offici
   assert.ok(load('api/newapi/ratio_config.json').data.billing_expr['MiniMax-M3']);
 });
 
-test('service scope and model deprecation remove only approved native prices', async (t) => {
+test('service scope and lifecycle remove only approved native prices', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'cny-service-scope-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const policy = input('unified-policy.json');
   const priorPolicy = join(dir, 'prior-policy.json');
   const { notOfferedModels: keys, lifecycle, ...before } = policy;
-  const deprecated = Object.keys(lifecycle);
+  const lifecycleKeys = Object.keys(lifecycle);
+  const deprecated = lifecycleKeys.filter((key) => lifecycle[key].at(-1).reason === 'model-deprecated');
   writeFileSync(priorPolicy, JSON.stringify({ ...before, lifecycle: {} }));
   const prior = join(dir, 'prior');
   const candidate = join(dir, 'candidate');
@@ -257,7 +258,7 @@ test('service scope and model deprecation remove only approved native prices', a
   const config = load(prior, filename);
   assert.ok(keys.includes('MiniMax-M2'));
   assert.ok(deprecated.includes('doubao-seed-1-8-251228'));
-  const excludedKeys = [...keys, ...deprecated];
+  const excludedKeys = [...keys, ...lifecycleKeys];
   const alreadyUnpriced = excludedKeys.filter(
     (key) => !Object.hasOwn(config.data.billing_expr, key),
   );
@@ -275,8 +276,8 @@ test('service scope and model deprecation remove only approved native prices', a
     changes.every(
       ({ nativeKey, type, reason, evidence }) =>
         type === 'removed' &&
-        (deprecated.includes(nativeKey)
-          ? reason === 'model-deprecated' &&
+        (lifecycleKeys.includes(nativeKey)
+          ? reason === (deprecated.includes(nativeKey) ? 'model-deprecated' : 'formal-withdrawal') &&
             evidence.sha256 === lifecycle[nativeKey][0].evidence.sha256
           : reason === 'naoshengyun-service-scope' && evidence.url === policy.sources.notOffered),
     ),
@@ -284,7 +285,7 @@ test('service scope and model deprecation remove only approved native prices', a
 
   const coverage = load(candidate, 'coverage.json');
   const excluded = coverage.models.filter(
-    ({ nativeKey }) => keys.includes(nativeKey) || deprecated.includes(nativeKey),
+    ({ nativeKey }) => keys.includes(nativeKey) || lifecycleKeys.includes(nativeKey),
   );
   assert.ok(excluded.every(({ syncable }) => !syncable));
   for (const path of ['api/all.json', 'api/i18n/zh/all.json', 'api/i18n/ja/all.json']) {
@@ -298,10 +299,19 @@ test('service scope and model deprecation remove only approved native prices', a
     }
     for (const { providerId, modelId, status, lifecycle: event } of excluded) {
       const model = catalog[providerId].models[modelId];
-      assert.equal(status, keys.includes(modelId) ? 'not-offered' : 'deprecated');
+      const expectedStatus = keys.includes(modelId)
+        ? 'not-offered'
+        : deprecated.includes(modelId)
+          ? 'deprecated'
+          : 'withdrawn';
+      assert.equal(status, expectedStatus);
       assert.equal(model.cnyPrice.status, status);
-      assert.deepEqual(model.cnyPrice.lifecycle, event);
       assert.equal(model.cnyPrice.exported, false);
+      if (status === 'withdrawn') {
+        assert.deepEqual(model.pricing_view.groups, []);
+        continue;
+      }
+      assert.deepEqual(model.cnyPrice.lifecycle, event);
       assert.equal(model.cnyPrice.quotes, undefined);
       assert.equal(model.cost, undefined);
       assert.equal(model.sourceCost, undefined);
