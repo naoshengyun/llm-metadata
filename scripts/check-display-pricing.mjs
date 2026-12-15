@@ -1024,6 +1024,16 @@ export async function checkPricingReviewFindings({
       ['alibaba', 'qwen3-vl-30b-a3b'],
       ['mistral', 'ministral-14b-latest'],
     ]) {
+      if (!catalog[provider]?.models[model]) {
+        await goto(select(provider));
+        await page.locator(`[data-pricing-provider="${provider}"]`).first().waitFor();
+        assert.equal(
+          await page.locator(`[data-pricing-provider="${provider}"][data-pricing-model="${model}"]`).count(),
+          0,
+          model,
+        );
+        continue;
+      }
       await visit(provider, model);
       assert.equal(await page.locator('article[data-quote-id]').count(), 0, model);
       assert.doesNotMatch(
