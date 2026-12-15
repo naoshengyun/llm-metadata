@@ -533,7 +533,7 @@ function displayRowsFor(quote) {
     );
   const ancillaryFees = conditionFeeRows(conditions, currency, Boolean(source));
   if (rows.length) return [...rows, ...ancillaryFees];
-  const value = quote.sourcePrice;
+  const value = quote.displaySourcePrice ?? quote.sourcePrice;
   if (Array.isArray(value))
     return [...rawFeeArrayRows(value, unit, currency, conditions), ...ancillaryFees];
   if (source?.rawFees) return [...rawFeeObjectRows(value, currency, conditions), ...ancillaryFees];
@@ -1904,7 +1904,7 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
         ? deferredEvidence.criterion
         : null;
       const correction = policy.ineligibleUpstream[modelId];
-      const tariff = upstreamTariffEvidence(policy, modelId, providerId, provider.api ?? null);
+      const tariff = upstreamTariffEvidence(policy, provider, model);
       const exclusion = policy.nativeCapabilityExclusions?.[modelId];
       const incapable =
         exclusion?.providerId === providerId && exclusion.endpoint === (provider.api ?? null);
@@ -1994,6 +1994,7 @@ function upstreamExpectations(upstream, policy, source, selection, official) {
             ? (exception?.conditions ?? exclusion.conditions)
             : undefined,
         tariffEvidence: tariff?.source,
+        ...(tariff?.displaySourcePrice && { displaySourcePrice: tariff.displaySourcePrice }),
         upstreamReportedCost: model.cost ?? null,
         unit: price.unit,
         billing_expr: status === 'eligible' ? price.expr : undefined,

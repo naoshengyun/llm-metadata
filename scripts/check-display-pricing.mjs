@@ -785,6 +785,28 @@ export async function checkPricingReviewFindings({
     assert.doesNotMatch(longLabel, /720/);
   });
 
+  if (models('openai', 'gpt-6.3-astra')) {
+    await verify('Astra shows the reviewed 12-hour cache write in both input tiers', async () => {
+      await visit('openai', 'gpt-6.3-astra');
+      const quote = quoteAt(page, 'upstream:openai:gpt-6.3-astra:USD');
+      for (const [prefix, usd, cny, threshold] of [
+        ['cost', '20', '140', /272000/],
+        ['cost:tier-0', '40', '280', /272001/],
+      ]) {
+        const rate = row(quote, prefix + ':cache_write_12h');
+        assert.equal(await rate.getAttribute('data-source-amount'), usd);
+        assert.equal(await rate.getAttribute('data-cny-amount'), cny);
+        assert.equal(await rate.getAttribute('data-source-currency'), 'USD');
+        assert.match(await rate.locator('th').innerText(), /12/);
+        assert.match(await bandText(rate), threshold);
+        assert.match(
+          await row(quote, prefix + ':cache_write').locator('th').innerText(),
+          { en: /30 min/, zh: /30 分钟/, ja: /30 分/ }[locale],
+        );
+      }
+    });
+  }
+
   await verify('Independent OpenAI evidence reaches every applicable tariff and cache row', async () => {
     const roleLabels = {
       en: { 'official-list': 'Official list price', 'promotion-reference': 'Promotion reference' },

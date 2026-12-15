@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import ts from 'typescript';
+import ts from 'typescript-compiler-api';
 import { canonical, hash } from '../.cache/cny-build/cny/generate.js';
 import {
   isZaiStandardQuote,

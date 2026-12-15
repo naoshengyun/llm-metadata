@@ -230,7 +230,7 @@ function upstreamRows(providers, policy, source) {
         ? deferredEvidence.criterion
         : null;
       const correction = policy.ineligibleUpstream[modelId];
-      const tariff = upstreamTariffEvidence(policy, modelId, providerId, provider.api ?? null);
+      const tariff = upstreamTariffEvidence(policy, provider, model);
       const exclusion = policy.nativeCapabilityExclusions?.[modelId];
       const incapable =
         exclusion?.providerId === providerId && exclusion.endpoint === (provider.api ?? null);
@@ -298,7 +298,11 @@ function upstreamRows(providers, policy, source) {
               ? exclusion.sourcePrice
               : amount,
         ...(tariff
-          ? { conditions: tariff.conditions, tariffEvidence: tariff.source }
+          ? {
+              conditions: tariff.conditions,
+              tariffEvidence: tariff.source,
+              ...(tariff.displaySourcePrice && { displaySourcePrice: tariff.displaySourcePrice }),
+            }
           : incapable
             ? { conditions: exception?.conditions ?? exclusion.conditions }
             : {}),

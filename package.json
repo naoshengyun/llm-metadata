@@ -27,6 +27,7 @@
     "@types/node": "^20.0.0",
     "rimraf": "^5.0.0",
     "typescript": "^5.0.0",
+    "typescript-compiler-api": "npm:typescript@5.9.3",
     "prettier": "^3.2.5"
   },
   "engines": {
