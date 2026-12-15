@@ -238,6 +238,9 @@ test('service scope and lifecycle remove only approved native prices', async (t)
   const dir = mkdtempSync(join(tmpdir(), 'cny-service-scope-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const policy = input('unified-policy.json');
+  policy.upstreamDirectory = 'data/upstream/6d80a46e';
+  const policyPath = join(dir, 'policy.json');
+  writeFileSync(policyPath, JSON.stringify(policy));
   const priorPolicy = join(dir, 'prior-policy.json');
   const { notOfferedModels: keys, lifecycle, ...before } = policy;
   const lifecycleKeys = Object.keys(lifecycle);
@@ -247,7 +250,7 @@ test('service scope and lifecycle remove only approved native prices', async (t)
   const candidate = join(dir, 'candidate');
   run(prior, [priorPolicy]);
   run(candidate, [
-    'data/cny/unified-policy.json',
+    policyPath,
     'data/cny/official-catalog.json',
     'data/cny/proposed-selection.json',
     policy.upstreamDirectory,

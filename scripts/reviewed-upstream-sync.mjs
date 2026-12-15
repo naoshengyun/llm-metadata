@@ -235,12 +235,14 @@ function mergeJsonValue(base, business, upstream, file, key) {
   return result;
 }
 
-function semanticDescriptionChanges(repo, previousTree, businessTree, upstreamTree) {
+function semanticJsonChanges(repo, previousTree, businessTree, upstreamTree) {
   const businessChanges = new Set(changedPaths(previousTree, businessTree));
   const upstreamChanges = changedPaths(previousTree, upstreamTree);
   const changes = [];
   for (const path of upstreamChanges.filter(path =>
-    /^i18n\/descriptions\/(?:en|zh|ja)\.json$/.test(path) && businessChanges.has(path))) {
+    businessChanges.has(path) &&
+    (/^i18n\/descriptions\/(?:en|zh|ja)\.json$/.test(path) ||
+      path === 'package.json' || path === 'package-lock.json'))) {
     const entries = [previousTree, businessTree, upstreamTree].map(tree => tree.get(path));
     if (entries.some(entry => !entry))
       throw new Error(`JSON semantic merge requires all three file versions: ${path}`);
@@ -254,7 +256,7 @@ function semanticDescriptionChanges(repo, previousTree, businessTree, upstreamTr
 }
 
 function simulateMerge(repo, upstream, business, previousUpstream, upstreamWorkflows, upstreamGitattributes, upstreamNonWorkflowGithub, upstreamAgentConfigs, previousTree, date) {
-  const semanticChanges = semanticDescriptionChanges(
+  const semanticChanges = semanticJsonChanges(
     repo,
     previousTree,
     treeEntries(repo, business),

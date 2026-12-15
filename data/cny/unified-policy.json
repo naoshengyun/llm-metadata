@@ -910,6 +910,27 @@
     }
   },
   "upstreamTariffEvidence": {
+    "gpt-6.3-astra": {
+      "providerId": "openai",
+      "endpoint": null,
+      "matchOnly": true,
+      "source": {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md",
+        "sha256": "7589e60720ede6414e2bd41992c65ad3dcaffd1eb187bd08d5818e5c9ae832eb",
+        "checkedAt": "2026-12-15"
+      },
+      "conditions": {
+        "cacheWriteTtlSeconds": {
+          "cache_write": 1800,
+          "cache_write_12h": 43200
+        }
+      },
+      "cacheWrite12h": {
+        "short": 20,
+        "long": 40,
+        "shortThrough": 272000
+      }
+    },
     "mindlab/macaron-v1-tall": {
       "providerId": "alibaba",
       "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",

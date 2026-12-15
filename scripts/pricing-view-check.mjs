@@ -501,9 +501,9 @@ export function expectedDisplayRows(quote) {
     return rateRows(sourcePrice, sourceCurrency, sourceUnit, conditions).concat(declaredCharges);
   if (source.rawFees)
     return rawRows(sourcePrice, sourceCurrency, conditions).concat(declaredCharges);
-  const result = costRows(sourcePrice, 'cost', sourceCurrency, sourceUnit, conditions).concat(
-    declaredCharges,
-  );
+  const result = costRows(
+    quote.displaySourcePrice ?? sourcePrice, 'cost', sourceCurrency, sourceUnit, conditions,
+  ).concat(declaredCharges);
   if (quote.originalCurrencyEligible === false) {
     for (const row of result) Object.assign(row, { cnyAmount: null, cnyCurrency: null });
   }

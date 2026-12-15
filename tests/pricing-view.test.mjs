@@ -417,7 +417,9 @@ test('a pending explicit tariff cannot promote the implicit, upstream or domesti
 });
 
 test('incomplete new upstream quotes stay in the catalog without entering published prices', (t) => {
-  const read = buildCandidate(t);
+  const read = buildCandidate(t, undefined, (policy) => {
+    policy.upstreamDirectory = 'data/upstream/6d80a46e';
+  });
   const selection = read('selection.json');
   const billing = read('api/newapi/ratio_config.json').data.billing_expr;
   const coverage = read('coverage.json');
@@ -1959,7 +1961,9 @@ test('zero-rate summaries stay unavailable across the fixed catalog', (t) => {
 });
 
 test('coverage categories compose across the full catalog and retain lifecycle states', (t) => {
-  const read = buildCandidate(t);
+  const read = buildCandidate(t, undefined, (policy) => {
+    policy.upstreamDirectory = 'data/upstream/6d80a46e';
+  });
   const display = read('display-coverage.json');
   const catalog = read('api/all.json');
   const row = (providerId, modelId) =>
