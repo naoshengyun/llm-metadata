@@ -6,9 +6,10 @@
     "input": 0.15,
     "output": 0.5
   },
-  "description": "エージェント型コーディング、vision、ナレッジワーク向けのLooped MoE推論モデル（総パラメータ数26.4B、アクティブ3.4B）",
+  "description": "エージェント型コーディング、ビジョン、知識業務向けのループ型MoE推論モデル（総計26.4B、ループ処理時のアクティブパラメータ5.4B）",
   "family": "inkling-mini",
   "id": "thinkingmachines/Inkling-2-Mini:peft:262144",
+  "knowledge": "2026-09",
   "last_updated": "2026-11-20",
   "limit": {
     "context": 1048576,
@@ -28,11 +29,9 @@
   "reasoning": true,
   "reasoning_options": [
     {
-      "type": "toggle"
-    },
-    {
       "type": "effort",
       "values": [
+        "none",
         "low",
         "medium",
         "high",

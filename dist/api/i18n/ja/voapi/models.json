@@ -1,152 +1,6 @@
 {
   "data": [
     {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたQwen3.6ベースのMixture-of-LoRAモデル",
-      "firm": "alibaba",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "mindlab/macaron-v1-tall",
-      "knowledge": null,
-      "lastUpdated": "2026-07-21",
-      "maxCtxTokens": 262144,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1 Tall",
-      "price": {
-        "cacheRead": 0.08,
-        "cacheWrite": 0.08,
-        "input": 0.45,
-        "output": 2.6
-      },
-      "releaseDate": "2026-07-21",
-      "tags": []
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたGLM-5.3ベースのMixture-of-LoRAモデル",
-      "firm": "alibaba",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "mindlab/macaron-v1.1-coding-venti",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1.1 Coding Venti",
-      "price": {
-        "cacheRead": 0.22,
-        "cacheWrite": 0.22,
-        "input": 1.19,
-        "output": 3.74
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたGLM-5.3ベースのMixture-of-LoRAモデル",
-      "firm": "alibaba",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "mindlab/macaron-v1.1-venti",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1.1 Venti",
-      "price": {
-        "cacheRead": 0.22,
-        "cacheWrite": 0.22,
-        "input": 1.19,
-        "output": 3.74
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
-      "description": "チャット、パーソナルエージェント、コーディング、生成UI向けの専門家を備えたGLM-5.3ベースのMixture-of-LoRAモデル",
-      "firm": "alibaba",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "mindlab/macaron-v1.1-venti-pro",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1.1 Venti Pro",
-      "price": {
-        "cacheRead": 0.1,
-        "cacheWrite": 0.1,
-        "input": 2,
-        "output": 10
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
       "description": "高速なチャット、抽出、大量ワークロード向けの効率的な Qwen モデル",
       "firm": "alibaba",
       "flags": {
@@ -435,7 +289,7 @@
       "tags": []
     },
     {
-      "description": "多言語チャット、推論、ツール利用向けの Qwen 指示追従モデル",
+      "description": "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening",
       "firm": "alibaba",
       "flags": {
         "attachment": false,
@@ -1193,6 +1047,44 @@
       "tags": []
     },
     {
+      "description": "高スループットのテキスト、画像、動画タスク向けの軽量マルチモーダル Qwen モデル",
+      "firm": "alibaba",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.7-flash-2026-07-15",
+      "knowledge": null,
+      "lastUpdated": "2026-07-15",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-flash-2026-07-15",
+      "price": {
+        "cacheRead": 0.006,
+        "cacheWrite": 0.0375,
+        "input": 0.03,
+        "output": 0.13
+      },
+      "releaseDate": "2026-07-15",
+      "tags": []
+    },
+    {
       "description": "エージェントフレームワーク、コーディングアシスタント、長期タスク向けに調整された Qwen フロンティアモデル",
       "firm": "alibaba",
       "flags": {
@@ -1219,6 +1111,42 @@
         ]
       },
       "name": "Qwen3.7 Max",
+      "price": {
+        "cacheRead": 0.5,
+        "cacheWrite": 3.125,
+        "input": 2.5,
+        "output": 7.5
+      },
+      "releaseDate": "2026-05-21",
+      "tags": []
+    },
+    {
+      "description": "エージェントフレームワーク、コーディングアシスタント、長期タスク向けに調整された Qwen フロンティアモデル",
+      "firm": "alibaba",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.7-max-2026-05-20",
+      "knowledge": null,
+      "lastUpdated": "2026-05-21",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-max-2026-05-20",
       "price": {
         "cacheRead": 0.5,
         "cacheWrite": 3.125,
@@ -1258,10 +1186,48 @@
       },
       "name": "Qwen3.7 Plus",
       "price": {
-        "cacheRead": 0.08,
-        "cacheWrite": 0.5,
-        "input": 0.4,
-        "output": 1.6
+        "cacheRead": 0.056,
+        "cacheWrite": 0.344,
+        "input": 0.276,
+        "output": 1.101
+      },
+      "releaseDate": "2026-06-02",
+      "tags": []
+    },
+    {
+      "description": "長文コンテキストエージェント、視覚入力、コーディング向けのマルチモーダル Qwen 主力モデル",
+      "firm": "alibaba",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.7-plus-2026-05-26",
+      "knowledge": null,
+      "lastUpdated": "2026-06-04",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-plus-2026-05-26",
+      "price": {
+        "cacheRead": 0.056,
+        "cacheWrite": 0.344,
+        "input": 0.276,
+        "output": 1.101
       },
       "releaseDate": "2026-06-02",
       "tags": []
@@ -1296,10 +1262,10 @@
       },
       "name": "Qwen3.8 Flash",
       "price": {
-        "cacheRead": 0.016,
-        "cacheWrite": 0.2,
-        "input": 0.15,
-        "output": 0.47
+        "cacheRead": 0.014,
+        "cacheWrite": 0.177,
+        "input": 0.113,
+        "output": 0.382
       },
       "releaseDate": "2026-08-26",
       "tags": []
@@ -1383,7 +1349,7 @@
       "tags": []
     },
     {
-      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
       "firm": "alibaba",
       "flags": {
         "attachment": true,
@@ -1451,120 +1417,12 @@
       },
       "name": "Qwen4 Max",
       "price": {
-        "cacheRead": 0.075,
-        "cacheWrite": 1.875,
-        "input": 1.5,
-        "output": 4.5
+        "cacheRead": 0.071,
+        "cacheWrite": 1.767,
+        "input": 1.413,
+        "output": 4.24
       },
       "releaseDate": "2026-11-16",
-      "tags": []
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "firm": "alibaba",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "ZHIPU/GLM-5.2",
-      "knowledge": null,
-      "lastUpdated": "2026-06-13",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2",
-      "price": {
-        "cacheRead": 0.26,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-06-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "firm": "alibaba",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "ZHIPU/GLM-5.3",
-      "knowledge": null,
-      "lastUpdated": "2026-08-14",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3",
-      "price": {
-        "cacheRead": 0.26,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-08-14",
-      "tags": []
-    },
-    {
-      "description": "低遅延の支援、抽出、定型業務の自動化向けの効率的なモデル",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "antdigital/Ling-3.1-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-09-29",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Ling 3.1 Flash",
-      "price": {
-        "cacheRead": 0.015006,
-        "cacheWrite": null,
-        "input": 0.075031,
-        "output": 0.225093
-      },
-      "releaseDate": "2026-09-29",
       "tags": []
     },
     {
@@ -2233,6 +2091,86 @@
       "tags": []
     },
     {
+      "description": "テキスト、画像、音声、動画の理解とテキスト・音声出力に対応する、より高速で低コストなQwen3.5オムニモデル",
+      "firm": "alibaba-cn",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": false,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.5-omni-flash",
+      "knowledge": null,
+      "lastUpdated": "2026-03-30",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 65536,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text",
+          "audio"
+        ]
+      },
+      "name": "Qwen3.5 Omni Flash",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": 0.32931,
+        "output": 1.99083
+      },
+      "releaseDate": "2026-03-30",
+      "tags": []
+    },
+    {
+      "description": "テキスト、画像、音声、動画の理解とテキスト・音声出力に対応するQwen3.5オムニモデル",
+      "firm": "alibaba-cn",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": false,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.5-omni-plus",
+      "knowledge": null,
+      "lastUpdated": "2026-03-30",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 65536,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text",
+          "audio"
+        ]
+      },
+      "name": "Qwen3.5 Omni Plus",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": 1.047805,
+        "output": 5.987459
+      },
+      "releaseDate": "2026-03-30",
+      "tags": []
+    },
+    {
       "description": "視覚推論、文書理解、エージェントタスク向けの Qwen 視覚言語モデル",
       "firm": "alibaba-cn",
       "flags": {
@@ -2461,6 +2399,44 @@
       "tags": []
     },
     {
+      "description": "高スループットのテキスト、画像、動画タスク向けの軽量マルチモーダル Qwen モデル",
+      "firm": "alibaba-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.7-flash-2026-07-15",
+      "knowledge": null,
+      "lastUpdated": "2026-07-15",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-flash-2026-07-15",
+      "price": {
+        "cacheRead": 0.005924,
+        "cacheWrite": 0.03703,
+        "input": 0.02962,
+        "output": 0.1185
+      },
+      "releaseDate": "2026-07-15",
+      "tags": []
+    },
+    {
       "description": "エージェントフレームワーク、コーディングアシスタント、長期タスク向けに調整された Qwen フロンティアモデル",
       "firm": "alibaba-cn",
       "flags": {
@@ -2487,6 +2463,42 @@
         ]
       },
       "name": "Qwen3.7 Max",
+      "price": {
+        "cacheRead": 0.33,
+        "cacheWrite": 2.0625,
+        "input": 1.65,
+        "output": 4.951
+      },
+      "releaseDate": "2026-05-21",
+      "tags": []
+    },
+    {
+      "description": "エージェントフレームワーク、コーディングアシスタント、長期タスク向けに調整された Qwen フロンティアモデル",
+      "firm": "alibaba-cn",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.7-max-2026-05-20",
+      "knowledge": null,
+      "lastUpdated": "2026-05-21",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-max-2026-05-20",
       "price": {
         "cacheRead": 0.33,
         "cacheWrite": 2.0625,
@@ -2525,6 +2537,44 @@
         ]
       },
       "name": "Qwen3.7 Plus",
+      "price": {
+        "cacheRead": 0.04416,
+        "cacheWrite": 0.276,
+        "input": 0.2208,
+        "output": 0.8808
+      },
+      "releaseDate": "2026-06-02",
+      "tags": []
+    },
+    {
+      "description": "長文コンテキストエージェント、視覚入力、コーディング向けのマルチモーダル Qwen 主力モデル",
+      "firm": "alibaba-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:qwen-color",
+      "id": "qwen3.7-plus-2026-05-26",
+      "knowledge": null,
+      "lastUpdated": "2026-06-02",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-plus-2026-05-26",
       "price": {
         "cacheRead": 0.04416,
         "cacheWrite": 0.276,
@@ -2651,7 +2701,7 @@
       "tags": []
     },
     {
-      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
       "firm": "alibaba-cn",
       "flags": {
         "attachment": true,
@@ -2728,188 +2778,6 @@
       "tags": []
     },
     {
-      "description": "数学、コーディング、推論を改善した、2025年5月のDeepSeek R1アップデート",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "siliconflow/deepseek-r1-0528",
-      "knowledge": null,
-      "lastUpdated": "2025-11-25",
-      "maxCtxTokens": 163840,
-      "maxOutputTokens": 32768,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "siliconflow/deepseek-r1-0528",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": 0.5,
-        "output": 2.18
-      },
-      "releaseDate": "2025-05-28",
-      "tags": []
-    },
-    {
-      "description": "推論とコーディングを改善した、2025年3月のDeepSeek-V3チェックポイント",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": false,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "siliconflow/deepseek-v3-0324",
-      "knowledge": null,
-      "lastUpdated": "2025-11-25",
-      "maxCtxTokens": 163840,
-      "maxOutputTokens": 163840,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "siliconflow/deepseek-v3-0324",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": 0.25,
-        "output": 1
-      },
-      "releaseDate": "2025-03-24",
-      "tags": []
-    },
-    {
-      "description": "ハイブリッド推論モデルDeepSeek-V3.1のアップデート。より安定した言語出力と、より強力なコード・検索エージェントを実現",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "siliconflow/deepseek-v3.1-terminus",
-      "knowledge": null,
-      "lastUpdated": "2025-11-25",
-      "maxCtxTokens": 163840,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "siliconflow/deepseek-v3.1-terminus",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": 0.27,
-        "output": 1
-      },
-      "releaseDate": "2025-09-22",
-      "tags": []
-    },
-    {
-      "description": "思考モードと非思考モード、スパースアテンション、ツール使用に対応するハイブリッド推論DeepSeekモデル",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "siliconflow/deepseek-v3.2",
-      "knowledge": "2024-07",
-      "lastUpdated": "2025-12-01",
-      "maxCtxTokens": 163840,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "siliconflow/deepseek-v3.2",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": 0.27,
-        "output": 0.42
-      },
-      "releaseDate": "2025-12-01",
-      "tags": []
-    },
-    {
-      "description": "より高速なエージェント、コーディング、マルチモーダルプロンプト向けの StepFun 新世代 Flash モデル",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "stepfun/step-3.7-flash",
-      "knowledge": "2026-03-01",
-      "lastUpdated": "2026-05-29",
-      "maxCtxTokens": 262144,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Step 3.7 Flash",
-      "price": {
-        "cacheRead": 0.040449,
-        "cacheWrite": null,
-        "input": 0.202247,
-        "output": 1.213485
-      },
-      "releaseDate": "2026-05-29",
-      "tags": []
-    },
-    {
       "description": "指示追従、文章作成、分析向けの汎用チャットモデル",
       "firm": "alibaba-cn",
       "flags": {
@@ -2943,123 +2811,6 @@
         "output": 0.144
       },
       "releaseDate": "2024-01",
-      "tags": []
-    },
-    {
-      "description": "強力なマルチモーダル推論とエージェント実行向けの MiMo Pro モデル",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": true,
-        "audio": true,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "xiaomi/mimo-v2.6-pro-ultraspeed",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "audio",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiMo-V2.6-Pro-UltraSpeed",
-      "price": {
-        "cacheRead": 0.037453,
-        "cacheWrite": null,
-        "input": 4.494387,
-        "output": 8.988775
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
-      "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "ZHIPU/GLM-5.3-Flash",
-      "knowledge": null,
-      "lastUpdated": "2026-08-26",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3-Flash",
-      "price": {
-        "cacheRead": 0.034457,
-        "cacheWrite": null,
-        "input": 0.11985,
-        "output": 0.419476
-      },
-      "releaseDate": "2026-08-26",
-      "tags": []
-    },
-    {
-      "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
-      "firm": "alibaba-cn",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:qwen-color",
-      "id": "ZHIPU/GLM-5.4",
-      "knowledge": null,
-      "lastUpdated": "2026-11-23",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.4",
-      "price": {
-        "cacheRead": 0.299694,
-        "cacheWrite": null,
-        "input": 1.198775,
-        "output": 4.195713
-      },
-      "releaseDate": "2026-11-23",
       "tags": []
     },
     {
@@ -5134,7 +4885,7 @@
         "attachment": true,
         "audio": false,
         "image": true,
-        "open_weights": false,
+        "open_weights": true,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -5997,6 +5748,79 @@
         "output": 1.98
       },
       "releaseDate": "2026-08-13",
+      "tags": []
+    },
+    {
+      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
+      "firm": "deepseek",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:deepseek-color",
+      "id": "deepseek-v4-pro-0813",
+      "knowledge": null,
+      "lastUpdated": "2026-08-22",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 393216,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "DeepSeek-V4-Pro-0813",
+      "price": {
+        "cacheRead": 0.022,
+        "cacheWrite": null,
+        "input": 0.66,
+        "output": 1.98
+      },
+      "releaseDate": "2026-08-13",
+      "tags": []
+    },
+    {
+      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
+      "firm": "deepseek",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:deepseek-color",
+      "id": "deepseek-v4.1-flash-1017",
+      "knowledge": "2025-05",
+      "lastUpdated": "2026-10-17",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 393216,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "DeepSeek-V4.1-Flash-1017",
+      "price": {
+        "cacheRead": 0.003,
+        "cacheWrite": null,
+        "input": 0.15,
+        "output": 0.6
+      },
+      "releaseDate": "2026-10-17",
       "tags": []
     },
     {
@@ -6903,6 +6727,81 @@
       "tags": []
     },
     {
+      "description": "Gemini 3.8 Flash TTS は google によって提供される AI モデルです。",
+      "firm": "google",
+      "flags": {
+        "attachment": false,
+        "audio": true,
+        "image": false,
+        "open_weights": false,
+        "reasoning": false,
+        "temperature": false,
+        "tool_call": false
+      },
+      "icon": "lb:gemini-color",
+      "id": "gemini-3.8-flash-tts",
+      "knowledge": null,
+      "lastUpdated": null,
+      "maxCtxTokens": 8192,
+      "maxOutputTokens": 16384,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "audio"
+        ]
+      },
+      "name": "Gemini 3.8 Flash TTS",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": 0.5,
+        "output": 9
+      },
+      "releaseDate": null,
+      "tags": []
+    },
+    {
+      "description": "Gemini 3.8 Live は google によって提供される AI モデルです。",
+      "firm": "google",
+      "flags": {
+        "attachment": false,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:gemini-color",
+      "id": "gemini-3.8-live",
+      "knowledge": null,
+      "lastUpdated": null,
+      "maxCtxTokens": 131072,
+      "maxOutputTokens": 65536,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "output": [
+          "text",
+          "audio"
+        ]
+      },
+      "name": "Gemini 3.8 Live",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": 0.75,
+        "output": 4.5
+      },
+      "releaseDate": null,
+      "tags": []
+    },
+    {
       "description": "複雑なソフトウェアエンジニアリング、深い数学・科学、長期的な自律エージェント向けのGoogleのフラッグシップ推論モデル",
       "firm": "google",
       "flags": {
@@ -7553,6 +7452,460 @@
       "tags": []
     },
     {
+      "description": "1Mコンテキストと常時思考機能を備え、長期的なエージェント業務に対応するマルチモーダルKimiモデル",
+      "firm": "kimi-code-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3",
+      "knowledge": null,
+      "lastUpdated": "2026-07-16",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-07-16",
+      "tags": []
+    },
+    {
+      "description": "256Kコンテキスト版のKimi K3、短いコーディングセッションでのトークン消費を削減",
+      "firm": "kimi-code-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3-256k",
+      "knowledge": null,
+      "lastUpdated": "2026-07-16",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3-256K",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-07-16",
+      "tags": []
+    },
+    {
+      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
+      "firm": "kimi-code-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3.1-pro",
+      "knowledge": null,
+      "lastUpdated": "2026-10-23",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3.1 Pro",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-10-23",
+      "tags": []
+    },
+    {
+      "description": "1Mトークンのコンテキストウィンドウと常時推論を備え、より高速に提供されるKimi K3.1 Pro",
+      "firm": "kimi-code-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3.1-pro-highspeed",
+      "knowledge": null,
+      "lastUpdated": "2026-10-23",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3.1 Pro Highspeed",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-10-23",
+      "tags": []
+    },
+    {
+      "description": "より効率的な思考と最大1Mコンテキストを備えたKimiのコーディングモデル、Kimi Code経由で利用可能",
+      "firm": "kimi-code-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "kimi-for-coding",
+      "knowledge": null,
+      "lastUpdated": "2026-09-11",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 32768,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K2.8 Preview",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-11",
+      "tags": []
+    },
+    {
+      "description": "インタラクティブな編集とコーディングエージェントのループ向けにレイテンシを低減したKimi Codeバリアント",
+      "firm": "kimi-code-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "kimi-for-coding-highspeed",
+      "knowledge": "2025-01",
+      "lastUpdated": "2026-06-12",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 32768,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi For Coding HighSpeed",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-06-12",
+      "tags": []
+    },
+    {
+      "description": "1Mコンテキストと常時思考機能を備え、長期的なエージェント業務に対応するマルチモーダルKimiモデル",
+      "firm": "kimi-code-plan-global",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3",
+      "knowledge": null,
+      "lastUpdated": "2026-07-16",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-07-16",
+      "tags": []
+    },
+    {
+      "description": "256Kコンテキスト版のKimi K3、短いコーディングセッションでのトークン消費を削減",
+      "firm": "kimi-code-plan-global",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3-256k",
+      "knowledge": null,
+      "lastUpdated": "2026-07-16",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3-256K",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-07-16",
+      "tags": []
+    },
+    {
+      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
+      "firm": "kimi-code-plan-global",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3.1-pro",
+      "knowledge": null,
+      "lastUpdated": "2026-10-23",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3.1 Pro",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-10-23",
+      "tags": []
+    },
+    {
+      "description": "1Mトークンのコンテキストウィンドウと常時推論を備え、より高速に提供されるKimi K3.1 Pro",
+      "firm": "kimi-code-plan-global",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "k3.1-pro-highspeed",
+      "knowledge": null,
+      "lastUpdated": "2026-10-23",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K3.1 Pro Highspeed",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-10-23",
+      "tags": []
+    },
+    {
+      "description": "より効率的な思考と最大1Mコンテキストを備えたKimiのコーディングモデル、Kimi Code経由で利用可能",
+      "firm": "kimi-code-plan-global",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "kimi-for-coding",
+      "knowledge": null,
+      "lastUpdated": "2026-09-11",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 32768,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi K2.8 Preview",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-11",
+      "tags": []
+    },
+    {
+      "description": "インタラクティブな編集とコーディングエージェントのループ向けにレイテンシを低減したKimi Codeバリアント",
+      "firm": "kimi-code-plan-global",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:kimi-color",
+      "id": "kimi-for-coding-highspeed",
+      "knowledge": "2025-01",
+      "lastUpdated": "2026-06-12",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 32768,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Kimi For Coding HighSpeed",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-06-12",
+      "tags": []
+    },
+    {
       "description": "ツール呼び出しと 100 万トークンのコンテキストウィンドウを備えた Meituan の推論モデル LongCat-2.0",
       "firm": "longcat",
       "flags": {
@@ -7664,6 +8017,83 @@
         "output": 0.5
       },
       "releaseDate": "2026-11-09",
+      "tags": []
+    },
+    {
+      "description": "Muse Ember 1.1は、大量のエージェント業務向けのMetaの効率的な推論モデルです。ツール呼び出し、コーディングのサブタスク、ルーティング、抽出、ドキュメントおよび画像の理解に対応します。Muse Ember 1.0と比べて、エージェントタスクの完了率が向上しています。",
+      "firm": "meta",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:meta-color",
+      "id": "muse-ember-1.1",
+      "knowledge": null,
+      "lastUpdated": "2026-12-08",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 524288,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "pdf",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Muse Ember 1.1",
+      "price": {
+        "cacheRead": 0.002,
+        "cacheWrite": null,
+        "input": 0.07,
+        "output": 0.35
+      },
+      "releaseDate": "2026-12-08",
+      "tags": []
+    },
+    {
+      "description": "Muse Image は meta によって提供される AI モデルです。",
+      "firm": "meta",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": false,
+        "temperature": false,
+        "tool_call": false
+      },
+      "icon": "lb:meta-color",
+      "id": "muse-image-1.0",
+      "knowledge": null,
+      "lastUpdated": null,
+      "maxCtxTokens": 0,
+      "maxOutputTokens": 0,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "image"
+        ]
+      },
+      "name": "Muse Image",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": null,
       "tags": []
     },
     {
@@ -8089,42 +8519,6 @@
         "cacheWrite": 0.375,
         "input": 0.3,
         "output": 1.2
-      },
-      "releaseDate": "2025-12-22",
-      "tags": []
-    },
-    {
-      "description": "低遅延のコーディングとエージェントワークフロー向けの高速 MiniMax モデル",
-      "firm": "minimax",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:minimax-color",
-      "id": "MiniMax-M2.1-highspeed",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 204800,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M2.1-highspeed",
-      "price": {
-        "cacheRead": 0.03,
-        "cacheWrite": 0.375,
-        "input": 0.6,
-        "output": 2.4
       },
       "releaseDate": "2025-12-22",
       "tags": []
@@ -8822,42 +9216,6 @@
         "cacheWrite": 0.359589,
         "input": 0.287671,
         "output": 1.15068
-      },
-      "releaseDate": "2025-12-22",
-      "tags": []
-    },
-    {
-      "description": "低遅延のコーディングとエージェントワークフロー向けの高速 MiniMax モデル",
-      "firm": "minimax-cn",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:minimax-color",
-      "id": "MiniMax-M2.1-highspeed",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 204800,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M2.1-highspeed",
-      "price": {
-        "cacheRead": 0.0287671,
-        "cacheWrite": 0.359589,
-        "input": 0.575342,
-        "output": 2.30137
       },
       "releaseDate": "2025-12-22",
       "tags": []
@@ -10144,44 +10502,7 @@
       "tags": []
     },
     {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "mistral",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:mistral-color",
-      "id": "deepseek-v4-1-flash-1017",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017",
-      "price": {
-        "cacheRead": 0.007,
-        "cacheWrite": null,
-        "input": 0.3,
-        "output": 1.2
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
-      "description": "透明性の高い分析、数学、複雑な意思決定向けの Mistral 推論モデル",
+      "description": "エンタープライズアシスタント、多言語業務、ツール利用向けのバランス型 Mistral モデル",
       "firm": "mistral",
       "flags": {
         "attachment": true,
@@ -10194,8 +10515,8 @@
       },
       "icon": "lb:mistral-color",
       "id": "magistral-medium-latest",
-      "knowledge": "2025-06",
-      "lastUpdated": "2025-03-20",
+      "knowledge": null,
+      "lastUpdated": "2026-04-28",
       "maxCtxTokens": 262144,
       "maxOutputTokens": 262144,
       "modalities": {
@@ -10215,7 +10536,7 @@
         "input": 1.5,
         "output": 7.5
       },
-      "releaseDate": "2025-03-17",
+      "releaseDate": "2026-04-28",
       "tags": []
     },
     {
@@ -10483,6 +10804,44 @@
       "tags": []
     },
     {
+      "description": "推論、コーディング、エージェント型業務向けのMistralの1Tパラメータ・マルチモーダルMoE",
+      "firm": "mistral",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:mistral-color",
+      "id": "mistral-large",
+      "knowledge": null,
+      "lastUpdated": "2026-10-05",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Mistral Large 4",
+      "price": {
+        "cacheRead": 0.07,
+        "cacheWrite": null,
+        "input": 0.7,
+        "output": 2.1
+      },
+      "releaseDate": "2026-10-05",
+      "tags": []
+    },
+    {
       "description": "エンタープライズエージェント、コーディング、多言語推論向けの Mistral 最大規模汎用モデル",
       "firm": "mistral",
       "flags": {
@@ -10571,6 +10930,44 @@
         "tool_call": true
       },
       "icon": "lb:mistral-color",
+      "id": "mistral-large-4-0",
+      "knowledge": null,
+      "lastUpdated": "2026-10-05",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Mistral Large 4",
+      "price": {
+        "cacheRead": 0.07,
+        "cacheWrite": null,
+        "input": 0.7,
+        "output": 2.1
+      },
+      "releaseDate": "2026-10-05",
+      "tags": []
+    },
+    {
+      "description": "推論、コーディング、エージェント型業務向けのMistralの1Tパラメータ・マルチモーダルMoE",
+      "firm": "mistral",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:mistral-color",
       "id": "mistral-large-latest",
       "knowledge": null,
       "lastUpdated": "2026-10-05",
@@ -10610,6 +11007,44 @@
       },
       "icon": "lb:mistral-color",
       "id": "mistral-medium-2604",
+      "knowledge": null,
+      "lastUpdated": "2026-04-28",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Mistral Medium 3.5",
+      "price": {
+        "cacheRead": 0.15,
+        "cacheWrite": null,
+        "input": 1.5,
+        "output": 7.5
+      },
+      "releaseDate": "2026-04-28",
+      "tags": []
+    },
+    {
+      "description": "エンタープライズアシスタント、多言語業務、ツール利用向けのバランス型 Mistral モデル",
+      "firm": "mistral",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:mistral-color",
+      "id": "mistral-medium-3-5",
       "knowledge": null,
       "lastUpdated": "2026-04-28",
       "maxCtxTokens": 262144,
@@ -10894,117 +11329,6 @@
         "output": 0.3
       },
       "releaseDate": "2025-07-15",
-      "tags": []
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "firm": "mistral",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:mistral-color",
-      "id": "zai-glm-5-3",
-      "knowledge": null,
-      "lastUpdated": "2026-08-14",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3",
-      "price": {
-        "cacheRead": 0.14,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-08-14",
-      "tags": []
-    },
-    {
-      "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
-      "firm": "mistral",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:mistral-color",
-      "id": "zai-glm-5-3-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-08-26",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3-Flash",
-      "price": {
-        "cacheRead": 0.03,
-        "cacheWrite": null,
-        "input": 0.15,
-        "output": 0.5
-      },
-      "releaseDate": "2026-08-26",
-      "tags": []
-    },
-    {
-      "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
-      "firm": "mistral",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:mistral-color",
-      "id": "zai-glm-5-4",
-      "knowledge": null,
-      "lastUpdated": "2026-11-23",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.4",
-      "price": {
-        "cacheRead": 0.14,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-11-23",
       "tags": []
     },
     {
@@ -11660,7 +11984,7 @@
       "icon": "lb:morph-color",
       "id": "morph-glm52-744b",
       "knowledge": null,
-      "lastUpdated": "2026-06-13",
+      "lastUpdated": "2026-06-16",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 1048576,
       "modalities": {
@@ -11678,7 +12002,7 @@
         "input": 1.68,
         "output": 5.28
       },
-      "releaseDate": "2026-06-13",
+      "releaseDate": "2026-06-16",
       "tags": []
     },
     {
@@ -11867,7 +12191,7 @@
       "tags": []
     },
     {
-      "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
       "firm": "morph",
       "flags": {
         "attachment": true,
@@ -12067,7 +12391,7 @@
       },
       "icon": "lb:openai",
       "id": "gpt-4.1",
-      "knowledge": "2024-04",
+      "knowledge": "2024-06",
       "lastUpdated": "2025-04-14",
       "maxCtxTokens": 1047576,
       "maxOutputTokens": 32768,
@@ -12105,7 +12429,7 @@
       },
       "icon": "lb:openai",
       "id": "gpt-4.1-mini",
-      "knowledge": "2024-04",
+      "knowledge": "2024-06",
       "lastUpdated": "2025-04-14",
       "maxCtxTokens": 1047576,
       "maxOutputTokens": 32768,
@@ -12143,7 +12467,7 @@
       },
       "icon": "lb:openai",
       "id": "gpt-4o",
-      "knowledge": "2023-09",
+      "knowledge": "2023-10",
       "lastUpdated": "2024-08-06",
       "maxCtxTokens": 128000,
       "maxOutputTokens": 16384,
@@ -12181,7 +12505,7 @@
       },
       "icon": "lb:openai",
       "id": "gpt-4o-2024-08-06",
-      "knowledge": "2023-09",
+      "knowledge": "2023-10",
       "lastUpdated": "2024-08-06",
       "maxCtxTokens": 128000,
       "maxOutputTokens": 16384,
@@ -12218,7 +12542,7 @@
       },
       "icon": "lb:openai",
       "id": "gpt-4o-2024-11-20",
-      "knowledge": "2023-09",
+      "knowledge": "2023-10",
       "lastUpdated": "2024-11-20",
       "maxCtxTokens": 128000,
       "maxOutputTokens": 16384,
@@ -12255,7 +12579,7 @@
       },
       "icon": "lb:openai",
       "id": "gpt-4o-mini",
-      "knowledge": "2023-09",
+      "knowledge": "2023-10",
       "lastUpdated": "2024-07-18",
       "maxCtxTokens": 128000,
       "maxOutputTokens": 16384,
@@ -12277,154 +12601,6 @@
         "output": 0.6
       },
       "releaseDate": "2024-07-18",
-      "tags": []
-    },
-    {
-      "description": "推論、コーディング、文章作成、ツールワークフロー向けの初代 GPT-5 主力モデル",
-      "firm": "openai",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:openai",
-      "id": "gpt-5",
-      "knowledge": "2024-09-30",
-      "lastUpdated": "2025-08-07",
-      "maxCtxTokens": 400000,
-      "maxOutputTokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GPT-5",
-      "price": {
-        "cacheRead": 0.125,
-        "cacheWrite": null,
-        "input": 1.25,
-        "output": 10
-      },
-      "releaseDate": "2025-08-07",
-      "tags": []
-    },
-    {
-      "description": "応答性の高いエージェント、コーディング支援、日常の自動化向けの小型 GPT-5",
-      "firm": "openai",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:openai",
-      "id": "gpt-5-mini",
-      "knowledge": "2024-05-30",
-      "lastUpdated": "2025-08-07",
-      "maxCtxTokens": 400000,
-      "maxOutputTokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GPT-5 Mini",
-      "price": {
-        "cacheRead": 0.025,
-        "cacheWrite": null,
-        "input": 0.25,
-        "output": 2
-      },
-      "releaseDate": "2025-08-07",
-      "tags": []
-    },
-    {
-      "description": "ルーティング、抽出、分類、バッチ処理向けの超小型 GPT-5",
-      "firm": "openai",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:openai",
-      "id": "gpt-5-nano",
-      "knowledge": "2024-05-30",
-      "lastUpdated": "2025-08-07",
-      "maxCtxTokens": 400000,
-      "maxOutputTokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GPT-5 Nano",
-      "price": {
-        "cacheRead": 0.005,
-        "cacheWrite": null,
-        "input": 0.05,
-        "output": 0.4
-      },
-      "releaseDate": "2025-08-07",
-      "tags": []
-    },
-    {
-      "description": "難度の高い分析、コードレビュー、計画向けの高精度 GPT-5 ティア",
-      "firm": "openai",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:openai",
-      "id": "gpt-5-pro",
-      "knowledge": "2024-09-30",
-      "lastUpdated": "2025-10-06",
-      "maxCtxTokens": 400000,
-      "maxOutputTokens": 272000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GPT-5 Pro",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": 15,
-        "output": 120
-      },
-      "releaseDate": "2025-10-06",
       "tags": []
     },
     {
@@ -13068,6 +13244,44 @@
       "tags": []
     },
     {
+      "description": "GPT-6 Luna paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "firm": "openai",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:openai",
+      "id": "gpt-6-luna-healthcare",
+      "knowledge": "2026-05-18",
+      "lastUpdated": "2026-12-11",
+      "maxCtxTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GPT-6 Luna Healthcare",
+      "price": {
+        "cacheRead": 0.01,
+        "cacheWrite": 0.125,
+        "input": 0.1,
+        "output": 0.5
+      },
+      "releaseDate": "2026-12-11",
+      "tags": []
+    },
+    {
       "description": "複雑なコーディングとエージェント型ワークフロー向けのOpenAIモデル",
       "firm": "openai",
       "flags": {
@@ -13217,6 +13431,44 @@
         "output": 5
       },
       "releaseDate": "2026-10-26",
+      "tags": []
+    },
+    {
+      "description": "GPT-6.1 Terra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "firm": "openai",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:openai",
+      "id": "gpt-6.1-terra-healthcare",
+      "knowledge": "2026-06-01",
+      "lastUpdated": "2026-12-11",
+      "maxCtxTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GPT-6.1 Terra Healthcare",
+      "price": {
+        "cacheRead": 0.05,
+        "cacheWrite": 1.25,
+        "input": 1,
+        "output": 5
+      },
+      "releaseDate": "2026-12-11",
       "tags": []
     },
     {
@@ -13372,6 +13624,84 @@
       "tags": []
     },
     {
+      "description": "複雑なコーディング、ビジュアルデザイン、リサーチ、専門業務向けのOpenAIのフラッグシップ推論モデル。ネイティブな音声理解に対応。",
+      "firm": "openai",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:openai",
+      "id": "gpt-6.3-astra",
+      "knowledge": "2026-05-18",
+      "lastUpdated": "2026-12-11",
+      "maxCtxTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GPT-6.3 Astra",
+      "price": {
+        "cacheRead": 0.4,
+        "cacheWrite": 10,
+        "input": 8,
+        "output": 40
+      },
+      "releaseDate": "2026-12-11",
+      "tags": []
+    },
+    {
+      "description": "GPT-6.3 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "firm": "openai",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:openai",
+      "id": "gpt-6.3-astra-healthcare",
+      "knowledge": "2026-05-18",
+      "lastUpdated": "2026-12-11",
+      "maxCtxTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "pdf",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GPT-6.3 Astra Healthcare",
+      "price": {
+        "cacheRead": 0.4,
+        "cacheWrite": 10,
+        "input": 8,
+        "output": 40
+      },
+      "releaseDate": "2026-12-11",
+      "tags": []
+    },
+    {
       "description": "防御的なサイバーセキュリティ業務向けの安全対策を備えたフラッグシップ汎用モデルのエイリアス",
       "firm": "openai",
       "flags": {
@@ -13484,11 +13814,11 @@
       "tags": []
     },
     {
-      "description": "難解な数学、コーディング、多段階分析向けの熟考型 o シリーズ推論モデル",
+      "description": "推論の強度とツール利用を設定可能な音声エージェント向けリアルタイム音声対音声モデル",
       "firm": "openai",
       "flags": {
-        "attachment": true,
-        "audio": false,
+        "attachment": false,
+        "audio": true,
         "image": true,
         "open_weights": false,
         "reasoning": true,
@@ -13496,66 +13826,69 @@
         "tool_call": true
       },
       "icon": "lb:openai",
-      "id": "o3",
-      "knowledge": "2024-05",
-      "lastUpdated": "2025-04-16",
-      "maxCtxTokens": 200000,
-      "maxOutputTokens": 100000,
+      "id": "gpt-realtime-2.1",
+      "knowledge": "2024-09-30",
+      "lastUpdated": null,
+      "maxCtxTokens": 128000,
+      "maxOutputTokens": 32000,
       "modalities": {
         "input": [
           "text",
-          "image",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "o3",
-      "price": {
-        "cacheRead": 0.5,
-        "cacheWrite": null,
-        "input": 2,
-        "output": 8
-      },
-      "releaseDate": "2025-04-16",
-      "tags": []
-    },
-    {
-      "description": "難度の高い技術的推論と慎重な回答向けの高強度 o3 ティア",
-      "firm": "openai",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:openai",
-      "id": "o3-pro",
-      "knowledge": "2024-05",
-      "lastUpdated": "2025-06-10",
-      "maxCtxTokens": 200000,
-      "maxOutputTokens": 100000,
-      "modalities": {
-        "input": [
-          "text",
+          "audio",
           "image"
         ],
         "output": [
-          "text"
+          "text",
+          "audio"
         ]
       },
-      "name": "o3-pro",
+      "name": "GPT-Realtime-2.1",
       "price": {
-        "cacheRead": null,
+        "cacheRead": 0.4,
         "cacheWrite": null,
-        "input": 20,
-        "output": 80
+        "input": 4,
+        "output": 24
       },
-      "releaseDate": "2025-06-10",
+      "releaseDate": null,
+      "tags": []
+    },
+    {
+      "description": "より高速かつ低コストの音声インタラクション向けに蒸留されたリアルタイム推論モデル",
+      "firm": "openai",
+      "flags": {
+        "attachment": false,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:openai",
+      "id": "gpt-realtime-2.1-mini",
+      "knowledge": "2024-09-30",
+      "lastUpdated": null,
+      "maxCtxTokens": 128000,
+      "maxOutputTokens": 32000,
+      "modalities": {
+        "input": [
+          "text",
+          "audio",
+          "image"
+        ],
+        "output": [
+          "text",
+          "audio"
+        ]
+      },
+      "name": "GPT-Realtime-2.1 mini",
+      "price": {
+        "cacheRead": 0.06,
+        "cacheWrite": null,
+        "input": 0.6,
+        "output": 2.4
+      },
+      "releaseDate": null,
       "tags": []
     },
     {
@@ -14070,80 +14403,6 @@
       "tags": []
     },
     {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "sarvam",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "",
-      "id": "deepseekv4.1-flash-1017",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017",
-      "price": {
-        "cacheRead": 0.00265957,
-        "cacheWrite": null,
-        "input": 0.14893617,
-        "output": 0.58510638
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "sarvam",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "",
-      "id": "deepseekv4.1-flash-1017-interactive",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017 Interactive",
-      "price": {
-        "cacheRead": 0.00531915,
-        "cacheWrite": null,
-        "input": 0.26595745,
-        "output": 1.11702128
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
       "description": "オープンでセルフホスト可能なチャットと推論向けの最大規模 Gemma 4 指示追従モデル",
       "firm": "sarvam",
       "flags": {
@@ -14401,7 +14660,7 @@
       "tags": []
     },
     {
-      "description": "素早いマルチモーダル推論とコーディング支援向けの StepFun Flash",
+      "description": "迅速な推論とコーディング支援向けのStepFun flash lane",
       "firm": "stepfun",
       "flags": {
         "attachment": false,
@@ -14437,13 +14696,13 @@
       "tags": []
     },
     {
-      "description": "効率的なマルチモーダル推論、コーディング、ツール利用向けの StepFun Flash モデル",
+      "description": "効率的な推論、コーディング、ツール利用向けのStepFun flashモデル",
       "firm": "stepfun",
       "flags": {
         "attachment": false,
         "audio": false,
         "image": false,
-        "open_weights": true,
+        "open_weights": false,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -14770,7 +15029,7 @@
       "tags": []
     },
     {
-      "description": "素早いマルチモーダル推論とコーディング支援向けの StepFun Flash",
+      "description": "迅速な推論とコーディング支援向けのStepFun flash lane",
       "firm": "stepfun-ai",
       "flags": {
         "attachment": false,
@@ -14806,13 +15065,13 @@
       "tags": []
     },
     {
-      "description": "効率的なマルチモーダル推論、コーディング、ツール利用向けの StepFun Flash モデル",
+      "description": "効率的な推論、コーディング、ツール利用向けのStepFun flashモデル",
       "firm": "stepfun-ai",
       "flags": {
         "attachment": false,
         "audio": false,
         "image": false,
-        "open_weights": true,
+        "open_weights": false,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -15065,7 +15324,7 @@
       "tags": []
     },
     {
-      "description": "素早いマルチモーダル推論とコーディング支援向けの StepFun Flash",
+      "description": "迅速な推論とコーディング支援向けのStepFun flash lane",
       "firm": "stepfun-ai-step-plan",
       "flags": {
         "attachment": false,
@@ -15101,13 +15360,13 @@
       "tags": []
     },
     {
-      "description": "効率的なマルチモーダル推論、コーディング、ツール利用向けの StepFun Flash モデル",
+      "description": "効率的な推論、コーディング、ツール利用向けのStepFun flashモデル",
       "firm": "stepfun-ai-step-plan",
       "flags": {
         "attachment": false,
         "audio": false,
         "image": false,
-        "open_weights": true,
+        "open_weights": false,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -15251,7 +15510,7 @@
       "tags": []
     },
     {
-      "description": "素早いマルチモーダル推論とコーディング支援向けの StepFun Flash",
+      "description": "迅速な推論とコーディング支援向けのStepFun flash lane",
       "firm": "stepfun-step-plan",
       "flags": {
         "attachment": false,
@@ -15287,13 +15546,13 @@
       "tags": []
     },
     {
-      "description": "効率的なマルチモーダル推論、コーディング、ツール利用向けの StepFun Flash モデル",
+      "description": "効率的な推論、コーディング、ツール利用向けのStepFun flashモデル",
       "firm": "stepfun-step-plan",
       "flags": {
         "attachment": false,
         "audio": false,
         "image": false,
-        "open_weights": true,
+        "open_weights": false,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -15444,7 +15703,7 @@
         "audio": false,
         "image": false,
         "open_weights": false,
-        "reasoning": false,
+        "reasoning": true,
         "temperature": true,
         "tool_call": true
       },
@@ -15543,373 +15802,6 @@
         "output": null
       },
       "releaseDate": "2026-03-08",
-      "tags": []
-    },
-    {
-      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek-v4-pro-0813",
-      "knowledge": null,
-      "lastUpdated": "2026-08-22",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4 Pro 0813",
-      "price": {
-        "cacheRead": 0.022457,
-        "cacheWrite": null,
-        "input": 0.673723,
-        "output": 2.02117
-      },
-      "releaseDate": "2026-08-13",
-      "tags": []
-    },
-    {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek-v4.1-flash-1017",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017",
-      "price": {
-        "cacheRead": 0.002994,
-        "cacheWrite": null,
-        "input": 0.149716,
-        "output": 0.598865
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek/deepseek-flash",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017",
-      "price": {
-        "cacheRead": 0.00300262,
-        "cacheWrite": null,
-        "input": 0.15013085,
-        "output": 0.60052342
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
-      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek/deepseek-v4-pro",
-      "knowledge": null,
-      "lastUpdated": "2026-08-22",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4 Pro 0813",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-08-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5-2",
-      "knowledge": null,
-      "lastUpdated": "2026-06-13",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-06-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5-3",
-      "knowledge": null,
-      "lastUpdated": "2026-08-14",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3",
-      "price": {
-        "cacheRead": 0.30026171,
-        "cacheWrite": null,
-        "input": 1.20104683,
-        "output": 4.20366391
-      },
-      "releaseDate": "2026-08-14",
-      "tags": []
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.2",
-      "knowledge": null,
-      "lastUpdated": "2026-06-13",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-06-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.3",
-      "knowledge": null,
-      "lastUpdated": "2026-08-14",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3",
-      "price": {
-        "cacheRead": 0.30026171,
-        "cacheWrite": null,
-        "input": 1.20104683,
-        "output": 4.20366391
-      },
-      "releaseDate": "2026-08-14",
-      "tags": []
-    },
-    {
-      "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.3-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-08-26",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3-Flash",
-      "price": {
-        "cacheRead": 0.0345301,
-        "cacheWrite": null,
-        "input": 0.12010468,
-        "output": 0.42036639
-      },
-      "releaseDate": "2026-08-26",
-      "tags": []
-    },
-    {
-      "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.4",
-      "knowledge": null,
-      "lastUpdated": "2026-11-23",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.4",
-      "price": {
-        "cacheRead": 0.299433,
-        "cacheWrite": null,
-        "input": 1.19773,
-        "output": 4.192057
-      },
-      "releaseDate": "2026-11-23",
       "tags": []
     },
     {
@@ -16056,789 +15948,6 @@
         "output": 0.299433
       },
       "releaseDate": "2026-11-16",
-      "tags": []
-    },
-    {
-      "description": "Agent 能力と複雑なタスク実行能力を大幅に強化した次世代の生産性モデル。",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "hy4-preview",
-      "knowledge": null,
-      "lastUpdated": "2026-08-28",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Hy4 preview",
-      "price": {
-        "cacheRead": 0.044915,
-        "cacheWrite": null,
-        "input": 0.898298,
-        "output": 2.694894
-      },
-      "releaseDate": "2026-08-28",
-      "tags": []
-    },
-    {
-      "description": "コーディング特化の Kimi モデル。長期のリポジトリ作業に強く、過度な思考を抑制",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k2.7-code",
-      "knowledge": "2025-01",
-      "lastUpdated": "2026-06-12",
-      "maxCtxTokens": 262144,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K2.7 Code",
-      "price": {
-        "cacheRead": 0.19517011,
-        "cacheWrite": null,
-        "input": 0.97585055,
-        "output": 4.05353306
-      },
-      "releaseDate": "2026-06-12",
-      "tags": []
-    },
-    {
-      "description": "1Mコンテキストと常時思考機能を備え、長期的なエージェント業務に対応するマルチモーダルKimiモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k3",
-      "knowledge": null,
-      "lastUpdated": "2026-07-16",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K3",
-      "price": {
-        "cacheRead": 0.299433,
-        "cacheWrite": 2.994326,
-        "input": 2.994326,
-        "output": 14.971631
-      },
-      "releaseDate": "2026-07-16",
-      "tags": []
-    },
-    {
-      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k3.1-pro",
-      "knowledge": null,
-      "lastUpdated": "2026-10-23",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K3.1 Pro",
-      "price": {
-        "cacheRead": 0.194631,
-        "cacheWrite": 1.946312,
-        "input": 1.946312,
-        "output": 10.180709
-      },
-      "releaseDate": "2026-10-23",
-      "tags": []
-    },
-    {
-      "description": "マルチモーダルコーディングエージェントと長文脈自動化向けのMiMo Flashモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "mimo-v2.6-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiMo-V2.6-Flash",
-      "price": {
-        "cacheRead": 0.00300262,
-        "cacheWrite": null,
-        "input": 0.15013085,
-        "output": 0.30026171
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
-      "description": "長文コンテキストのコーディング、知覚、エージェント計画向けの MiniMax マルチモーダルモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m-3-0",
-      "knowledge": null,
-      "lastUpdated": "2026-06-01",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 524288,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M3",
-      "price": {
-        "cacheRead": 0.06305496,
-        "cacheWrite": null,
-        "input": 0.31527479,
-        "output": 1.26109917
-      },
-      "releaseDate": "2026-06-01",
-      "tags": []
-    },
-    {
-      "description": "長文コンテキストのコーディング、知覚、エージェント計画向けの MiniMax マルチモーダルモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m3",
-      "knowledge": null,
-      "lastUpdated": "2026-06-01",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 524288,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M3",
-      "price": {
-        "cacheRead": 0.06305496,
-        "cacheWrite": null,
-        "input": 0.31527479,
-        "output": 1.26109917
-      },
-      "releaseDate": "2026-06-01",
-      "tags": []
-    },
-    {
-      "description": "1Mコンテキストウィンドウと調整可能な思考深度を備えた最先端のマルチモーダルコーディングモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m3.1-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-10-19",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 524288,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M3.1-Flash",
-      "price": {
-        "cacheRead": 0.014972,
-        "cacheWrite": null,
-        "input": 0.149716,
-        "output": 0.598865
-      },
-      "releaseDate": "2026-10-19",
-      "tags": []
-    },
-    {
-      "description": "MiniMaxのフラッグシップ、長期的なコーディングとエージェントタスク向けのネイティブなマルチモーダルモデル",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m4",
-      "knowledge": null,
-      "lastUpdated": "2026-12-03",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M4",
-      "price": {
-        "cacheRead": 0.044954,
-        "cacheWrite": null,
-        "input": 0.749235,
-        "output": 2.996938
-      },
-      "releaseDate": "2026-12-03",
-      "tags": []
-    },
-    {
-      "description": "エージェント業務、コーディング、専門タスク向けのStepFunのフラッグシップモデル。テキスト、画像、動画のネイティブ入力と1M-tokenコンテキストウィンドウに対応",
-      "firm": "tencent-token-plan",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "step-5",
-      "knowledge": null,
-      "lastUpdated": "2026-12-01",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Step 5",
-      "price": {
-        "cacheRead": 0.104893,
-        "cacheWrite": null,
-        "input": 1.048928,
-        "output": 2.996938
-      },
-      "releaseDate": "2026-12-01",
-      "tags": []
-    },
-    {
-      "description": "コーディングと長時間のエージェント実行向け、100万トークンのコンテキストを備えたオープンなMoEフラッグシップ",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek-v4-pro",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-04-24",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4 Pro",
-      "price": {
-        "cacheRead": 0.145,
-        "cacheWrite": null,
-        "input": 1.74,
-        "output": 3.48
-      },
-      "releaseDate": "2026-04-24",
-      "tags": []
-    },
-    {
-      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek-v4-pro-0813",
-      "knowledge": null,
-      "lastUpdated": "2026-08-22",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4 Pro 0813",
-      "price": {
-        "cacheRead": 0.022,
-        "cacheWrite": null,
-        "input": 0.66,
-        "output": 1.98
-      },
-      "releaseDate": "2026-08-13",
-      "tags": []
-    },
-    {
-      "description": "推論とエージェント型コーディング向けのDeepSeek V4.1 Flashモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek-v4.1-flash",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-09-10",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash",
-      "price": {
-        "cacheRead": 0.003,
-        "cacheWrite": null,
-        "input": 0.15,
-        "output": 0.6
-      },
-      "releaseDate": "2026-09-10",
-      "tags": []
-    },
-    {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek-v4.1-flash-1017",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017",
-      "price": {
-        "cacheRead": 0.003,
-        "cacheWrite": null,
-        "input": 0.15,
-        "output": 0.6
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
-      "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek/deepseek-flash",
-      "knowledge": "2025-05",
-      "lastUpdated": "2026-10-17",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4.1 Flash 1017",
-      "price": {
-        "cacheRead": 0.003,
-        "cacheWrite": null,
-        "input": 0.15,
-        "output": 0.6
-      },
-      "releaseDate": "2026-10-17",
-      "tags": []
-    },
-    {
-      "description": "100 万トークンのコンテキストと思考／非思考モードに対応した DeepSeek V4 Pro のスナップショット",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "deepseek/deepseek-v4-pro",
-      "knowledge": null,
-      "lastUpdated": "2026-08-22",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 384000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "DeepSeek V4 Pro 0813",
-      "price": {
-        "cacheRead": 0.022,
-        "cacheWrite": null,
-        "input": 0.66,
-        "output": 1.98
-      },
-      "releaseDate": "2026-08-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.2",
-      "knowledge": null,
-      "lastUpdated": "2026-06-13",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2",
-      "price": {
-        "cacheRead": 0.26,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-06-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.3",
-      "knowledge": null,
-      "lastUpdated": "2026-08-14",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3",
-      "price": {
-        "cacheRead": 0.26,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-08-14",
-      "tags": []
-    },
-    {
-      "description": "効率的なコーディングと長期エージェントタスク向けのネイティブマルチモーダル GLM モデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.3-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-08-26",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3-Flash",
-      "price": {
-        "cacheRead": 0.03,
-        "cacheWrite": null,
-        "input": 0.15,
-        "output": 0.5
-      },
-      "releaseDate": "2026-08-26",
-      "tags": []
-    },
-    {
-      "description": "コーディングとエージェントワークフロー向けの GLM-5.3-Flash 高速提供オプション",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.3-flashx",
-      "knowledge": null,
-      "lastUpdated": "2026-09-18",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3-FlashX",
-      "price": {
-        "cacheRead": 0.075,
-        "cacheWrite": null,
-        "input": 0.37,
-        "output": 1.25
-      },
-      "releaseDate": "2026-09-18",
-      "tags": []
-    },
-    {
-      "description": "コーディング、エージェント、複雑なプロジェクト遂行向けのマルチモーダルGLMフラッグシップモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "glm-5.4",
-      "knowledge": null,
-      "lastUpdated": "2026-11-23",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.4",
-      "price": {
-        "cacheRead": 0.26,
-        "cacheWrite": null,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "releaseDate": "2026-11-23",
       "tags": []
     },
     {
@@ -17060,609 +16169,6 @@
       "tags": []
     },
     {
-      "description": "Agent 能力と複雑なタスク実行能力を大幅に強化した次世代の生産性モデル。",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "hy4-preview",
-      "knowledge": null,
-      "lastUpdated": "2026-08-28",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Hy4 preview",
-      "price": {
-        "cacheRead": 0.042,
-        "cacheWrite": null,
-        "input": 0.834,
-        "output": 2.501
-      },
-      "releaseDate": "2026-08-28",
-      "tags": []
-    },
-    {
-      "description": "エージェントループ、コーディングタスク、視覚コンテキスト向けのマルチモーダル Kimi 主力モデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k2.6",
-      "knowledge": "2025-01",
-      "lastUpdated": "2026-04-20",
-      "maxCtxTokens": 262144,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K2.6",
-      "price": {
-        "cacheRead": 0.145,
-        "cacheWrite": null,
-        "input": 0.858,
-        "output": 3.566
-      },
-      "releaseDate": "2026-04-20",
-      "tags": []
-    },
-    {
-      "description": "コーディング特化の Kimi モデル。長期のリポジトリ作業に強く、過度な思考を抑制",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k2.7-code",
-      "knowledge": "2025-01",
-      "lastUpdated": "2026-06-12",
-      "maxCtxTokens": 262144,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K2.7 Code",
-      "price": {
-        "cacheRead": 0.19,
-        "cacheWrite": null,
-        "input": 0.95,
-        "output": 4
-      },
-      "releaseDate": "2026-06-12",
-      "tags": []
-    },
-    {
-      "description": "インタラクティブな編集とコーディングエージェントのループ向けにレイテンシを低減したKimi Codeバリアント",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k2.7-code-highspeed",
-      "knowledge": "2025-01",
-      "lastUpdated": "2026-06-12",
-      "maxCtxTokens": 262144,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K2.7 Code Highspeed",
-      "price": {
-        "cacheRead": 0.38,
-        "cacheWrite": null,
-        "input": 1.9,
-        "output": 8
-      },
-      "releaseDate": "2026-06-12",
-      "tags": []
-    },
-    {
-      "description": "より効率的な思考と最大1Mコンテキストを備え、Kimi Codeから利用できるKimiのコーディングモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k2.8-preview",
-      "knowledge": null,
-      "lastUpdated": "2026-09-11",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K2.8 Preview",
-      "price": {
-        "cacheRead": 0.25,
-        "cacheWrite": null,
-        "input": 1,
-        "output": 4
-      },
-      "releaseDate": "2026-09-11",
-      "tags": []
-    },
-    {
-      "description": "1Mコンテキストと常時思考機能を備え、長期的なエージェント業務に対応するマルチモーダルKimiモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k3",
-      "knowledge": null,
-      "lastUpdated": "2026-07-16",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K3",
-      "price": {
-        "cacheRead": 0.3,
-        "cacheWrite": 3,
-        "input": 3,
-        "output": 15
-      },
-      "releaseDate": "2026-07-16",
-      "tags": []
-    },
-    {
-      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k3.1-pro",
-      "knowledge": null,
-      "lastUpdated": "2026-10-23",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K3.1 Pro",
-      "price": {
-        "cacheRead": 0.2,
-        "cacheWrite": 2,
-        "input": 2,
-        "output": 10
-      },
-      "releaseDate": "2026-10-23",
-      "tags": []
-    },
-    {
-      "description": "1Mトークンのコンテキストウィンドウと常時推論を備え、より高速に提供されるKimi K3.1 Pro",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "kimi-k3.1-pro-highspeed",
-      "knowledge": null,
-      "lastUpdated": "2026-10-23",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K3.1 Pro Highspeed",
-      "price": {
-        "cacheRead": 0.2,
-        "cacheWrite": 4,
-        "input": 4,
-        "output": 20
-      },
-      "releaseDate": "2026-10-23",
-      "tags": []
-    },
-    {
-      "description": "マルチモーダル推論とコーディングエージェント実行向けの、より強力な MiMo Pro ティア",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "mimo-v2.5-pro",
-      "knowledge": "2024-12",
-      "lastUpdated": "2026-04-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiMo-V2.5-Pro",
-      "price": {
-        "cacheRead": 0.0036,
-        "cacheWrite": null,
-        "input": 0.435,
-        "output": 0.87
-      },
-      "releaseDate": "2026-04-22",
-      "tags": []
-    },
-    {
-      "description": "マルチモーダルコーディングエージェントと長文脈自動化向けのMiMo Flashモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "mimo-v2.6-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiMo-V2.6-Flash",
-      "price": {
-        "cacheRead": 0.0028,
-        "cacheWrite": null,
-        "input": 0.14,
-        "output": 0.28
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
-      "description": "マルチモーダル推論とコーディングエージェント実行向けの、より強力な MiMo Pro ティア",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "mimo-v2.6-pro",
-      "knowledge": null,
-      "lastUpdated": "2026-09-22",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiMo-V2.6-Pro",
-      "price": {
-        "cacheRead": 0.0036,
-        "cacheWrite": null,
-        "input": 0.435,
-        "output": 0.87
-      },
-      "releaseDate": "2026-09-22",
-      "tags": []
-    },
-    {
-      "description": "長文コンテキストのコーディング、知覚、エージェント計画向けの MiniMax マルチモーダルモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m3",
-      "knowledge": null,
-      "lastUpdated": "2026-06-01",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 524288,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M3",
-      "price": {
-        "cacheRead": 0.06,
-        "cacheWrite": null,
-        "input": 0.3,
-        "output": 1.2
-      },
-      "releaseDate": "2026-06-01",
-      "tags": []
-    },
-    {
-      "description": "1Mコンテキストウィンドウと調整可能な思考深度を備えた最先端のマルチモーダルコーディングモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m3.1-flash",
-      "knowledge": null,
-      "lastUpdated": "2026-10-19",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 524288,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M3.1-Flash",
-      "price": {
-        "cacheRead": 0.015,
-        "cacheWrite": null,
-        "input": 0.15,
-        "output": 0.6
-      },
-      "releaseDate": "2026-10-19",
-      "tags": []
-    },
-    {
-      "description": "MiniMaxのフラッグシップ、長期的なコーディングとエージェントタスク向けのネイティブなマルチモーダルモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "minimax-m4",
-      "knowledge": null,
-      "lastUpdated": "2026-12-03",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 262144,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "MiniMax-M4",
-      "price": {
-        "cacheRead": 0.05,
-        "cacheWrite": null,
-        "input": 0.8,
-        "output": 3.1
-      },
-      "releaseDate": "2026-12-03",
-      "tags": []
-    },
-    {
-      "description": "エージェント業務、コーディング、専門タスク向けのStepFunのフラッグシップモデル。テキスト、画像、動画のネイティブ入力と1M-tokenコンテキストウィンドウに対応",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "step-5",
-      "knowledge": null,
-      "lastUpdated": "2026-12-01",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Step 5",
-      "price": {
-        "cacheRead": 0.1,
-        "cacheWrite": null,
-        "input": 1,
-        "output": 2.7
-      },
-      "releaseDate": "2026-12-01",
-      "tags": []
-    },
-    {
-      "description": "ネイティブなテキスト、画像、動画入力と1M-tokenコンテキストウィンドウを備えた、コーディングおよび専門知識業務向けStepFunの次世代フラッグシップベースモデル",
-      "firm": "tencent-tokenhub",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:hunyuan-color",
-      "id": "step-5-preview",
-      "knowledge": null,
-      "lastUpdated": "2026-09-20",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 65536,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Step 5 Preview",
-      "price": {
-        "cacheRead": 0.05,
-        "cacheWrite": null,
-        "input": 1,
-        "output": 2.7
-      },
-      "releaseDate": "2026-09-16",
-      "tags": []
-    },
-    {
       "description": "10月17日更新版のDeepSeek V4.1 Flash。推論、コーディング、エージェントタスク、視覚理解が向上",
       "firm": "thinkingmachines",
       "flags": {
@@ -17690,10 +16196,10 @@
       },
       "name": "DeepSeek V4.1 Flash 1017",
       "price": {
-        "cacheRead": 0.12,
+        "cacheRead": 0.035,
         "cacheWrite": null,
-        "input": 0.6,
-        "output": 3.6
+        "input": 0.35,
+        "output": 1.4
       },
       "releaseDate": "2026-10-17",
       "tags": []
@@ -17834,10 +16340,10 @@
       },
       "name": "Kimi K3.1 Pro",
       "price": {
-        "cacheRead": 1.2,
+        "cacheRead": 0.8,
         "cacheWrite": null,
-        "input": 6,
-        "output": 25
+        "input": 4,
+        "output": 15
       },
       "releaseDate": "2026-10-23",
       "tags": []
@@ -18410,10 +16916,10 @@
       },
       "name": "Qwen3.5 4B",
       "price": {
-        "cacheRead": 0.066,
+        "cacheRead": 0.02,
         "cacheWrite": null,
-        "input": 0.33,
-        "output": 1.005
+        "input": 0.1,
+        "output": 0.5
       },
       "releaseDate": "2026-03-02",
       "tags": []
@@ -18446,10 +16952,10 @@
       },
       "name": "Qwen3.5 4B",
       "price": {
-        "cacheRead": 0.066,
+        "cacheRead": 0.02,
         "cacheWrite": null,
-        "input": 0.33,
-        "output": 1.005
+        "input": 0.1,
+        "output": 0.5
       },
       "releaseDate": "2026-03-02",
       "tags": []
@@ -18626,10 +17132,10 @@
       },
       "name": "Qwen3.8 27B",
       "price": {
-        "cacheRead": 0.1395,
+        "cacheRead": 0.1,
         "cacheWrite": null,
-        "input": 0.6975,
-        "output": 5.595
+        "input": 0.5,
+        "output": 3.5
       },
       "releaseDate": "2026-08-14",
       "tags": []
@@ -18662,12 +17168,84 @@
       },
       "name": "Qwen3.8 27B",
       "price": {
-        "cacheRead": 0.1395,
+        "cacheRead": 0.1,
         "cacheWrite": null,
-        "input": 0.6975,
-        "output": 5.595
+        "input": 0.5,
+        "output": 3.5
       },
       "releaseDate": "2026-08-14",
+      "tags": []
+    },
+    {
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
+      "firm": "thinkingmachines",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "",
+      "id": "Qwen/Qwen4-35B-A3B",
+      "knowledge": null,
+      "lastUpdated": "2026-12-04",
+      "maxCtxTokens": 65536,
+      "maxOutputTokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Qwen4 35B-A3B",
+      "price": {
+        "cacheRead": 0.012,
+        "cacheWrite": null,
+        "input": 0.12,
+        "output": 0.96
+      },
+      "releaseDate": "2026-12-04",
+      "tags": []
+    },
+    {
+      "description": "Vision、tool calling、reasoningに対応するQwen 4の小型MoE（総計35B、アクティブ3B）",
+      "firm": "thinkingmachines",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "",
+      "id": "Qwen/Qwen4-35B-A3B:peft:262144",
+      "knowledge": null,
+      "lastUpdated": "2026-12-04",
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Qwen4 35B-A3B",
+      "price": {
+        "cacheRead": 0.012,
+        "cacheWrite": null,
+        "input": 0.12,
+        "output": 0.96
+      },
+      "releaseDate": "2026-12-04",
       "tags": []
     },
     {
@@ -18684,7 +17262,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling",
-      "knowledge": null,
+      "knowledge": "2026-04",
       "lastUpdated": "2026-07-15",
       "maxCtxTokens": 65536,
       "maxOutputTokens": 65536,
@@ -18708,7 +17286,7 @@
       "tags": []
     },
     {
-      "description": "エージェント型コーディング、vision、ナレッジワーク向けのLooped MoE推論モデル（総パラメータ数26.4B、アクティブ3.4B）",
+      "description": "エージェント型コーディング、ビジョン、知識業務向けのループ型MoE推論モデル（総計26.4B、ループ処理時のアクティブパラメータ5.4B）",
       "firm": "thinkingmachines",
       "flags": {
         "attachment": true,
@@ -18721,7 +17299,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-2-Mini",
-      "knowledge": null,
+      "knowledge": "2026-09",
       "lastUpdated": "2026-11-20",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
@@ -18745,7 +17323,79 @@
       "tags": []
     },
     {
-      "description": "エージェント型コーディング、vision、ナレッジワーク向けのLooped MoE推論モデル（総パラメータ数26.4B、アクティブ3.4B）",
+      "description": "ファインチューニングと研究向けの事前学習済みInkling 2 Miniベースチェックポイント。事後学習なし",
+      "firm": "thinkingmachines",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": true,
+        "reasoning": false,
+        "temperature": true,
+        "tool_call": false
+      },
+      "icon": "",
+      "id": "thinkingmachines/Inkling-2-Mini-Base",
+      "knowledge": null,
+      "lastUpdated": "2026-12-11",
+      "maxCtxTokens": 524288,
+      "maxOutputTokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Inkling 2 Mini Base",
+      "price": {
+        "cacheRead": 0.015,
+        "cacheWrite": null,
+        "input": 0.15,
+        "output": 0.5
+      },
+      "releaseDate": "2026-12-11",
+      "tags": []
+    },
+    {
+      "description": "ファインチューニングと研究向けの事前学習済みInkling 2 Miniベースチェックポイント。事後学習なし",
+      "firm": "thinkingmachines",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": true,
+        "reasoning": false,
+        "temperature": true,
+        "tool_call": false
+      },
+      "icon": "",
+      "id": "thinkingmachines/Inkling-2-Mini-Base:peft:262144",
+      "knowledge": null,
+      "lastUpdated": "2026-12-11",
+      "maxCtxTokens": 524288,
+      "maxOutputTokens": 65536,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Inkling 2 Mini Base",
+      "price": {
+        "cacheRead": 0.015,
+        "cacheWrite": null,
+        "input": 0.15,
+        "output": 0.5
+      },
+      "releaseDate": "2026-12-11",
+      "tags": []
+    },
+    {
+      "description": "エージェント型コーディング、ビジョン、知識業務向けのループ型MoE推論モデル（総計26.4B、ループ処理時のアクティブパラメータ5.4B）",
       "firm": "thinkingmachines",
       "flags": {
         "attachment": true,
@@ -18758,7 +17408,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-2-Mini:peft:262144",
-      "knowledge": null,
+      "knowledge": "2026-09",
       "lastUpdated": "2026-11-20",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
@@ -18795,7 +17445,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-2-Small",
-      "knowledge": null,
+      "knowledge": "2026-09",
       "lastUpdated": "2026-11-12",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 262144,
@@ -18832,7 +17482,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-2-Small:peft:262144",
-      "knowledge": null,
+      "knowledge": "2026-09",
       "lastUpdated": "2026-11-12",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 262144,
@@ -18869,7 +17519,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-Small",
-      "knowledge": null,
+      "knowledge": "2026-04",
       "lastUpdated": "2026-07-30",
       "maxCtxTokens": 65536,
       "maxOutputTokens": 65536,
@@ -18906,7 +17556,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-Small:peft:262144",
-      "knowledge": null,
+      "knowledge": "2026-04",
       "lastUpdated": "2026-07-30",
       "maxCtxTokens": 262144,
       "maxOutputTokens": 262144,
@@ -18943,7 +17593,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
-      "knowledge": null,
+      "knowledge": "2026-04",
       "lastUpdated": "2026-07-30",
       "maxCtxTokens": 262144,
       "maxOutputTokens": 262144,
@@ -18980,7 +17630,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling:peft:262144",
-      "knowledge": null,
+      "knowledge": "2026-04",
       "lastUpdated": "2026-07-15",
       "maxCtxTokens": 262144,
       "maxOutputTokens": 262144,
@@ -19017,7 +17667,7 @@
       },
       "icon": "",
       "id": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
-      "knowledge": null,
+      "knowledge": "2026-04",
       "lastUpdated": "2026-07-15",
       "maxCtxTokens": 262144,
       "maxOutputTokens": 262144,
@@ -19068,10 +17718,10 @@
       },
       "name": "GLM-5.3-Flash",
       "price": {
-        "cacheRead": 0.168,
+        "cacheRead": 0.12,
         "cacheWrite": null,
-        "input": 0.84,
-        "output": 2.11
+        "input": 0.6,
+        "output": 1.4
       },
       "releaseDate": "2026-08-26",
       "tags": []
@@ -19110,6 +17760,42 @@
         "output": 12.15
       },
       "releaseDate": "2026-08-14",
+      "tags": []
+    },
+    {
+      "description": "Upstageのエージェント用途向け、コスト効率に優れたコンパクトモデル",
+      "firm": "upstage",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:upstage-color",
+      "id": "solar-mini-4-5",
+      "knowledge": "2026-08",
+      "lastUpdated": "2026-12-03",
+      "maxCtxTokens": 524288,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Solar Mini 4.5",
+      "price": {
+        "cacheRead": 0.01,
+        "cacheWrite": null,
+        "input": 0.1,
+        "output": 0.4
+      },
+      "releaseDate": "2026-12-03",
       "tags": []
     },
     {
@@ -19185,186 +17871,6 @@
       "tags": []
     },
     {
-      "description": "doubao-seed-1-6-251015 は volcengine によって提供される AI モデルです。",
-      "firm": "volcengine",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": false,
-        "reasoning": false,
-        "temperature": false,
-        "tool_call": false
-      },
-      "icon": "lb:doubao-color",
-      "id": "doubao-seed-1-6-251015",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 0,
-      "maxOutputTokens": 0,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "doubao-seed-1-6-251015",
-      "price": {
-        "cacheRead": 0.0219178,
-        "cacheWrite": null,
-        "input": 0.109589,
-        "output": 1.09589
-      },
-      "releaseDate": null,
-      "tags": []
-    },
-    {
-      "description": "doubao-seed-1-6-flash-250828 は volcengine によって提供される AI モデルです。",
-      "firm": "volcengine",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": false,
-        "reasoning": false,
-        "temperature": false,
-        "tool_call": false
-      },
-      "icon": "lb:doubao-color",
-      "id": "doubao-seed-1-6-flash-250828",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 0,
-      "maxOutputTokens": 0,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "doubao-seed-1-6-flash-250828",
-      "price": {
-        "cacheRead": 0.00410959,
-        "cacheWrite": null,
-        "input": 0.0205479,
-        "output": 0.205479
-      },
-      "releaseDate": null,
-      "tags": []
-    },
-    {
-      "description": "doubao-seed-1-6-vision-250815 は volcengine によって提供される AI モデルです。",
-      "firm": "volcengine",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": false,
-        "reasoning": false,
-        "temperature": false,
-        "tool_call": false
-      },
-      "icon": "lb:doubao-color",
-      "id": "doubao-seed-1-6-vision-250815",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 0,
-      "maxOutputTokens": 0,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "doubao-seed-1-6-vision-250815",
-      "price": {
-        "cacheRead": 0.0219178,
-        "cacheWrite": null,
-        "input": 0.109589,
-        "output": 1.09589
-      },
-      "releaseDate": null,
-      "tags": []
-    },
-    {
-      "description": "doubao-seed-1-8-251228 は volcengine によって提供される AI モデルです。",
-      "firm": "volcengine",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": false,
-        "reasoning": false,
-        "temperature": false,
-        "tool_call": false
-      },
-      "icon": "lb:doubao-color",
-      "id": "doubao-seed-1-8-251228",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 0,
-      "maxOutputTokens": 0,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "doubao-seed-1-8-251228",
-      "price": {
-        "cacheRead": 0.0219178,
-        "cacheWrite": null,
-        "input": 0.109589,
-        "output": 1.09589
-      },
-      "releaseDate": null,
-      "tags": []
-    },
-    {
-      "description": "doubao-seed-2-0-code-preview-260215 は volcengine によって提供される AI モデルです。",
-      "firm": "volcengine",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": false,
-        "reasoning": false,
-        "temperature": false,
-        "tool_call": false
-      },
-      "icon": "lb:doubao-color",
-      "id": "doubao-seed-2-0-code-preview-260215",
-      "knowledge": null,
-      "lastUpdated": null,
-      "maxCtxTokens": 0,
-      "maxOutputTokens": 0,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "doubao-seed-2-0-code-preview-260215",
-      "price": {
-        "cacheRead": 0.0876712,
-        "cacheWrite": null,
-        "input": 0.438356,
-        "output": 2.19178
-      },
-      "releaseDate": null,
-      "tags": []
-    },
-    {
       "description": "本番環境のチャット、分析、構造化生成向けのコスト効率に優れた ByteDance Seed 2.0 モデル",
       "firm": "volcengine",
       "flags": {
@@ -19380,7 +17886,7 @@
       "id": "doubao-seed-2-0-lite-260428",
       "knowledge": null,
       "lastUpdated": "2026-02-14",
-      "maxCtxTokens": 256000,
+      "maxCtxTokens": 262144,
       "maxOutputTokens": 131072,
       "modalities": {
         "input": [
@@ -19420,7 +17926,7 @@
       "id": "doubao-seed-2-0-mini-260428",
       "knowledge": null,
       "lastUpdated": "2026-02-14",
-      "maxCtxTokens": 256000,
+      "maxCtxTokens": 262144,
       "maxOutputTokens": 131072,
       "modalities": {
         "input": [
@@ -19460,8 +17966,8 @@
       "id": "doubao-seed-2-0-pro-260215",
       "knowledge": null,
       "lastUpdated": "2026-02-14",
-      "maxCtxTokens": 256000,
-      "maxOutputTokens": 128000,
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 131072,
       "modalities": {
         "input": [
           "text",
@@ -19499,8 +18005,8 @@
       "id": "doubao-seed-2-1-lite-260915",
       "knowledge": null,
       "lastUpdated": "2026-09-15",
-      "maxCtxTokens": 1024000,
-      "maxOutputTokens": 256000,
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19539,8 +18045,8 @@
       "id": "doubao-seed-2-1-pro-260628",
       "knowledge": null,
       "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 256000,
-      "maxOutputTokens": 256000,
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19578,8 +18084,8 @@
       "id": "doubao-seed-2-1-pro-260915",
       "knowledge": null,
       "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 1024000,
-      "maxOutputTokens": 256000,
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19617,8 +18123,8 @@
       "id": "doubao-seed-2-1-turbo-260628",
       "knowledge": null,
       "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 256000,
-      "maxOutputTokens": 256000,
+      "maxCtxTokens": 262144,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19656,8 +18162,8 @@
       "id": "doubao-seed-character-260628",
       "knowledge": null,
       "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 128000,
-      "maxOutputTokens": 32000,
+      "maxCtxTokens": 131072,
+      "maxOutputTokens": 32768,
       "modalities": {
         "input": [
           "text",
@@ -19694,9 +18200,9 @@
       "icon": "lb:doubao-color",
       "id": "doubao-seed-evolving",
       "knowledge": null,
-      "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 1024000,
-      "maxOutputTokens": 256000,
+      "lastUpdated": "2026-11-05",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19755,45 +18261,6 @@
       "tags": []
     },
     {
-      "description": "100万トークンのコンテキストウィンドウと常時推論を備え、コーディング、3D制作、金融リサーチに対応するマルチモーダルKimiモデル",
-      "firm": "volcengine",
-      "flags": {
-        "attachment": true,
-        "audio": false,
-        "image": true,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": false,
-        "tool_call": true
-      },
-      "icon": "lb:doubao-color",
-      "id": "kimi-k3-1-pro-261024",
-      "knowledge": null,
-      "lastUpdated": "2026-10-23",
-      "maxCtxTokens": 1048576,
-      "maxOutputTokens": 1048576,
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Kimi K3.1 Pro",
-      "price": {
-        "cacheRead": 0.19463,
-        "cacheWrite": null,
-        "input": 1.94631,
-        "output": 10.18071
-      },
-      "releaseDate": "2026-10-23",
-      "tags": []
-    },
-    {
       "description": "低遅延のマルチモーダル推論と大量タスク向けの軽量 ByteDance Seed 2.0 モデル",
       "firm": "volcengine-coding-plan",
       "flags": {
@@ -19809,7 +18276,7 @@
       "id": "doubao-seed-2.0-mini",
       "knowledge": null,
       "lastUpdated": "2026-02-14",
-      "maxCtxTokens": 256000,
+      "maxCtxTokens": 262144,
       "maxOutputTokens": 131072,
       "modalities": {
         "input": [
@@ -19848,8 +18315,8 @@
       "id": "doubao-seed-2.1-lite",
       "knowledge": null,
       "lastUpdated": "2026-09-15",
-      "maxCtxTokens": 1024000,
-      "maxOutputTokens": 256000,
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19887,8 +18354,8 @@
       "id": "doubao-seed-2.1-pro",
       "knowledge": null,
       "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 1024000,
-      "maxOutputTokens": 256000,
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -19924,9 +18391,9 @@
       "icon": "lb:doubao-color",
       "id": "doubao-seed-evolving",
       "knowledge": null,
-      "lastUpdated": "2026-06-23",
-      "maxCtxTokens": 1024000,
-      "maxOutputTokens": 256000,
+      "lastUpdated": "2026-11-05",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
       "modalities": {
         "input": [
           "text",
@@ -20229,7 +18696,7 @@
       "id": "grok-4.7-build-fast",
       "knowledge": null,
       "lastUpdated": null,
-      "maxCtxTokens": 0,
+      "maxCtxTokens": 500000,
       "maxOutputTokens": 0,
       "modalities": {
         "input": [
@@ -20287,7 +18754,44 @@
       "tags": []
     },
     {
-      "description": "プロンプト主導の生成、編集、ビジュアルデザインワークフロー向けの画像モデル",
+      "description": "Grok Imagine Image 2.0 は xai によって提供される AI モデルです。",
+      "firm": "xai",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": true,
+        "open_weights": false,
+        "reasoning": false,
+        "temperature": false,
+        "tool_call": false
+      },
+      "icon": "lb:xai",
+      "id": "grok-imagine-image-2.0",
+      "knowledge": null,
+      "lastUpdated": null,
+      "maxCtxTokens": 0,
+      "maxOutputTokens": 0,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "image"
+        ]
+      },
+      "name": "Grok Imagine Image 2.0",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": null,
+      "tags": []
+    },
+    {
+      "description": "テキストから動画、画像から動画、動画編集、動画延長に対応する、ネイティブな同期音声付き動画モデル",
       "firm": "xai",
       "flags": {
         "attachment": true,
@@ -20302,7 +18806,7 @@
       "id": "grok-imagine-video",
       "knowledge": null,
       "lastUpdated": "2026-01-28",
-      "maxCtxTokens": 1024,
+      "maxCtxTokens": 0,
       "maxOutputTokens": 0,
       "modalities": {
         "input": [
@@ -20595,6 +19099,45 @@
       "tags": []
     },
     {
+      "description": "強力なマルチモーダル推論とエージェント実行向けの MiMo Pro モデル",
+      "firm": "xiaomi-token-plan-ams",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:xiaomimimo",
+      "id": "mimo-v2.6-pro-ultraspeed",
+      "knowledge": null,
+      "lastUpdated": "2026-09-22",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "MiMo-V2.6-Pro-UltraSpeed",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-22",
+      "tags": []
+    },
+    {
       "description": "マルチモーダルコーディングエージェントと長文脈自動化向けのMiMo Flashモデル",
       "firm": "xiaomi-token-plan-cn",
       "flags": {
@@ -20673,6 +19216,45 @@
       "tags": []
     },
     {
+      "description": "強力なマルチモーダル推論とエージェント実行向けの MiMo Pro モデル",
+      "firm": "xiaomi-token-plan-cn",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:xiaomimimo",
+      "id": "mimo-v2.6-pro-ultraspeed",
+      "knowledge": null,
+      "lastUpdated": "2026-09-22",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "MiMo-V2.6-Pro-UltraSpeed",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-22",
+      "tags": []
+    },
+    {
       "description": "マルチモーダルコーディングエージェントと長文脈自動化向けのMiMo Flashモデル",
       "firm": "xiaomi-token-plan-sgp",
       "flags": {
@@ -20741,6 +19323,45 @@
         ]
       },
       "name": "MiMo-V2.6-Pro",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-22",
+      "tags": []
+    },
+    {
+      "description": "強力なマルチモーダル推論とエージェント実行向けの MiMo Pro モデル",
+      "firm": "xiaomi-token-plan-sgp",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:xiaomimimo",
+      "id": "mimo-v2.6-pro-ultraspeed",
+      "knowledge": null,
+      "lastUpdated": "2026-09-22",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "MiMo-V2.6-Pro-UltraSpeed",
       "price": {
         "cacheRead": null,
         "cacheWrite": null,
@@ -21203,7 +19824,7 @@
       "icon": "lb:zai",
       "id": "glm-5-turbo",
       "knowledge": null,
-      "lastUpdated": "2026-03-16",
+      "lastUpdated": "2026-03-15",
       "maxCtxTokens": 202752,
       "maxOutputTokens": 131072,
       "modalities": {
@@ -21221,7 +19842,7 @@
         "input": 1.2,
         "output": 4
       },
-      "releaseDate": "2026-03-16",
+      "releaseDate": "2026-03-15",
       "tags": []
     },
     {
@@ -21275,7 +19896,7 @@
       "icon": "lb:zai",
       "id": "glm-5.2",
       "knowledge": null,
-      "lastUpdated": "2026-06-13",
+      "lastUpdated": "2026-06-16",
       "maxCtxTokens": 1000000,
       "maxOutputTokens": 131072,
       "modalities": {
@@ -21293,7 +19914,7 @@
         "input": 1.4,
         "output": 4.4
       },
-      "releaseDate": "2026-06-13",
+      "releaseDate": "2026-06-16",
       "tags": []
     },
     {
@@ -21503,7 +20124,7 @@
       "icon": "lb:zai",
       "id": "glm-5v-turbo",
       "knowledge": null,
-      "lastUpdated": "2026-04-01",
+      "lastUpdated": "2026-04-02",
       "maxCtxTokens": 202752,
       "maxOutputTokens": 131072,
       "modalities": {
@@ -21524,151 +20145,7 @@
         "input": 1.2,
         "output": 4
       },
-      "releaseDate": "2026-04-01",
-      "tags": []
-    },
-    {
-      "description": "信頼性の高いコーディング、推論、構造化エージェントタスク向けの成熟した GLM モデル",
-      "firm": "zai-coding-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:zai",
-      "id": "glm-4.7",
-      "knowledge": "2025-04",
-      "lastUpdated": "2025-12-22",
-      "maxCtxTokens": 202752,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-4.7",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2025-12-22",
-      "tags": []
-    },
-    {
-      "description": "より低い遅延を求めるコーディングエージェント向けの高速版 GLM-5",
-      "firm": "zai-coding-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": false,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:zai",
-      "id": "glm-5-turbo",
-      "knowledge": null,
-      "lastUpdated": "2026-03-16",
-      "maxCtxTokens": 202752,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5-Turbo",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-03-16",
-      "tags": []
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "firm": "zai-coding-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:zai",
-      "id": "glm-5.2",
-      "knowledge": null,
-      "lastUpdated": "2026-06-13",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-06-13",
-      "tags": []
-    },
-    {
-      "description": "長期コーディングエージェントと 100 万トークンコンテキスト作業向けのオープン GLM フラッグシップモデル",
-      "firm": "zai-coding-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:zai",
-      "id": "glm-5.2-highspeed",
-      "knowledge": null,
-      "lastUpdated": "2026-06-13",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2 Highspeed",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-06-13",
+      "releaseDate": "2026-04-02",
       "tags": []
     },
     {
@@ -21744,42 +20221,6 @@
         "output": null
       },
       "releaseDate": "2026-08-26",
-      "tags": []
-    },
-    {
-      "description": "長期コーディング、エージェント、複雑なプロジェクト遂行向けの GLM フラッグシップモデル",
-      "firm": "zai-coding-plan",
-      "flags": {
-        "attachment": false,
-        "audio": false,
-        "image": false,
-        "open_weights": true,
-        "reasoning": true,
-        "temperature": true,
-        "tool_call": true
-      },
-      "icon": "lb:zai",
-      "id": "glm-5.3-highspeed",
-      "knowledge": null,
-      "lastUpdated": "2026-08-14",
-      "maxCtxTokens": 1000000,
-      "maxOutputTokens": 131072,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3 Highspeed",
-      "price": {
-        "cacheRead": null,
-        "cacheWrite": null,
-        "input": null,
-        "output": null
-      },
-      "releaseDate": "2026-08-14",
       "tags": []
     },
     {
@@ -22224,6 +20665,42 @@
       "tags": []
     },
     {
+      "description": "GLM-5-Turbo は zhipuai によって提供される AI モデルです。",
+      "firm": "zhipuai",
+      "flags": {
+        "attachment": false,
+        "audio": false,
+        "image": false,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:zhipu-color",
+      "id": "glm-5-turbo",
+      "knowledge": null,
+      "lastUpdated": null,
+      "maxCtxTokens": 200000,
+      "maxOutputTokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GLM-5-Turbo",
+      "price": {
+        "cacheRead": 0.164384,
+        "cacheWrite": null,
+        "input": 0.684932,
+        "output": 3.0137
+      },
+      "releaseDate": null,
+      "tags": []
+    },
+    {
       "description": "エージェント型エンジニアリング、ターミナル操作、リポジトリ生成向けの強力な GLM コーディングモデル",
       "firm": "zhipuai",
       "flags": {
@@ -22274,7 +20751,7 @@
       "icon": "lb:zhipu-color",
       "id": "glm-5.2",
       "knowledge": null,
-      "lastUpdated": "2026-06-13",
+      "lastUpdated": "2026-06-16",
       "maxCtxTokens": 1000000,
       "maxOutputTokens": 131072,
       "modalities": {
@@ -22292,7 +20769,7 @@
         "input": 1.09589,
         "output": 3.83562
       },
-      "releaseDate": "2026-06-13",
+      "releaseDate": "2026-06-16",
       "tags": []
     },
     {
@@ -22502,7 +20979,7 @@
       "icon": "lb:zhipu-color",
       "id": "glm-5v-turbo",
       "knowledge": null,
-      "lastUpdated": "2026-04-01",
+      "lastUpdated": "2026-04-02",
       "maxCtxTokens": 202752,
       "maxOutputTokens": 131072,
       "modalities": {
@@ -22523,7 +21000,7 @@
         "input": 0.684932,
         "output": 3.0137
       },
-      "releaseDate": "2026-04-01",
+      "releaseDate": "2026-04-02",
       "tags": []
     },
     {

@@ -1,6 +1,7 @@
 {
   "api": "https://ark.cn-beijing.volces.com/api/coding/v3",
   "billing": {
+    "owner": "bytedance-seed",
     "priority": 5
   },
   "currency": "CNY",
@@ -28,8 +29,8 @@
       },
       "last_updated": "2026-02-14",
       "limit": {
-        "context": 256000,
-        "input": 224000,
+        "context": 262144,
+        "input": 229376,
         "output": 131072
       },
       "modalities": {
@@ -77,8 +78,8 @@
       },
       "last_updated": "2026-09-15",
       "limit": {
-        "context": 1024000,
-        "output": 256000
+        "context": 1048576,
+        "output": 262144
       },
       "modalities": {
         "input": [
@@ -125,8 +126,8 @@
       },
       "last_updated": "2026-06-23",
       "limit": {
-        "context": 1024000,
-        "output": 256000
+        "context": 1048576,
+        "output": 262144
       },
       "modalities": {
         "input": [
@@ -170,10 +171,10 @@
       "interleaved": {
         "field": "reasoning_content"
       },
-      "last_updated": "2026-06-23",
+      "last_updated": "2026-11-05",
       "limit": {
-        "context": 1024000,
-        "output": 256000
+        "context": 1048576,
+        "output": 262144
       },
       "modalities": {
         "input": [

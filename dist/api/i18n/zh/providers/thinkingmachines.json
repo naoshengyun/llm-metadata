@@ -152,9 +152,9 @@
       "attachment": false,
       "canonical_model_id": "alibaba/qwen3.5-4b",
       "cost": {
-        "cache_read": 0.066,
-        "input": 0.33,
-        "output": 1.005
+        "cache_read": 0.02,
+        "input": 0.1,
+        "output": 0.5
       },
       "description": "用于低成本聊天、推理和工具调用的小型 Qwen3.5 多模态模型",
       "family": "qwen",
@@ -188,9 +188,9 @@
       "attachment": false,
       "canonical_model_id": "alibaba/qwen3.5-4b",
       "cost": {
-        "cache_read": 0.066,
-        "input": 0.33,
-        "output": 1.005
+        "cache_read": 0.02,
+        "input": 0.1,
+        "output": 0.5
       },
       "description": "用于低成本聊天、推理和工具调用的小型 Qwen3.5 多模态模型",
       "family": "qwen",
@@ -364,9 +364,9 @@
       "attachment": false,
       "canonical_model_id": "alibaba/qwen3.8-27b",
       "cost": {
-        "cache_read": 0.1395,
-        "input": 0.6975,
-        "output": 5.595
+        "cache_read": 0.1,
+        "input": 0.5,
+        "output": 3.5
       },
       "description": "用于编程、智能体任务以及图像和视频理解的稠密 27B 视觉语言模型",
       "family": "qwen",
@@ -390,6 +390,14 @@
       "reasoning_options": [
         {
           "type": "toggle"
+        },
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "xhigh"
+          ]
         }
       ],
       "release_date": "2026-08-14",
@@ -400,9 +408,9 @@
       "attachment": false,
       "canonical_model_id": "alibaba/qwen3.8-27b",
       "cost": {
-        "cache_read": 0.1395,
-        "input": 0.6975,
-        "output": 5.595
+        "cache_read": 0.1,
+        "input": 0.5,
+        "output": 3.5
       },
       "description": "用于编程、智能体任务以及图像和视频理解的稠密 27B 视觉语言模型",
       "family": "qwen",
@@ -426,9 +434,105 @@
       "reasoning_options": [
         {
           "type": "toggle"
+        },
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "xhigh"
+          ]
         }
       ],
       "release_date": "2026-08-14",
+      "temperature": true,
+      "tool_call": true
+    },
+    "Qwen/Qwen4-35B-A3B": {
+      "attachment": false,
+      "canonical_model_id": "alibaba/qwen4-35b-a3b",
+      "cost": {
+        "cache_read": 0.012,
+        "input": 0.12,
+        "output": 0.96
+      },
+      "description": "Qwen 4 小型 MoE（总计 35B，激活 3B），支持视觉、工具调用和推理",
+      "family": "qwen",
+      "id": "Qwen/Qwen4-35B-A3B",
+      "last_updated": "2026-12-04",
+      "limit": {
+        "context": 65536,
+        "output": 65536
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Qwen4 35B-A3B",
+      "open_weights": true,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "toggle"
+        },
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "high",
+            "xhigh"
+          ]
+        }
+      ],
+      "release_date": "2026-12-04",
+      "temperature": true,
+      "tool_call": true
+    },
+    "Qwen/Qwen4-35B-A3B:peft:262144": {
+      "attachment": false,
+      "canonical_model_id": "alibaba/qwen4-35b-a3b",
+      "cost": {
+        "cache_read": 0.012,
+        "input": 0.12,
+        "output": 0.96
+      },
+      "description": "Qwen 4 小型 MoE（总计 35B，激活 3B），支持视觉、工具调用和推理",
+      "family": "qwen",
+      "id": "Qwen/Qwen4-35B-A3B:peft:262144",
+      "last_updated": "2026-12-04",
+      "limit": {
+        "context": 262144,
+        "output": 262144
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Qwen4 35B-A3B",
+      "open_weights": true,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "toggle"
+        },
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "high",
+            "xhigh"
+          ]
+        }
+      ],
+      "release_date": "2026-12-04",
       "temperature": true,
       "tool_call": true
     },
@@ -436,9 +540,9 @@
       "attachment": false,
       "canonical_model_id": "deepseek/deepseek-v4.1-flash-1017",
       "cost": {
-        "cache_read": 0.12,
-        "input": 0.6,
-        "output": 3.6
+        "cache_read": 0.035,
+        "input": 0.35,
+        "output": 1.4
       },
       "description": "10月17日更新的 DeepSeek V4.1 Flash，在推理、编程、agentic 任务和视觉理解方面有所改进",
       "family": "deepseek-flash",
@@ -463,6 +567,14 @@
       "reasoning_options": [
         {
           "type": "toggle"
+        },
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "high",
+            "max"
+          ]
         }
       ],
       "release_date": "2026-10-17",
@@ -584,9 +696,9 @@
       "attachment": false,
       "canonical_model_id": "moonshotai/kimi-k3.1-pro",
       "cost": {
-        "cache_read": 1.2,
-        "input": 6,
-        "output": 25
+        "cache_read": 0.8,
+        "input": 4,
+        "output": 15
       },
       "description": "具备 1M-token 上下文窗口和始终开启推理能力的多模态 Kimi 模型，适用于编程、3D 创作和金融研究",
       "family": "kimi-pro",
@@ -1035,6 +1147,7 @@
       "description": "多模态 MoE 推理模型（总参数 975B，激活 41B），支持文本、图像与音频",
       "family": "inkling",
       "id": "thinkingmachines/Inkling",
+      "knowledge": "2026-04",
       "last_updated": "2026-07-15",
       "limit": {
         "context": 65536,
@@ -1080,9 +1193,10 @@
         "input": 0.15,
         "output": 0.5
       },
-      "description": "用于智能体编程、视觉和知识型工作的循环 MoE 推理模型（总参数 26.4B，激活参数 3.4B）",
+      "description": "用于智能体编程、视觉和知识工作的循环式 MoE 推理模型（总计 26.4B，循环运行时激活 5.4B）",
       "family": "inkling-mini",
       "id": "thinkingmachines/Inkling-2-Mini",
+      "knowledge": "2026-09",
       "last_updated": "2026-11-20",
       "limit": {
         "context": 1048576,
@@ -1102,11 +1216,9 @@
       "reasoning": true,
       "reasoning_options": [
         {
-          "type": "toggle"
-        },
-        {
           "type": "effort",
           "values": [
+            "none",
             "low",
             "medium",
             "high",
@@ -1119,6 +1231,68 @@
       "temperature": true,
       "tool_call": true
     },
+    "thinkingmachines/Inkling-2-Mini-Base": {
+      "attachment": false,
+      "canonical_model_id": "thinkingmachines/inkling-2-mini-base",
+      "cost": {
+        "cache_read": 0.015,
+        "input": 0.15,
+        "output": 0.5
+      },
+      "description": "用于微调和研究的预训练 Inkling 2 Mini 基础检查点，未经后训练",
+      "family": "inkling-mini-base",
+      "id": "thinkingmachines/Inkling-2-Mini-Base",
+      "last_updated": "2026-12-11",
+      "limit": {
+        "context": 524288,
+        "output": 65536
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Inkling 2 Mini Base",
+      "open_weights": true,
+      "reasoning": false,
+      "release_date": "2026-12-11",
+      "temperature": true,
+      "tool_call": false
+    },
+    "thinkingmachines/Inkling-2-Mini-Base:peft:262144": {
+      "attachment": false,
+      "canonical_model_id": "thinkingmachines/inkling-2-mini-base",
+      "cost": {
+        "cache_read": 0.015,
+        "input": 0.15,
+        "output": 0.5
+      },
+      "description": "用于微调和研究的预训练 Inkling 2 Mini 基础检查点，未经后训练",
+      "family": "inkling-mini-base",
+      "id": "thinkingmachines/Inkling-2-Mini-Base:peft:262144",
+      "last_updated": "2026-12-11",
+      "limit": {
+        "context": 524288,
+        "output": 65536
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Inkling 2 Mini Base",
+      "open_weights": true,
+      "reasoning": false,
+      "release_date": "2026-12-11",
+      "temperature": true,
+      "tool_call": false
+    },
     "thinkingmachines/Inkling-2-Mini:peft:262144": {
       "attachment": true,
       "canonical_model_id": "thinkingmachines/inkling-2-mini",
@@ -1127,9 +1301,10 @@
         "input": 0.15,
         "output": 0.5
       },
-      "description": "用于智能体编程、视觉和知识型工作的循环 MoE 推理模型（总参数 26.4B，激活参数 3.4B）",
+      "description": "用于智能体编程、视觉和知识工作的循环式 MoE 推理模型（总计 26.4B，循环运行时激活 5.4B）",
       "family": "inkling-mini",
       "id": "thinkingmachines/Inkling-2-Mini:peft:262144",
+      "knowledge": "2026-09",
       "last_updated": "2026-11-20",
       "limit": {
         "context": 1048576,
@@ -1149,11 +1324,9 @@
       "reasoning": true,
       "reasoning_options": [
         {
-          "type": "toggle"
-        },
-        {
           "type": "effort",
           "values": [
+            "none",
             "low",
             "medium",
             "high",
@@ -1177,6 +1350,7 @@
       "description": "用于智能体编程、视觉和知识型工作的多模态 MoE 推理模型（总参数 594B，激活参数 17B）",
       "family": "inkling-small",
       "id": "thinkingmachines/Inkling-2-Small",
+      "knowledge": "2026-09",
       "last_updated": "2026-11-12",
       "limit": {
         "context": 1048576,
@@ -1196,11 +1370,9 @@
       "reasoning": true,
       "reasoning_options": [
         {
-          "type": "toggle"
-        },
-        {
           "type": "effort",
           "values": [
+            "none",
             "low",
             "medium",
             "high",
@@ -1224,6 +1396,7 @@
       "description": "用于智能体编程、视觉和知识型工作的多模态 MoE 推理模型（总参数 594B，激活参数 17B）",
       "family": "inkling-small",
       "id": "thinkingmachines/Inkling-2-Small:peft:262144",
+      "knowledge": "2026-09",
       "last_updated": "2026-11-12",
       "limit": {
         "context": 1048576,
@@ -1243,11 +1416,9 @@
       "reasoning": true,
       "reasoning_options": [
         {
-          "type": "toggle"
-        },
-        {
           "type": "effort",
           "values": [
+            "none",
             "low",
             "medium",
             "high",
@@ -1271,6 +1442,7 @@
       "description": "用于文本、图像和音频的多模态 MoE 推理模型（总计 276B，激活 12B）",
       "family": "inkling-small",
       "id": "thinkingmachines/Inkling-Small",
+      "knowledge": "2026-04",
       "last_updated": "2026-07-30",
       "limit": {
         "context": 65536,
@@ -1318,6 +1490,7 @@
       "description": "用于文本、图像和音频的多模态 MoE 推理模型（总计 276B，激活 12B）",
       "family": "inkling-small",
       "id": "thinkingmachines/Inkling-Small:peft:262144",
+      "knowledge": "2026-04",
       "last_updated": "2026-07-30",
       "limit": {
         "context": 262144,
@@ -1365,6 +1538,7 @@
       "description": "用于文本、图像和音频的多模态 MoE 推理模型（总计 276B，激活 12B）",
       "family": "inkling-small",
       "id": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
+      "knowledge": "2026-04",
       "last_updated": "2026-07-30",
       "limit": {
         "context": 262144,
@@ -1398,6 +1572,7 @@
         }
       ],
       "release_date": "2026-07-30",
+      "status": "deprecated",
       "temperature": true,
       "tool_call": true
     },
@@ -1412,6 +1587,7 @@
       "description": "多模态 MoE 推理模型（总参数 975B，激活 41B），支持文本、图像与音频",
       "family": "inkling",
       "id": "thinkingmachines/Inkling:peft:262144",
+      "knowledge": "2026-04",
       "last_updated": "2026-07-15",
       "limit": {
         "context": 262144,
@@ -1460,6 +1636,7 @@
       "description": "多模态 MoE 推理模型（总参数 975B，激活 41B），支持文本、图像与音频",
       "family": "inkling",
       "id": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
+      "knowledge": "2026-04",
       "last_updated": "2026-07-15",
       "limit": {
         "context": 262144,
@@ -1493,6 +1670,7 @@
         }
       ],
       "release_date": "2026-07-15",
+      "status": "deprecated",
       "temperature": true,
       "tool_call": true
     },
@@ -1500,9 +1678,9 @@
       "attachment": false,
       "canonical_model_id": "zhipuai/glm-5.3-flash",
       "cost": {
-        "cache_read": 0.168,
-        "input": 0.84,
-        "output": 2.11
+        "cache_read": 0.12,
+        "input": 0.6,
+        "output": 1.4
       },
       "description": "原生多模态 GLM 模型，面向高效编程与长程智能体任务",
       "family": "glm-flash",
@@ -1525,7 +1703,12 @@
       "reasoning": true,
       "reasoning_options": [
         {
-          "type": "toggle"
+          "type": "effort",
+          "values": [
+            "low",
+            "high",
+            "max"
+          ]
         }
       ],
       "release_date": "2026-08-26",
@@ -1561,7 +1744,12 @@
       "reasoning": true,
       "reasoning_options": [
         {
-          "type": "toggle"
+          "type": "effort",
+          "values": [
+            "low",
+            "high",
+            "max"
+          ]
         }
       ],
       "release_date": "2026-08-14",

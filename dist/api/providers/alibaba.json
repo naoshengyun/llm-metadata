@@ -15,289 +15,6 @@
   "id": "alibaba",
   "lobeIcon": "Qwen.Color",
   "models": {
-    "ZHIPU/GLM-5.2": {
-      "attachment": false,
-      "canonical_model_id": "zhipuai/glm-5.2",
-      "cost": {
-        "cache_read": 0.26,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
-      "family": "glm",
-      "id": "ZHIPU/GLM-5.2",
-      "interleaved": {
-        "field": "reasoning_content"
-      },
-      "last_updated": "2026-06-13",
-      "limit": {
-        "context": 1000000,
-        "output": 131072
-      },
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.2",
-      "open_weights": true,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "toggle"
-        },
-        {
-          "type": "effort",
-          "values": [
-            "high",
-            "max"
-          ]
-        }
-      ],
-      "release_date": "2026-06-13",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
-    },
-    "ZHIPU/GLM-5.3": {
-      "attachment": false,
-      "canonical_model_id": "zhipuai/glm-5.3",
-      "cost": {
-        "cache_read": 0.26,
-        "input": 1.4,
-        "output": 4.4
-      },
-      "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
-      "family": "glm",
-      "id": "ZHIPU/GLM-5.3",
-      "interleaved": {
-        "field": "reasoning_content"
-      },
-      "last_updated": "2026-08-14",
-      "limit": {
-        "context": 1000000,
-        "output": 131072
-      },
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "GLM-5.3",
-      "open_weights": true,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "effort",
-          "values": [
-            "low",
-            "high",
-            "max"
-          ]
-        }
-      ],
-      "release_date": "2026-08-14",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
-    },
-    "mindlab/macaron-v1-tall": {
-      "attachment": false,
-      "canonical_model_id": "mindlab/macaron-v1-tall",
-      "cost": {
-        "cache_read": 0.08,
-        "cache_write": 0.08,
-        "input": 0.45,
-        "output": 2.6
-      },
-      "description": "Qwen3.6-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "family": "macaron-tall",
-      "id": "mindlab/macaron-v1-tall",
-      "last_updated": "2026-07-21",
-      "limit": {
-        "context": 262144,
-        "output": 65536
-      },
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1 Tall",
-      "open_weights": true,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "effort",
-          "values": [
-            "low",
-            "medium",
-            "high",
-            "xhigh",
-            "max"
-          ]
-        }
-      ],
-      "release_date": "2026-07-21",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
-    },
-    "mindlab/macaron-v1.1-coding-venti": {
-      "attachment": true,
-      "canonical_model_id": "mindlab/macaron-v1.1-venti",
-      "cost": {
-        "cache_read": 0.22,
-        "cache_write": 0.22,
-        "input": 1.19,
-        "output": 3.74
-      },
-      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "family": "macaron-venti",
-      "id": "mindlab/macaron-v1.1-coding-venti",
-      "interleaved": {
-        "field": "reasoning_content"
-      },
-      "last_updated": "2026-09-22",
-      "limit": {
-        "context": 1048576,
-        "output": 131072
-      },
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1.1 Coding Venti",
-      "open_weights": true,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "effort",
-          "values": [
-            "low",
-            "medium",
-            "high",
-            "xhigh",
-            "max"
-          ]
-        }
-      ],
-      "release_date": "2026-09-22",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
-    },
-    "mindlab/macaron-v1.1-venti": {
-      "attachment": false,
-      "canonical_model_id": "mindlab/macaron-v1.1-venti",
-      "cost": {
-        "cache_read": 0.22,
-        "cache_write": 0.22,
-        "input": 1.19,
-        "output": 3.74
-      },
-      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "family": "macaron-venti",
-      "id": "mindlab/macaron-v1.1-venti",
-      "interleaved": {
-        "field": "reasoning_content"
-      },
-      "last_updated": "2026-09-22",
-      "limit": {
-        "context": 1048576,
-        "output": 131072
-      },
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1.1 Venti",
-      "open_weights": true,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "effort",
-          "values": [
-            "low",
-            "medium",
-            "high",
-            "xhigh",
-            "max"
-          ]
-        }
-      ],
-      "release_date": "2026-09-22",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
-    },
-    "mindlab/macaron-v1.1-venti-pro": {
-      "attachment": true,
-      "canonical_model_id": "mindlab/macaron-v1.1-venti",
-      "cost": {
-        "cache_read": 0.1,
-        "cache_write": 0.1,
-        "input": 2,
-        "output": 10
-      },
-      "description": "GLM-5.3-based Mixture-of-LoRA model with specialists for chat, personal agents, coding, and generative UI",
-      "family": "macaron-venti",
-      "id": "mindlab/macaron-v1.1-venti-pro",
-      "interleaved": {
-        "field": "reasoning_content"
-      },
-      "last_updated": "2026-09-22",
-      "limit": {
-        "context": 1048576,
-        "output": 131072
-      },
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "name": "Macaron V1.1 Venti Pro",
-      "open_weights": true,
-      "reasoning": true,
-      "reasoning_options": [
-        {
-          "type": "effort",
-          "values": [
-            "low",
-            "medium",
-            "high",
-            "xhigh",
-            "max"
-          ]
-        }
-      ],
-      "release_date": "2026-09-22",
-      "structured_output": true,
-      "temperature": true,
-      "tool_call": true
-    },
     "qwen-flash": {
       "attachment": false,
       "cost": {
@@ -608,7 +325,7 @@
         "input": 0.5,
         "output": 1.4
       },
-      "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
+      "description": "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening",
       "family": "qwen-plus",
       "id": "qwen-plus-character-ja",
       "knowledge": "2024-04",
@@ -1519,6 +1236,76 @@
       "temperature": true,
       "tool_call": true
     },
+    "qwen3.7-flash-2026-07-15": {
+      "attachment": true,
+      "canonical_model_id": "alibaba/qwen3.7-flash",
+      "cost": {
+        "cache_read": 0.006,
+        "cache_write": 0.0375,
+        "input": 0.03,
+        "output": 0.13,
+        "tiers": [
+          {
+            "cache_read": 0.02,
+            "cache_write": 0.125,
+            "input": 0.1,
+            "output": 0.4,
+            "tier": {
+              "size": 32000,
+              "type": "context"
+            }
+          },
+          {
+            "cache_read": 0.04,
+            "cache_write": 0.25,
+            "input": 0.2,
+            "output": 0.8,
+            "tier": {
+              "size": 256000,
+              "type": "context"
+            }
+          }
+        ]
+      },
+      "description": "Lightweight multimodal Qwen model for high-throughput text, image, and video tasks",
+      "family": "qwen-flash",
+      "id": "qwen3.7-flash-2026-07-15",
+      "interleaved": {
+        "field": "reasoning_content"
+      },
+      "last_updated": "2026-07-15",
+      "limit": {
+        "context": 1000000,
+        "input": 991808,
+        "output": 131072
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-flash-2026-07-15",
+      "open_weights": false,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "toggle"
+        },
+        {
+          "max": 262144,
+          "type": "budget_tokens"
+        }
+      ],
+      "release_date": "2026-07-15",
+      "structured_output": true,
+      "temperature": true,
+      "tool_call": true
+    },
     "qwen3.7-max": {
       "attachment": false,
       "cost": {
@@ -1559,25 +1346,65 @@
       "temperature": true,
       "tool_call": true
     },
+    "qwen3.7-max-2026-05-20": {
+      "attachment": false,
+      "cost": {
+        "cache_read": 0.5,
+        "cache_write": 3.125,
+        "input": 2.5,
+        "output": 7.5
+      },
+      "description": "Qwen frontier model tuned for agent frameworks, coding assistants, and long tasks",
+      "family": "qwen-max",
+      "id": "qwen3.7-max-2026-05-20",
+      "last_updated": "2026-05-21",
+      "limit": {
+        "context": 1000000,
+        "output": 131072
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-max-2026-05-20",
+      "open_weights": false,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "toggle"
+        },
+        {
+          "type": "budget_tokens"
+        }
+      ],
+      "release_date": "2026-05-21",
+      "structured_output": true,
+      "temperature": true,
+      "tool_call": true
+    },
     "qwen3.7-plus": {
       "attachment": true,
       "cost": {
-        "cache_read": 0.08,
-        "cache_write": 0.5,
+        "cache_read": 0.056,
+        "cache_write": 0.344,
         "context_over_200k": {
-          "cache_read": 0.24,
-          "cache_write": 1.5,
-          "input": 1.2,
-          "output": 4.8
+          "cache_read": 0.166,
+          "cache_write": 1.032,
+          "input": 0.826,
+          "output": 3.301
         },
-        "input": 0.4,
-        "output": 1.6,
+        "input": 0.276,
+        "output": 1.101,
         "tiers": [
           {
-            "cache_read": 0.24,
-            "cache_write": 1.5,
-            "input": 1.2,
-            "output": 4.8,
+            "cache_read": 0.166,
+            "cache_write": 1.032,
+            "input": 0.826,
+            "output": 3.301,
             "tier": {
               "size": 256000,
               "type": "context"
@@ -1622,14 +1449,77 @@
       "temperature": true,
       "tool_call": true
     },
+    "qwen3.7-plus-2026-05-26": {
+      "attachment": true,
+      "cost": {
+        "cache_read": 0.056,
+        "cache_write": 0.344,
+        "context_over_200k": {
+          "cache_read": 0.166,
+          "cache_write": 1.032,
+          "input": 0.826,
+          "output": 3.301
+        },
+        "input": 0.276,
+        "output": 1.101,
+        "tiers": [
+          {
+            "cache_read": 0.166,
+            "cache_write": 1.032,
+            "input": 0.826,
+            "output": 3.301,
+            "tier": {
+              "size": 256000,
+              "type": "context"
+            }
+          }
+        ]
+      },
+      "description": "Multimodal Qwen workhorse for long-context agents, visual inputs, and coding",
+      "family": "qwen-plus",
+      "id": "qwen3.7-plus-2026-05-26",
+      "interleaved": {
+        "field": "reasoning_content"
+      },
+      "last_updated": "2026-06-04",
+      "limit": {
+        "context": 1000000,
+        "output": 131072
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "qwen3.7-plus-2026-05-26",
+      "open_weights": false,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "toggle"
+        },
+        {
+          "type": "budget_tokens"
+        }
+      ],
+      "release_date": "2026-06-02",
+      "structured_output": true,
+      "temperature": true,
+      "tool_call": true
+    },
     "qwen3.8-flash": {
       "attachment": true,
       "canonical_model_id": "alibaba/qwen3.8-flash",
       "cost": {
-        "cache_read": 0.016,
-        "cache_write": 0.2,
-        "input": 0.15,
-        "output": 0.47
+        "cache_read": 0.014,
+        "cache_write": 0.177,
+        "input": 0.113,
+        "output": 0.382
       },
       "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
       "family": "qwen-flash",
@@ -1842,10 +1732,10 @@
       "attachment": true,
       "canonical_model_id": "alibaba/qwen4-max",
       "cost": {
-        "cache_read": 0.075,
-        "cache_write": 1.875,
-        "input": 1.5,
-        "output": 4.5
+        "cache_read": 0.071,
+        "cache_write": 1.767,
+        "input": 1.413,
+        "output": 4.24
       },
       "description": "Flagship multimodal model for coding, office productivity, frontend design, and complex agentic tasks",
       "family": "qwen-max",
