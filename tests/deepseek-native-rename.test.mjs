@@ -150,7 +150,7 @@ test('only the approved DeepSeek native key changes and a later candidate stays 
     assert.ok(!catalog.deepseek.models[OFFICIAL]);
     const model = catalog.deepseek.models[PUBLIC];
     assert.equal(model.id, PUBLIC);
-    assert.equal(model.name, 'DeepSeek V4.1 Flash 1017');
+    assert.equal(model.name, before(prefix + 'all.json').deepseek.models[OFFICIAL].name);
     assert.deepEqual(model.legacyIds, [OFFICIAL]);
     assert.equal(model.pricing_view.modelId, PUBLIC);
     assert.equal(model.pricing_view.officialModelId, OFFICIAL);
