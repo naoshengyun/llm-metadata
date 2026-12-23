@@ -1,0 +1,23 @@
+{
+  "upstreamSha": "10dbba9f700ed298baa8100d728c6155d41e1efa",
+  "repository": "https://github.com/basellm/llm-metadata",
+  "files": {
+    "en.json": {
+      "path": "dist/api/all.json",
+      "sha256": "6cec275a4b6fe0c6abbc648ae1a88419c698df14f65c2638206ef692476dfe66"
+    },
+    "zh.json": {
+      "path": "dist/api/i18n/zh/all.json",
+      "sha256": "ab617f91d0fb3e9c8738de6ab7b203ac34df1a8698cc50810d80324430644ccc"
+    },
+    "ja.json": {
+      "path": "dist/api/i18n/ja/all.json",
+      "sha256": "8fc74257d9eace99900db65f6cbab15ac06c377f365edc4f20cedb7bd06d5973"
+    },
+    "native.json": {
+      "path": "data/native-providers.json",
+      "sha256": "ad31bb1e8ba32666e23b846d29ba8894123eba57e03d1f269b2d8aaccdec89e6"
+    }
+  },
+  "snapshotAt": "2026-12-23T04:51:16Z"
+}

@@ -24,10 +24,9 @@
   },
   "name": "Gemini 3.1 Flash TTS Preview",
   "open_weights": false,
-  "reasoning": true,
-  "reasoning_options": [],
+  "reasoning": false,
   "release_date": "2026-04-15",
-  "status": "deprecated",
+  "status": "beta",
   "temperature": true,
   "tool_call": false,
   "type": "speech"

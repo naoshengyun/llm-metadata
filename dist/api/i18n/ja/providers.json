@@ -85,7 +85,7 @@
       "iconURL": "https://models.dev/logos/alibaba-token-plan.svg",
       "id": "alibaba-token-plan",
       "lobeIcon": "Qwen.Color",
-      "modelCount": 14,
+      "modelCount": 15,
       "name": "Alibaba Token Plan",
       "subscription": true
     },
@@ -104,7 +104,7 @@
       "iconURL": "https://models.dev/logos/alibaba-token-plan-cn.svg",
       "id": "alibaba-token-plan-cn",
       "lobeIcon": "Qwen.Color",
-      "modelCount": 14,
+      "modelCount": 15,
       "name": "Alibaba Token Plan (China)",
       "subscription": true
     },
@@ -116,7 +116,7 @@
       "iconURL": "https://models.dev/logos/anthropic.svg",
       "id": "anthropic",
       "lobeIcon": "Claude.Color",
-      "modelCount": 16,
+      "modelCount": 18,
       "name": "Anthropic"
     },
     {
@@ -166,7 +166,7 @@
       "iconURL": "https://models.dev/logos/google.svg",
       "id": "google",
       "lobeIcon": "Gemini.Color",
-      "modelCount": 38,
+      "modelCount": 39,
       "name": "Google"
     },
     {
@@ -188,7 +188,7 @@
       "iconURL": "https://models.dev/logos/kimi-code-plan-cn.svg",
       "id": "kimi-code-plan-cn",
       "lobeIcon": "Kimi.Color",
-      "modelCount": 6,
+      "modelCount": 7,
       "name": "Kimi For Coding (kimi.com)",
       "subscription": true
     },
@@ -202,7 +202,7 @@
       "iconURL": "https://models.dev/logos/kimi-code-plan-global.svg",
       "id": "kimi-code-plan-global",
       "lobeIcon": "Kimi.Color",
-      "modelCount": 6,
+      "modelCount": 7,
       "name": "Kimi For Coding (kimi.ai)",
       "subscription": true
     },
@@ -215,7 +215,7 @@
       "iconURL": "https://models.dev/logos/longcat.svg",
       "id": "longcat",
       "lobeIcon": "LongCat.Color",
-      "modelCount": 2,
+      "modelCount": 3,
       "name": "LongCat"
     },
     {
@@ -224,7 +224,7 @@
       "iconURL": "https://models.dev/logos/meta.svg",
       "id": "meta",
       "lobeIcon": "Meta.Color",
-      "modelCount": 9,
+      "modelCount": 7,
       "name": "Meta"
     },
     {
@@ -236,7 +236,7 @@
       "iconURL": "https://models.dev/logos/minimax.svg",
       "id": "minimax",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 18,
+      "modelCount": 20,
       "name": "MiniMax (minimax.io)"
     },
     {
@@ -250,7 +250,7 @@
       "iconURL": "https://models.dev/logos/minimax-cn.svg",
       "id": "minimax-cn",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 19,
+      "modelCount": 21,
       "name": "MiniMax (minimax.cn)"
     },
     {
@@ -260,11 +260,11 @@
         "priority": 4
       },
       "currency": "CNY",
-      "doc": "https://platform.minimaxi.com/docs/token-plan/intro",
+      "doc": "https://platform.minimaxi.com/docs/m-plan/intro",
       "iconURL": "https://models.dev/logos/minimax-cn-coding-plan.svg",
       "id": "minimax-cn-coding-plan",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "MiniMax Token Plan (minimax.cn)",
       "subscription": true
     },
@@ -274,11 +274,11 @@
         "owner": "minimax",
         "priority": 5
       },
-      "doc": "https://platform.minimax.io/docs/token-plan/intro",
+      "doc": "https://platform.minimax.io/docs/m-plan/intro",
       "iconURL": "https://models.dev/logos/minimax-coding-plan.svg",
       "id": "minimax-coding-plan",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "MiniMax Token Plan (minimax.io)",
       "subscription": true
     },
@@ -287,7 +287,7 @@
       "iconURL": "https://models.dev/logos/mistral.svg",
       "id": "mistral",
       "lobeIcon": "Mistral.Color",
-      "modelCount": 24,
+      "modelCount": 26,
       "name": "Mistral"
     },
     {
@@ -324,7 +324,7 @@
       "iconURL": "https://models.dev/logos/morph.svg",
       "id": "morph",
       "lobeIcon": "Morph.Color",
-      "modelCount": 14,
+      "modelCount": 15,
       "name": "Morph"
     },
     {
@@ -372,7 +372,7 @@
       "doc": "https://console.sakana.ai/models",
       "iconURL": "https://models.dev/logos/sakana.svg",
       "id": "sakana",
-      "modelCount": 4,
+      "modelCount": 6,
       "name": "Sakana AI"
     },
     {
@@ -380,7 +380,7 @@
       "doc": "https://docs.sarvam.ai/api/token-factory/models",
       "iconURL": "https://models.dev/logos/sarvam.svg",
       "id": "sarvam",
-      "modelCount": 5,
+      "modelCount": 6,
       "name": "Sarvam AI"
     },
     {
@@ -390,7 +390,7 @@
       "iconURL": "https://models.dev/logos/sensenova.svg",
       "id": "sensenova",
       "lobeIcon": "SenseNova.Color",
-      "modelCount": 1,
+      "modelCount": 2,
       "name": "SenseNova (China)"
     },
     {
@@ -403,7 +403,7 @@
       "iconURL": "https://models.dev/logos/stepfun.svg",
       "id": "stepfun",
       "lobeIcon": "Stepfun",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "StepFun (China)"
     },
     {
@@ -416,7 +416,7 @@
       "iconURL": "https://models.dev/logos/stepfun-ai.svg",
       "id": "stepfun-ai",
       "lobeIcon": "Stepfun",
-      "modelCount": 9,
+      "modelCount": 10,
       "name": "StepFun (Global)"
     },
     {
@@ -429,7 +429,7 @@
       "iconURL": "https://models.dev/logos/stepfun-ai-step-plan.svg",
       "id": "stepfun-ai-step-plan",
       "lobeIcon": "Stepfun",
-      "modelCount": 5,
+      "modelCount": 4,
       "name": "StepFun Step Plan (Global)",
       "subscription": true
     },
@@ -444,7 +444,7 @@
       "iconURL": "https://models.dev/logos/stepfun-step-plan.svg",
       "id": "stepfun-step-plan",
       "lobeIcon": "Stepfun",
-      "modelCount": 7,
+      "modelCount": 5,
       "name": "StepFun Step Plan (China)",
       "subscription": true
     },
@@ -496,7 +496,7 @@
       "doc": "https://tinker-docs.thinkingmachines.ai/tinker/compatible-apis/anthropic/",
       "iconURL": "https://models.dev/logos/thinkingmachines.svg",
       "id": "thinkingmachines",
-      "modelCount": 44,
+      "modelCount": 43,
       "name": "Thinking Machines"
     },
     {
@@ -519,7 +519,7 @@
       "iconURL": "https://models.dev/logos/volcengine.svg",
       "id": "volcengine",
       "lobeIcon": "Doubao.Color",
-      "modelCount": 10,
+      "modelCount": 13,
       "name": "Volcengine Ark"
     },
     {

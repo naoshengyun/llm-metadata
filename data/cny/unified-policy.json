@@ -860,6 +860,12 @@
     }
   },
   "ineligibleUpstream": {
+    "qwen38-27b": {
+      "providerId": "sarvam",
+      "sourceCurrency": "INR",
+      "source": "https://docs.sarvam.ai/api/token-factory/models/qwen-3-8-27b",
+      "reason": "Official original rates are denominated in INR; upstream numbers cannot establish original USD."
+    },
     "sarvam-105b": {
       "providerId": "sarvam",
       "sourceCurrency": "INR",
@@ -1725,7 +1731,7 @@
       }
     ]
   },
-  "upstreamDirectory": "data/upstream/eaa95e6c",
+  "upstreamDirectory": "data/upstream/10dbba9f",
   "fixedEvidence": {
     "cn-moonshot-kimi-k3.1-pro-standard": {
       "recordSha256": "f6a0a0e7180789de355e241629a65a501ed9725aee49b4083b474ef221a55b3b",
