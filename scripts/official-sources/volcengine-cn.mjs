@@ -27,8 +27,17 @@ const videoModels = {
   'doubao-seedance-2-0-260128': 'Seedance 2.0',
   'doubao-seedance-2-0-fast-260128': 'Seedance 2.0 fast',
   'doubao-seedance-2-0-mini-260615': 'Seedance 2.0 mini',
+  'doubao-seedance-2-6-261215': 'Seedance 2.6',
+  'doubao-seedance-2-5-flash-261115': 'Seedance 2.5 flash',
   'doubao-seedance-2-5-260628': 'Seedance 2.5',
 };
+
+const normalizeVideoFamily = (value) =>
+  value
+    .replace(/^Doubao[-\s]+/i, '')
+    .replace(/[-\s]+/g, ' ')
+    .trim()
+    .toLowerCase();
 const imageModels = {
   'doubao-seedream-5-0-flash-260915': ['doubao-seedream-5-0-flash', true],
   'doubao-seedream-5-0-lite-260128': ['doubao-seedream-5-0-lite', false],
@@ -72,7 +81,7 @@ const imageTargets = targets(imageModels, taskList).map((target) => ({
 }));
 const videoTargets = targets(videoModels, taskList).map((target) => ({
   ...target,
-  group: target.modelId.startsWith('doubao-seedance-2-5')
+  group: /^(?:doubao-seedance-2-5|doubao-seedance-2-6)/.test(target.modelId)
     ? target.modelId
     : target.modelId.startsWith('doubao-seedance-1')
       ? 'video-1'
@@ -209,26 +218,47 @@ function videoTariff({ current, legacy, text }, target) {
     if (row.length !== 3) throw Error('Incomplete Seedance 1.0 online row');
     return { ...result, sourcePrice: [{ name: 'online', charges: [charge(row[1].text)] }] };
   }
+  const normalizedText = text.replaceAll('\\-', '-');
   if (
-    !text.includes(
+    !normalizedText.includes(
       '对于 Seedance 2.0 系列、Seedance 2.5 系列模型，当输入包含视频时，存在最低 token 用量限制',
+    ) &&
+    !normalizedText.includes(
+      'Doubao-Seedance-2.6、2.5 和 2.0 系列在输入包含视频时，均有最低 token 用量限制',
     )
   ) {
     throw Error('Missing Ark minimum video-input token condition');
   }
-  if (current[1]?.map(({ text }) => text).join('/') !== '//输入不含视频/输入包含视频') {
+  const currentHeader = current[0]?.map(({ text }) => text);
+  const currentUsesFlatHeader =
+    currentHeader?.[0] === '模型' &&
+    currentHeader[1] === '输出视频分辨率' &&
+    currentHeader[2]?.includes('输入不含视频') &&
+    currentHeader[3]?.includes('输入包含视频');
+  const currentUsesGroupedHeader =
+    current[1]?.map(({ text }) => text).join('/') === '//输入不含视频/输入包含视频';
+  if (!currentUsesFlatHeader && !currentUsesGroupedHeader) {
     throw Error('Missing Ark video input column conditions');
   }
   const start = only(
-    current.map((row, index) => ({ row, index })).filter(({ row }) => row[0]?.text === family),
+    current
+      .map((row, index) => ({ row, index }))
+      .filter(
+        ({ row }) => normalizeVideoFamily(row[0]?.text ?? '') === normalizeVideoFamily(family),
+      ),
     family,
   ).index;
   let end = start + 1;
   while (current[end]?.[0]?.text === '') end++;
   const rows = current.slice(start, end);
   const seedance25 = family === 'Seedance 2.5';
-  const expected =
-    family === 'Seedance 2.0' || seedance25 ? ['480p、720p', '1080p', '4K'] : ['480p、720p'];
+  const seedance26 = family === 'Seedance 2.6';
+  const seedance25Flash = family === 'Seedance 2.5 flash';
+  const expected = seedance26
+    ? ['720p', '1080p', '4K']
+    : family === 'Seedance 2.0' || seedance25
+      ? ['480p、720p', '1080p', '4K']
+      : ['480p、720p'];
   if (
     rows.length !== expected.length ||
     rows.some((row, index) => row.length !== 4 || row[1].text !== expected[index])
@@ -256,6 +286,53 @@ function videoTariff({ current, legacy, text }, target) {
         ...result.conditions,
         videoInputTokenMinimum: true,
         syncableResolutions: ['480p', '720p', '1080p'],
+      },
+    };
+  }
+  if (seedance25Flash) {
+    const sourcePrice = rows[0][1].text.split('、').flatMap((resolution) =>
+      [
+        ['none', 2],
+        ['video', 3],
+      ].map(([videoInput, column]) => ({
+        name: resolution + '-' + videoInput,
+        charges: [charge(rows[0][column].text)],
+        when: { resolution, video_input: videoInput },
+      })),
+    );
+    return {
+      ...result,
+      sourcePrice,
+      conditions: {
+        ...result.conditions,
+        videoInputTokenMinimum: true,
+        syncableResolutions: ['480p', '720p'],
+      },
+    };
+  }
+  if (seedance26) {
+    const sourcePrice = rows.flatMap((row) => {
+      const resolution = row[1].text.toLowerCase();
+      return [
+        {
+          name: resolution + '-none',
+          charges: [charge(row[2].text)],
+          when: { resolution, video_input: 'none' },
+        },
+        {
+          name: resolution + '-video',
+          charges: [charge(row[3].text)],
+          when: { resolution, video_input: 'video' },
+        },
+      ];
+    });
+    return {
+      ...result,
+      sourcePrice,
+      conditions: {
+        ...result.conditions,
+        videoInputTokenMinimum: true,
+        syncableResolutions: ['720p', '1080p', '4k'],
       },
     };
   }
@@ -333,40 +410,77 @@ export const adapter = {
       );
     const rendered = tables(html);
     const all = rendered.length ? rendered : markdownTables(html);
+    const regularTextHeader = [
+      '模型名称',
+      '条件 输入长度：K token',
+      '输入(非音频) 元/M token',
+      '输入(音频) 元/M token',
+      '缓存存储 元/M token/小时',
+      '缓存命中(非音频) 元/M token',
+      '缓存命中(音频) 元/M token',
+      '输出 元/M token',
+    ];
+    const currentTextHeader = [
+      '模型名称',
+      '条件 K token',
+      '输入 非音频 元/M token',
+      '输入 音频 元/M token',
+      '缓存命中 非音频 元/M token',
+      '缓存命中 音频 元/M token',
+      '输出 元/M token',
+      '缓存存储 元/M token/小时',
+    ];
+    const regularTextTables = withHeader(all, regularTextHeader).filter(
+      (table) => table.length > 1,
+    );
+    const currentTextTables = withHeader(all, currentTextHeader)
+      .filter((table) => table.length > 1)
+      .map((table) =>
+        table.map((row) => [row[0], row[1], row[2], row[3], row[7], row[4], row[5], row[6]]),
+      );
     const textTable = only(
-      withHeader(all, [
-        '模型名称',
-        '条件 输入长度：K token',
-        '输入(非音频) 元/M token',
-        '输入(音频) 元/M token',
-        '缓存存储 元/M token/小时',
-        '缓存命中(非音频) 元/M token',
-        '缓存命中(音频) 元/M token',
-        '输出 元/M token',
-      ]).filter((table) => table.length > 1),
+      [...regularTextTables, ...currentTextTables],
       'Ark regular online token table',
     );
+    const regularImageTables = withHeader(all, [
+      '模型名称',
+      '输入图单价（元/张）',
+      '输出图单价（元/张） P 为单张输出图的总像素',
+    ]).filter((table) => table.length > 1);
+    const currentImageTables = withHeader(all, [
+      '模型名称',
+      '输入图单价 元/张',
+      '输出图单价 元/张',
+    ]).filter((table) => table.length > 1);
     const imageTable = only(
-      withHeader(all, [
-        '模型名称',
-        '输入图单价（元/张）',
-        '输出图单价（元/张） P 为单张输出图的总像素',
-      ]).filter((table) => table.length > 1),
+      [...regularImageTables, ...currentImageTables],
       'Ark online image table',
     );
+    const regularVideoTables = withHeader(all, [
+      '模型',
+      '输出视频分辨率',
+      '在线推理单价（元/M token）',
+      '',
+    ]).filter((table) => table.length > 2);
+    const currentVideoTables = withHeader(all, [
+      '模型',
+      '输出视频分辨率',
+      '在线推理单价 输入不含视频 元/M token',
+      '在线推理单价 输入包含视频 元/M token',
+    ]).filter((table) => table.length > 1);
+    const legacyVideoTables = withHeader(all, [
+      '模型',
+      '在线推理（元/M token）',
+      '离线推理（元/M token）',
+    ]).filter((table) => table.length > 1);
     const video = {
       current: only(
-        withHeader(all, ['模型', '输出视频分辨率', '在线推理单价（元/M token）', '']).filter(
-          (table) => table.length > 2,
-        ),
+        [...regularVideoTables, ...currentVideoTables],
         'Ark current video token table',
       ),
-      legacy: only(
-        withHeader(all, ['模型', '在线推理（元/M token）', '离线推理（元/M token）']).filter(
-          (table) => table.length > 1,
-        ),
-        'Ark legacy video token table',
-      ),
+      legacy: legacyVideoTables.length
+        ? only(legacyVideoTables, 'Ark legacy video token table')
+        : [],
       text: htmlText(html.replace(/<script\b[^]*?<\/script>/g, ''))
         .replaceAll('**', ' ')
         .replace(/\s+/g, ' '),
@@ -383,6 +497,8 @@ export const adapter = {
             [
               'doubao-seed-character-260628',
               'doubao-seedance-2-5-260628',
+              'doubao-seedance-2-6-261215',
+              'doubao-seedance-2-5-flash-261115',
               'doubao-seed-evolving',
               'doubao-seed-2-0-lite-260428',
               'doubao-seed-2-0-mini-260428',

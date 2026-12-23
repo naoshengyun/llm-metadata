@@ -40,11 +40,17 @@ function buildCandidate(t, editOfficial, editPolicy) {
 
 function rawReconciliationInputs() {
   const policy = JSON.parse(readFileSync('data/cny/unified-policy.json', 'utf8'));
+  const upstream = JSON.parse(readFileSync(join(policy.upstreamDirectory, 'en.json'), 'utf8'));
+  const localAdditions = JSON.parse(
+    readFileSync('data/naoshengyun/model-additions.json', 'utf8'),
+  );
+  for (const [providerId, models] of Object.entries(localAdditions.locales.en))
+    Object.assign(upstream[providerId].models, models);
   return {
     official: JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8')),
     policy,
     selection: JSON.parse(readFileSync('data/cny/proposed-selection.json', 'utf8')).selection,
-    upstream: JSON.parse(readFileSync(join(policy.upstreamDirectory, 'en.json'), 'utf8')),
+    upstream,
     source: JSON.parse(readFileSync(join(policy.upstreamDirectory, 'source.json'), 'utf8')),
   };
 }

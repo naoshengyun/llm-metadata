@@ -53,6 +53,11 @@ function readInputs(policyPath, officialPath, selectionPath, upstreamPath, previ
       throw Error('Upstream source hash mismatch: ' + name);
     if (name !== 'native.json') snapshots[name.slice(0, 2)] = data;
   }
+  const localModelAdditions = read(
+    'data/naoshengyun/model-additions.json',
+    'naoshengyun/model-additions',
+  );
+  mergeLocalModelAdditions(snapshots, localModelAdditions);
   const legacy = read('data/cny/publication/artifact.json');
   if (!verifyArtifact(legacy)) throw Error('Invalid original candidate baseline');
   const request = read('data/cny/publication/upstream-release.json');
@@ -76,6 +81,36 @@ function readInputs(policyPath, officialPath, selectionPath, upstreamPath, previ
     selection: read(selectionPath, 'official-selection').selection,
     policy,
   };
+}
+
+function mergeLocalModelAdditions(snapshots, additions) {
+  const source = additions.source;
+  if (
+    additions.schemaVersion !== 1 ||
+    !source?.url?.startsWith('https://') ||
+    !/^[0-9a-f]{64}$/.test(source.sha256 ?? '') ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(source.checkedAt ?? '') ||
+    !additions.locales ||
+    locales.some((locale) => !additions.locales[locale])
+  )
+    throw Error('Invalid local model metadata additions');
+  for (const locale of locales) {
+    for (const [providerId, models] of Object.entries(additions.locales[locale])) {
+      const provider = snapshots[locale][providerId];
+      if (!provider) throw Error('Missing local model addition provider: ' + locale + '/' + providerId);
+      for (const [modelId, model] of Object.entries(models)) {
+        if (
+          model?.id !== modelId ||
+          typeof model.name !== 'string' ||
+          typeof model.description !== 'string' ||
+          !Array.isArray(model.modalities?.input) ||
+          !Array.isArray(model.modalities?.output)
+        )
+          throw Error('Invalid local model metadata: ' + locale + '/' + providerId + '/' + modelId);
+        if (!Object.hasOwn(provider.models, modelId)) provider.models[modelId] = structuredClone(model);
+      }
+    }
+  }
 }
 
 function readPrevious(previousPath, read, inputs) {

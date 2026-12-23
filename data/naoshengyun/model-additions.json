@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "url": "https://www.volcengine.com/docs/82379/2891502",
+    "sha256": "21ff5489008588df9e8dbcc2edc2847397a35ffdea05a7874b562a09dd6fec6a",
+    "checkedAt": "2026-12-23"
+  },
+  "locales": {
+    "en": {
+      "volcengine": {
+        "doubao-seedance-2-6-261215": {
+          "id": "doubao-seedance-2-6-261215",
+          "name": "Doubao-Seedance-2.6",
+          "description": "Video model for text-to-video, image-to-video, and reference-to-video generation with optional voice references",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        },
+        "doubao-seedance-2-5-flash-261115": {
+          "id": "doubao-seedance-2-5-flash-261115",
+          "name": "Doubao-Seedance-2.5-Flash",
+          "description": "Video model for text-to-video, image-to-video, and reference-to-video generation with optional voice references",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        }
+      }
+    },
+    "zh": {
+      "volcengine": {
+        "doubao-seedance-2-6-261215": {
+          "id": "doubao-seedance-2-6-261215",
+          "name": "Doubao-Seedance-2.6",
+          "description": "用于文本生成视频、图像生成视频和参考生成视频的模型，支持可选的语音参考",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        },
+        "doubao-seedance-2-5-flash-261115": {
+          "id": "doubao-seedance-2-5-flash-261115",
+          "name": "Doubao-Seedance-2.5-Flash",
+          "description": "用于文本生成视频、图像生成视频和参考生成视频的模型，支持可选的语音参考",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        }
+      }
+    },
+    "ja": {
+      "volcengine": {
+        "doubao-seedance-2-6-261215": {
+          "id": "doubao-seedance-2-6-261215",
+          "name": "Doubao-Seedance-2.6",
+          "description": "テキストから動画、画像から動画、リファレンスから動画を生成でき、音声リファレンスにも対応した動画モデル",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        },
+        "doubao-seedance-2-5-flash-261115": {
+          "id": "doubao-seedance-2-5-flash-261115",
+          "name": "Doubao-Seedance-2.5-Flash",
+          "description": "テキストから動画、画像から動画、リファレンスから動画を生成でき、音声リファレンスにも対応した動画モデル",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        }
+      }
+    }
+  }
+}

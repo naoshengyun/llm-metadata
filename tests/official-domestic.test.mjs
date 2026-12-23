@@ -347,6 +347,47 @@ test('Ark checks Seedance 2.5 online tariffs through 1080p', async () => {
   );
 });
 
+test('Ark checks Seedance 2.6 and Seedance 2.5 Flash exact resolution tariffs', async () => {
+  const report = await check('volcengine', undefined, 200, 200, '2026-12-23T18:00:00Z');
+  const cases = [
+    [
+      'doubao-seedance-2-6-261215',
+      [
+        ['720p-none', 70],
+        ['720p-video', 42],
+        ['1080p-none', 77],
+        ['1080p-video', 46],
+        ['4k-none', 31],
+        ['4k-video', 19],
+      ],
+    ],
+    [
+      'doubao-seedance-2-5-flash-261115',
+      [
+        ['480p-none', 46],
+        ['480p-video', 28],
+        ['720p-none', 46],
+        ['720p-video', 28],
+      ],
+    ],
+  ];
+  for (const [modelId, expected] of cases) {
+    const quoteId = 'volcengine--' + modelId + '--cn-beijing-task-online-original';
+    const result = resultFor(report, quoteId);
+    assert.equal(result?.status, 'unchanged', result?.reason);
+    assert.deepEqual(
+      result.observed.sourcePrice.map(({ name, charges: [{ amount }] }) => [name, amount]),
+      expected,
+    );
+    assert.equal(result.observed.conditions.billingUsage, 'usage.completion_tokens');
+    assert.equal(result.observed.conditions.videoInputTokenMinimum, true);
+    assert.deepEqual(
+      result.observed.conditions.syncableResolutions,
+      modelId === 'doubao-seedance-2-6-261215' ? ['720p', '1080p', '4k'] : ['480p', '720p'],
+    );
+  }
+});
+
 test('Bailian Beijing tiers use compatible-mode original CNY and distinguish cache modes', async () => {
   const report = await check('alibaba', undefined, 200, 200, attemptedAt, {
     comparison: historicalReferenceBaseline,
@@ -758,7 +799,14 @@ test('Ark uses the real model list on the client-rendered response', async () =>
     ({ sourceId, selected }) => sourceId === 'volcengine-cn' && selected,
   );
   assert.ok(ark.some(({ nativeKey }) => nativeKey === 'doubao-seedream-5-0-260128'));
-  for (const row of ark) assert.equal(row.status, 'unchanged', row.id + ': ' + row.reason);
+  const newerModels = new Set(['doubao-seedance-2-6-261215', 'doubao-seedance-2-5-flash-261115']);
+  for (const row of ark.filter(({ id }) => ![...newerModels].some((modelId) => id.includes(modelId))))
+    assert.equal(row.status, 'unchanged', row.id + ': ' + row.reason);
+  const seedance26 = ark.find(({ id }) => id.includes('doubao-seedance-2-6-261215'));
+  assert.equal(seedance26.status, 'failed');
+  assert.match(seedance26.reason, /Missing Ark exact model ID in model list/);
+  const seedance25Flash = ark.find(({ id }) => id.includes('doubao-seedance-2-5-flash-261115'));
+  assert.equal(seedance25Flash.status, 'unchanged', seedance25Flash.reason);
 });
 
 test('Ark audio-cache amounts remain readable without exporting the incomplete old token expression', async () => {
