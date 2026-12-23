@@ -4,7 +4,7 @@ import { localizePrice } from './pricing-display-labels';
 // Exact source descriptions: changed or unknown text remains visible until reviewed.
 const descriptions: Record<string, readonly [string, string, string]> = {
   'Upstage Solar API standard list price.': [
-    'Upstage Solar API standard list price.',
+    'Standard on-demand token rates for Solar Mini 4.5 on the Upstage API.',
     'Upstage Solar API 标准原价。',
     'Upstage Solar API の標準定価。',
   ],
