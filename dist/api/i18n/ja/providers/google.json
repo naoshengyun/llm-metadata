@@ -60,6 +60,7 @@
       "reasoning": true,
       "reasoning_options": [],
       "release_date": "2026-04-21",
+      "status": "beta",
       "temperature": true,
       "tool_call": true
     },
@@ -114,6 +115,7 @@
       "reasoning": true,
       "reasoning_options": [],
       "release_date": "2026-04-21",
+      "status": "beta",
       "temperature": true,
       "tool_call": true
     },
@@ -275,7 +277,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2025-05-01",
-      "status": "deprecated",
+      "status": "beta",
       "temperature": true,
       "tool_call": false,
       "type": "speech"
@@ -284,9 +286,9 @@
       "attachment": true,
       "canonical_model_id": "google/gemini-2.5-pro",
       "cost": {
-        "cache_read": 0.075,
-        "input": 0.75,
-        "output": 3.75
+        "cache_read": 0.15,
+        "input": 1.5,
+        "output": 7.5
       },
       "description": "コーディング、数学、マルチモーダル分析で実績のある Google の推論モデル",
       "family": "gemini-pro",
@@ -352,7 +354,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2025-05-01",
-      "status": "deprecated",
+      "status": "beta",
       "temperature": true,
       "tool_call": false,
       "type": "speech"
@@ -401,6 +403,7 @@
         }
       ],
       "release_date": "2025-12-17",
+      "status": "beta",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -538,7 +541,6 @@
         }
       ],
       "release_date": "2026-05-07",
-      "status": "deprecated",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -586,7 +588,7 @@
       "release_date": "2026-06-30",
       "structured_output": false,
       "temperature": true,
-      "tool_call": true,
+      "tool_call": false,
       "type": "image"
     },
     "gemini-3.1-flash-live-preview": {
@@ -634,6 +636,7 @@
         }
       ],
       "release_date": "2026-03-26",
+      "status": "beta",
       "structured_output": false,
       "temperature": true,
       "tool_call": true,
@@ -665,10 +668,9 @@
       },
       "name": "Gemini 3.1 Flash TTS Preview",
       "open_weights": false,
-      "reasoning": true,
-      "reasoning_options": [],
+      "reasoning": false,
       "release_date": "2026-04-15",
-      "status": "deprecated",
+      "status": "beta",
       "temperature": true,
       "tool_call": false,
       "type": "speech"
@@ -731,6 +733,7 @@
         }
       ],
       "release_date": "2026-02-19",
+      "status": "beta",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -793,6 +796,7 @@
         }
       ],
       "release_date": "2026-02-19",
+      "status": "beta",
       "structured_output": true,
       "temperature": true,
       "tool_call": true
@@ -803,7 +807,7 @@
         "cache_read": 0.15,
         "input": 1.5,
         "input_audio": 1.5,
-        "output": 9
+        "output": 7.5
       },
       "description": "マルチモーダル推論、ツール利用、コストのバランスを取った高速 Gemini モデル",
       "family": "gemini-flash",
@@ -926,6 +930,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2026-06-09",
+      "status": "beta",
       "temperature": true,
       "tool_call": false,
       "type": "realtime"
@@ -934,10 +939,10 @@
       "attachment": true,
       "canonical_model_id": "google/gemini-3.6-flash",
       "cost": {
-        "cache_read": 0.075,
-        "input": 0.75,
-        "input_audio": 0.75,
-        "output": 3.75
+        "cache_read": 0.15,
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5
       },
       "description": "マルチモーダル推論、ツール利用、コストのバランスを取った高速 Gemini モデル",
       "family": "gemini-flash",
@@ -983,10 +988,10 @@
       "attachment": true,
       "canonical_model_id": "google/gemini-3.7-flash",
       "cost": {
-        "cache_read": 0.075,
-        "input": 0.75,
-        "input_audio": 0.75,
-        "output": 3.75
+        "cache_read": 0.15,
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5
       },
       "description": "エージェントワークフロー、コーディング、マルチモーダル推論向けの高効率 Gemini モデル",
       "family": "gemini-flash",
@@ -1032,10 +1037,10 @@
       "attachment": true,
       "canonical_model_id": "google/gemini-3.8-flash",
       "cost": {
-        "cache_read": 0.075,
-        "input": 0.75,
-        "input_audio": 0.75,
-        "output": 3.75
+        "cache_read": 0.15,
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5
       },
       "description": "長期のソフトウェアエンジニアリング、自律エージェント、複雑なエンタープライズワークフロー向けに設計された、Google で最も高性能な Flash モデル",
       "family": "gemini-flash",
@@ -1350,7 +1355,6 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2025-07-14",
-      "status": "deprecated",
       "temperature": false,
       "tool_call": false,
       "type": "embedding"
@@ -1395,10 +1399,10 @@
     "gemini-flash-latest": {
       "attachment": true,
       "cost": {
-        "cache_read": 0.075,
-        "input": 0.75,
-        "input_audio": 0.75,
-        "output": 3.75
+        "cache_read": 0.15,
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5
       },
       "description": "長期のソフトウェアエンジニアリング、自律エージェント、複雑なエンタープライズワークフロー向けに設計された、Google で最も高性能な Flash モデル",
       "family": "gemini-flash",
@@ -1486,6 +1490,55 @@
       "temperature": true,
       "tool_call": true
     },
+    "gemini-helium": {
+      "attachment": true,
+      "canonical_model_id": "google/gemini-helium",
+      "cost": {
+        "cache_read": 0.075,
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5
+      },
+      "description": "高負荷ワークロード、並列サブエージェント、日常的なコーディング向けの高速・効率的なGoogleのGeminiモデル。5段階の思考レベルと1M-tokenのコンテキストウィンドウを備える",
+      "family": "gemini",
+      "id": "gemini-helium",
+      "last_updated": "2026-12-18",
+      "limit": {
+        "context": 1048576,
+        "output": 65536
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Gemini Helium",
+      "open_weights": false,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        }
+      ],
+      "release_date": "2026-12-18",
+      "structured_output": true,
+      "temperature": true,
+      "tool_call": true
+    },
     "gemini-pro-latest": {
       "attachment": true,
       "canonical_model_id": "google/gemini-3.1-pro-preview",
@@ -1558,6 +1611,7 @@
       "description": "効率的なチャットとセルフホスト展開向けのオープン Gemma 指示追従モデル",
       "family": "gemma",
       "id": "gemma-4-26b-a4b-it",
+      "knowledge": "2025-01",
       "last_updated": "2026-04-02",
       "limit": {
         "context": 262144,
@@ -1594,6 +1648,7 @@
       "description": "オープンでセルフホスト可能なチャットと推論向けの最大規模 Gemma 4 指示追従モデル",
       "family": "gemma",
       "id": "gemma-4-31b-it",
+      "knowledge": "2025-01",
       "last_updated": "2026-04-02",
       "limit": {
         "context": 262144,
@@ -1646,6 +1701,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2026-03-25",
+      "status": "beta",
       "structured_output": false,
       "temperature": true,
       "tool_call": false
@@ -1675,6 +1731,7 @@
       "open_weights": false,
       "reasoning": false,
       "release_date": "2026-03-25",
+      "status": "beta",
       "structured_output": false,
       "temperature": true,
       "tool_call": false

@@ -1018,6 +1018,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B-A3B",
+      "providerId": "alibaba-token-plan",
+      "updated": "2026-12-04"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "qwen4-max",
       "name": "Qwen4 Max",
       "providerId": "alibaba-token-plan",
@@ -1165,6 +1176,17 @@
       "name": "Qwen3.8 Max",
       "providerId": "alibaba-token-plan-cn",
       "updated": "2026-08-03"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B-A3B",
+      "providerId": "alibaba-token-plan-cn",
+      "updated": "2026-12-04"
     },
     {
       "flags": {
@@ -1348,6 +1370,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "providerId": "anthropic",
+      "updated": "2026-12-21"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "claude-sonnet-4-6",
       "name": "Claude Sonnet 4.6",
       "providerId": "anthropic",
@@ -1374,6 +1407,17 @@
       "name": "Claude Sonnet 5.5",
       "providerId": "anthropic",
       "updated": "2026-09-28"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "providerId": "anthropic",
+      "updated": "2026-12-21"
     },
     {
       "flags": {
@@ -1657,9 +1701,9 @@
         "tool_call": true
       },
       "id": "deepseek-flash",
-      "name": "DeepSeek V4.1 Flash 1017",
+      "name": "DeepSeek V4.1 Flash 1214",
       "providerId": "deepseek",
-      "updated": "2026-10-17"
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -1670,7 +1714,7 @@
       "id": "deepseek-v4-flash",
       "name": "DeepSeek V4 Flash",
       "providerId": "deepseek",
-      "updated": "2026-10-17"
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -1681,7 +1725,7 @@
       "id": "deepseek-v4-flash-vision-exp",
       "name": "DeepSeek V4 Flash Vision Exp",
       "providerId": "deepseek",
-      "updated": "2026-10-17"
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -1714,7 +1758,7 @@
       "id": "deepseek-v4.1-flash-1017",
       "name": "DeepSeek-V4.1-Flash-1017",
       "providerId": "deepseek",
-      "updated": "2026-10-17"
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -1852,7 +1896,7 @@
       "flags": {
         "attachment": true,
         "reasoning": true,
-        "tool_call": true
+        "tool_call": false
       },
       "id": "gemini-3.1-flash-lite-image",
       "name": "Nano Banana 2 Lite",
@@ -1873,7 +1917,7 @@
     {
       "flags": {
         "attachment": false,
-        "reasoning": true,
+        "reasoning": false,
         "tool_call": false
       },
       "id": "gemini-3.1-flash-tts-preview",
@@ -2083,6 +2127,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "gemini-helium",
+      "name": "Gemini Helium",
+      "providerId": "google",
+      "updated": "2026-12-18"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "gemini-pro-latest",
       "name": "Gemini Pro Latest",
       "providerId": "google",
@@ -2226,6 +2281,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "k3.2-flash",
+      "name": "Kimi K3.2 Flash",
+      "providerId": "kimi-code-plan-cn",
+      "updated": "2026-12-22"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "kimi-for-coding",
       "name": "Kimi K2.8 Preview",
       "providerId": "kimi-code-plan-cn",
@@ -2292,6 +2358,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "k3.2-flash",
+      "name": "Kimi K3.2 Flash",
+      "providerId": "kimi-code-plan-global",
+      "updated": "2026-12-22"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "kimi-for-coding",
       "name": "Kimi K2.8 Preview",
       "providerId": "kimi-code-plan-global",
@@ -2329,6 +2406,17 @@
       "name": "LongCat-2.5",
       "providerId": "longcat",
       "updated": "2026-11-02"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "LongCat-2.6-Flash-Preview",
+      "name": "LongCat-2.6-Flash-Preview",
+      "providerId": "longcat",
+      "updated": "2026-12-18"
     },
     {
       "flags": {
@@ -2390,30 +2478,8 @@
         "reasoning": true,
         "tool_call": true
       },
-      "id": "muse-spark-1.2-contributor",
-      "name": "Muse Spark 1.2 Contributor",
-      "providerId": "meta",
-      "updated": "2026-08-05"
-    },
-    {
-      "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
       "id": "muse-spark-1.3",
       "name": "Muse Spark 1.3",
-      "providerId": "meta",
-      "updated": "2026-09-02"
-    },
-    {
-      "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "muse-spark-1.3-contributor",
-      "name": "Muse Spark 1.3 Contributor",
       "providerId": "meta",
       "updated": "2026-09-02"
     },
@@ -2427,6 +2493,17 @@
       "name": "Muse Wonder",
       "providerId": "meta",
       "updated": "2026-10-12"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "DeepSeek-Flash",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "minimax",
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -2561,6 +2638,17 @@
     },
     {
       "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "MiniMax-M4-Highspeed",
+      "name": "MiniMax-M4-Highspeed",
+      "providerId": "minimax",
+      "updated": "2026-12-14"
+    },
+    {
+      "flags": {
         "attachment": false,
         "reasoning": false,
         "tool_call": false
@@ -2624,6 +2712,17 @@
       "name": "speech-2.8-turbo",
       "providerId": "minimax",
       "updated": "2026-01-23"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "DeepSeek-Flash",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "minimax-cn",
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -2768,6 +2867,17 @@
     },
     {
       "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "MiniMax-M4-Highspeed",
+      "name": "MiniMax-M4-Highspeed",
+      "providerId": "minimax-cn",
+      "updated": "2026-12-14"
+    },
+    {
+      "flags": {
         "attachment": false,
         "reasoning": false,
         "tool_call": false
@@ -2829,6 +2939,17 @@
       "name": "speech-2.8-turbo",
       "providerId": "minimax-cn",
       "updated": "2026-01-23"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "DeepSeek-Flash",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "minimax-cn-coding-plan",
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -2939,6 +3060,17 @@
       "name": "MiniMax-M4",
       "providerId": "minimax-cn-coding-plan",
       "updated": "2026-12-03"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "DeepSeek-Flash",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "minimax-coding-plan",
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -3148,6 +3280,28 @@
       "name": "Ministral 3 8B (latest)",
       "providerId": "mistral",
       "updated": "2025-12-02"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "mistral-5-flash",
+      "name": "Mistral 5 Flash",
+      "providerId": "mistral",
+      "updated": "2026-12-17"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "providerId": "mistral",
+      "updated": "2026-12-17"
     },
     {
       "flags": {
@@ -3478,6 +3632,17 @@
       "name": "DeepSeek V4.1 Flash 1017",
       "providerId": "morph",
       "updated": "2026-10-17"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "morph-dsv41flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "morph",
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -4187,6 +4352,28 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "fugu-max",
+      "name": "Fugu Max v2",
+      "providerId": "sakana",
+      "updated": "2026-12-15"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "fugu-max-v2.0",
+      "name": "Fugu Max v2",
+      "providerId": "sakana",
+      "updated": "2026-12-15"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "fugu-ultra",
       "name": "Fugu Ultra",
       "providerId": "sakana",
@@ -4249,6 +4436,17 @@
     },
     {
       "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "qwen38-27b",
+      "name": "Qwen3.8 27B",
+      "providerId": "sarvam",
+      "updated": "2026-08-14"
+    },
+    {
+      "flags": {
         "attachment": false,
         "reasoning": true,
         "tool_call": true
@@ -4279,6 +4477,17 @@
       "name": "SenseNova 6.8 Flash Lite",
       "providerId": "sensenova",
       "updated": "2026-08-28"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "sensenova-6.9-flash",
+      "name": "SenseNova 6.9 Flash",
+      "providerId": "sensenova",
+      "updated": "2026-12-14"
     },
     {
       "flags": {
@@ -4396,6 +4605,17 @@
         "reasoning": false,
         "tool_call": true
       },
+      "id": "stepaudio-3-chat",
+      "name": "StepAudio 3 Chat",
+      "providerId": "stepfun",
+      "updated": "2026-12-18"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": false,
+        "tool_call": true
+      },
       "id": "step-1o-turbo-vision",
       "name": "Step-1o Turbo Vision",
       "providerId": "stepfun-ai",
@@ -4491,6 +4711,17 @@
     },
     {
       "flags": {
+        "attachment": true,
+        "reasoning": false,
+        "tool_call": true
+      },
+      "id": "stepaudio-3-chat",
+      "name": "StepAudio 3 Chat",
+      "providerId": "stepfun-ai",
+      "updated": "2026-12-18"
+    },
+    {
+      "flags": {
         "attachment": false,
         "reasoning": true,
         "tool_call": true
@@ -4535,17 +4766,6 @@
     },
     {
       "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "step-5-preview",
-      "name": "Step 5 Preview",
-      "providerId": "stepfun-ai-step-plan",
-      "updated": "2026-09-20"
-    },
-    {
-      "flags": {
         "attachment": false,
         "reasoning": true,
         "tool_call": true
@@ -4587,28 +4807,6 @@
       "name": "Step 5",
       "providerId": "stepfun-step-plan",
       "updated": "2026-12-01"
-    },
-    {
-      "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "step-5-preview",
-      "name": "Step 5 Preview",
-      "providerId": "stepfun-step-plan",
-      "updated": "2026-09-20"
-    },
-    {
-      "flags": {
-        "attachment": false,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "step-router-v1",
-      "name": "Step Router v1",
-      "providerId": "stepfun-step-plan",
-      "updated": "2026-05-29"
     },
     {
       "flags": {
@@ -4759,6 +4957,39 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144:serving",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "providerId": "thinkingmachines",
+      "updated": "2026-10-17"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "thinkingmachines",
+      "updated": "2026-12-14"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144:serving",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "providerId": "thinkingmachines",
+      "updated": "2026-12-14"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "deepseek-ai/DeepSeek-V4.1-Flash:peft:262144",
       "name": "DeepSeek V4.1 Flash",
       "providerId": "thinkingmachines",
@@ -4818,28 +5049,6 @@
       "name": "Nemotron 3 Super 120B A12B",
       "providerId": "thinkingmachines",
       "updated": "2026-03-11"
-    },
-    {
-      "flags": {
-        "attachment": false,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
-      "name": "Nemotron 3 Ultra 550B A55B",
-      "providerId": "thinkingmachines",
-      "updated": "2026-06-04"
-    },
-    {
-      "flags": {
-        "attachment": false,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:peft:262144",
-      "name": "Nemotron 3 Ultra 550B A55B",
-      "providerId": "thinkingmachines",
-      "updated": "2026-06-04"
     },
     {
       "flags": {
@@ -4913,39 +5122,6 @@
         "reasoning": true,
         "tool_call": true
       },
-      "id": "openai/gpt-oss-20b",
-      "name": "GPT OSS 20B",
-      "providerId": "thinkingmachines",
-      "updated": "2025-08-05"
-    },
-    {
-      "flags": {
-        "attachment": false,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "Qwen/Qwen3-8B",
-      "name": "Qwen3 8B",
-      "providerId": "thinkingmachines",
-      "updated": "2025-04-29"
-    },
-    {
-      "flags": {
-        "attachment": false,
-        "reasoning": false,
-        "tool_call": false
-      },
-      "id": "Qwen/Qwen3.5-35B-A3B-Base",
-      "name": "Qwen3.5 35B-A3B Base",
-      "providerId": "thinkingmachines",
-      "updated": "2026-02-24"
-    },
-    {
-      "flags": {
-        "attachment": false,
-        "reasoning": true,
-        "tool_call": true
-      },
       "id": "Qwen/Qwen3.5-397B-A17B",
       "name": "Qwen3.5 397B-A17B",
       "providerId": "thinkingmachines",
@@ -4998,17 +5174,6 @@
     {
       "flags": {
         "attachment": false,
-        "reasoning": false,
-        "tool_call": false
-      },
-      "id": "Qwen/Qwen3.5-9B-Base",
-      "name": "Qwen3.5 9B Base",
-      "providerId": "thinkingmachines",
-      "updated": "2026-02-26"
-    },
-    {
-      "flags": {
-        "attachment": false,
         "reasoning": true,
         "tool_call": true
       },
@@ -5056,6 +5221,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "Qwen/Qwen3.8-27B:peft:262144:serving",
+      "name": "Qwen3.8 27B",
+      "providerId": "thinkingmachines",
+      "updated": "2026-08-14"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "Qwen/Qwen4-35B-A3B",
       "name": "Qwen4 35B-A3B",
       "providerId": "thinkingmachines",
@@ -5074,14 +5250,14 @@
     },
     {
       "flags": {
-        "attachment": true,
+        "attachment": false,
         "reasoning": true,
         "tool_call": true
       },
-      "id": "thinkingmachines/Inkling",
-      "name": "Inkling",
+      "id": "Qwen/Qwen4-35B-A3B:peft:262144:serving",
+      "name": "Qwen4 35B-A3B",
       "providerId": "thinkingmachines",
-      "updated": "2026-07-15"
+      "updated": "2026-12-04"
     },
     {
       "flags": {
@@ -5133,6 +5309,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+      "name": "Inkling 2 Mini",
+      "providerId": "thinkingmachines",
+      "updated": "2026-11-20"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "thinkingmachines/Inkling-2-Small",
       "name": "Inkling 2 Small",
       "providerId": "thinkingmachines",
@@ -5145,6 +5332,17 @@
         "tool_call": true
       },
       "id": "thinkingmachines/Inkling-2-Small:peft:262144",
+      "name": "Inkling 2 Small",
+      "providerId": "thinkingmachines",
+      "updated": "2026-11-12"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "thinkingmachines/Inkling-2-Small:peft:262144:serving",
       "name": "Inkling 2 Small",
       "providerId": "thinkingmachines",
       "updated": "2026-11-12"
@@ -5173,39 +5371,6 @@
     },
     {
       "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
-      "name": "Inkling Small",
-      "providerId": "thinkingmachines",
-      "updated": "2026-07-30"
-    },
-    {
-      "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "thinkingmachines/Inkling:peft:262144",
-      "name": "Inkling (256K)",
-      "providerId": "thinkingmachines",
-      "updated": "2026-07-15"
-    },
-    {
-      "flags": {
-        "attachment": true,
-        "reasoning": true,
-        "tool_call": true
-      },
-      "id": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
-      "name": "Inkling",
-      "providerId": "thinkingmachines",
-      "updated": "2026-07-15"
-    },
-    {
-      "flags": {
         "attachment": false,
         "reasoning": true,
         "tool_call": true
@@ -5221,7 +5386,29 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "zai-org/GLM-5.3-Flash:peft:262144:serving",
+      "name": "GLM-5.3-Flash",
+      "providerId": "thinkingmachines",
+      "updated": "2026-08-26"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "zai-org/GLM-5.3:peft:262144",
+      "name": "GLM-5.3",
+      "providerId": "thinkingmachines",
+      "updated": "2026-08-14"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "zai-org/GLM-5.3:peft:262144:serving",
       "name": "GLM-5.3",
       "providerId": "thinkingmachines",
       "updated": "2026-08-14"
@@ -5258,6 +5445,17 @@
       "name": "Solar Pro 4",
       "providerId": "upstage",
       "updated": "2026-08-06"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "coze-2-2-turbo-261215",
+      "name": "Coze 2.2 Turbo",
+      "providerId": "volcengine",
+      "updated": "2026-12-16"
     },
     {
       "flags": {
@@ -5342,6 +5540,28 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "doubao-seed-2-2-turbo-261215",
+      "name": "Seed 2.2 Turbo",
+      "providerId": "volcengine",
+      "updated": "2026-12-16"
+    },
+    {
+      "flags": {
+        "attachment": false,
+        "reasoning": false,
+        "tool_call": true
+      },
+      "id": "doubao-seed-character-251128",
+      "name": "Seed Character 251128",
+      "providerId": "volcengine",
+      "updated": "2026-04"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "doubao-seed-character-260628",
       "name": "Seed Character",
       "providerId": "volcengine",
@@ -5356,7 +5576,7 @@
       "id": "doubao-seed-evolving",
       "name": "Seed Evolving",
       "providerId": "volcengine",
-      "updated": "2026-11-05"
+      "updated": "2026-12-16"
     },
     {
       "flags": {
@@ -5411,7 +5631,7 @@
       "id": "doubao-seed-evolving",
       "name": "Seed Evolving",
       "providerId": "volcengine-coding-plan",
-      "updated": "2026-11-05"
+      "updated": "2026-12-16"
     },
     {
       "flags": {
@@ -6289,7 +6509,7 @@
       "iconURL": "https://models.dev/logos/alibaba-token-plan.svg",
       "id": "alibaba-token-plan",
       "lobeIcon": "Qwen.Color",
-      "modelCount": 14,
+      "modelCount": 15,
       "name": "Alibaba Token Plan",
       "subscription": true
     },
@@ -6308,7 +6528,7 @@
       "iconURL": "https://models.dev/logos/alibaba-token-plan-cn.svg",
       "id": "alibaba-token-plan-cn",
       "lobeIcon": "Qwen.Color",
-      "modelCount": 14,
+      "modelCount": 15,
       "name": "Alibaba Token Plan (China)",
       "subscription": true
     },
@@ -6320,7 +6540,7 @@
       "iconURL": "https://models.dev/logos/anthropic.svg",
       "id": "anthropic",
       "lobeIcon": "Claude.Color",
-      "modelCount": 16,
+      "modelCount": 18,
       "name": "Anthropic"
     },
     {
@@ -6370,7 +6590,7 @@
       "iconURL": "https://models.dev/logos/google.svg",
       "id": "google",
       "lobeIcon": "Gemini.Color",
-      "modelCount": 38,
+      "modelCount": 39,
       "name": "Google"
     },
     {
@@ -6392,7 +6612,7 @@
       "iconURL": "https://models.dev/logos/kimi-code-plan-cn.svg",
       "id": "kimi-code-plan-cn",
       "lobeIcon": "Kimi.Color",
-      "modelCount": 6,
+      "modelCount": 7,
       "name": "Kimi For Coding (kimi.com)",
       "subscription": true
     },
@@ -6406,7 +6626,7 @@
       "iconURL": "https://models.dev/logos/kimi-code-plan-global.svg",
       "id": "kimi-code-plan-global",
       "lobeIcon": "Kimi.Color",
-      "modelCount": 6,
+      "modelCount": 7,
       "name": "Kimi For Coding (kimi.ai)",
       "subscription": true
     },
@@ -6419,7 +6639,7 @@
       "iconURL": "https://models.dev/logos/longcat.svg",
       "id": "longcat",
       "lobeIcon": "LongCat.Color",
-      "modelCount": 2,
+      "modelCount": 3,
       "name": "LongCat"
     },
     {
@@ -6428,7 +6648,7 @@
       "iconURL": "https://models.dev/logos/meta.svg",
       "id": "meta",
       "lobeIcon": "Meta.Color",
-      "modelCount": 9,
+      "modelCount": 7,
       "name": "Meta"
     },
     {
@@ -6440,7 +6660,7 @@
       "iconURL": "https://models.dev/logos/minimax.svg",
       "id": "minimax",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 18,
+      "modelCount": 20,
       "name": "MiniMax (minimax.io)"
     },
     {
@@ -6454,7 +6674,7 @@
       "iconURL": "https://models.dev/logos/minimax-cn.svg",
       "id": "minimax-cn",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 19,
+      "modelCount": 21,
       "name": "MiniMax (minimax.cn)"
     },
     {
@@ -6464,11 +6684,11 @@
         "priority": 4
       },
       "currency": "CNY",
-      "doc": "https://platform.minimaxi.com/docs/token-plan/intro",
+      "doc": "https://platform.minimaxi.com/docs/m-plan/intro",
       "iconURL": "https://models.dev/logos/minimax-cn-coding-plan.svg",
       "id": "minimax-cn-coding-plan",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "MiniMax Token Plan (minimax.cn)",
       "subscription": true
     },
@@ -6478,11 +6698,11 @@
         "owner": "minimax",
         "priority": 5
       },
-      "doc": "https://platform.minimax.io/docs/token-plan/intro",
+      "doc": "https://platform.minimax.io/docs/m-plan/intro",
       "iconURL": "https://models.dev/logos/minimax-coding-plan.svg",
       "id": "minimax-coding-plan",
       "lobeIcon": "Minimax.Color",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "MiniMax Token Plan (minimax.io)",
       "subscription": true
     },
@@ -6491,7 +6711,7 @@
       "iconURL": "https://models.dev/logos/mistral.svg",
       "id": "mistral",
       "lobeIcon": "Mistral.Color",
-      "modelCount": 24,
+      "modelCount": 26,
       "name": "Mistral"
     },
     {
@@ -6528,7 +6748,7 @@
       "iconURL": "https://models.dev/logos/morph.svg",
       "id": "morph",
       "lobeIcon": "Morph.Color",
-      "modelCount": 14,
+      "modelCount": 15,
       "name": "Morph"
     },
     {
@@ -6576,7 +6796,7 @@
       "doc": "https://console.sakana.ai/models",
       "iconURL": "https://models.dev/logos/sakana.svg",
       "id": "sakana",
-      "modelCount": 4,
+      "modelCount": 6,
       "name": "Sakana AI"
     },
     {
@@ -6584,7 +6804,7 @@
       "doc": "https://docs.sarvam.ai/api/token-factory/models",
       "iconURL": "https://models.dev/logos/sarvam.svg",
       "id": "sarvam",
-      "modelCount": 5,
+      "modelCount": 6,
       "name": "Sarvam AI"
     },
     {
@@ -6594,7 +6814,7 @@
       "iconURL": "https://models.dev/logos/sensenova.svg",
       "id": "sensenova",
       "lobeIcon": "SenseNova.Color",
-      "modelCount": 1,
+      "modelCount": 2,
       "name": "SenseNova (China)"
     },
     {
@@ -6607,7 +6827,7 @@
       "iconURL": "https://models.dev/logos/stepfun.svg",
       "id": "stepfun",
       "lobeIcon": "Stepfun",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "StepFun (China)"
     },
     {
@@ -6620,7 +6840,7 @@
       "iconURL": "https://models.dev/logos/stepfun-ai.svg",
       "id": "stepfun-ai",
       "lobeIcon": "Stepfun",
-      "modelCount": 9,
+      "modelCount": 10,
       "name": "StepFun (Global)"
     },
     {
@@ -6633,7 +6853,7 @@
       "iconURL": "https://models.dev/logos/stepfun-ai-step-plan.svg",
       "id": "stepfun-ai-step-plan",
       "lobeIcon": "Stepfun",
-      "modelCount": 5,
+      "modelCount": 4,
       "name": "StepFun Step Plan (Global)",
       "subscription": true
     },
@@ -6648,7 +6868,7 @@
       "iconURL": "https://models.dev/logos/stepfun-step-plan.svg",
       "id": "stepfun-step-plan",
       "lobeIcon": "Stepfun",
-      "modelCount": 7,
+      "modelCount": 5,
       "name": "StepFun Step Plan (China)",
       "subscription": true
     },
@@ -6700,7 +6920,7 @@
       "doc": "https://tinker-docs.thinkingmachines.ai/tinker/compatible-apis/anthropic/",
       "iconURL": "https://models.dev/logos/thinkingmachines.svg",
       "id": "thinkingmachines",
-      "modelCount": 44,
+      "modelCount": 43,
       "name": "Thinking Machines"
     },
     {
@@ -6723,7 +6943,7 @@
       "iconURL": "https://models.dev/logos/volcengine.svg",
       "id": "volcengine",
       "lobeIcon": "Doubao.Color",
-      "modelCount": 10,
+      "modelCount": 13,
       "name": "Volcengine Ark"
     },
     {

@@ -161,6 +161,16 @@
       "vendor_name": "Anthropic"
     },
     {
+      "description": "用于长期运行的智能体式编码和知识工作的 Claude 模型",
+      "endpoints": null,
+      "icon": "Claude.Color",
+      "model_name": "claude-opus-5-6",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
+      "vendor_name": "Anthropic"
+    },
+    {
       "description": "Claude 主力模型，适合编程智能体、细致分析与生产环境成本控制",
       "endpoints": null,
       "icon": "Claude.Color",
@@ -185,6 +195,16 @@
       "endpoints": null,
       "icon": "Claude.Color",
       "model_name": "claude-sonnet-5-5",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
+      "vendor_name": "Anthropic"
+    },
+    {
+      "description": "适用于边界明确的编码、agent 和企业工作负载的快速 Claude 模型",
+      "endpoints": null,
+      "icon": "Claude.Color",
+      "model_name": "claude-sonnet-5-6",
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,多模态,1M",
@@ -301,13 +321,23 @@
       "vendor_name": "Cohere"
     },
     {
+      "description": "ByteDance Coze 系列的首个模型，针对企业生产工作进行调优，具备更强的编程和智能体能力以及更高的 token 效率",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "coze-2-2-turbo-261215",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,音频,1M",
+      "vendor_name": "Volcengine Ark"
+    },
+    {
       "description": "追求最大全面性的智能体研究模型，面向多步调研、信息综合与带引用报告",
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "deep-research-max-preview-04-2026",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
+      "tags": "推理,工具,文件,多模态,音频,测试版,1M",
       "vendor_name": "Google"
     },
     {
@@ -317,7 +347,7 @@
       "model_name": "deep-research-preview-04-2026",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
+      "tags": "推理,工具,文件,多模态,音频,测试版,1M",
       "vendor_name": "Google"
     },
     {
@@ -331,6 +361,36 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "10月17日更新的 DeepSeek V4.1 Flash，在推理、编程、agentic 任务和视觉理解方面有所改进",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,测试版,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,测试版,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
       "description": "用于推理和智能体编程的 DeepSeek V4.1 Flash 模型",
       "endpoints": null,
       "icon": "",
@@ -341,7 +401,7 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "10月17日更新的 DeepSeek V4.1 Flash，在推理、编程、agentic 任务和视觉理解方面有所改进",
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
       "endpoints": null,
       "icon": "DeepSeek.Color",
       "model_name": "deepseek-flash",
@@ -349,6 +409,16 @@
       "status": 1,
       "tags": "推理,工具,文件,开源权重,多模态,1M",
       "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
+      "endpoints": null,
+      "icon": "Minimax.Color",
+      "model_name": "DeepSeek-Flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,1M",
+      "vendor_name": "MiniMax (minimax.io)"
     },
     {
       "description": "deepseek-r1 是由 deepseek 提供的人工智能模型。",
@@ -427,7 +497,7 @@
       "model_name": "deepseek-v3.1",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,开源权重,131.1K",
+      "tags": "推理,工具,开源权重,163.8K",
       "vendor_name": "DeepSeek"
     },
     {
@@ -448,16 +518,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,开源权重,163.8K",
-      "vendor_name": "DeepSeek"
-    },
-    {
-      "description": "DeepSeek-V3.1-Terminus 是由 deepseek 提供的人工智能模型。",
-      "endpoints": null,
-      "icon": "DeepSeek.Color",
-      "model_name": "DeepSeek-V3.1-Terminus",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,开源权重,164K",
       "vendor_name": "DeepSeek"
     },
     {
@@ -491,7 +551,7 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "10月17日更新的 DeepSeek V4.1 Flash，在推理、编程、agentic 任务和视觉理解方面有所改进",
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
       "endpoints": null,
       "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4-flash",
@@ -531,7 +591,7 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "10月17日更新的 DeepSeek V4.1 Flash，在推理、编程、agentic 任务和视觉理解方面有所改进",
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
       "endpoints": null,
       "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4-flash-vision-exp",
@@ -611,7 +671,7 @@
       "vendor_name": "DeepSeek"
     },
     {
-      "description": "10月17日更新的 DeepSeek V4.1 Flash，在推理、编程、agentic 任务和视觉理解方面有所改进",
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
       "endpoints": null,
       "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4.1-flash-1017",
@@ -635,6 +695,36 @@
       "endpoints": null,
       "icon": "DeepSeek.Color",
       "model_name": "deepseek-v4.1-flash-1017-fast",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v4.1-flash-1214 是由 deepseek 提供的人工智能模型。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4.1-flash-1214",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "DeepSeek-V4.1-Flash-1214 是由 deepseek 提供的人工智能模型。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "DeepSeek-V4.1-Flash-1214",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,1M",
+      "vendor_name": "DeepSeek"
+    },
+    {
+      "description": "deepseek-v4.1-flash-1214-fast 是由 deepseek 提供的人工智能模型。",
+      "endpoints": null,
+      "icon": "DeepSeek.Color",
+      "model_name": "deepseek-v4.1-flash-1214-fast",
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,开源权重,多模态,1M",
@@ -721,6 +811,16 @@
       "vendor_name": "Volcengine Ark"
     },
     {
+      "description": "新一代 ByteDance Seed 模型，支持理解文本、图像、视频和音频，适用于智能体、办公和知识工作",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "doubao-seed-2-2-turbo-261215",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,音频,1M",
+      "vendor_name": "Volcengine Ark"
+    },
+    {
       "description": "轻量级字节跳动 Seed 2.0 模型，面向低延迟多模态推理与高吞吐任务",
       "endpoints": null,
       "icon": "Doubao.Color",
@@ -751,6 +851,16 @@
       "vendor_name": "Volcengine Ark Coding Plan"
     },
     {
+      "description": "ByteDance Seed 角色模型，适用于角色扮演和故事叙述，支持长篇故事叙述与多角色剧情互动",
+      "endpoints": null,
+      "icon": "Doubao.Color",
+      "model_name": "doubao-seed-character-251128",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "工具,131.1K",
+      "vendor_name": "Volcengine Ark"
+    },
+    {
       "description": "字节跳动 Seed 模型，针对角色驱动对话与一致的对话行为优化",
       "endpoints": null,
       "icon": "Doubao.Color",
@@ -767,7 +877,7 @@
       "model_name": "doubao-seed-evolving",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,1M",
+      "tags": "推理,工具,文件,多模态,音频,1M",
       "vendor_name": "Volcengine Ark"
     },
     {
@@ -785,6 +895,26 @@
       "endpoints": null,
       "icon": "",
       "model_name": "fugu",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
+      "vendor_name": "Sakana AI"
+    },
+    {
+      "description": "协调专用模型，在编码、推理和工具使用之间平衡质量与成本",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "fugu-max",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
+      "vendor_name": "Sakana AI"
+    },
+    {
+      "description": "协调专用模型，在编码、推理和工具使用之间平衡质量与成本",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "fugu-max-v2.0",
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,多模态,1M",
@@ -847,7 +977,7 @@
       "model_name": "gemini-2.5-flash-preview-tts",
       "name_rule": 0,
       "status": 1,
-      "tags": "音频,已弃用,8.2K",
+      "tags": "音频,测试版,8.2K",
       "vendor_name": "Google"
     },
     {
@@ -867,7 +997,7 @@
       "model_name": "gemini-2.5-pro-preview-tts",
       "name_rule": 0,
       "status": 1,
-      "tags": "音频,已弃用,8.2K",
+      "tags": "音频,测试版,8.2K",
       "vendor_name": "Google"
     },
     {
@@ -877,7 +1007,7 @@
       "model_name": "gemini-3-flash-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
+      "tags": "推理,工具,文件,多模态,音频,测试版,1M",
       "vendor_name": "Google"
     },
     {
@@ -907,7 +1037,7 @@
       "model_name": "gemini-3.1-flash-lite",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,已弃用,1M",
+      "tags": "推理,工具,文件,多模态,音频,1M",
       "vendor_name": "Google"
     },
     {
@@ -917,7 +1047,7 @@
       "model_name": "gemini-3.1-flash-lite-image",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,65.5K",
+      "tags": "推理,文件,多模态,65.5K",
       "vendor_name": "Google"
     },
     {
@@ -927,7 +1057,7 @@
       "model_name": "gemini-3.1-flash-live-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,131.1K",
+      "tags": "推理,工具,文件,多模态,音频,测试版,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -937,7 +1067,7 @@
       "model_name": "gemini-3.1-flash-tts-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,音频,已弃用,8.2K",
+      "tags": "音频,测试版,8.2K",
       "vendor_name": "Google"
     },
     {
@@ -947,7 +1077,7 @@
       "model_name": "gemini-3.1-pro-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
+      "tags": "推理,工具,文件,多模态,音频,测试版,1M",
       "vendor_name": "Google"
     },
     {
@@ -957,7 +1087,7 @@
       "model_name": "gemini-3.1-pro-preview-customtools",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
+      "tags": "推理,工具,文件,多模态,音频,测试版,1M",
       "vendor_name": "Google"
     },
     {
@@ -987,7 +1117,7 @@
       "model_name": "gemini-3.5-live-translate-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "文件,音频,16.4K",
+      "tags": "文件,音频,测试版,16.4K",
       "vendor_name": "Google"
     },
     {
@@ -1087,7 +1217,7 @@
       "model_name": "gemini-embedding-001",
       "name_rule": 0,
       "status": 1,
-      "tags": "已弃用,2K",
+      "tags": "2K",
       "vendor_name": "Google"
     },
     {
@@ -1115,6 +1245,16 @@
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "gemini-flash-lite-latest",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,音频,1M",
+      "vendor_name": "Google"
+    },
+    {
+      "description": "Google 快速高效的 Gemini 模型，适用于高并发工作负载、并行子智能体和日常编程，支持五个思考级别和 1M-token 上下文窗口",
+      "endpoints": null,
+      "icon": "Gemini.Color",
+      "model_name": "gemini-helium",
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,多模态,音频,1M",
@@ -1167,7 +1307,7 @@
       "model_name": "gemma-3-4b-it",
       "name_rule": 0,
       "status": 1,
-      "tags": "文件,开源权重,多模态,131.1K",
+      "tags": "工具,文件,开源权重,多模态,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -1277,7 +1417,7 @@
       "model_name": "glm-4.5v",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,文件,开源权重,多模态,64K",
+      "tags": "推理,工具,文件,开源权重,多模态,65.5K",
       "vendor_name": "Z.AI"
     },
     {
@@ -1781,7 +1921,7 @@
       "vendor_name": "OpenAI"
     },
     {
-      "description": "GPT-6 Luna paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "description": "GPT-6 Luna 搭配针对临床问题定制的 harness；其网页搜索使用医疗来源专用索引。",
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-6-luna-healthcare",
@@ -1831,7 +1971,7 @@
       "vendor_name": "OpenAI"
     },
     {
-      "description": "GPT-6.1 Terra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "description": "GPT-6.1 Terra 搭配针对临床问题定制的 harness；其网页搜索使用医疗来源专用索引。",
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-6.1-terra-healthcare",
@@ -1891,7 +2031,7 @@
       "vendor_name": "OpenAI"
     },
     {
-      "description": "GPT-6.3 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.",
+      "description": "GPT-6.3 Astra 搭配针对临床问题定制的 harness；其网页搜索使用医疗来源专用索引。",
       "endpoints": null,
       "icon": "OpenAI",
       "model_name": "gpt-6.3-astra-healthcare",
@@ -2017,7 +2157,7 @@
       "model_name": "grok-4.20-multi-agent-0309",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,文件,多模态,1M",
+      "tags": "推理,文件,多模态,测试版,1M",
       "vendor_name": "SpaceXSI"
     },
     {
@@ -2187,7 +2327,7 @@
       "model_name": "hy3",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,开源权重,已弃用,256K",
+      "tags": "推理,工具,开源权重,256K",
       "vendor_name": "Tencent TokenHub"
     },
     {
@@ -2197,7 +2337,7 @@
       "model_name": "hy3-202608",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,开源权重,已弃用,256K",
+      "tags": "推理,工具,开源权重,256K",
       "vendor_name": "Tencent Token Plan"
     },
     {
@@ -2281,6 +2421,16 @@
       "vendor_name": "Kimi For Coding (kimi.ai)"
     },
     {
+      "description": "更小巧、更快速的多模态 Kimi 模型，拥有 100 万 tokens 的上下文窗口，并始终开启推理，适用于日常编码、研究和智能体任务",
+      "endpoints": null,
+      "icon": "Kimi.Color",
+      "model_name": "k3.2-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
+      "vendor_name": "Kimi For Coding (kimi.ai)"
+    },
+    {
       "description": "思考效率更高、上下文长度最高达 1M 的 Kimi 编码模型，可通过 Kimi Code 使用",
       "endpoints": null,
       "icon": "Kimi.Color",
@@ -2299,16 +2449,6 @@
       "status": 1,
       "tags": "推理,工具,文件,开源权重,多模态,262.1K",
       "vendor_name": "Kimi For Coding (kimi.ai)"
-    },
-    {
-      "description": "kimi-k2 是由 moonshotai 提供的人工智能模型。",
-      "endpoints": null,
-      "icon": "Moonshot",
-      "model_name": "kimi-k2",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "工具,开源权重,131.1K",
-      "vendor_name": "Moonshot AI"
     },
     {
       "description": "kimi-k2-0905 是由 moonshotai 提供的人工智能模型。",
@@ -2587,7 +2727,7 @@
       "model_name": "llama-4-maverick",
       "name_rule": 0,
       "status": 1,
-      "tags": "工具,文件,开源权重,多模态,128K",
+      "tags": "工具,文件,开源权重,多模态,524.3K",
       "vendor_name": "Meta"
     },
     {
@@ -2651,13 +2791,23 @@
       "vendor_name": "LongCat"
     },
     {
+      "description": "Meituan 快速的多模态推理模型预览版，适用于智能体编程，支持视觉理解和 1M-token 上下文窗口",
+      "endpoints": null,
+      "icon": "LongCat.Color",
+      "model_name": "LongCat-2.6-Flash-Preview",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,测试版,1M",
+      "vendor_name": "LongCat"
+    },
+    {
       "description": "音乐生成模型，可根据文本或图像提示生成 30 秒短片段、循环乐段与预览",
       "endpoints": null,
       "icon": "Gemini.Color",
       "model_name": "lyria-3-clip-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "文件,多模态,音频,131.1K",
+      "tags": "文件,多模态,音频,测试版,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -2667,7 +2817,7 @@
       "model_name": "lyria-3-pro-preview",
       "name_rule": 0,
       "status": 1,
-      "tags": "文件,多模态,音频,131.1K",
+      "tags": "文件,多模态,音频,测试版,131.1K",
       "vendor_name": "Google"
     },
     {
@@ -2911,6 +3061,16 @@
       "vendor_name": "MiniMax (minimax.io)"
     },
     {
+      "description": "高速 MiniMax-M4，性能相同，输出速度约提升至 2-3 倍",
+      "endpoints": null,
+      "icon": "Minimax.Color",
+      "model_name": "MiniMax-M4-Highspeed",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
+      "vendor_name": "MiniMax (minimax.io)"
+    },
+    {
       "description": "适用于高效本地部署、指令遵循和工具调用的开源视觉语言模型",
       "endpoints": null,
       "icon": "Mistral.Color",
@@ -2968,6 +3128,26 @@
       "name_rule": 0,
       "status": 1,
       "tags": "工具,文件,开源权重,多模态,262.1K",
+      "vendor_name": "Mistral"
+    },
+    {
+      "description": "Mistral 的 422B 参数（24B active）多模态 MoE 推理模型，适用于智能体和编程工作",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "mistral-5-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,测试版,1M",
+      "vendor_name": "Mistral"
+    },
+    {
+      "description": "Mistral 的紧凑型 95B 参数（7B active）多模态 MoE 推理模型，可在单个 GPU 上运行",
+      "endpoints": null,
+      "icon": "Mistral.Color",
+      "model_name": "mistral-5-nano",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,测试版,1M",
       "vendor_name": "Mistral"
     },
     {
@@ -3125,6 +3305,16 @@
       "endpoints": null,
       "icon": "Morph.Color",
       "model_name": "morph-dsv41flash-1017",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,1M",
+      "vendor_name": "Morph"
+    },
+    {
+      "description": "DeepSeek V4.1 Flash 12月14日更新版，改进了长程智能体任务、计算机使用和项目构建",
+      "endpoints": null,
+      "icon": "Morph.Color",
+      "model_name": "morph-dsv41flash-1214",
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,开源权重,多模态,1M",
@@ -3291,30 +3481,10 @@
       "vendor_name": "Meta"
     },
     {
-      "description": "Muse Spark 1.2 是 Muse Spark 1.1 的编程专项升级版本，在代码生成、复杂调试、代码库理解与端到端开发工作流方面均有提升。",
-      "endpoints": null,
-      "icon": "Meta.Color",
-      "model_name": "muse-spark-1.2-contributor",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
-      "vendor_name": "Meta"
-    },
-    {
       "description": "Muse Spark 1.3 是 Meta 推出的多模态推理模型，面向长时运行的智能体、多智能体与编程工作流。相较 Muse Spark 1.2，它在长程智能体协作、指令遵循与编程效率方面均有提升。",
       "endpoints": null,
       "icon": "Meta.Color",
       "model_name": "muse-spark-1.3",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,文件,多模态,音频,1M",
-      "vendor_name": "Meta"
-    },
-    {
-      "description": "Muse Spark 1.3 是 Meta 推出的多模态推理模型，面向长时运行的智能体、多智能体与编程工作流。相较 Muse Spark 1.2，它在长程智能体协作、指令遵循与编程效率方面均有提升。",
-      "endpoints": null,
-      "icon": "Meta.Color",
-      "model_name": "muse-spark-1.3-contributor",
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,多模态,音频,1M",
@@ -3411,26 +3581,6 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "最大的 Nemotron 3 模型，提供最高水平的开放权重推理能力和智能体准确率",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,开源权重,已弃用,65.5K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "最大的 Nemotron 3 模型，提供最高水平的开放权重推理能力和智能体准确率",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:peft:262144",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,开源权重,已弃用,262.1K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
       "description": "面向企业级工作负载中可靠智能体任务的快速 NVIDIA Nemotron MoE",
       "endpoints": null,
       "icon": "",
@@ -3488,16 +3638,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,开源权重,131.1K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "用于自托管智能体和可控部署的开放 GPT 推理模型",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "openai/gpt-oss-20b",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,开源权重,已弃用,32.8K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3671,7 +3811,7 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening",
+      "description": "用于日语角色聊天的 Qwen 角色扮演模型，支持遵循人物设定指令、推进话题和共情倾听",
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen-plus-character-ja",
@@ -3689,26 +3829,6 @@
       "status": 1,
       "tags": "文件,多模态,38.2K",
       "vendor_name": "Alibaba"
-    },
-    {
-      "description": "用于聊天、推理和工具调用、支持可切换思考的稠密 8B Qwen3 模型",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "Qwen/Qwen3-8B",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,开源权重,已弃用,32.8K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "用于微调和研究的预训练 Qwen3.5 基础检查点，不含指令调优",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "Qwen/Qwen3.5-35B-A3B-Base",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "开源权重,已弃用,65.5K",
-      "vendor_name": "Thinking Machines"
     },
     {
       "description": "大规模开源 Qwen 多模态 MoE 模型，面向视觉智能体与长程技术任务",
@@ -3761,16 +3881,6 @@
       "vendor_name": "Thinking Machines"
     },
     {
-      "description": "用于微调和研究的预训练 Qwen3.5 基础检查点，不含指令调优",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "Qwen/Qwen3.5-9B-Base",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "开源权重,已弃用,65.5K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
       "description": "开源多模态 Qwen MoE 模型，适合需要视觉、音频与代码能力的本地智能体",
       "endpoints": null,
       "icon": "",
@@ -3811,6 +3921,16 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "用于编程、智能体任务以及图像和视频理解的稠密 27B 视觉语言模型",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "Qwen/Qwen3.8-27B:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,测试版,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
       "description": "Qwen 4 小型 MoE（总计 35B，激活 3B），支持视觉、工具调用和推理",
       "endpoints": null,
       "icon": "",
@@ -3828,6 +3948,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,开源权重,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "Qwen 4 小型 MoE（总计 35B，激活 3B），支持视觉、工具调用和推理",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "Qwen/Qwen4-35B-A3B:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,测试版,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -3971,16 +4101,6 @@
       "vendor_name": "Alibaba"
     },
     {
-      "description": "Qwen3-8B 是由 alibaba 提供的人工智能模型。",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "Qwen3-8B",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,开源权重,131K",
-      "vendor_name": "Alibaba"
-    },
-    {
       "description": "语音转写模型，面向精准的音频转文本与字幕工作流",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -4005,16 +4125,6 @@
       "endpoints": null,
       "icon": "Qwen.Color",
       "model_name": "qwen3-coder-30b-a3b-instruct",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "工具,开源权重,262.1K",
-      "vendor_name": "Alibaba"
-    },
-    {
-      "description": "Qwen3-Coder-30B-A3B-Instruct 是由 alibaba 提供的人工智能模型。",
-      "endpoints": null,
-      "icon": "Qwen.Color",
-      "model_name": "Qwen3-Coder-30B-A3B-Instruct",
       "name_rule": 0,
       "status": 1,
       "tags": "工具,开源权重,262.1K",
@@ -4271,6 +4381,16 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "qwen3.5-4b 是由 alibaba 提供的人工智能模型。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "qwen3.5-4b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "qwen3.5-9b 是由 alibaba 提供的人工智能模型。",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -4521,6 +4641,16 @@
       "vendor_name": "Alibaba"
     },
     {
+      "description": "Qwen3.8-Flash-Next 是由 alibaba 提供的人工智能模型。",
+      "endpoints": null,
+      "icon": "Qwen.Color",
+      "model_name": "Qwen3.8-Flash-Next",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,262.1K",
+      "vendor_name": "Alibaba"
+    },
+    {
       "description": "2.4 万亿参数的 MoE 旗舰模型，面向编程、专业工作、多模态理解与长程智能体工作流",
       "endpoints": null,
       "icon": "Qwen.Color",
@@ -4539,6 +4669,16 @@
       "status": 1,
       "tags": "推理,工具,文件,多模态,音频,1M",
       "vendor_name": "Alibaba"
+    },
+    {
+      "description": "用于编程、智能体任务以及图像和视频理解的稠密 27B 视觉语言模型",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "qwen38-27b",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,262.1K",
+      "vendor_name": "Sarvam AI"
     },
     {
       "description": "Qwen 4 小型 MoE（总计 35B，激活 3B），支持视觉、工具调用和推理",
@@ -4608,6 +4748,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,多模态,262.1K",
+      "vendor_name": "SenseNova (China)"
+    },
+    {
+      "description": "SenseNova 多模态智能体模型，适用于办公和视觉创作，支持深度思考、工具调用和长上下文",
+      "endpoints": null,
+      "icon": "SenseNova.Color",
+      "model_name": "sensenova-6.9-flash",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,多模态,1M",
       "vendor_name": "SenseNova (China)"
     },
     {
@@ -4801,16 +4951,6 @@
       "vendor_name": "StepFun (Global)"
     },
     {
-      "description": "阶跃星辰路由模型，将请求分发至合适的 Step 模型。",
-      "endpoints": null,
-      "icon": "Stepfun",
-      "model_name": "step-router-v1",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,256K",
-      "vendor_name": "StepFun Step Plan (China)"
-    },
-    {
       "description": "语音生成模型，面向可控音色、旁白解说与音频交付",
       "endpoints": null,
       "icon": "Stepfun",
@@ -4848,6 +4988,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "音频",
+      "vendor_name": "StepFun (Global)"
+    },
+    {
+      "description": "语音理解聊天模型，可接收语音或文字对话轮次，理解语气和上下文，调用工具并以文字回复",
+      "endpoints": null,
+      "icon": "Stepfun",
+      "model_name": "stepaudio-3-chat",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "工具,文件,音频",
       "vendor_name": "StepFun (Global)"
     },
     {
@@ -4891,16 +5041,6 @@
       "vendor_name": "OpenAI"
     },
     {
-      "description": "多模态 MoE 推理模型（总参数 975B，激活 41B），支持文本、图像与音频",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "thinkingmachines/Inkling",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,文件,开源权重,多模态,已弃用,65.5K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
       "description": "用于智能体编程、视觉和知识工作的循环式 MoE 推理模型（总计 26.4B，循环运行时激活 5.4B）",
       "endpoints": null,
       "icon": "",
@@ -4941,6 +5081,16 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "用于智能体编程、视觉和知识工作的循环式 MoE 推理模型（总计 26.4B，循环运行时激活 5.4B）",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,测试版,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
       "description": "用于智能体编程、视觉和知识型工作的多模态 MoE 推理模型（总参数 594B，激活参数 17B）",
       "endpoints": null,
       "icon": "",
@@ -4961,6 +5111,16 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "用于智能体编程、视觉和知识型工作的多模态 MoE 推理模型（总参数 594B，激活参数 17B）",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "thinkingmachines/Inkling-2-Small:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,文件,开源权重,多模态,测试版,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
       "description": "用于文本、图像和音频的多模态 MoE 推理模型（总计 276B，激活 12B）",
       "endpoints": null,
       "icon": "",
@@ -4978,36 +5138,6 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,文件,开源权重,多模态,262.1K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "用于文本、图像和音频的多模态 MoE 推理模型（总计 276B，激活 12B）",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,文件,开源权重,多模态,已弃用,262.1K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "多模态 MoE 推理模型（总参数 975B，激活 41B），支持文本、图像与音频",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "thinkingmachines/Inkling:peft:262144",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,文件,开源权重,多模态,已弃用,262.1K",
-      "vendor_name": "Thinking Machines"
-    },
-    {
-      "description": "多模态 MoE 推理模型（总参数 975B，激活 41B），支持文本、图像与音频",
-      "endpoints": null,
-      "icon": "",
-      "model_name": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
-      "name_rule": 0,
-      "status": 1,
-      "tags": "推理,工具,文件,开源权重,多模态,已弃用,262.1K",
       "vendor_name": "Thinking Machines"
     },
     {
@@ -5067,7 +5197,7 @@
       "model_name": "trinity-large-thinking",
       "name_rule": 0,
       "status": 1,
-      "tags": "推理,工具,开源权重,测试版,262.1K",
+      "tags": "推理,工具,开源权重,已弃用,262.1K",
       "vendor_name": "Arcee"
     },
     {
@@ -5151,6 +5281,16 @@
       "vendor_name": "Thinking Machines"
     },
     {
+      "description": "原生多模态 GLM 模型，面向高效编程与长程智能体任务",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "zai-org/GLM-5.3-Flash:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,测试版,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
       "description": "GLM 旗舰模型，面向长程编程、智能体与复杂项目交付",
       "endpoints": null,
       "icon": "",
@@ -5158,6 +5298,16 @@
       "name_rule": 0,
       "status": 1,
       "tags": "推理,工具,开源权重,262.1K",
+      "vendor_name": "Thinking Machines"
+    },
+    {
+      "description": "GLM 旗舰模型，面向长程编程、智能体与复杂项目交付",
+      "endpoints": null,
+      "icon": "",
+      "model_name": "zai-org/GLM-5.3:peft:262144:serving",
+      "name_rule": 0,
+      "status": 1,
+      "tags": "推理,工具,开源权重,测试版,262.1K",
       "vendor_name": "Thinking Machines"
     }
   ],
