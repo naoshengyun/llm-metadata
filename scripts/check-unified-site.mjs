@@ -251,6 +251,8 @@ try {
   const structuredCoverage = files['display-coverage.json']
     ? JSON.parse(await get(current.fixedBase + 'display-coverage.json'))
     : null;
+  const flashName = english.deepseek.models['deepseek-v4.1-flash'].name;
+  const flashDetailsLabel = 'View details for ' + flashName;
   const display = english['moonshotai-cn'].models['kimi-k3.1-pro'];
   const qwenQuote = english['alibaba-cn'].models['qwen4-max'].pricing_view.groups
     .flatMap((group) => group.quotes)
@@ -442,7 +444,7 @@ try {
     await page.getByRole('button', { name: 'Card view' }).click();
     const flashCard = page.locator('article').filter({
       has: page.getByRole('button', {
-        name: 'View details for DeepSeek V4.1 Flash 1017',
+        name: flashDetailsLabel,
         exact: true,
       }),
     });
@@ -453,7 +455,7 @@ try {
       'deepseek-v4.1-flash',
     );
     await page
-      .getByRole('button', { name: 'View details for DeepSeek V4.1 Flash 1017', exact: true })
+      .getByRole('button', { name: flashDetailsLabel, exact: true })
       .click();
     await expectVisible(
       page.locator('[data-pricing-provider="deepseek"][data-pricing-model="deepseek-v4.1-flash"]'),
@@ -473,7 +475,7 @@ try {
       .fill('deepseek-v4.1-flash');
     await page
       .getByRole('button', {
-        name: 'DeepSeek V4.1 Flash 1017 DeepSeek · deepseek-v4.1-flash',
+        name: flashName + ' DeepSeek · deepseek-v4.1-flash',
         exact: true,
       })
       .click();
@@ -493,7 +495,7 @@ try {
     await page.getByRole('button', { name: 'Table view' }).click();
     const flashRow = page.getByRole('row').filter({
       has: page.getByRole('button', {
-        name: 'View details for DeepSeek V4.1 Flash 1017',
+        name: flashDetailsLabel,
         exact: true,
       }),
     });
