@@ -3,6 +3,11 @@ import { localizePrice } from './pricing-display-labels';
 
 // Exact source descriptions: changed or unknown text remains visible until reviewed.
 const descriptions: Record<string, readonly [string, string, string]> = {
+  'Upstage Solar API standard list price.': [
+    'Upstage Solar API standard list price.',
+    'Upstage Solar API 标准原价。',
+    'Upstage Solar API の標準定価。',
+  ],
   'Original USD for https://api.x.ai/v1/videos/generations. Rates are assigned by generated video resolution; media input charges retain their own units.':
     [
       'Video rates depend on output resolution. Media inputs are charged separately in their listed units.',

@@ -2,6 +2,7 @@
   "status": "candidate-only; requires separate price-list/target/application approval",
   "rationale": "Exact official IDs only; synchronous Standard/global original USD or domestic original CNY/Beijing cache list where stated. Direct Images raster only. On 2026-11-25 the user approved unified explicit-cache customer display and billing for the nine complete Beijing tariffs: qwen-doc-turbo, qwen-flash, qwen-plus, qwen3-coder-flash, qwen3-vl-plus, qwen3.7-flash, qwen3.7-max, qwen3.7-plus and qwen3.8-max. Together with qwen3.8-flash and the existing qwen3.5/3.6 flash/plus selections, these use complete explicit CNY prices and conditions as one customer-facing baseline, not per-request matching of upstream implicit versus explicit costs. Models without complete explicit evidence and other regions/endpoints remain unchanged. Batch, duplicate protocol lists and retired Hunyuan list remain in raw catalog but are not default candidates. No real account/channel/alias/group mapping is written.",
   "selection": {
+    "solar-mini-4-5": "us-upstage-solar-mini-4-5-standard",
     "gemini-3-pro-image": "us-google-gemini-3-pro-image-developer-standard",
     "gemini-3.1-flash-image": "us-google-gemini-3.1-flash-image-developer-standard",
     "gemini-3.1-flash-lite-image": "us-google-gemini-3.1-flash-lite-image-developer-standard",
