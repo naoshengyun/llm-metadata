@@ -22,6 +22,7 @@ export interface ModelBase {
   status?: string;
   release_date?: string;
   last_updated?: string;
+  outputDuration?: { minSeconds: number; maxSeconds: number };
   knowledge?: string;
   open_weights?: boolean;
 }

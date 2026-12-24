@@ -36,6 +36,16 @@ export function formatContext(tokens?: number): string {
   return String(tokens);
 }
 
+export function formatOutputDuration(
+  value: { minSeconds: number; maxSeconds: number },
+  locale: Locale,
+): string {
+  const range = `${value.minSeconds}–${value.maxSeconds}`;
+  if (locale === 'zh') return `${range} 秒`;
+  if (locale === 'ja') return `${range}秒`;
+  return `${range} seconds`;
+}
+
 /** UI 语言 → Intl 语言标签 */
 export const INTL_LOCALES: Record<Locale, string> = { en: 'en', zh: 'zh-CN', ja: 'ja' };
 

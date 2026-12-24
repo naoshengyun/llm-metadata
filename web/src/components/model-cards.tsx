@@ -14,7 +14,7 @@ import { BlurFade } from '@/components/ui/blur-fade';
 import { MagicCard } from '@/components/ui/magic-card';
 import { ShineBorder } from '@/components/ui/shine-border';
 import type { Model, ProviderIndexItem } from '@/lib/api';
-import { formatContext, formatDate } from '@/lib/format';
+import { formatContext, formatDate, formatOutputDuration } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { DEFAULT_DIRECTION, buildModelRows, type ModelRow } from '@/lib/model-rows';
 import { useNewApi } from '@/lib/newapi';
@@ -143,7 +143,14 @@ function ModelCard({
               </>
             )}
             <Stat label={t('table.context')} value={formatContext(model.limit?.context)} />
-            <Stat label={t('detail.maxOutputShort')} value={formatContext(model.limit?.output)} />
+            <Stat
+              label={model.outputDuration ? t('detail.outputDuration') : t('detail.maxOutputShort')}
+              value={
+                model.outputDuration
+                  ? formatOutputDuration(model.outputDuration, locale)
+                  : formatContext(model.limit?.output)
+              }
+            />
           </dl>
 
           {model.release_date && (

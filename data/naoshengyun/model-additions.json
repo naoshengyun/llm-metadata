@@ -1,9 +1,16 @@
 {
   "schemaVersion": 1,
   "source": {
-    "url": "https://www.volcengine.com/docs/82379/2891502",
-    "sha256": "21ff5489008588df9e8dbcc2edc2847397a35ffdea05a7874b562a09dd6fec6a",
-    "checkedAt": "2026-12-23"
+    "url": "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh",
+    "sha256": "30e95eb938065d9ed61c2a98d267c22690f1189792580a2f7cb659b52d25946d",
+    "checkedAt": "2026-12-24",
+    "supplemental": [
+      {
+        "url": "https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh",
+        "sha256": "bc3b6a63b48fae0775d09bf5b46821cc1117198c2993616f43eedc6a480a24b1",
+        "checkedAt": "2026-12-24"
+      }
+    ]
   },
   "locales": {
     "en": {
@@ -11,13 +18,17 @@
         "doubao-seedance-2-6-261215": {
           "id": "doubao-seedance-2-6-261215",
           "name": "Doubao-Seedance-2.6",
-          "description": "Video model for text-to-video, image-to-video, and reference-to-video generation with optional voice references",
+          "release_date": "2026-12",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "Video generation and editing model for text, image, video, and audio references. Generates videos from 4 to 30 seconds.",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
           "name": "Doubao-Seedance-2.5-Flash",
-          "description": "Video model for text-to-video, image-to-video, and reference-to-video generation with optional voice references",
+          "release_date": "2026-11",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "Video generation and editing model for text, image, video, and audio references. Generates videos from 4 to 30 seconds.",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         }
       }
@@ -27,13 +38,17 @@
         "doubao-seedance-2-6-261215": {
           "id": "doubao-seedance-2-6-261215",
           "name": "Doubao-Seedance-2.6",
-          "description": "用于文本生成视频、图像生成视频和参考生成视频的模型，支持可选的语音参考",
+          "release_date": "2026-12",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "用于文本、图像、视频和音频参考的视频生成与编辑模型，可生成 4 至 30 秒的视频。",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
           "name": "Doubao-Seedance-2.5-Flash",
-          "description": "用于文本生成视频、图像生成视频和参考生成视频的模型，支持可选的语音参考",
+          "release_date": "2026-11",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "用于文本、图像、视频和音频参考的视频生成与编辑模型，可生成 4 至 30 秒的视频。",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         }
       }
@@ -43,13 +58,17 @@
         "doubao-seedance-2-6-261215": {
           "id": "doubao-seedance-2-6-261215",
           "name": "Doubao-Seedance-2.6",
-          "description": "テキストから動画、画像から動画、リファレンスから動画を生成でき、音声リファレンスにも対応した動画モデル",
+          "release_date": "2026-12",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "テキスト、画像、動画、音声を参考に動画を生成・編集するモデルです。生成時間は4～30秒です。",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
           "name": "Doubao-Seedance-2.5-Flash",
-          "description": "テキストから動画、画像から動画、リファレンスから動画を生成でき、音声リファレンスにも対応した動画モデル",
+          "release_date": "2026-11",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "テキスト、画像、動画、音声を参考に動画を生成・編集するモデルです。生成時間は4～30秒です。",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         }
       }

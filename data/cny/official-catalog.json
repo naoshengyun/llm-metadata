@@ -7275,9 +7275,14 @@
         "checkedAt": "2026-12-23",
         "supplemental": [
           {
-            "url": "https://www.volcengine.com/docs/82379/2891502",
-            "sha256": "21ff5489008588df9e8dbcc2edc2847397a35ffdea05a7874b562a09dd6fec6a",
-            "checkedAt": "2026-12-23"
+            "url": "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh",
+            "sha256": "30e95eb938065d9ed61c2a98d267c22690f1189792580a2f7cb659b52d25946d",
+            "checkedAt": "2026-12-24"
+          },
+          {
+            "url": "https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh",
+            "sha256": "bc3b6a63b48fae0775d09bf5b46821cc1117198c2993616f43eedc6a480a24b1",
+            "checkedAt": "2026-12-24"
           },
           {
             "url": "https://docs.volcengine.com/docs/ark/model-list?lang=zh",
@@ -7419,9 +7424,14 @@
         "checkedAt": "2026-12-23",
         "supplemental": [
           {
-            "url": "https://www.volcengine.com/docs/82379/2891502",
-            "sha256": "21ff5489008588df9e8dbcc2edc2847397a35ffdea05a7874b562a09dd6fec6a",
-            "checkedAt": "2026-12-23"
+            "url": "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh",
+            "sha256": "30e95eb938065d9ed61c2a98d267c22690f1189792580a2f7cb659b52d25946d",
+            "checkedAt": "2026-12-24"
+          },
+          {
+            "url": "https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh",
+            "sha256": "bc3b6a63b48fae0775d09bf5b46821cc1117198c2993616f43eedc6a480a24b1",
+            "checkedAt": "2026-12-24"
           },
           {
             "url": "https://docs.volcengine.com/docs/ark/model-list?lang=zh",

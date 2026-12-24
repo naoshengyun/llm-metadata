@@ -248,6 +248,15 @@ try {
   assert.ok((await get('legacy-publication.html')).includes('./' + firstSource));
   assert.notEqual(await get(firstSource), canonical);
   const english = JSON.parse(await get('api/all.json'));
+  const newSeedanceModels = [
+    ['doubao-seedance-2-6-261215', '2026-12'],
+    ['doubao-seedance-2-5-flash-261115', '2026-11'],
+  ];
+  for (const [modelId, releaseDate] of newSeedanceModels) {
+    const model = english.volcengine.models[modelId];
+    assert.equal(model.release_date, releaseDate);
+    assert.deepEqual(model.outputDuration, { minSeconds: 4, maxSeconds: 30 });
+  }
   const structuredCoverage = files['display-coverage.json']
     ? JSON.parse(await get(current.fixedBase + 'display-coverage.json'))
     : null;
@@ -544,6 +553,11 @@ try {
       }
     }
 
+    await goto(select('volcengine', seedance));
+    for (const [modelId] of newSeedanceModels) {
+      await goto(select('volcengine', modelId));
+      await expectVisible(page.getByText('4–30 seconds', { exact: true }).first());
+    }
     await goto(select('volcengine', seedance));
     for (const name of [
       structuredCoverage

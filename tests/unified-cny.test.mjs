@@ -170,12 +170,14 @@ test('local Seedance metadata additions join exact selected task prices in all l
   const expected = [
     {
       modelId: 'doubao-seedance-2-6-261215',
+      releaseDate: '2026-12',
       resolutions: ['720p', '1080p', '4k'],
       quoteId: 'volcengine--doubao-seedance-2-6-261215--cn-beijing-task-online-original',
       amounts: [70, 42, 77, 46, 31, 19],
     },
     {
       modelId: 'doubao-seedance-2-5-flash-261115',
+      releaseDate: '2026-11',
       resolutions: ['480p', '720p'],
       quoteId: 'volcengine--doubao-seedance-2-5-flash-261115--cn-beijing-task-online-original',
       amounts: [46, 28, 46, 28],
@@ -189,6 +191,8 @@ test('local Seedance metadata additions join exact selected task prices in all l
     for (const item of expected) {
       const model = catalog.volcengine.models[item.modelId];
       assert.equal(model.id, item.modelId);
+      assert.equal(model.release_date, item.releaseDate);
+      assert.deepEqual(model.outputDuration, { minSeconds: 4, maxSeconds: 30 });
       assert.equal(model.cnyPrice.exported, true);
       assert.equal(model.cnyPrice.selectedQuoteId, item.quoteId);
       assert.equal(model.pricing_view.selectedQuoteId, item.quoteId);
