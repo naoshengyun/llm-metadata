@@ -215,6 +215,24 @@ test('local Seedance metadata additions join exact selected task prices in all l
   assert.ok(read('manifest.json').inputs['naoshengyun/model-additions']);
 });
 
+test('Seedance display names use official product titles while preserving dated model IDs', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'cny-seedance-display-names-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const candidate = join(dir, 'candidate');
+  run(candidate);
+  const read = (file) => JSON.parse(readFileSync(join(candidate, file), 'utf8'));
+  const additions = JSON.parse(readFileSync('data/naoshengyun/model-additions.json', 'utf8'));
+  for (const locale of ['en', 'zh', 'ja']) {
+    const prefix = locale === 'en' ? 'api/' : 'api/i18n/' + locale + '/';
+    const catalog = read(prefix + 'all.json');
+    for (const { providerId, modelId, name } of additions.modelNameOverrides) {
+      const model = catalog[providerId].models[modelId];
+      assert.equal(model.id, modelId);
+      assert.equal(model.name, name);
+    }
+  }
+});
+
 test('subscription and retired providers are omitted from the catalog and official checks', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'cny-subscription-scope-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

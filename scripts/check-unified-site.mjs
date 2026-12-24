@@ -248,6 +248,13 @@ try {
   assert.ok((await get('legacy-publication.html')).includes('./' + firstSource));
   assert.notEqual(await get(firstSource), canonical);
   const english = JSON.parse(await get('api/all.json'));
+  const modelNameOverrides = JSON.parse(
+    await readFile('data/naoshengyun/model-additions.json', 'utf8'),
+  ).modelNameOverrides;
+  for (const { providerId, modelId, name } of modelNameOverrides) {
+    assert.equal(english[providerId].models[modelId].id, modelId);
+    assert.equal(english[providerId].models[modelId].name, name);
+  }
   const newSeedanceModels = [
     ['doubao-seedance-2-6-261215', '2026-12'],
     ['doubao-seedance-2-5-flash-261115', '2026-11'],
@@ -316,6 +323,13 @@ try {
     });
     const goto = (path) => page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     const expectVisible = (locator) => locator.waitFor({ timeout: 7000 });
+    if (viewport.width === 1366) {
+      for (const { providerId, modelId, name } of modelNameOverrides) {
+        await goto(select(providerId, modelId));
+        await expectVisible(page.getByRole('heading', { name, exact: true }));
+        await expectVisible(page.getByText(modelId, { exact: true }).first());
+      }
+    }
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
     const readCopy = async (button) => {
       const target = await button.elementHandle();

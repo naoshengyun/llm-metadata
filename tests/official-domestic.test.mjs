@@ -42,6 +42,31 @@ test('Ark release evidence covers Seedance release dates and output durations', 
   assert.match(release.toString(), /202611/);
 });
 
+test('Ark model detail titles provide undated display names for every priced Seedance ID', () => {
+  const additions = JSON.parse(readFileSync('data/naoshengyun/model-additions.json', 'utf8'));
+  const expectedModelIds = currentCatalog.records
+    .filter(
+      ({ provider, model }) =>
+        provider === 'volcengine' && model.startsWith('doubao-seedance-'),
+    )
+    .map(({ model }) => model)
+    .sort();
+  assert.deepEqual(
+    additions.modelNameOverrides.map(({ modelId }) => modelId).sort(),
+    expectedModelIds,
+  );
+  for (const override of additions.modelNameOverrides) {
+    const body = gunzipSync(readFileSync(override.source.fixture));
+    assert.equal(
+      createHash('sha256').update(body).digest('hex'),
+      override.source.sha256,
+      override.modelId,
+    );
+    const title = /<title[^>]*>([^<]+)<\/title>/.exec(body.toString())?.[1];
+    assert.equal(title, override.name + ' - 火山方舟', override.modelId);
+  }
+});
+
 const bailianExplicitReference = 'dashscope--qwen3.7-plus--cn-beijing-online-original-explicit';
 const kimiProBatchReference = 'cn-moonshot-kimi-k3.1-pro-batch';
 const historicalReferenceBaseline = join(directory, 'historical-reference-baseline');
