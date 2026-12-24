@@ -161,6 +161,60 @@ test('unified candidate covers the researched catalog and exports every selected
   }
 });
 
+test('local Seedance metadata additions join exact selected task prices in all locales', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'cny-local-seedance-additions-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const candidate = join(dir, 'candidate');
+  run(candidate);
+  const read = (file) => JSON.parse(readFileSync(join(candidate, file), 'utf8'));
+  const expected = [
+    {
+      modelId: 'doubao-seedance-2-6-261215',
+      releaseDate: '2026-12',
+      resolutions: ['720p', '1080p', '4k'],
+      quoteId: 'volcengine--doubao-seedance-2-6-261215--cn-beijing-task-online-original',
+      amounts: [70, 42, 77, 46, 31, 19],
+    },
+    {
+      modelId: 'doubao-seedance-2-5-flash-261115',
+      releaseDate: '2026-11',
+      resolutions: ['480p', '720p'],
+      quoteId: 'volcengine--doubao-seedance-2-5-flash-261115--cn-beijing-task-online-original',
+      amounts: [46, 28, 46, 28],
+    },
+  ];
+  const coverage = read('coverage.json');
+  const selected = read('selection.json');
+  for (const locale of ['en', 'zh', 'ja']) {
+    const prefix = locale === 'en' ? 'api/' : 'api/i18n/' + locale + '/';
+    const catalog = read(prefix + 'all.json');
+    for (const item of expected) {
+      const model = catalog.volcengine.models[item.modelId];
+      assert.equal(model.id, item.modelId);
+      assert.equal(model.release_date, item.releaseDate);
+      assert.deepEqual(model.outputDuration, { minSeconds: 4, maxSeconds: 30 });
+      assert.equal(model.cnyPrice.exported, true);
+      assert.equal(model.cnyPrice.selectedQuoteId, item.quoteId);
+      assert.equal(model.pricing_view.selectedQuoteId, item.quoteId);
+      assert.deepEqual(model.pricing_view.summary.resolutions, item.resolutions);
+      assert.deepEqual(model.modalities, {
+        input: ['text', 'image', 'video', 'audio'],
+        output: ['video'],
+      });
+      const row = coverage.models.find(
+        (entry) => entry.providerId === 'volcengine' && entry.modelId === item.modelId,
+      );
+      assert.equal(row?.status, 'selected');
+      assert.equal(selected[item.modelId], item.quoteId);
+      const quote = coverage.quotes.find(({ quoteId }) => quoteId === item.quoteId);
+      assert.equal(quote.outputKind, 'task-model');
+      assert.deepEqual(quote.originalQuote.conditions.syncableResolutions, item.resolutions);
+      assert.deepEqual(quote.sourcePrice.map((tier) => tier.charges[0].amount), item.amounts);
+    }
+  }
+  assert.ok(read('manifest.json').inputs['naoshengyun/model-additions']);
+});
+
 test('subscription and retired providers are omitted from the catalog and official checks', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'cny-subscription-scope-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

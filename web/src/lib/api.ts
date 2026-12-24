@@ -179,6 +179,7 @@ export interface Model {
   status?: string;
   release_date?: string;
   last_updated?: string;
+  outputDuration?: { minSeconds: number; maxSeconds: number };
   /** 知识截止日期（ISO） */
   knowledge?: string;
   reasoning?: boolean;

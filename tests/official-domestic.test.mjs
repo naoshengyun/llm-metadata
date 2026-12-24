@@ -16,6 +16,32 @@ after(() => rmSync(directory, { recursive: true, force: true }));
 execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
 const attemptedAt = '2026-11-18T13:00:00Z';
 
+test('Ark release evidence covers Seedance release dates and output durations', () => {
+  const additions = JSON.parse(readFileSync('data/naoshengyun/model-additions.json', 'utf8'));
+  const guide = gunzipSync(
+    readFileSync(
+      new URL('./fixtures/official-check/domestic/volcengine-seedance-guide-2026-12-24.gz', import.meta.url),
+    ),
+  );
+  const release = gunzipSync(
+    readFileSync(
+      new URL('./fixtures/official-check/domestic/volcengine-release-2026-12-24.gz', import.meta.url),
+    ),
+  );
+  assert.equal(createHash('sha256').update(guide).digest('hex'), additions.source.sha256);
+  assert.equal(
+    createHash('sha256').update(release).digest('hex'),
+    additions.source.supplemental[0].sha256,
+  );
+  for (const modelId of ['doubao-seedance-2-6-261215', 'doubao-seedance-2-5-flash-261115']) {
+    assert.ok(guide.includes(Buffer.from(modelId)));
+    assert.ok(release.includes(Buffer.from(modelId)));
+  }
+  assert.match(guide.toString(), /最长为 30 秒/);
+  assert.match(release.toString(), /202612/);
+  assert.match(release.toString(), /202611/);
+});
+
 const bailianExplicitReference = 'dashscope--qwen3.7-plus--cn-beijing-online-original-explicit';
 const kimiProBatchReference = 'cn-moonshot-kimi-k3.1-pro-batch';
 const historicalReferenceBaseline = join(directory, 'historical-reference-baseline');
@@ -345,6 +371,54 @@ test('Ark checks Seedance 2.5 online tariffs through 1080p', async () => {
     seedance25.observed.sourcePrice.map((tier) => tier.charges[0].amount),
     [70, 42, 70, 42, 77, 46],
   );
+});
+
+test('Ark checks Seedance 2.6 and Seedance 2.5 Flash exact resolution tariffs', async () => {
+  const report = await check('volcengine', undefined, 200, 200, '2026-12-23T18:00:00Z');
+  const cases = [
+    [
+      'doubao-seedance-2-6-261215',
+      '2026-12',
+      [
+        ['720p-none', 70],
+        ['720p-video', 42],
+        ['1080p-none', 77],
+        ['1080p-video', 46],
+        ['4k-none', 31],
+        ['4k-video', 19],
+      ],
+    ],
+    [
+      'doubao-seedance-2-5-flash-261115',
+      '2026-11',
+      [
+        ['480p-none', 46],
+        ['480p-video', 28],
+        ['720p-none', 46],
+        ['720p-video', 28],
+      ],
+    ],
+  ];
+  for (const [modelId, releaseDate, expected] of cases) {
+    const quoteId = 'volcengine--' + modelId + '--cn-beijing-task-online-original';
+    const result = resultFor(report, quoteId);
+    assert.equal(result?.status, 'unchanged', result?.reason);
+    assert.deepEqual(
+      result.observed.sourcePrice.map(({ name, charges: [{ amount }] }) => [name, amount]),
+      expected,
+    );
+    assert.equal(result.observed.conditions.billingUsage, 'usage.completion_tokens');
+    assert.equal(result.observed.conditions.videoInputTokenMinimum, true);
+    const addition = JSON.parse(
+      readFileSync('data/naoshengyun/model-additions.json', 'utf8'),
+    ).locales.en.volcengine[modelId];
+    assert.equal(addition.release_date, releaseDate);
+    assert.deepEqual(addition.outputDuration, { minSeconds: 4, maxSeconds: 30 });
+    assert.deepEqual(
+      result.observed.conditions.syncableResolutions,
+      modelId === 'doubao-seedance-2-6-261215' ? ['720p', '1080p', '4k'] : ['480p', '720p'],
+    );
+  }
 });
 
 test('Bailian Beijing tiers use compatible-mode original CNY and distinguish cache modes', async () => {
@@ -758,7 +832,14 @@ test('Ark uses the real model list on the client-rendered response', async () =>
     ({ sourceId, selected }) => sourceId === 'volcengine-cn' && selected,
   );
   assert.ok(ark.some(({ nativeKey }) => nativeKey === 'doubao-seedream-5-0-260128'));
-  for (const row of ark) assert.equal(row.status, 'unchanged', row.id + ': ' + row.reason);
+  const newerModels = new Set(['doubao-seedance-2-6-261215', 'doubao-seedance-2-5-flash-261115']);
+  for (const row of ark.filter(({ id }) => ![...newerModels].some((modelId) => id.includes(modelId))))
+    assert.equal(row.status, 'unchanged', row.id + ': ' + row.reason);
+  const seedance26 = ark.find(({ id }) => id.includes('doubao-seedance-2-6-261215'));
+  assert.equal(seedance26.status, 'failed');
+  assert.match(seedance26.reason, /Missing Ark exact model ID in model list/);
+  const seedance25Flash = ark.find(({ id }) => id.includes('doubao-seedance-2-5-flash-261115'));
+  assert.equal(seedance25Flash.status, 'unchanged', seedance25Flash.reason);
 });
 
 test('Ark audio-cache amounts remain readable without exporting the incomplete old token expression', async () => {

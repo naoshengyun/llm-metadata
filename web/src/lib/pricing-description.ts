@@ -3,6 +3,18 @@ import { localizePrice } from './pricing-display-labels';
 
 // Exact source descriptions: changed or unknown text remains visible until reviewed.
 const descriptions: Record<string, readonly [string, string, string]> = {
+  'Official Ark online video-token rates for 720p, 1080p and 4K. Billing uses usage.completion_tokens. With input video, the count includes the resolution-dependent minimum token charge.':
+    [
+      'Ark online video generation is charged per million completion tokens. Seedance 2.6 rates vary by output resolution and whether the request includes input video. Video input has a resolution-specific minimum token charge.',
+      '火山引擎 Ark 在线视频生成按百万 completion token 计费。Seedance 2.6 费率按输出分辨率及是否包含输入视频区分。包含输入视频时，按对应分辨率收取最低 Token 用量。',
+      'Ark のオンライン動画生成は completion token 百万単位で課金されます。Seedance 2.6 の料金は出力解像度と入力動画の有無で異なります。入力動画を含む場合、解像度ごとの最低 Token 使用量が適用されます。',
+    ],
+  'Official Ark online video-token rates for 480p and 720p. Billing uses usage.completion_tokens. With input video, the count includes the resolution-dependent minimum token charge.':
+    [
+      'Ark online video generation is charged per million completion tokens. Seedance 2.5 Flash rates vary by output resolution and whether the request includes input video. Video input has a resolution-specific minimum token charge.',
+      '火山引擎 Ark 在线视频生成按百万 completion token 计费。Seedance 2.5 Flash 费率按输出分辨率及是否包含输入视频区分。包含输入视频时，按对应分辨率收取最低 Token 用量。',
+      'Ark のオンライン動画生成は completion token 百万単位で課金されます。Seedance 2.5 Flash の料金は出力解像度と入力動画の有無で異なります。入力動画を含む場合、解像度ごとの最低 Token 使用量が適用されます。',
+    ],
   'Upstage Solar API standard list price.': [
     'Standard on-demand token rates for Solar Mini 4.5 on the Upstage API.',
     'Upstage Solar API 标准原价。',

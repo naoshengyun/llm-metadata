@@ -7263,6 +7263,273 @@
       "unit": "per-charge"
     },
     {
+      "id": "volcengine--doubao-seedance-2-6-261215--cn-beijing-task-online-original",
+      "provider": "volcengine",
+      "model": "doubao-seedance-2-6-261215",
+      "priceList": "cn-beijing-task-online-original",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://docs.volcengine.com/docs/zh/ark/model-pricing.md",
+        "sha256": "8044ffcf5df0405c0946ad02ae8e427e05564b497d9a4611590afaed3b072e1a",
+        "checkedAt": "2026-12-23",
+        "supplemental": [
+          {
+            "url": "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh",
+            "sha256": "30e95eb938065d9ed61c2a98d267c22690f1189792580a2f7cb659b52d25946d",
+            "checkedAt": "2026-12-24"
+          },
+          {
+            "url": "https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh",
+            "sha256": "bc3b6a63b48fae0775d09bf5b46821cc1117198c2993616f43eedc6a480a24b1",
+            "checkedAt": "2026-12-24"
+          },
+          {
+            "url": "https://docs.volcengine.com/docs/ark/model-list?lang=zh",
+            "sha256": "9c512b7ba0153975d0d117f37b5c2f4f0ff95759a914bf344f67bba55f58b05a",
+            "checkedAt": "2026-12-23"
+          }
+        ]
+      },
+      "required": [],
+      "cost": {},
+      "description": "Official Ark online video-token rates for 720p, 1080p and 4K. Billing uses usage.completion_tokens. With input video, the count includes the resolution-dependent minimum token charge.",
+      "kind": "task",
+      "task": {
+        "plugin": "doubao",
+        "model": "doubao-seedance-2-6-261215",
+        "rejectUnmatched": true,
+        "tiers": [
+          {
+            "name": "720p-none",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 70,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "720p",
+              "video_input": "none"
+            }
+          },
+          {
+            "name": "720p-video",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 42,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "720p",
+              "video_input": "video"
+            }
+          },
+          {
+            "name": "1080p-none",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 77,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "1080p",
+              "video_input": "none"
+            }
+          },
+          {
+            "name": "1080p-video",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 46,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "1080p",
+              "video_input": "video"
+            }
+          },
+          {
+            "name": "4k-none",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 31,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "4k",
+              "video_input": "none"
+            }
+          },
+          {
+            "name": "4k-video",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 19,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "4k",
+              "video_input": "video"
+            }
+          }
+        ]
+      },
+      "feeDeclarations": [
+        {
+          "field": "task.tokens",
+          "status": "charged",
+          "unit": "per_million_tokens",
+          "sourceUrl": "https://docs.volcengine.com/docs/zh/ark/model-pricing.md"
+        }
+      ],
+      "conditions": {
+        "billingUsage": "usage.completion_tokens",
+        "videoInputTokenMinimum": true,
+        "syncableResolutions": [
+          "720p",
+          "1080p",
+          "4k"
+        ]
+      },
+      "unit": "per-charge"
+    },
+    {
+      "id": "volcengine--doubao-seedance-2-5-flash-261115--cn-beijing-task-online-original",
+      "provider": "volcengine",
+      "model": "doubao-seedance-2-5-flash-261115",
+      "priceList": "cn-beijing-task-online-original",
+      "origin": "domestic",
+      "currency": "CNY",
+      "source": {
+        "url": "https://docs.volcengine.com/docs/zh/ark/model-pricing.md",
+        "sha256": "8044ffcf5df0405c0946ad02ae8e427e05564b497d9a4611590afaed3b072e1a",
+        "checkedAt": "2026-12-23",
+        "supplemental": [
+          {
+            "url": "https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh",
+            "sha256": "30e95eb938065d9ed61c2a98d267c22690f1189792580a2f7cb659b52d25946d",
+            "checkedAt": "2026-12-24"
+          },
+          {
+            "url": "https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh",
+            "sha256": "bc3b6a63b48fae0775d09bf5b46821cc1117198c2993616f43eedc6a480a24b1",
+            "checkedAt": "2026-12-24"
+          },
+          {
+            "url": "https://docs.volcengine.com/docs/ark/model-list?lang=zh",
+            "sha256": "9c512b7ba0153975d0d117f37b5c2f4f0ff95759a914bf344f67bba55f58b05a",
+            "checkedAt": "2026-12-23"
+          }
+        ]
+      },
+      "required": [],
+      "cost": {},
+      "description": "Official Ark online video-token rates for 480p and 720p. Billing uses usage.completion_tokens. With input video, the count includes the resolution-dependent minimum token charge.",
+      "kind": "task",
+      "task": {
+        "plugin": "doubao",
+        "model": "doubao-seedance-2-5-flash-261115",
+        "rejectUnmatched": true,
+        "tiers": [
+          {
+            "name": "480p-none",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 46,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "480p",
+              "video_input": "none"
+            }
+          },
+          {
+            "name": "480p-video",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 28,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "480p",
+              "video_input": "video"
+            }
+          },
+          {
+            "name": "720p-none",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 46,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "720p",
+              "video_input": "none"
+            }
+          },
+          {
+            "name": "720p-video",
+            "charges": [
+              {
+                "usageKey": "tokens",
+                "amount": 28,
+                "unit": "per_million_tokens",
+                "currency": "CNY"
+              }
+            ],
+            "when": {
+              "resolution": "720p",
+              "video_input": "video"
+            }
+          }
+        ]
+      },
+      "feeDeclarations": [
+        {
+          "field": "task.tokens",
+          "status": "charged",
+          "unit": "per_million_tokens",
+          "sourceUrl": "https://docs.volcengine.com/docs/zh/ark/model-pricing.md"
+        }
+      ],
+      "conditions": {
+        "billingUsage": "usage.completion_tokens",
+        "videoInputTokenMinimum": true,
+        "syncableResolutions": [
+          "480p",
+          "720p"
+        ]
+      },
+      "unit": "per-charge"
+    },
+    {
       "id": "volcengine--doubao-seedance-2-5-260628--cn-beijing-task-online-original",
       "provider": "volcengine",
       "model": "doubao-seedance-2-5-260628",

@@ -49,6 +49,7 @@ import {
   formatContext,
   formatDate,
   formatMoney,
+  formatOutputDuration,
   formatTokenPrice,
   isNewRelease,
 } from '@/lib/format';
@@ -428,9 +429,13 @@ export function ModelDetail({
           sub={t('detail.tokens')}
         />
         <StatCell
-          label={t('detail.maxOutputShort')}
-          value={formatContext(model.limit?.output)}
-          sub={t('detail.tokens')}
+          label={model.outputDuration ? t('detail.outputDuration') : t('detail.maxOutputShort')}
+          value={
+            model.outputDuration
+              ? formatOutputDuration(model.outputDuration, locale)
+              : formatContext(model.limit?.output)
+          }
+          sub={model.outputDuration ? undefined : t('detail.tokens')}
         />
         <StatCell
           label={t('table.input')}
@@ -477,6 +482,13 @@ export function ModelDetail({
                 icon={ArrowUpFromLine}
                 value={<NumberTicker value={model.limit.output} locale={intl} />}
                 label={t('detail.maxOutput')}
+              />
+            )}
+            {model.outputDuration && (
+              <Fact
+                icon={ArrowUpFromLine}
+                value={formatOutputDuration(model.outputDuration, locale)}
+                label={t('detail.outputDuration')}
               />
             )}
             {reasoningEfforts.length > 0 && (
