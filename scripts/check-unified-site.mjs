@@ -323,13 +323,6 @@ try {
     });
     const goto = (path) => page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     const expectVisible = (locator) => locator.waitFor({ timeout: 7000 });
-    if (viewport.width === 1366) {
-      for (const { providerId, modelId, name } of modelNameOverrides) {
-        await goto(select(providerId, modelId));
-        await expectVisible(page.getByRole('heading', { name, exact: true }));
-        await expectVisible(page.getByText(modelId, { exact: true }).first());
-      }
-    }
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
     const readCopy = async (button) => {
       const target = await button.elementHandle();
@@ -338,6 +331,17 @@ try {
       await target.dispose();
       return clipboard();
     };
+    if (viewport.width === 1366) {
+      for (const { providerId, modelId, name } of modelNameOverrides) {
+        await goto(select(providerId, modelId));
+        await expectVisible(page.getByRole('heading', { name, exact: true }));
+        await expectVisible(page.getByText(modelId, { exact: true }).first());
+        assert.equal(
+          await readCopy(page.getByRole('button', { name: 'Copy to clipboard', exact: true }).first()),
+          modelId,
+        );
+      }
+    }
     const qwen = {};
     async function checkQwen(locale) {
       const expected = {
