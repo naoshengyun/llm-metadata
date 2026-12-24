@@ -12,6 +12,85 @@
       }
     ]
   },
+  "modelNameOverrides": [
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-1-0-pro-250528",
+      "name": "Doubao-Seedance-1.0-pro",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-1-0-pro",
+        "sha256": "773c3a99c106fa8244dbda11537125af154f2a51066325f7f31de94b018bde5a",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-1-0-pro-250528-2026-12-24.gz"
+      }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-0-260128",
+      "name": "Doubao-Seedance-2.0",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-0&projectName=default",
+        "sha256": "670db649015269b9d7a69c84cd0980419510556b74ec8843a1e5301b0317337a",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-0-260128-2026-12-24.gz"
+      }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-0-fast-260128",
+      "name": "Doubao-Seedance-2.0-fast",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-0-fast",
+        "sha256": "51c1dfc677f2b3566fd24cc60d4b6a6ac51d6107806f0599cfc82d51f14ce1ec",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-0-fast-260128-2026-12-24.gz"
+      }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-0-mini-260615",
+      "name": "Doubao-Seedance-2.0-mini",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-0-mini",
+        "sha256": "a0d53fd7daddbc7b129335626787efcab90250bda50ef8439c83ee61304bbbc4",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-0-mini-260615-2026-12-24.gz"
+      }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-5-260628",
+      "name": "Doubao-Seedance-2.5",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-5",
+        "sha256": "7e675cdd5defcf3a1f30c9fe44b28b7669469d278521c971a42cb899dc79ea92",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-5-260628-2026-12-24.gz"
+      }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-5-flash-261115",
+      "name": "Doubao-Seedance-2.5-flash",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-5-flash",
+        "sha256": "bd04164e492c9d4d5fa916c2bd875b23a1605db5702d529a1438e76c80fa50f8",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-5-flash-261115-2026-12-24.gz"
+      }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-6-261215",
+      "name": "Doubao-Seedance-2.6",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-6",
+        "sha256": "559536097e5e50f428430236bb2fa980c6d7672fada4a99b3a6bfa74dd9a9d10",
+        "checkedAt": "2026-12-24",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-6-261215-2026-12-24.gz"
+      }
+    }
+  ],
   "locales": {
     "en": {
       "volcengine": {
@@ -25,7 +104,7 @@
         },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
-          "name": "Doubao-Seedance-2.5-Flash",
+          "name": "Doubao-Seedance-2.5-flash",
           "release_date": "2026-11",
           "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
           "description": "Video generation and editing model for text, image, video, and audio references. Generates videos from 4 to 30 seconds.",
@@ -45,7 +124,7 @@
         },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
-          "name": "Doubao-Seedance-2.5-Flash",
+          "name": "Doubao-Seedance-2.5-flash",
           "release_date": "2026-11",
           "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
           "description": "用于文本、图像、视频和音频参考的视频生成与编辑模型，可生成 4 至 30 秒的视频。",
@@ -65,7 +144,7 @@
         },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
-          "name": "Doubao-Seedance-2.5-Flash",
+          "name": "Doubao-Seedance-2.5-flash",
           "release_date": "2026-11",
           "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
           "description": "テキスト、画像、動画、音声を参考に動画を生成・編集するモデルです。生成時間は4～30秒です。",

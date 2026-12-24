@@ -119,6 +119,32 @@ function mergeLocalModelAdditions(snapshots, additions) {
       }
     }
   }
+  const overriddenModelIds = new Set();
+  for (const override of additions.modelNameOverrides ?? []) {
+    const source = override.source;
+    const identity = override.providerId + '/' + override.modelId;
+    if (
+      typeof override.providerId !== 'string' ||
+      typeof override.modelId !== 'string' ||
+      typeof override.name !== 'string' ||
+      !override.name.trim() ||
+      !source?.url?.startsWith('https://') ||
+      !/^[0-9a-f]{64}$/.test(source.sha256 ?? '') ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(source.checkedAt ?? '') ||
+      typeof source.fixture !== 'string' ||
+      overriddenModelIds.has(identity)
+    )
+      throw Error('Invalid local model display-name override');
+    overriddenModelIds.add(identity);
+    for (const locale of locales) {
+      const provider = snapshots[locale][override.providerId];
+      if (!provider)
+        throw Error('Missing provider for display-name override: ' + locale + '/' + override.providerId);
+      const model = provider.models[override.modelId] ?? { id: override.modelId };
+      model.name = override.name;
+      provider.models[override.modelId] = model;
+    }
+  }
 }
 
 function readPrevious(previousPath, read, inputs) {

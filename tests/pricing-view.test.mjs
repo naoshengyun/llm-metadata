@@ -46,6 +46,11 @@ function rawReconciliationInputs() {
   );
   for (const [providerId, models] of Object.entries(localAdditions.locales.en))
     Object.assign(upstream[providerId].models, models);
+  for (const { providerId, modelId, name } of localAdditions.modelNameOverrides) {
+    const model = upstream[providerId].models[modelId] ?? { id: modelId };
+    model.name = name;
+    upstream[providerId].models[modelId] = model;
+  }
   return {
     official: JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8')),
     policy,
