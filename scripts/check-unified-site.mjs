@@ -257,6 +257,7 @@ try {
   }
   const newSeedanceModels = [
     ['doubao-seedance-2-6-261215', '2026-12'],
+    ['doubao-seedance-2-6-flash-261215', '2026-12'],
     ['doubao-seedance-2-5-flash-261115', '2026-11'],
   ];
   for (const [modelId, releaseDate] of newSeedanceModels) {

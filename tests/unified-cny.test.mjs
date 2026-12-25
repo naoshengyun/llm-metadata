@@ -182,6 +182,13 @@ test('local Seedance metadata additions join exact selected task prices in all l
       quoteId: 'volcengine--doubao-seedance-2-5-flash-261115--cn-beijing-task-online-original',
       amounts: [46, 28, 46, 28],
     },
+    {
+      modelId: 'doubao-seedance-2-6-flash-261215',
+      releaseDate: '2026-12',
+      resolutions: ['480p', '720p', '1080p'],
+      quoteId: 'volcengine--doubao-seedance-2-6-flash-261215--cn-beijing-task-online-original',
+      amounts: [31, 19, 28, 17, 25, 15],
+    },
   ];
   const coverage = read('coverage.json');
   const selected = read('selection.json');
