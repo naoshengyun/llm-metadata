@@ -250,6 +250,7 @@ export const NATIVE_TASK_SCHEMA = {
         // The fixed rc.50 plugin routes undeclared video models through its
         // default profile, which supports all resolution and video-input fields.
         'doubao-seedance-2-6-261215',
+        'doubao-seedance-2-6-flash-261215',
         'doubao-seedance-2-5-flash-261115',
         'doubao-seedream-5-0-pro-260628',
         'doubao-seedream-5-0-flash-260915',

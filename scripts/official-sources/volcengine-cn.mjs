@@ -28,6 +28,7 @@ const videoModels = {
   'doubao-seedance-2-0-fast-260128': 'Seedance 2.0 fast',
   'doubao-seedance-2-0-mini-260615': 'Seedance 2.0 mini',
   'doubao-seedance-2-6-261215': 'Seedance 2.6',
+  'doubao-seedance-2-6-flash-261215': 'Seedance 2.6 flash',
   'doubao-seedance-2-5-flash-261115': 'Seedance 2.5 flash',
   'doubao-seedance-2-5-260628': 'Seedance 2.5',
 };
@@ -203,9 +204,19 @@ function videoTariff({ current, legacy, text }, target) {
   const family = videoModels[target.modelId];
   if (!text.includes('usage. completion_tokens 字段为准'))
     throw Error('Missing Ark billable token usage declaration');
+  const videoAmount = (value) => {
+    const temporaryDiscount = new RegExp(
+      '^原价\\s*([0-9]+(?:\\.[0-9]+)?)' +
+        String.fromCharCode(96) +
+        '限时8折' +
+        String.fromCharCode(96) +
+        '$',
+    ).exec(value.trim());
+    return number(temporaryDiscount ? temporaryDiscount[1] : value);
+  };
   const charge = (amount) => ({
     usageKey: 'tokens',
-    amount: number(amount),
+    amount: videoAmount(amount),
     unit: 'per_million_tokens',
     currency: 'CNY',
   });
@@ -254,11 +265,15 @@ function videoTariff({ current, legacy, text }, target) {
   const seedance25 = family === 'Seedance 2.5';
   const seedance26 = family === 'Seedance 2.6';
   const seedance25Flash = family === 'Seedance 2.5 flash';
+  const seedance26Flash = family === 'Seedance 2.6 flash';
+  const seedanceFlash = seedance25Flash || seedance26Flash;
   const expected = seedance26
     ? ['720p', '1080p', '4K']
-    : family === 'Seedance 2.0' || seedance25
-      ? ['480p、720p', '1080p', '4K']
-      : ['480p、720p'];
+    : seedance26Flash
+      ? ['480p', '720p', '1080p']
+      : family === 'Seedance 2.0' || seedance25
+        ? ['480p、720p', '1080p', '4K']
+        : ['480p、720p'];
   if (
     rows.length !== expected.length ||
     rows.some((row, index) => row.length !== 4 || row[1].text !== expected[index])
@@ -289,16 +304,19 @@ function videoTariff({ current, legacy, text }, target) {
       },
     };
   }
-  if (seedance25Flash) {
-    const sourcePrice = rows[0][1].text.split('、').flatMap((resolution) =>
-      [
-        ['none', 2],
-        ['video', 3],
-      ].map(([videoInput, column]) => ({
-        name: resolution + '-' + videoInput,
-        charges: [charge(rows[0][column].text)],
-        when: { resolution, video_input: videoInput },
-      })),
+  if (seedanceFlash) {
+    const sourceRows = seedance26Flash ? rows : [rows[0]];
+    const sourcePrice = sourceRows.flatMap((row) =>
+      row[1].text.split('、').flatMap((resolution) =>
+        [
+          ['none', 2],
+          ['video', 3],
+        ].map(([videoInput, column]) => ({
+          name: resolution + '-' + videoInput,
+          charges: [charge(row[column].text)],
+          when: { resolution, video_input: videoInput },
+        })),
+      ),
     );
     return {
       ...result,
@@ -306,7 +324,7 @@ function videoTariff({ current, legacy, text }, target) {
       conditions: {
         ...result.conditions,
         videoInputTokenMinimum: true,
-        syncableResolutions: ['480p', '720p'],
+        syncableResolutions: seedance26Flash ? ['480p', '720p', '1080p'] : ['480p', '720p'],
       },
     };
   }
@@ -498,6 +516,7 @@ export const adapter = {
               'doubao-seed-character-260628',
               'doubao-seedance-2-5-260628',
               'doubao-seedance-2-6-261215',
+              'doubao-seedance-2-6-flash-261215',
               'doubao-seedance-2-5-flash-261115',
               'doubao-seed-evolving',
               'doubao-seed-2-0-lite-260428',

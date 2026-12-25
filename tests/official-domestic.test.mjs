@@ -33,7 +33,7 @@ test('Ark release evidence covers Seedance release dates and output durations', 
     createHash('sha256').update(release).digest('hex'),
     additions.source.supplemental[0].sha256,
   );
-  for (const modelId of ['doubao-seedance-2-6-261215', 'doubao-seedance-2-5-flash-261115']) {
+  for (const modelId of ['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215', 'doubao-seedance-2-5-flash-261115']) {
     assert.ok(guide.includes(Buffer.from(modelId)));
     assert.ok(release.includes(Buffer.from(modelId)));
   }
@@ -423,6 +423,18 @@ test('Ark checks Seedance 2.6 and Seedance 2.5 Flash exact resolution tariffs', 
         ['720p-video', 28],
       ],
     ],
+    [
+      'doubao-seedance-2-6-flash-261215',
+      '2026-12',
+      [
+        ['480p-none', 31],
+        ['480p-video', 19],
+        ['720p-none', 28],
+        ['720p-video', 17],
+        ['1080p-none', 25],
+        ['1080p-video', 15],
+      ],
+    ],
   ];
   for (const [modelId, releaseDate, expected] of cases) {
     const quoteId = 'volcengine--' + modelId + '--cn-beijing-task-online-original';
@@ -441,7 +453,7 @@ test('Ark checks Seedance 2.6 and Seedance 2.5 Flash exact resolution tariffs', 
     assert.deepEqual(addition.outputDuration, { minSeconds: 4, maxSeconds: 30 });
     assert.deepEqual(
       result.observed.conditions.syncableResolutions,
-      modelId === 'doubao-seedance-2-6-261215' ? ['720p', '1080p', '4k'] : ['480p', '720p'],
+      modelId === 'doubao-seedance-2-6-261215' ? ['720p', '1080p', '4k'] : modelId === 'doubao-seedance-2-6-flash-261215' ? ['480p', '720p', '1080p'] : ['480p', '720p'],
     );
   }
 });
@@ -857,12 +869,15 @@ test('Ark uses the real model list on the client-rendered response', async () =>
     ({ sourceId, selected }) => sourceId === 'volcengine-cn' && selected,
   );
   assert.ok(ark.some(({ nativeKey }) => nativeKey === 'doubao-seedream-5-0-260128'));
-  const newerModels = new Set(['doubao-seedance-2-6-261215', 'doubao-seedance-2-5-flash-261115']);
+  const newerModels = new Set(['doubao-seedance-2-6-261215', 'doubao-seedance-2-6-flash-261215', 'doubao-seedance-2-5-flash-261115']);
   for (const row of ark.filter(({ id }) => ![...newerModels].some((modelId) => id.includes(modelId))))
     assert.equal(row.status, 'unchanged', row.id + ': ' + row.reason);
   const seedance26 = ark.find(({ id }) => id.includes('doubao-seedance-2-6-261215'));
   assert.equal(seedance26.status, 'failed');
   assert.match(seedance26.reason, /Missing Ark exact model ID in model list/);
+  const seedance26Flash = ark.find(({ id }) => id.includes('doubao-seedance-2-6-flash-261215'));
+  assert.equal(seedance26Flash.status, 'failed');
+  assert.match(seedance26Flash.reason, /Missing Ark exact model ID in model list/);
   const seedance25Flash = ark.find(({ id }) => id.includes('doubao-seedance-2-5-flash-261115'));
   assert.equal(seedance25Flash.status, 'unchanged', seedance25Flash.reason);
 });

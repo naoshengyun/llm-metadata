@@ -89,6 +89,17 @@
         "checkedAt": "2026-12-24",
         "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-6-261215-2026-12-24.gz"
       }
+    },
+    {
+      "providerId": "volcengine",
+      "modelId": "doubao-seedance-2-6-flash-261215",
+      "name": "Doubao-Seedance-2.6-flash",
+      "source": {
+        "url": "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedance-2-6-flash",
+        "sha256": "c1dcd56659416ae7f78ee77e52270d330f4da04953e8dcb3a4f27eea3e269e2d",
+        "checkedAt": "2026-12-25",
+        "fixture": "tests/fixtures/official-check/domestic/volcengine-model-detail-doubao-seedance-2-6-flash-261215-2026-12-25.gz"
+      }
     }
   ],
   "locales": {
@@ -97,6 +108,14 @@
         "doubao-seedance-2-6-261215": {
           "id": "doubao-seedance-2-6-261215",
           "name": "Doubao-Seedance-2.6",
+          "release_date": "2026-12",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "Video generation and editing model for text, image, video, and audio references. Generates videos from 4 to 30 seconds.",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        },
+        "doubao-seedance-2-6-flash-261215": {
+          "id": "doubao-seedance-2-6-flash-261215",
+          "name": "Doubao-Seedance-2.6-flash",
           "release_date": "2026-12",
           "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
           "description": "Video generation and editing model for text, image, video, and audio references. Generates videos from 4 to 30 seconds.",
@@ -122,6 +141,14 @@
           "description": "用于文本、图像、视频和音频参考的视频生成与编辑模型，可生成 4 至 30 秒的视频。",
           "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
         },
+        "doubao-seedance-2-6-flash-261215": {
+          "id": "doubao-seedance-2-6-flash-261215",
+          "name": "Doubao-Seedance-2.6-flash",
+          "release_date": "2026-12",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "用于文本、图像、视频和音频参考的视频生成与编辑模型，可生成 4 至 30 秒的视频。",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        },
         "doubao-seedance-2-5-flash-261115": {
           "id": "doubao-seedance-2-5-flash-261115",
           "name": "Doubao-Seedance-2.5-flash",
@@ -137,6 +164,14 @@
         "doubao-seedance-2-6-261215": {
           "id": "doubao-seedance-2-6-261215",
           "name": "Doubao-Seedance-2.6",
+          "release_date": "2026-12",
+          "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
+          "description": "テキスト、画像、動画、音声を参考に動画を生成・編集するモデルです。生成時間は4～30秒です。",
+          "modalities": { "input": ["text", "image", "video", "audio"], "output": ["video"] }
+        },
+        "doubao-seedance-2-6-flash-261215": {
+          "id": "doubao-seedance-2-6-flash-261215",
+          "name": "Doubao-Seedance-2.6-flash",
           "release_date": "2026-12",
           "outputDuration": { "minSeconds": 4, "maxSeconds": 30 },
           "description": "テキスト、画像、動画、音声を参考に動画を生成・編集するモデルです。生成時間は4～30秒です。",
