@@ -6190,7 +6190,7 @@
       "icon": "lb:gemini-color",
       "id": "gemini-2.5-flash-preview-tts",
       "knowledge": "2025-01",
-      "lastUpdated": "2025-05-01",
+      "lastUpdated": "2025-05-20",
       "maxCtxTokens": 8192,
       "maxOutputTokens": 16384,
       "modalities": {
@@ -6208,7 +6208,7 @@
         "input": 0.5,
         "output": 10
       },
-      "releaseDate": "2025-05-01",
+      "releaseDate": "2025-05-20",
       "tags": []
     },
     {
@@ -6266,7 +6266,7 @@
       "icon": "lb:gemini-color",
       "id": "gemini-2.5-pro-preview-tts",
       "knowledge": "2025-01",
-      "lastUpdated": "2025-05-01",
+      "lastUpdated": "2025-05-20",
       "maxCtxTokens": 8192,
       "maxOutputTokens": 16384,
       "modalities": {
@@ -6284,7 +6284,7 @@
         "input": 1,
         "output": 20
       },
-      "releaseDate": "2025-05-01",
+      "releaseDate": "2025-05-20",
       "tags": []
     },
     {
@@ -6852,7 +6852,7 @@
       },
       "icon": "lb:gemini-color",
       "id": "gemini-3.8-flash",
-      "knowledge": null,
+      "knowledge": "2026-03",
       "lastUpdated": "2026-09-02",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
@@ -6970,7 +6970,7 @@
       "knowledge": "2026-03",
       "lastUpdated": "2026-10-13",
       "maxCtxTokens": 1048576,
-      "maxOutputTokens": 32768,
+      "maxOutputTokens": 65536,
       "modalities": {
         "input": [
           "text",
@@ -7010,7 +7010,7 @@
       "knowledge": "2026-03",
       "lastUpdated": "2026-11-10",
       "maxCtxTokens": 1048576,
-      "maxOutputTokens": 32768,
+      "maxOutputTokens": 65536,
       "modalities": {
         "input": [
           "text",
@@ -7203,7 +7203,7 @@
       },
       "icon": "lb:gemini-color",
       "id": "gemini-flash-latest",
-      "knowledge": null,
+      "knowledge": "2026-03",
       "lastUpdated": "2026-09-02",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
@@ -7283,7 +7283,7 @@
       },
       "icon": "lb:gemini-color",
       "id": "gemini-helium",
-      "knowledge": null,
+      "knowledge": "2026-03",
       "lastUpdated": "2026-12-18",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
@@ -12647,6 +12647,44 @@
       "tags": []
     },
     {
+      "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+      "firm": "morph",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:morph-color",
+      "id": "morph-glm54",
+      "knowledge": null,
+      "lastUpdated": "2026-11-23",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "GLM-5.4",
+      "price": {
+        "cacheRead": 0.18,
+        "cacheWrite": null,
+        "input": 1.4,
+        "output": 4.4
+      },
+      "releaseDate": "2026-11-23",
+      "tags": []
+    },
+    {
       "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
       "firm": "morph",
       "flags": {
@@ -15339,6 +15377,44 @@
       "tags": []
     },
     {
+      "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+      "firm": "stepfun",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:stepfun",
+      "id": "deepseek-v4.1-flash",
+      "knowledge": "2025-05",
+      "lastUpdated": "2026-09-10",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 384000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "DeepSeek V4.1 Flash",
+      "price": {
+        "cacheRead": 0.0029796,
+        "cacheWrite": null,
+        "input": 0.14898,
+        "output": 0.59591
+      },
+      "releaseDate": "2026-09-10",
+      "tags": []
+    },
+    {
       "description": "Fast StepFun vision model for image and video understanding with text output",
       "firm": "stepfun",
       "flags": {
@@ -15745,6 +15821,44 @@
       "tags": []
     },
     {
+      "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+      "firm": "stepfun-ai",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:stepfun",
+      "id": "deepseek-v4.1-flash",
+      "knowledge": "2025-05",
+      "lastUpdated": "2026-09-10",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 384000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "DeepSeek V4.1 Flash",
+      "price": {
+        "cacheRead": 0.003,
+        "cacheWrite": null,
+        "input": 0.15,
+        "output": 0.6
+      },
+      "releaseDate": "2026-09-10",
+      "tags": []
+    },
+    {
       "description": "Fast StepFun vision model for image and video understanding with text output",
       "firm": "stepfun-ai",
       "flags": {
@@ -16115,6 +16229,43 @@
       "tags": []
     },
     {
+      "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+      "firm": "stepfun-ai-step-plan",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:stepfun",
+      "id": "deepseek-v4.1-flash",
+      "knowledge": "2025-05",
+      "lastUpdated": "2026-09-10",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 384000,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "DeepSeek V4.1 Flash",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-10",
+      "tags": []
+    },
+    {
       "description": "StepFun flash lane for quick reasoning and coding assistance",
       "firm": "stepfun-ai-step-plan",
       "flags": {
@@ -16260,6 +16411,43 @@
         "output": null
       },
       "releaseDate": "2026-12-01",
+      "tags": []
+    },
+    {
+      "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+      "firm": "stepfun-step-plan",
+      "flags": {
+        "attachment": true,
+        "audio": false,
+        "image": true,
+        "open_weights": true,
+        "reasoning": true,
+        "temperature": true,
+        "tool_call": true
+      },
+      "icon": "lb:stepfun",
+      "id": "deepseek-v4.1-flash",
+      "knowledge": "2025-05",
+      "lastUpdated": "2026-09-10",
+      "maxCtxTokens": 1000000,
+      "maxOutputTokens": 384000,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "DeepSeek V4.1 Flash",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-09-10",
       "tags": []
     },
     {
@@ -16594,7 +16782,7 @@
       "tags": []
     },
     {
-      "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+      "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
       "firm": "tencent-token-plan",
       "flags": {
         "attachment": true,
@@ -16608,7 +16796,7 @@
       "icon": "lb:hunyuan-color",
       "id": "hy4-flash",
       "knowledge": null,
-      "lastUpdated": "2026-11-16",
+      "lastUpdated": "2026-12-24",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
       "modalities": {
@@ -16621,14 +16809,14 @@
           "text"
         ]
       },
-      "name": "Hy4 flash",
+      "name": "Hy4.1 flash",
       "price": {
         "cacheRead": 0.002994,
         "cacheWrite": null,
         "input": 0.074858,
         "output": 0.299433
       },
-      "releaseDate": "2026-11-16",
+      "releaseDate": "2026-12-24",
       "tags": []
     },
     {
@@ -16814,7 +17002,7 @@
       "tags": []
     },
     {
-      "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+      "description": "Tencent's updated 220B-parameter (12B active) multimodal MoE model in the Hy flash line, with scaled-up post-training for knowledge work, frontend development, and computer use, image understanding, and a 1M-token context window.",
       "firm": "tencent-tokenhub",
       "flags": {
         "attachment": true,
@@ -16828,7 +17016,7 @@
       "icon": "lb:hunyuan-color",
       "id": "hy4-flash",
       "knowledge": null,
-      "lastUpdated": "2026-11-16",
+      "lastUpdated": "2026-12-24",
       "maxCtxTokens": 1048576,
       "maxOutputTokens": 65536,
       "modalities": {
@@ -16841,14 +17029,14 @@
           "text"
         ]
       },
-      "name": "Hy4 flash",
+      "name": "Hy4.1 flash",
       "price": {
         "cacheRead": 0.003,
         "cacheWrite": null,
         "input": 0.07,
         "output": 0.281
       },
-      "releaseDate": "2026-11-16",
+      "releaseDate": "2026-12-24",
       "tags": []
     },
     {
@@ -19023,6 +19211,45 @@
       "tags": []
     },
     {
+      "description": "First model in ByteDance's Coze series, tuned for enterprise production work with stronger coding and agent capabilities and better token efficiency",
+      "firm": "volcengine-coding-plan",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:doubao-color",
+      "id": "coze-2.2-turbo",
+      "knowledge": null,
+      "lastUpdated": "2026-12-16",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Coze 2.2 Turbo",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-12-16",
+      "tags": []
+    },
+    {
       "description": "Lightweight ByteDance Seed 2.0 model for low-latency multimodal reasoning and high-volume tasks",
       "firm": "volcengine-coding-plan",
       "flags": {
@@ -19136,6 +19363,45 @@
         "output": null
       },
       "releaseDate": "2026-06-23",
+      "tags": []
+    },
+    {
+      "description": "Next-generation ByteDance Seed model with text, image, video, and audio understanding for agent, office, and knowledge work",
+      "firm": "volcengine-coding-plan",
+      "flags": {
+        "attachment": true,
+        "audio": true,
+        "image": true,
+        "open_weights": false,
+        "reasoning": true,
+        "temperature": false,
+        "tool_call": true
+      },
+      "icon": "lb:doubao-color",
+      "id": "doubao-seed-2.2-turbo",
+      "knowledge": null,
+      "lastUpdated": "2026-12-16",
+      "maxCtxTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "name": "Seed 2.2 Turbo",
+      "price": {
+        "cacheRead": null,
+        "cacheWrite": null,
+        "input": null,
+        "output": null
+      },
+      "releaseDate": "2026-12-16",
       "tags": []
     },
     {
@@ -20839,7 +21105,7 @@
         "attachment": true,
         "audio": false,
         "image": true,
-        "open_weights": false,
+        "open_weights": true,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -20992,7 +21258,7 @@
         "attachment": true,
         "audio": false,
         "image": true,
-        "open_weights": false,
+        "open_weights": true,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -21694,7 +21960,7 @@
         "attachment": true,
         "audio": false,
         "image": true,
-        "open_weights": false,
+        "open_weights": true,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
@@ -21847,7 +22113,7 @@
         "attachment": true,
         "audio": false,
         "image": true,
-        "open_weights": false,
+        "open_weights": true,
         "reasoning": true,
         "temperature": true,
         "tool_call": true
