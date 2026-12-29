@@ -126,6 +126,69 @@ const localizedCatalogs = (read) => ({
 const modelQuotes = (catalog, provider, model) =>
   catalog[provider].models[model].pricing_view.groups.flatMap(({ quotes }) => quotes);
 
+test('regional block hides the Singapore quote without changing unified billing selection', (t) => {
+  const read = buildCandidate(t);
+  const modelId = 'qwen4-35b-a3b';
+  const quoteId = 'upstream:alibaba:qwen4-35b-a3b:USD';
+  const blockReason = 'regional-display-blocked:incomplete-official-cache-conditions';
+  const unblocked = buildCandidate(t, null, (policy) => {
+    policy.regionalDisplayPolicy.blockedQuotes = policy.regionalDisplayPolicy.blockedQuotes.filter(
+      (entry) => entry.quoteId !== quoteId,
+    );
+  });
+  const catalog = read('api/all.json');
+  const model = catalog.alibaba.models[modelId];
+  const blockedQuote = modelQuotes(catalog, 'alibaba', modelId).find(
+    (quote) => quote.quoteId === quoteId,
+  );
+  const selected = read('selection.json');
+  const unblockedCatalog = unblocked('api/all.json');
+  const unblockedModel = unblockedCatalog.alibaba.models[modelId];
+  const unblockedDisplayCoverage = unblocked('display-coverage.json');
+  const displayCoverage = read('display-coverage.json');
+
+  assert.deepEqual(selected, unblocked('selection.json'));
+  assert.deepEqual(
+    read.bytes('api/newapi/ratio_config.json'),
+    unblocked.bytes('api/newapi/ratio_config.json'),
+  );
+  assert.equal(model.cnyPrice.exported, unblockedModel.cnyPrice.exported);
+  assert.equal(model.cnyPrice.selectedQuoteId, unblockedModel.cnyPrice.selectedQuoteId);
+  assert.equal(model.cnyPrice.expr, unblockedModel.cnyPrice.expr);
+  assert.equal(model.cost.publication_expr, unblockedModel.cost.publication_expr);
+  assert.equal(model.pricing_view.selectedQuoteId, null);
+  assert.deepEqual(blockedQuote.displayRows, []);
+  const blockedGroup = model.pricing_view.groups.find((group) =>
+    group.quotes.some((quote) => quote.quoteId === quoteId),
+  );
+  assert.equal(blockedGroup.kind, 'status');
+
+  const displayModel = displayCoverage.models.find(
+    (entry) => entry.providerId === 'alibaba' && entry.modelId === modelId,
+  );
+  assert.equal(
+    displayModel.selectedQuoteId,
+    unblockedDisplayCoverage.models.find(
+      (entry) => entry.providerId === 'alibaba' && entry.modelId === modelId,
+    ).selectedQuoteId,
+  );
+  assert.equal(displayModel.notDisplayedReason, blockReason);
+  assert.ok(
+    displayModel.groups.some(
+      (group) => group.groupId === blockedGroup.groupId && group.quoteIds.includes(quoteId),
+    ),
+  );
+  assert.ok(displayModel.categories.includes('no-current-price'));
+  assert.equal(displayModel.categories.includes('cache-and-ttl'), false);
+  assert.equal(displayModel.notDisplayedReason, blockReason);
+  const source = displayCoverage.sourceRecords.find(
+    (entry) => entry.sourceRecordId === 'upstream:' + quoteId,
+  );
+  assert.equal(source.disposition, 'not-displayed');
+  assert.deepEqual(source.locations, []);
+  assert.equal(source.notDisplayedReason, blockReason);
+});
+
 test('Singapore official prices have their own summary and formula while Beijing alone is exported', (t) => {
   const read = buildCandidate(t);
   const selection = read('selection.json');
@@ -589,6 +652,11 @@ test('user display scope separates unified selected upstream prices from eligibl
         for (const quote of modelQuotes({ [provider.id]: provider }, provider.id, model.id)) {
           assert.notEqual(quote.originalQuote?.priceRole, 'background-reference');
           if (!quote.quoteId.startsWith('upstream:')) continue;
+          if (quote.regionalDisplayBlocked) {
+            assert.deepEqual(quote.displayRows, [], quote.quoteId);
+            assert.equal(view.summary.kind, 'unavailable', quote.quoteId);
+            continue;
+          }
           if (quote.selected) {
             assert.equal(quote.syncable, true, quote.quoteId);
             assert.ok(selectedQuoteIds.has(quote.quoteId), quote.quoteId);
@@ -613,6 +681,7 @@ test('user display scope separates unified selected upstream prices from eligibl
     assert.ok(!regionalDisplayedUpstream.has('upstream:zai:glm-5.3:USD'));
     assert.ok(!regionalDisplayedUpstream.has('upstream:minimax:MiniMax-M3:USD'));
     assert.ok(!regionalDisplayedUpstream.has('upstream:alibaba:qwen4-max:USD'));
+    assert.ok(!regionalDisplayedUpstream.has('upstream:alibaba:qwen-plus-character:USD'));
     assert.ok(!regionalDisplayedUpstream.has('upstream:alibaba:qwen-flash:USD'));
     assert.ok(!regionalDisplayedUpstream.has('upstream:moonshotai:kimi-k3:USD'));
     for (const [modelId, officialQuoteId] of morphOfficial) {
@@ -634,7 +703,9 @@ test('user display scope separates unified selected upstream prices from eligibl
   const displayedUpstreamSourceIds = new Set();
   for (const provider of Object.values(catalogs.en))
     for (const model of Object.values(provider.models))
-      for (const quote of model.pricing_view.groups.flatMap((group) => group.quotes))
+      for (const quote of model.pricing_view.groups
+        .filter((group) => group.kind !== 'status')
+        .flatMap((group) => group.quotes))
         if (quote.quoteId.startsWith('upstream:'))
           displayedUpstreamSourceIds.add(quote.sourceRecordId);
   const ledgerDisplayedUpstream = new Set();
@@ -684,7 +755,11 @@ test('Qwen4 35B-A3B Singapore incomplete cache quote stays in audit but not regi
     assert.equal(model.name, 'Qwen4 35B-A3B');
     assert.equal(model.pricing_view.summary.kind, 'unavailable', locale);
     assert.equal(model.pricing_view.selectedQuoteId, null, locale);
-    assert.deepEqual(model.pricing_view.groups, [], locale);
+    assert.equal(model.pricing_view.groups.length, 1, locale);
+    const blockedGroup = model.pricing_view.groups[0];
+    assert.equal(blockedGroup.kind, 'status', locale);
+    assert.equal(blockedGroup.quotes[0].quoteId, quoteId, locale);
+    assert.deepEqual(blockedGroup.quotes[0].displayRows, [], locale);
     assert.deepEqual(model.cost, before.alibaba.models[modelId].cost, locale);
     assert.equal(model.publication_expr, undefined, locale);
     assert.equal(model.cnyPrice.exported, false, locale);

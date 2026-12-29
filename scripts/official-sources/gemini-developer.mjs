@@ -63,6 +63,11 @@ const mediaReferences = {
     'Native Gemini model sync has no distinct Live video input meter',
   'gemini-embedding-2': 'Native Gemini model sync has no distinct embedding video input meter',
 };
+const imageTokenModels = new Set([
+  'gemini-3-pro-image',
+  'gemini-3.1-flash-image',
+  'gemini-3.1-flash-lite-image',
+]);
 const music = {
   'lyria-3-clip-preview': { label: 'Lyria 3 Clip Preview (30s)', durationSeconds: 30 },
   'lyria-3-pro-preview': { label: 'Lyria 3 Pro Preview (Full Song)' },
@@ -138,20 +143,59 @@ function paidRows(modelSection, unit) {
   const standard = [
     ...modelSection.matchAll(/\{% tab title="Standard" %\}([\s\S]*?)\{% \/tab %\}/g),
   ];
-  const tables = [
-    ...(standard.length === 1 ? standard[0][1] : modelSection).matchAll(markdocTable),
-  ];
-  if (
-    (!standard.length && /\{% tab title=/.test(modelSection)) ||
-    tables.length !== 1 ||
-    standard.length > 1
-  )
+  let rows;
+  if (standard.length === 1) {
+    const tables = [...standard[0][1].matchAll(markdocTable)];
+    if (tables.length !== 1) throw Error('Missing or ambiguous Gemini Standard tariff');
+    rows = markdocRows(tables[0][1]);
+  } else if (standard.length > 1 || /\{% tab title=/.test(modelSection)) {
     throw Error('Missing or ambiguous Gemini Standard tariff');
-  const [header, ...rows] = markdocRows(tables[0][1]);
+  } else {
+    const htmlTables = [...modelSection.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)]
+      .map((match) => ({
+        index: match.index,
+        rows: [...match[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+          .map(([, row]) =>
+            [...row.matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(([, , cell]) =>
+              cell
+                .replace(/<br\b[^>]*>/gi, '\n')
+                .replace(/<\/(?:p|div|li)>/gi, '\n')
+                .replace(/<[^>]*>/g, '')
+                .replace(/&nbsp;/gi, ' ')
+                .replace(/&amp;/gi, '&')
+                .replace(/&quot;/gi, '"')
+                .replace(/&#39;/gi, "'")
+                .split(/\r?\n/)
+                .map((line) => line.replace(/\s+/g, ' ').trim())
+                .filter(Boolean)
+                .join('\n')
+                .trim(),
+            ),
+          )
+          .filter((row) => row.length),
+      }))
+      .filter(({ rows: tableRows }) => tableRows.length);
+    const expectedHeader = 'Feature|Free Tier|Paid Tier, per ' + unit + ' in USD';
+    const standardTable = htmlTables.find(({ index, rows: tableRows }) => {
+      const preceding = modelSection.slice(0, index);
+      return (
+        tableRows[0].join('|') === expectedHeader &&
+        preceding.lastIndexOf('Standard') > preceding.lastIndexOf('Batch')
+      );
+    });
+    if (!standardTable) {
+      const tables = [...modelSection.matchAll(markdocTable)];
+      if (tables.length !== 1) throw Error('Missing or ambiguous Gemini Standard tariff');
+      rows = markdocRows(tables[0][1]);
+    } else {
+      rows = standardTable.rows;
+    }
+  }
+  const [header, ...prices] = rows;
   if (header.join('|') !== 'Feature|Free Tier|Paid Tier, per ' + unit + ' in USD') {
     throw Error('Gemini paid tariff uses a different unit or service tier: ' + header.join(', '));
   }
-  return rows;
+  return prices;
 }
 
 function rowCost(rows, label) {
@@ -429,6 +473,16 @@ function mediaTariff(modelId, sectionText, sections) {
   return { sourcePrice, conditions, required: Object.keys(sourcePrice) };
 }
 
+function imageTokenTariff(modelId, sectionText, checkedAt) {
+  const tariff = plainPrices(paidRows(sectionText, '1M tokens'), modelId, checkedAt);
+  if (tariff.sourcePrice.output_image === undefined)
+    throw Error('Missing Gemini image output token rate: ' + modelId);
+  const { input, ...otherRates } = tariff.sourcePrice;
+  tariff.sourcePrice = { input, input_image: input, ...otherRates };
+  tariff.required = Object.keys(tariff.sourcePrice);
+  return tariff;
+}
+
 function modelPriceSections(sections, modelId) {
   const key = 'id="' + modelId + '"';
   const explicitLink = new RegExp('\\[`' + escaped(modelId) + '`\\]\\(/docs/models/');
@@ -466,6 +520,8 @@ export function standardTariffs(text, checkedAt) {
       };
     } else if (Object.hasOwn(mediaReferences, priceModelId)) {
       tariff = mediaTariff(priceModelId, matches[0], sections);
+    } else if (imageTokenModels.has(priceModelId)) {
+      tariff = imageTokenTariff(priceModelId, matches[0], checkedAt);
     } else {
       tariff = plainPrices(paidRows(matches[0], '1M tokens'), priceModelId, checkedAt);
     }

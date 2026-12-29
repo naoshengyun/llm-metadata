@@ -577,7 +577,7 @@ function validateEvidenceSource(source, label) {
     throw Error('Invalid regional display policy evidence source: ' + label);
 }
 
-function matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteId) {
+export function matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteId) {
   const entries = policy?.regionalDisplayPolicy?.blockedQuotes ?? [];
   const match = entries.find(
     (entry) =>
@@ -594,6 +594,17 @@ function matchRegionalBlockedQuote(policy, providerId, modelId, endpoint, quoteI
     throw Error('Missing regional display unblockCriteria: ' + providerId + '/' + modelId);
   validateEvidenceSource(match.evidence, providerId + '/' + modelId);
   return match;
+}
+
+function regionalDisplayBlockReason(policy, quote) {
+  const block = matchRegionalBlockedQuote(
+    policy,
+    quote?.providerId,
+    quote?.modelId,
+    quote?.endpoint ?? null,
+    quote?.quoteId,
+  );
+  return block ? 'regional-display-blocked:' + block.reason : null;
 }
 
 function findVerifiedZeroEntry(policy, providerId, modelId, quoteId) {
@@ -1382,7 +1393,9 @@ function documentedFeeTerms(quote) {
 
 function quoteGroup(quote) {
   const displayQuote = structuredClone(quote);
-  displayQuote.displayRows = displayRowsFor(quote);
+  // A regionally blocked quote contributes no display rows — it stays in the
+  // catalog for audit but is not shown as a purchasable rate.
+  displayQuote.displayRows = quote.regionalDisplayBlocked ? [] : displayRowsFor(quote);
   const feeTerms = documentedFeeTerms(quote);
   if (feeTerms.length) displayQuote.displayFeeTerms = feeTerms;
   // Use the same reviewed seconds rate shown beside the illustrative input and output durations.
@@ -1663,8 +1676,19 @@ export function buildDisplayData({
   );
   for (const record of records.values()) {
     const globalSelected = selected[record.modelId] ?? null;
+    // A regionally blocked quote must not be treated as the selected display quote —
+    // the block exists precisely to keep it out of the regional display.
     const selectedQuote =
-      globalSelected?.providerId === record.providerId ? globalSelected : null;
+      globalSelected?.providerId === record.providerId &&
+      !matchRegionalBlockedQuote(
+        policy,
+        record.providerId,
+        record.modelId,
+        globalSelected?.endpoint ?? null,
+        globalSelected?.quoteId,
+      )
+        ? globalSelected
+        : null;
     const hidePrices = ['not-offered', 'deprecated'].includes(record.status);
     const sameProviderOfficialQuotes = record.quoteIds
       .map((quoteId) => quotes.get(quoteId))
@@ -1703,7 +1727,30 @@ export function buildDisplayData({
         }
       : null;
     if (regionalUpstreamQuote) regionalDisplayKeys.add(recordKey);
-    const primaryQuote = selectedQuote ?? officialPrimaries.get(recordKey) ?? regionalUpstreamQuote;
+    const blockedRegionalReason = record.upstreamPrice
+      ? regionalDisplayBlockReason(policy, {
+          providerId: record.providerId,
+          modelId: record.modelId,
+          endpoint: record.upstreamPrice.endpoint ?? null,
+          quoteId: record.upstreamPrice.quoteId,
+        })
+      : null;
+    // The primary display quote must respect regional display blocks: a blocked
+    // selected quote stays the unified selection (per ADR 0011 §42) but cannot be
+    // the regional display primary.
+    const primaryQuote =
+      (selectedQuote &&
+      !matchRegionalBlockedQuote(
+        policy,
+        record.providerId,
+        record.modelId,
+        selectedQuote?.endpoint ?? null,
+        selectedQuote?.quoteId,
+      )
+        ? selectedQuote
+        : null) ??
+      officialPrimaries.get(recordKey) ??
+      regionalUpstreamQuote;
     const modelQuotes = hidePrices
       ? []
       : [
@@ -1712,11 +1759,14 @@ export function buildDisplayData({
             endpoint: quote.originalQuote.endpoint ?? null,
             sourceRecordId: officialSourceId(quote.originalQuote),
           })),
-          ...(record.upstreamPrice?.selected || regionalUpstreamQuote
+          ...(record.upstreamPrice?.selected || regionalUpstreamQuote || blockedRegionalReason
             ? [
                 {
                   ...(regionalUpstreamQuote ?? record.upstreamPrice),
                   sourceRecordId: 'upstream:' + record.upstreamPrice.quoteId,
+                  // A regionally blocked quote stays in the catalog for audit but
+                  // contributes no display rows — quoteGroup renders it as unavailable.
+                  regionalDisplayBlocked: Boolean(blockedRegionalReason),
                 },
               ]
             : []),
@@ -1731,7 +1781,8 @@ export function buildDisplayData({
         a.quoteId.localeCompare(b.quoteId),
     );
     const groups = modelQuotes.map(quoteGroup);
-    for (const group of groups)
+    for (const group of groups) {
+      if (group.kind === 'status') continue;
       for (const quote of group.quotes)
         locations.set(quote.sourceRecordId, {
           providerId: record.providerId,
@@ -1739,6 +1790,7 @@ export function buildDisplayData({
           quoteId: quote.quoteId,
           groupId: group.groupId,
         });
+    }
     const view = {
       schemaVersion: 1,
       providerId: record.providerId,
@@ -1758,16 +1810,32 @@ export function buildDisplayData({
       reason: record.reason ?? null,
       categories: categoriesFor(
         record.status,
-        groups.flatMap(({ quotes }) => quotes),
+        groups
+          .filter((group) => group.kind !== 'status')
+          .flatMap(({ quotes }) => quotes)
+          .filter((quote) => !quote.regionalDisplayBlocked),
         selectedQuote,
       ),
       quoteIds: modelQuotes.map((quote) => quote.quoteId),
-      selectedQuoteId: selectedQuote?.quoteId ?? null,
+      // display-coverage.json mirrors the unified selection, not the display-layer
+      // selected quote — per ADR 0011 §42 a regional block does not change the
+      // unified selection recorded in coverage.json.
+      selectedQuoteId: globalSelected?.providerId === record.providerId
+        ? (globalSelected?.quoteId ?? null)
+        : null,
       groups: groups.map(({ groupId, quotes }) => ({
         groupId,
         quoteIds: quotes.map((quote) => quote.quoteId),
       })),
-      notDisplayedReason: groups.length ? null : (record.reason ?? 'no-displayable-price'),
+      notDisplayedReason:
+        groups.length && groups.some((group) => group.kind !== 'status')
+          ? null
+          : (
+              blockedRegionalReason ??
+              regionalBlockReasons.get(identity(record.providerId, record.modelId)) ??
+              record.reason ??
+              (groups.length ? null : 'no-displayable-price')
+            ),
     });
   }
   models.sort((a, b) =>
@@ -1841,11 +1909,17 @@ export function buildDisplayData({
           ? record.status === 'not-offered'
             ? 'model-not-offered'
             : 'model-deprecated'
-          : record.upstreamPrice.selected ||
-              regionalDisplayKeys.has(identity(record.providerId, record.modelId))
-            ? 'source-record-not-in-display-catalog'
-            : (regionalBlockReasons.get(identity(record.providerId, record.modelId)) ??
-                USER_HIDDEN_UPSTREAM_REASON),
+          : regionalDisplayBlockReason(policy, {
+                providerId: record.providerId,
+                modelId: record.modelId,
+                endpoint: source.endpoint ?? null,
+                quoteId: source.quoteId,
+              }) ??
+            (record.upstreamPrice.selected ||
+            regionalDisplayKeys.has(identity(record.providerId, record.modelId))
+              ? 'source-record-not-in-display-catalog'
+              : (regionalBlockReasons.get(identity(record.providerId, record.modelId)) ??
+                USER_HIDDEN_UPSTREAM_REASON)),
       ),
     );
   }
@@ -2372,6 +2446,7 @@ export function reconcileDisplayCoverage({
       });
 
   const actualBySource = new Map();
+  const allQuotesBySource = new Map();
   const englishViews = new Map();
   for (const [key, model] of models) {
     const view = catalogs.en?.[model.providerId]?.models?.[model.modelId]?.pricing_view;
@@ -2424,9 +2499,14 @@ export function reconcileDisplayCoverage({
             location,
           );
         else {
-          if (!actualBySource.has(quote.sourceRecordId))
-            actualBySource.set(quote.sourceRecordId, []);
-          actualBySource.get(quote.sourceRecordId).push({ location, quote, group });
+          if (!allQuotesBySource.has(quote.sourceRecordId))
+            allQuotesBySource.set(quote.sourceRecordId, []);
+          allQuotesBySource.get(quote.sourceRecordId).push({ location, quote, group });
+          if (group.kind !== 'status') {
+            if (!actualBySource.has(quote.sourceRecordId))
+              actualBySource.set(quote.sourceRecordId, []);
+            actualBySource.get(quote.sourceRecordId).push({ location, quote, group });
+          }
         }
       }
     }
@@ -2520,6 +2600,8 @@ export function reconcileDisplayCoverage({
     else if (!inCatalog) reason = 'source-record-not-in-display-catalog';
     else if (normalized.status === 'not-offered') reason = 'model-not-offered';
     else if (normalized.status === 'deprecated') reason = 'model-deprecated';
+    else if (!expectedDisplayRows(normalized).length)
+      reason = 'source-record-not-in-display-catalog';
     if (inCatalog && source.kind !== 'tool' && !coverageQuotes.has(source.id))
       fail('missing-candidate-quote', 'Raw official quote missing from candidate: ' + source.id, {
         sourceRecordId: officialSourceId(source),
@@ -2613,9 +2695,25 @@ export function reconcileDisplayCoverage({
           ? 'model-not-offered'
           : normalized.status === 'deprecated'
             ? 'model-deprecated'
-            : selectedQuote?.quoteId === normalized.quoteId || regionalEval.eligible
-              ? null
-              : (regionalEval.blockReason ?? USER_HIDDEN_UPSTREAM_REASON),
+            : matchRegionalBlockedQuote(
+                  policy,
+                  normalized.providerId,
+                  normalized.modelId,
+                  normalized.endpoint ?? null,
+                  normalized.quoteId,
+                )
+              ? // A regionally blocked quote is never displayed, even when selected.
+                'regional-display-blocked:' +
+                matchRegionalBlockedQuote(
+                  policy,
+                  normalized.providerId,
+                  normalized.modelId,
+                  normalized.endpoint ?? null,
+                  normalized.quoteId,
+                ).reason
+              : selectedQuote?.quoteId === normalized.quoteId || regionalEval.eligible
+                ? null
+                : (regionalEval.blockReason ?? USER_HIDDEN_UPSTREAM_REASON),
     });
   }
 
@@ -2631,8 +2729,36 @@ export function reconcileDisplayCoverage({
     const reviewedKey = sourceIdentity(model.providerId, model.modelId);
     const officialModelId = officialModelKey(policy, model.modelId, model.providerId);
     const selectedQuote = selectedByModel.get(reviewedKey);
-    const selectedQuoteId = selectedQuote?.quoteId ?? null;
-    const primaryQuote = selectedQuote ?? regionalDisplayByModel.get(reviewedKey) ?? null;
+    // Unified selection (model.selectedQuoteId) is NOT affected by regional display
+    // blocks — per ADR 0011 §42 the block only affects the display layer.
+    const unifiedSelectedQuoteId = selectedQuote?.quoteId ?? null;
+    // The display-layer selected quote must respect regional display blocks.
+    const displaySelectedQuoteId =
+      selectedQuote &&
+      !matchRegionalBlockedQuote(
+        policy,
+        selectedQuote.providerId,
+        selectedQuote.modelId,
+        selectedQuote.endpoint ?? null,
+        selectedQuote.quoteId,
+      )
+        ? (selectedQuote?.quoteId ?? null)
+        : null;
+    // Match buildDisplayData: a regionally blocked selected quote cannot be the
+    // primary display quote either.
+    const primaryQuote =
+      (selectedQuote &&
+      !matchRegionalBlockedQuote(
+        policy,
+        selectedQuote.providerId,
+        selectedQuote.modelId,
+        selectedQuote.endpoint ?? null,
+        selectedQuote.quoteId,
+      )
+        ? selectedQuote
+        : null) ??
+      regionalDisplayByModel.get(reviewedKey) ??
+      null;
     const detail = { providerId: model.providerId, modelId: model.modelId };
     const sourceModel = sourceModels.get(reviewedKey);
     if (!sourceModel) continue;
@@ -2691,23 +2817,43 @@ export function reconcileDisplayCoverage({
       }
     }
     const reviewed = reviewedByModel.get(reviewedKey) ?? [];
-    const expectedAbsence = reviewed.length ? null : (disposition.reason ?? 'no-displayable-price');
+    const regionalBlockReason = expectedSources.find(
+      (item) =>
+        item.providerId === model.providerId &&
+        item.modelId === model.modelId &&
+        item.reason?.startsWith('regional-display-blocked:'),
+    )?.reason;
+    const expectedAbsence = reviewed.length
+      ? null
+      : (regionalBlockReason ?? disposition.reason ?? 'no-displayable-price');
     if ((displayModels.get(key)?.notDisplayedReason ?? null) !== expectedAbsence)
-      fail('model-coverage-mismatch', 'No-display reason differs from reviewed inputs for ' + key, {
-        ...detail,
-        field: 'notDisplayedReason',
-      });
+      fail(
+        'model-coverage-mismatch',
+        'No-display reason differs from reviewed inputs for ' + key,
+        { ...detail, field: 'notDisplayedReason' },
+      );
     const expectedCategories = expectedPricingCategories(
       reviewed,
-      selectedQuote,
+      // Match buildDisplayData: a regionally blocked quote is not the display
+      // selected quote for category purposes either.
+      selectedQuote &&
+        !matchRegionalBlockedQuote(
+          policy,
+          selectedQuote.providerId,
+          selectedQuote.modelId,
+          selectedQuote.endpoint ?? null,
+          selectedQuote.quoteId,
+        )
+        ? selectedQuote
+        : null,
       disposition.status,
       policy.asOf,
     );
     if (canonical(displayModels.get(key)?.categories ?? []) !== canonical(expectedCategories))
       fail('model-category-mismatch', 'Categories differ from reviewed inputs for ' + key, detail);
     if (
-      (model.selectedQuoteId ?? null) !== selectedQuoteId ||
-      view.selectedQuoteId !== selectedQuoteId
+      (model.selectedQuoteId ?? null) !== unifiedSelectedQuoteId ||
+      view.selectedQuoteId !== displaySelectedQuoteId
     )
       fail(
         'model-selection-mismatch',
@@ -2768,11 +2914,12 @@ export function reconcileDisplayCoverage({
           modelId,
         },
       );
-    const actualEntries = actualBySource.get(sourceRecordId) ?? [];
+    const actualEntries = allQuotesBySource.get(sourceRecordId) ?? [];
+    const displayEntries = actualBySource.get(sourceRecordId) ?? [];
     const shouldDisplay = !reason;
     if (shouldDisplay) displayed += 1;
     else notDisplayed += 1;
-    if (shouldDisplay && actualEntries.length !== 1)
+    if (shouldDisplay && displayEntries.length !== 1)
       fail(
         'missing-source-location',
         'Displayed source requires exactly one location: ' + sourceRecordId,
@@ -2782,13 +2929,13 @@ export function reconcileDisplayCoverage({
           modelId,
         },
       );
-    if (!shouldDisplay && actualEntries.length)
+    if (!shouldDisplay && displayEntries.length)
       fail('unexpected-display-location', 'Excluded source was displayed: ' + sourceRecordId, {
         sourceRecordId,
         providerId,
         modelId,
       });
-    const actualLocations = actualEntries.map(({ location }) => location);
+    const actualLocations = displayEntries.map(({ location }) => location);
     if (ledger && JSON.stringify(ledger.locations ?? []) !== JSON.stringify(actualLocations))
       fail('ledger-location-mismatch', 'Ledger location differs from view: ' + sourceRecordId, {
         sourceRecordId,
@@ -3036,11 +3183,12 @@ export function reconcileDisplayCoverage({
       comparisons,
     });
   }
-  for (const [sourceRecordId, entries] of actualBySource) {
+  for (const sourceRecordId of allQuotesBySource.keys())
     if (!expectedIds.has(sourceRecordId))
       fail('orphan-display-quote', 'Displayed quote has no reviewed source: ' + sourceRecordId, {
         sourceRecordId,
       });
+  for (const [sourceRecordId, entries] of actualBySource) {
     if (entries.length > 1)
       fail(
         'duplicate-display-source',

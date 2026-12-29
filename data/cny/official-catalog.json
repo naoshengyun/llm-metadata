@@ -40,11 +40,13 @@
       "currency": "USD",
       "required": [
         "input",
+        "input_image",
         "output",
         "output_image"
       ],
       "cost": {
         "input": 2,
+        "input_image": 2,
         "output": 12,
         "output_image": 120
       },
@@ -52,8 +54,8 @@
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -66,11 +68,13 @@
       "currency": "USD",
       "required": [
         "input",
+        "input_image",
         "output",
         "output_image"
       ],
       "cost": {
         "input": 0.5,
+        "input_image": 0.5,
         "output": 3,
         "output_image": 60
       },
@@ -78,8 +82,8 @@
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+        "checkedAt": "2026-12-29"
       }
     },
     {
@@ -92,11 +96,13 @@
       "currency": "USD",
       "required": [
         "input",
+        "input_image",
         "output",
         "output_image"
       ],
       "cost": {
         "input": 0.25,
+        "input_image": 0.25,
         "output": 1.5,
         "output_image": 30
       },
@@ -104,8 +110,8 @@
       "unit": "per_million_tokens",
       "source": {
         "url": "https://aistudio.google.com/docs/pricing.md",
-        "sha256": "9c7ea643955f30d793c3b18d0b49ee85d5eb946c7d5cda3dcef3170f4b8ef92d",
-        "checkedAt": "2026-11-19"
+        "sha256": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+        "checkedAt": "2026-12-29"
       }
     },
     {
