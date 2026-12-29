@@ -1824,7 +1824,7 @@
       "id": "gemini-2.5-flash-preview-tts",
       "name": "Gemini 2.5 Flash Preview TTS",
       "providerId": "google",
-      "updated": "2025-05-01"
+      "updated": "2025-05-20"
     },
     {
       "flags": {
@@ -1846,7 +1846,7 @@
       "id": "gemini-2.5-pro-preview-tts",
       "name": "Gemini 2.5 Pro Preview TTS",
       "providerId": "google",
-      "updated": "2025-05-01"
+      "updated": "2025-05-20"
     },
     {
       "flags": {
@@ -3540,6 +3540,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "kimi-k3.2-flash",
+      "name": "Kimi K3.2 Flash",
+      "providerId": "moonshotai",
+      "updated": "2026-12-22"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "kimi-k2.6",
       "name": "Kimi K2.6",
       "providerId": "moonshotai-cn",
@@ -3599,6 +3610,17 @@
       "name": "Kimi K3.1 Pro Highspeed",
       "providerId": "moonshotai-cn",
       "updated": "2026-10-23"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "kimi-k3.2-flash",
+      "name": "Kimi K3.2 Flash",
+      "providerId": "moonshotai-cn",
+      "updated": "2026-12-22"
     },
     {
       "flags": {
@@ -3698,6 +3720,17 @@
       "name": "GLM-5.3-Flash",
       "providerId": "morph",
       "updated": "2026-08-26"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "morph-glm54",
+      "name": "GLM-5.4",
+      "providerId": "morph",
+      "updated": "2026-11-23"
     },
     {
       "flags": {
@@ -4492,6 +4525,17 @@
     {
       "flags": {
         "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "providerId": "stepfun",
+      "updated": "2026-09-10"
+    },
+    {
+      "flags": {
+        "attachment": true,
         "reasoning": false,
         "tool_call": true
       },
@@ -4613,6 +4657,17 @@
     {
       "flags": {
         "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "providerId": "stepfun-ai",
+      "updated": "2026-09-10"
+    },
+    {
+      "flags": {
+        "attachment": true,
         "reasoning": false,
         "tool_call": true
       },
@@ -4722,6 +4777,17 @@
     },
     {
       "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "providerId": "stepfun-ai-step-plan",
+      "updated": "2026-09-10"
+    },
+    {
+      "flags": {
         "attachment": false,
         "reasoning": true,
         "tool_call": true
@@ -4763,6 +4829,28 @@
       "name": "Step 5",
       "providerId": "stepfun-ai-step-plan",
       "updated": "2026-12-01"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": false,
+        "tool_call": true
+      },
+      "id": "stepaudio-3-chat",
+      "name": "StepAudio 3 Chat",
+      "providerId": "stepfun-ai-step-plan",
+      "updated": "2026-12-18"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "providerId": "stepfun-step-plan",
+      "updated": "2026-09-10"
     },
     {
       "flags": {
@@ -4821,6 +4909,17 @@
     },
     {
       "flags": {
+        "attachment": true,
+        "reasoning": false,
+        "tool_call": true
+      },
+      "id": "stepaudio-3-chat",
+      "name": "StepAudio 3 Chat",
+      "providerId": "stepfun-step-plan",
+      "updated": "2026-12-18"
+    },
+    {
+      "flags": {
         "attachment": false,
         "reasoning": false,
         "tool_call": true
@@ -4870,9 +4969,9 @@
         "tool_call": true
       },
       "id": "hy4-flash",
-      "name": "Hy4 flash",
+      "name": "Hy4.1 flash",
       "providerId": "tencent-token-plan",
-      "updated": "2026-11-16"
+      "updated": "2026-12-24"
     },
     {
       "flags": {
@@ -4936,9 +5035,9 @@
         "tool_call": true
       },
       "id": "hy4-flash",
-      "name": "Hy4 flash",
+      "name": "Hy4.1 flash",
       "providerId": "tencent-tokenhub",
-      "updated": "2026-11-16"
+      "updated": "2026-12-24"
     },
     {
       "flags": {
@@ -5595,6 +5694,17 @@
         "reasoning": true,
         "tool_call": true
       },
+      "id": "coze-2.2-turbo",
+      "name": "Coze 2.2 Turbo",
+      "providerId": "volcengine-coding-plan",
+      "updated": "2026-12-16"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
       "id": "doubao-seed-2.0-mini",
       "name": "Seed 2.0 Mini",
       "providerId": "volcengine-coding-plan",
@@ -5621,6 +5731,17 @@
       "name": "Seed 2.1 Pro",
       "providerId": "volcengine-coding-plan",
       "updated": "2026-06-23"
+    },
+    {
+      "flags": {
+        "attachment": true,
+        "reasoning": true,
+        "tool_call": true
+      },
+      "id": "doubao-seed-2.2-turbo",
+      "name": "Seed 2.2 Turbo",
+      "providerId": "volcengine-coding-plan",
+      "updated": "2026-12-16"
     },
     {
       "flags": {
@@ -6684,7 +6805,7 @@
         "priority": 4
       },
       "currency": "CNY",
-      "doc": "https://platform.minimaxi.com/docs/m-plan/intro",
+      "doc": "https://platform.minimax.cn/docs/m-plan/intro",
       "iconURL": "https://models.dev/logos/minimax-cn-coding-plan.svg",
       "id": "minimax-cn-coding-plan",
       "lobeIcon": "Minimax.Color",
@@ -6724,7 +6845,7 @@
       "iconURL": "https://models.dev/logos/moonshotai.svg",
       "id": "moonshotai",
       "lobeIcon": "Moonshot",
-      "modelCount": 6,
+      "modelCount": 7,
       "name": "Moonshot AI"
     },
     {
@@ -6739,7 +6860,7 @@
       "iconURL": "https://models.dev/logos/moonshotai-cn.svg",
       "id": "moonshotai-cn",
       "lobeIcon": "Moonshot",
-      "modelCount": 6,
+      "modelCount": 7,
       "name": "Moonshot AI (China)"
     },
     {
@@ -6748,7 +6869,7 @@
       "iconURL": "https://models.dev/logos/morph.svg",
       "id": "morph",
       "lobeIcon": "Morph.Color",
-      "modelCount": 15,
+      "modelCount": 16,
       "name": "Morph"
     },
     {
@@ -6827,7 +6948,7 @@
       "iconURL": "https://models.dev/logos/stepfun.svg",
       "id": "stepfun",
       "lobeIcon": "Stepfun",
-      "modelCount": 11,
+      "modelCount": 12,
       "name": "StepFun (China)"
     },
     {
@@ -6840,7 +6961,7 @@
       "iconURL": "https://models.dev/logos/stepfun-ai.svg",
       "id": "stepfun-ai",
       "lobeIcon": "Stepfun",
-      "modelCount": 10,
+      "modelCount": 11,
       "name": "StepFun (Global)"
     },
     {
@@ -6853,7 +6974,7 @@
       "iconURL": "https://models.dev/logos/stepfun-ai-step-plan.svg",
       "id": "stepfun-ai-step-plan",
       "lobeIcon": "Stepfun",
-      "modelCount": 4,
+      "modelCount": 6,
       "name": "StepFun Step Plan (Global)",
       "subscription": true
     },
@@ -6868,7 +6989,7 @@
       "iconURL": "https://models.dev/logos/stepfun-step-plan.svg",
       "id": "stepfun-step-plan",
       "lobeIcon": "Stepfun",
-      "modelCount": 5,
+      "modelCount": 7,
       "name": "StepFun Step Plan (China)",
       "subscription": true
     },
@@ -6957,7 +7078,7 @@
       "iconURL": "https://models.dev/logos/volcengine-coding-plan.svg",
       "id": "volcengine-coding-plan",
       "lobeIcon": "Doubao.Color",
-      "modelCount": 4,
+      "modelCount": 6,
       "name": "Volcengine Ark Coding Plan",
       "subscription": true
     },
