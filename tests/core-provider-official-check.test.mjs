@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
+import { adapter as anthropicAdapter } from '../scripts/official-sources/anthropic-global-5-6.mjs';
+import { adapter as deepseekAdapter } from '../scripts/official-sources/deepseek-cn.mjs';
+import { adapter as geminiAdapter } from '../scripts/official-sources/gemini-developer.mjs';
+import { adapter as openaiAdapter } from '../scripts/official-sources/openai-upstream.mjs';
+import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
+
+const fixture = (name) =>
+  gunzipSync(readFileSync(new URL('./fixtures/official-check/' + name + '.gz', import.meta.url)));
+
+test('Anthropic 5.6 IDs map to the exact global standard tariff rows', () => {
+  const opusPage = fixture('anthropic-opus56-2026-12-30').toString('utf8');
+  const sonnetPage = fixture('anthropic-sonnet56-2026-12-30').toString('utf8');
+  assert.match(opusPage, /Model ID: .claude-opus-5-6./);
+  assert.match(sonnetPage, /Model ID: .claude-sonnet-5-6./);
+  const supplemental = new Map([
+    ['opus-5-6', { body: fixture('anthropic-opus56-2026-12-30') }],
+    ['sonnet-5-6', { body: fixture('anthropic-sonnet56-2026-12-30') }],
+  ]);
+  const results = anthropicAdapter.parse({
+    body: fixture('anthropic-global-2026-12-30'),
+    supplemental,
+  });
+  const opus = results.get('upstream:anthropic:claude-opus-5-6:USD');
+  const sonnet = results.get('upstream:anthropic:claude-sonnet-5-6:USD');
+  assert.deepEqual(opus.sourcePrice, {
+    input: 4,
+    cache_write: 5,
+    cache_write_1h: 8,
+    cache_read: 0.2,
+    output: 20,
+  });
+  assert.deepEqual(sonnet.sourcePrice, {
+    input: 2,
+    cache_write: 2.5,
+    cache_write_1h: 4,
+    cache_read: 0.1,
+    output: 10,
+  });
+  assert.equal(opus.conditions.cacheWriteTtlSeconds.cache_write_1h, 3600);
+  assert.equal(sonnet.conditions.cacheHitRenewsTtl, true);
+});
+
+test('DeepSeek CNY source includes both selected version IDs and peak/off-peak reasoning charges', () => {
+  const results = deepseekAdapter.parse({ body: fixture('deepseek-cn-2026-12-30') });
+  const flash = results.get('upstream:deepseek:deepseek-v4.1-flash-1017:CNY');
+  const pro = results.get('upstream:deepseek:deepseek-v4-pro-0813:CNY');
+  assert.equal(flash.sourcePrice.input, 1);
+  assert.equal(flash.sourcePrice.output, 4);
+  assert.equal(flash.sourcePrice.reasoning, 4);
+  assert.equal(flash.sourcePrice.cache_read, 0.02);
+  assert.equal(flash.sourcePrice.schedule.windows[0].input, 2);
+  assert.deepEqual(flash.conditions, {
+    chineseLegalHolidays: 'off_peak',
+    billedAsModel: 'deepseek-flash',
+    servingModel: 'DeepSeek-V4.1-Flash-1214',
+  });
+  assert.equal(pro.sourcePrice.input, 4.5);
+  assert.equal(pro.sourcePrice.output, 13.5);
+  assert.equal(pro.sourcePrice.reasoning, 13.5);
+  assert.equal(pro.sourcePrice.cache_read, 0.15);
+  assert.equal(pro.sourcePrice.schedule.windows[0].output, 27);
+});
+
+test('Gemini Helium standard USD prices include the shared audio input rate', () => {
+  const results = geminiAdapter.parse({
+    body: fixture('gemini-developer-2026-12-30'),
+    evidence: {
+      finalUrl: 'https://aistudio.google.com/docs/pricing.md',
+      obtainedAt: '2026-12-30T00:00:00Z',
+    },
+  });
+  const row = results.get('upstream:google:gemini-helium:USD');
+  assert.equal(row.sourcePrice.input, 1.5);
+  assert.equal(row.sourcePrice.input_audio, 1.5);
+  assert.equal(row.sourcePrice.output, 7.5);
+  assert.equal(row.sourcePrice.cache_read, 0.075);
+  assert.equal(row.sourceUnit, 'per_million_tokens');
+});
+
+test('OpenAI Astra Standard verifies audio input and refuses healthcare promotion as base price', () => {
+  const results = openaiAdapter.parse({
+    body: fixture('osm-2026-12-30'),
+    supplemental: new Map(),
+  });
+  const astra = results.get('upstream:openai:gpt-6.3-astra:USD');
+  assert.equal(astra.sourcePrice.input, 8);
+  assert.equal(astra.sourcePrice.input_audio, 8);
+  assert.equal(astra.sourcePrice.output, 40);
+  assert.equal(astra.sourcePrice.cache_read, 0.4);
+  assert.equal(astra.sourcePrice.tiers[0].tier.size, 272000);
+  for (const modelId of [
+    'gpt-6-luna-healthcare',
+    'gpt-6.1-terra-healthcare',
+    'gpt-6.3-astra-healthcare',
+  ]) {
+    const row = results.get('upstream:openai:' + modelId + ':USD');
+    assert.match(row.error, /promotional; undiscounted list price is unavailable/);
+  }
+});
+
+test('all nine selected core identities run through official quote registration without changing price data', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'core-provider-official-'));
+  try {
+    const baseline = join(directory, 'candidate');
+    execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
+    const selectedTargets = (source, modelIds) => ({
+      ...source,
+      targets: source.targets.filter(({ modelId }) => modelIds.includes(modelId)),
+    });
+    const openaiModels = [
+      'gpt-6-luna-healthcare',
+      'gpt-6.1-terra-healthcare',
+      'gpt-6.3-astra',
+      'gpt-6.3-astra-healthcare',
+    ];
+    const openaiTargets = openaiAdapter.targets.filter(({ modelId }) => openaiModels.includes(modelId));
+    const openaiSource = {
+      ...openaiAdapter,
+      targets: openaiTargets,
+      supplemental: [],
+      parse(args) {
+        const previousTargets = openaiAdapter.targets;
+        openaiAdapter.targets = openaiTargets;
+        try {
+          return openaiAdapter.parse(args);
+        } finally {
+          openaiAdapter.targets = previousTargets;
+        }
+      },
+    };
+    const responses = new Map([
+      ['anthropic-global-5-6', fixture('anthropic-global-2026-12-30')],
+      ['anthropic-global-5-6--opus-5-6', fixture('anthropic-opus56-2026-12-30')],
+      ['anthropic-global-5-6--sonnet-5-6', fixture('anthropic-sonnet56-2026-12-30')],
+      ['deepseek-cn', fixture('deepseek-cn-2026-12-30')],
+      ['gemini-developer', fixture('gemini-developer-2026-12-30')],
+      ['openai-upstream', fixture('osm-2026-12-30')],
+    ]);
+    const report = await checkOfficialPrices({
+      baseline,
+      attemptedAt: '2026-12-30T12:00:00.000Z',
+      adapters: [
+        anthropicAdapter,
+        selectedTargets(deepseekAdapter, ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813']),
+        selectedTargets(geminiAdapter, ['gemini-helium']),
+        openaiSource,
+      ],
+      getResponse: async ({ id, url }) => {
+        const body = responses.get(id);
+        assert.ok(body, 'Missing fixed response for ' + id);
+        return { url, body, obtainedAt: '2026-12-30T13:00:00.000Z' };
+      },
+    });
+    const row = (quoteId) => report.results.find((result) => result.quoteId === quoteId);
+    for (const modelId of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
+      const result = row('upstream:anthropic:' + modelId + ':USD');
+      assert.equal(result.status, 'changed');
+      assert.equal(result.difference.amounts.after.cache_write_1h, modelId === 'claude-opus-5-6' ? 8 : 4);
+    }
+    for (const modelId of ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813']) {
+      const result = row('upstream:deepseek:' + modelId + ':CNY');
+      assert.equal(result.status, 'changed');
+      assert.deepEqual(Object.keys(result.difference), ['chargingConditions']);
+    }
+    const helium = row('upstream:google:gemini-helium:USD');
+    assert.equal(helium.status, 'changed');
+    assert.deepEqual(Object.keys(helium.difference), ['chargingConditions']);
+    const astra = row('upstream:openai:gpt-6.3-astra:USD');
+    assert.equal(astra.status, 'changed', astra.reason);
+    assert.equal(astra.difference.amounts.after.cache_write_12h, 20);
+    for (const modelId of [
+      'gpt-6-luna-healthcare',
+      'gpt-6.1-terra-healthcare',
+      'gpt-6.3-astra-healthcare',
+    ]) {
+      const result = row('upstream:openai:' + modelId + ':USD');
+      assert.equal(result.status, 'failed');
+      assert.match(result.reason, /promotional; undiscounted list price is unavailable/);
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

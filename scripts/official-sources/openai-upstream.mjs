@@ -42,6 +42,10 @@ const models = [
   'gpt-5.6',
   'gpt-6.2-astra',
   'gpt-6.2-sol',
+  'gpt-6.3-astra',
+  'gpt-6-luna-healthcare',
+  'gpt-6.1-terra-healthcare',
+  'gpt-6.3-astra-healthcare',
   'gpt-daybreak-blue-latest',
   'gpt-daybreak-red-latest',
   'gpt-image-1.5',
@@ -109,6 +113,11 @@ const mediaKeys = {
 };
 
 const reviewedStandardModels = new Set(['gpt-5.6', 'gpt-6.2-astra', 'gpt-6.2-sol']);
+const healthcareModels = new Set([
+  'gpt-6-luna-healthcare',
+  'gpt-6.1-terra-healthcare',
+  'gpt-6.3-astra-healthcare',
+]);
 
 export const adapter = {
   id: 'openai-upstream',
@@ -217,7 +226,38 @@ function realtimeRates(text, modelId) {
   };
 }
 
+function healthcarePromotion(text, modelId) {
+  requireText(text, modelId + ' (short context)');
+  requireText(text, modelId + ' (long context)');
+  requireText(
+    text,
+    'Healthcare model configurations listed here, promotional pricing is available at least through December 31, 2026.',
+  );
+  throw Object.assign(
+    Error('OpenAI Healthcare pricing is promotional; undiscounted list price is unavailable: ' + modelId),
+    { scope: 'quote' },
+  );
+}
+
+function audioInputRates(text, modelId) {
+  const headers = ['Model', 'Modality', 'Input', 'Cached input'];
+  const marker = '\n| ' + headers.join(' | ') + ' |\n';
+  const blocks = text
+    .split(marker)
+    .slice(1)
+    .map((block) => block.split(/\n\s*\n/, 1)[0]);
+  const rows = blocks.flatMap((block) => table(marker + block, headers));
+  const row = exactRow(
+    rows,
+    ([name, modality]) => name === modelId && modality === 'Audio',
+    modelId + ' audio input',
+    headers.length,
+  );
+  return { input: usd(row[2]), cacheRead: usd(row[3]) };
+}
+
 function currentRates(text, supplemental, modelId, current) {
+  if (healthcareModels.has(modelId)) return healthcarePromotion(text, modelId);
   if (historicalModels.has(modelId))
     return modelPage(markdown(supplemental.get(supportId(modelId)).body), modelId);
   if (modelId === 'gpt-5.6') {
@@ -231,19 +271,33 @@ function currentRates(text, supplemental, modelId, current) {
   );
   if (longRow.length) {
     const row = exactRow(longRow, () => true, name, longHeaders.length);
-    const threshold =
+    const legacyThreshold =
       /^Short context: ≤(\d+)K input tokens\. Long context: >\1K input tokens\.$/m.exec(text);
-    if (!threshold) throw Error('Missing OpenAI short and long context conditions');
+    const currentThreshold =
+      /For models and service tiers with \*\*Long\*\* rates, use \*\*Short\*\* for requests with up to ([\d,]+) input tokens, including cached input\. Above \1 input tokens, Long rates apply to all input and output tokens in that request\./.exec(
+        text,
+      );
+    if (!legacyThreshold && !currentThreshold)
+      throw Error('Missing OpenAI short and long context conditions');
+    const threshold = legacyThreshold
+      ? Number(legacyThreshold[1]) * 1000
+      : Number(currentThreshold[1].replaceAll(',', ''));
     const base = rateCells(row.slice(1, 6), chargeKeys);
     const high = rateCells(row.slice(6), chargeKeys);
     const legacy = Object.fromEntries(
       Object.entries(high).filter(([key]) => key !== 'cache_write_12h'),
     );
-    return {
+    const sourcePrice = {
       ...base,
       context_over_200k: legacy,
-      tiers: [{ tier: { size: Number(threshold[1]) * 1000, type: 'context' }, ...high }],
+      tiers: [{ tier: { size: threshold, type: 'context' }, ...high }],
     };
+    if (modelId === 'gpt-6.3-astra') {
+      const audio = audioInputRates(text, modelId);
+      sourcePrice.input_audio = audio.input;
+      if (audio.cacheRead !== sourcePrice.cache_read) sourcePrice.cache_read_audio = audio.cacheRead;
+    }
+    return sourcePrice;
   }
   const shortRow = table(short, shortHeaders).filter(([id]) => id === name);
   if (shortRow.length)

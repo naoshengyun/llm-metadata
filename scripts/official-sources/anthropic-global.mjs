@@ -71,8 +71,11 @@ export const adapter = {
 
 function parse({ body, supplemental }) {
   const idDocs = markdown(supplemental.get('ids').body);
-  requireText(idDocs, '`claude-sonnet-4-5-20250929`, `claude-haiku-4-5-20251001`');
-  requireText(idDocs, 'that point to the most recent dated snapshot for that minor version.');
+  const datelessIds = idDocs.includes('Starting with the Claude 4.6 generation, model IDs use a dateless format:');
+  const legacyIds =
+    idDocs.includes('`claude-sonnet-4-5-20250929`, `claude-haiku-4-5-20251001`') &&
+    idDocs.includes('that point to the most recent dated snapshot for that minor version.');
+  if (!datelessIds && !legacyIds) throw Error('Claude model ID format evidence is missing');
   const opus = markdown(supplemental.get('opus-4-5').body);
   requireText(opus, 'Model ID: `claude-opus-4-5-20251101`');
   if (!/^\| Claude API alias\s+\| `claude-opus-4-5`\s+\|$/m.test(opus))

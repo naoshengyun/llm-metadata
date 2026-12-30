@@ -16,8 +16,16 @@ const models = [
   'deepseek-v4-flash',
   'deepseek-v4-flash-vision-exp',
   'deepseek-v4-pro',
+  'deepseek-v4.1-flash-1017',
+  'deepseek-v4-pro-0813',
 ];
 const priceList = 'fixed upstream primary or original CNY sheet';
+const weeklyScheduleExceptionModels = new Set([
+  'deepseek-flash',
+  'deepseek-v4-flash',
+  'deepseek-v4-flash-vision-exp',
+  'deepseek-v4-pro',
+]);
 const targets = models.map((model) => ({
   ...standardTarget(
     'deepseek',
@@ -27,7 +35,9 @@ const targets = models.map((model) => ({
     `upstream:deepseek:${model}:CNY`,
     'domestic-peak-off-peak',
   ),
-  weeklyScheduleException: WEEKLY_SCHEDULE_EXCEPTION_REASON,
+  ...(weeklyScheduleExceptionModels.has(model) && {
+    weeklyScheduleException: WEEKLY_SCHEDULE_EXCEPTION_REASON,
+  }),
 }));
 
 function rowsAfter(table, label) {
@@ -67,15 +77,21 @@ export const adapter = {
       'DeepSeek domestic token table',
     );
     const text = htmlText(html);
+    const flashVersion = /DeepSeek-V4\.1-Flash-(\d{4})/.exec(text)?.[1];
     const scope =
       /北京时间周一至周五（不含中国法定节假日）(\d{1,2}:\d{2}) - (\d{1,2}:\d{2})、(\d{1,2}:\d{2}) - (\d{1,2}:\d{2}) 为高峰时段；其余时段，包括周末及中国法定节假日全天均为空闲时段。/.exec(
         text,
       );
+    const migration = flashVersion
+      ? '旧模型名 deepseek-v4-flash 、 deepseek-v4-flash-vision-exp 仍可调用，但对应模型已下线，请求将由 DeepSeek-V4.1-Flash-' +
+        flashVersion +
+        ' 模型提供服务，并按 Flash 价格计费。'
+      : null;
+    const currentMigration = migration?.replace('请求将由', '请求由');
     if (
       !scope ||
-      !text.includes(
-        '旧模型名 deepseek-v4-flash 、 deepseek-v4-flash-vision-exp 仍可调用，但对应模型已下线，请求将由 DeepSeek-V4.1-Flash-1017 模型提供服务，并按 Flash 价格计费。',
-      )
+      !migration ||
+      (!text.includes(migration) && !text.includes(currentMigration))
     ) {
       throw Error('Missing DeepSeek calendar or exact model migration evidence');
     }
@@ -89,12 +105,20 @@ export const adapter = {
     );
     return new Map(
       targets.map((target) => {
-        const column = target.modelId === 'deepseek-v4-pro' ? 1 : 0;
-        const amounts = (i) => ({
-          input: input[i][column],
-          output: output[i][column],
-          cache_read: hit[i][column],
-        });
+        const column =
+          target.modelId === 'deepseek-v4-pro' || target.modelId === 'deepseek-v4-pro-0813'
+            ? 1
+            : 0;
+        const amounts = (i) => {
+          const values = {
+            input: input[i][column],
+            output: output[i][column],
+            cache_read: hit[i][column],
+          };
+          if (target.modelId === 'deepseek-v4.1-flash-1017' || target.modelId === 'deepseek-v4-pro-0813')
+            values.reasoning = values.output;
+          return values;
+        };
         const result = tariff(
           target,
           {
@@ -110,7 +134,7 @@ export const adapter = {
             ...(column === 0 &&
               target.modelId !== 'deepseek-flash' && {
                 billedAsModel: 'deepseek-flash',
-                servingModel: 'DeepSeek-V4.1-Flash-1017',
+                servingModel: 'DeepSeek-V4.1-Flash-' + flashVersion,
               }),
           },
         );
