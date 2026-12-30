@@ -78,6 +78,8 @@ export const adapter = {
     );
     const text = htmlText(html);
     const flashVersion = /DeepSeek-V4\.1-Flash-(\d{4})/.exec(text)?.[1];
+    const proVersions = [...new Set([...text.matchAll(/DeepSeek-V4-Pro-(\d{4})/g)].map((match) => match[1]))];
+    const proVersion = proVersions.length === 1 ? proVersions[0] : null;
     const scope =
       /北京时间周一至周五（不含中国法定节假日）(\d{1,2}:\d{2}) - (\d{1,2}:\d{2})、(\d{1,2}:\d{2}) - (\d{1,2}:\d{2}) 为高峰时段；其余时段，包括周末及中国法定节假日全天均为空闲时段。/.exec(
         text,
@@ -105,6 +107,16 @@ export const adapter = {
     );
     return new Map(
       targets.map((target) => {
+        const expectedProVersion = /^deepseek-v4-pro-(\d{4})$/.exec(target.modelId)?.[1];
+        if (expectedProVersion && expectedProVersion !== proVersion) {
+          return [
+            target.quoteId,
+            {
+              error: 'Official model version mismatch for ' + target.modelId,
+              scope: 'quote',
+            },
+          ];
+        }
         const column =
           target.modelId === 'deepseek-v4-pro' || target.modelId === 'deepseek-v4-pro-0813'
             ? 1

@@ -47,8 +47,9 @@ test('Anthropic 5.6 IDs map to the exact global standard tariff rows', () => {
   assert.equal(sonnet.conditions.cacheHitRenewsTtl, true);
 });
 
-test('DeepSeek CNY source includes both selected version IDs and peak/off-peak reasoning charges', () => {
-  const results = deepseekAdapter.parse({ body: fixture('deepseek-cn-2026-12-30') });
+test('DeepSeek CNY source maps versioned models and refuses Pro version drift', () => {
+  const body = fixture('deepseek-cn-2026-12-30');
+  const results = deepseekAdapter.parse({ body });
   const flash = results.get('upstream:deepseek:deepseek-v4.1-flash-1017:CNY');
   const pro = results.get('upstream:deepseek:deepseek-v4-pro-0813:CNY');
   assert.equal(flash.sourcePrice.input, 1);
@@ -66,6 +67,14 @@ test('DeepSeek CNY source includes both selected version IDs and peak/off-peak r
   assert.equal(pro.sourcePrice.reasoning, 13.5);
   assert.equal(pro.sourcePrice.cache_read, 0.15);
   assert.equal(pro.sourcePrice.schedule.windows[0].output, 27);
+
+  const changedBody = body.toString('utf8').replace('DeepSeek-V4-Pro-0813', 'DeepSeek-V4-Pro-0901');
+  assert.notEqual(changedBody, body.toString('utf8'));
+  const changedResults = deepseekAdapter.parse({ body: Buffer.from(changedBody) });
+  const mismatchedPro = changedResults.get('upstream:deepseek:deepseek-v4-pro-0813:CNY');
+  assert.match(mismatchedPro.error, /model version mismatch/);
+  assert.equal(mismatchedPro.scope, 'quote');
+  assert.ok(changedResults.get('upstream:deepseek:deepseek-v4-pro:CNY').sourcePrice);
 });
 
 test('Gemini Helium standard USD prices include the shared audio input rate', () => {
