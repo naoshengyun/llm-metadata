@@ -6,6 +6,22 @@ type Explanation = readonly [string, string, string];
 // Summarize known review reasons; preserve the exact original in the audit disclosure.
 const reasons: Array<[RegExp, Explanation]> = [
   [
+    /^Published cache rates exist but the fetched model page only supports Images API/,
+    [
+      'Cache eligibility for GPT Image 2.6 is unconfirmed. SVG authoring also incurs separate text model charges.',
+      'GPT Image 2.6 的缓存价适用范围尚未确认。编写 SVG 还需另付文本模型费用。',
+      'GPT Image 2.6 のキャッシュ料金の適用範囲は未確認です。SVG 作成には別途テキストモデルの料金がかかります。',
+    ],
+  ],
+  [
+    /^Published Batch rates retained as raw evidence\.2\.6 model pages say Batch unsupported/,
+    [
+      'Batch rates are for reference only. The GPT Image 2.6 model pages list Batch as unsupported. For 2 and 2.5, Responses does not report cached image usage separately.',
+      'Batch 价目仅供参考。GPT Image 2.6 模型页注明不支持 Batch。2 和 2.5 在 Responses 中无法单独核实图片缓存用量。',
+      'Batch 料金は参考情報です。GPT Image 2.6 のモデルページでは Batch は非対応です。2 と 2.5 では Responses で画像キャッシュの使用量を個別に確認できません。',
+    ],
+  ],
+  [
     /^missing-original-CNY$/,
     [
       'Official CNY pricing is not yet verified.',

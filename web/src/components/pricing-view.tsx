@@ -13,6 +13,7 @@ import { useI18n, type Locale } from '@/lib/i18n';
 import { officialCheckKey, type OfficialCheckView } from '@/lib/official-check';
 import {
   localizePrice,
+  localizeTariffText,
   priceCondition,
   priceLabels,
   priceUnit,
@@ -137,6 +138,9 @@ const serviceTiers = [
 const quoteOrder = serviceTiers.map(({ key }) => key);
 const serviceNames = Object.fromEntries(serviceTiers.map(({ key, name }) => [key, name]));
 const isUpstreamQuote = (quote: DisplayPriceQuote) => quote.quoteId.startsWith('upstream:');
+const isImageTokenTariff = (quote: DisplayPriceQuote) =>
+  quote.providerId === 'openai' &&
+  ['Standard / image-token price list', 'Batch image prices'].includes(quote.priceList);
 const priceListParts = (quote: DisplayPriceQuote) =>
   quote.priceList.split('/').map((part) => part.trim());
 const serviceTierKey = (value: string) => {
@@ -479,7 +483,7 @@ function Conditions({
           {key === 'freeQuantity' && usage ? (
             freeLabel(locale, value, usage)
           ) : ['officialCondition', 'condition', 'tierName'].includes(key) ? (
-            String(value)
+            localizeTariffText(String(value), locale)
           ) : (
             <>
               <span className="font-medium">{priceCondition(key, locale)}</span>
@@ -693,7 +697,15 @@ function RateTable({
               </thead>
               <tbody className="max-sm:block">
                 {band.rows.map(({ row, conditions }) => {
-                  const label = priceUsage(row.usageKey, locale);
+                  const label =
+                    isImageTokenTariff(quote) && row.usageKey === 'input'
+                      ? localizePrice(['Text input', '文本输入', 'テキスト入力'], locale)
+                      : isImageTokenTariff(quote) && row.usageKey === 'cache_read'
+                        ? localizePrice(
+                            ['Cached text input', '文本缓存读取', 'キャッシュ済みテキスト入力'],
+                            locale,
+                          )
+                        : priceUsage(row.usageKey, locale);
                   const term = quote.displayFeeTerms?.find(
                     ({ usageKey }) => usageKey === row.usageKey,
                   );
@@ -881,6 +893,7 @@ function QuoteArticle({
     .join(' · ');
   const date = quote.source.checkedAt ?? quote.source.snapshotAt;
   const digest = quote.source.recordSha256 ?? quote.source.sha256 ?? quote.source.upstreamSha;
+  const opaqueId = /^reviewed-reference:[a-f0-9]{64}$/.test(quote.quoteId);
   const hasRate = entryRows.some(({ amount, sourceValue }) => amount !== null || !!sourceValue);
   const statusLabel = quoteStatus(quote.status, locale);
   const badgeLabel = quote.syncable
@@ -994,8 +1007,10 @@ function QuoteArticle({
             />
           ))}
           <div className="text-muted-foreground space-y-0.5">
-            {!isUpstreamQuote(quote) && <p data-price-list>{quote.priceList}</p>}
-            <p className="font-mono break-all">{quote.quoteId}</p>
+            {!isUpstreamQuote(quote) && (
+              <p data-price-list>{localizeTariffText(quote.priceList, locale)}</p>
+            )}
+            {!opaqueId && <p className="font-mono break-all">{quote.quoteId}</p>}
             {quote.nativeKey && (
               <p>
                 {msg(locale, 'native')} · {quote.nativeKey}
@@ -1064,7 +1079,8 @@ function QuoteArticle({
             <summary className="cursor-pointer underline-offset-2 hover:underline">
               {msg(locale, 'audit')}
             </summary>
-            {isUpstreamQuote(quote) && (
+            {opaqueId && <p className="font-mono break-all">{quote.quoteId}</p>}
+            {(isUpstreamQuote(quote) || isImageTokenTariff(quote)) && (
               <p className="mt-1 break-all" data-audit-price-list>
                 {quote.priceList}
               </p>
@@ -1176,7 +1192,7 @@ export function PricingViewQuotes({
         const scopeTitle =
           scope.referenceKind === 'upstream'
             ? msg(locale, 'upstreamReference')
-            : [provider, scope.qualifier].filter(Boolean).join(' · ');
+            : [provider, localizeTariffText(scope.qualifier, locale)].filter(Boolean).join(' · ');
         const cacheAuditEntries = primary
           ? scopeEntries.filter(({ quote }) => !quote.selected && pairedCacheTariffs(primary, quote))
           : [];
@@ -1242,7 +1258,7 @@ export function PricingViewQuotes({
                   const navigationLabel = navigationName(entry);
                   const label =
                     (serviceCounts.get(navigationLabel) ?? 0) > 1
-                      ? `${navigationLabel} · ${entry.quote.priceList}`
+                      ? `${navigationLabel} · ${localizeTariffText(entry.quote.priceList, locale)}`
                       : navigationLabel;
                   return (
                     <a

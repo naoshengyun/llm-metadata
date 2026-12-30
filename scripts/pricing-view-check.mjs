@@ -456,8 +456,27 @@ export function expectedDisplayRows(quote) {
       approximate: true,
     });
   }
+  const primaryRates = costRows(source.cost, 'cost', sourceCurrency, sourceUnit, conditions);
+  if (source.provider === 'openai' && source.priceList === 'Standard / image-token price list') {
+    const names = {
+      input: 'text input',
+      cache_read: 'cached text input',
+      input_image: 'image input',
+      cache_read_image: 'cached image input',
+      output_image: 'image output',
+    };
+    for (const rate of primaryRates) {
+      const index = itemized.findIndex((fee) => names[rate.usageKey] === fee.usageKey);
+      if (index < 0) continue;
+      const [fee] = itemized.splice(index, 1);
+      if (fee.conditions.condition !== undefined)
+        rate.conditions = { ...rate.conditions, condition: fee.conditions.condition };
+      if (!tariffMatchesItemizedRate(rate, { ...fee, usageKey: rate.usageKey }))
+        throw Error('Inconsistent image rate evidence: ' + rate.usageKey);
+    }
+  }
   const baseRates = [
-    ...costRows(source.cost, 'cost', sourceCurrency, sourceUnit, conditions),
+    ...primaryRates,
     ...itemized.filter(
       (fee) =>
         !tieredStandard ||

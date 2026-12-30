@@ -164,6 +164,11 @@ const units: LabelMap = {
     '每张中间预览图的额外输出 Token',
     '途中画像 1 枚あたりの追加出力トークン',
   ],
+  selected_author_model_token_rates: [
+    'Token rates of the selected SVG authoring model',
+    '按所选 SVG 编写模型的 Token 单价计费',
+    'SVG 作成に使うモデルのトークン単価を適用',
+  ],
 };
 const unitAliases: Record<string, string> = {
   'per 1,000,000 tokens': 'per_million_tokens',
@@ -245,6 +250,7 @@ const usage: LabelMap = {
     '出力トークンから換算した画像の概算料金',
   ],
   'partial-image output': ['Partial image output', '中间预览图输出', '途中画像の出力'],
+  'SVG authoring': ['SVG authoring', 'SVG 编写', 'SVG 作成'],
   singleImageOutput: ['Individual output image', '单张图片输出', '個別画像出力'],
   layerDecompositionOutput: ['Layer decomposition output', '分层输出', 'レイヤー分解出力'],
 };
@@ -481,3 +487,41 @@ const condition: LabelMap = {
 };
 export const priceCondition = (key: string, locale: Locale) =>
   condition[key] ? localizePrice(condition[key], locale) : priceUsage(key, locale);
+
+const tariffText: LabelMap = {
+  'image-token price list': ['Image token rates', '图片 Token 价目', '画像トークン料金'],
+  'Standard / image-token price list': [
+    'Standard image token rates',
+    'Standard 图片 Token 价目',
+    'Standard 画像トークン料金',
+  ],
+  'Batch image prices': ['Batch image rates', 'Batch 图片价目', 'Batch 画像料金'],
+  'Published rate; exact API eligibility not established for2.6.': [
+    'The rate is published. Its applicability to the 2.6 API is unconfirmed.',
+    '已公布缓存价，尚未确认是否适用于 2.6 的 API 调用。',
+    'キャッシュ料金は公表済みですが、2.6 の API 呼び出しに適用されるかは未確認です。',
+  ],
+  'SVG requires reference-image generation plus chosen author-model tokens; svg_usage is separate from rendering usage. Cannot price unknown author model as free.':
+    [
+      'SVG generation includes reference image rendering and a separate token charge for the selected text model. An unknown rate does not mean free usage.',
+      '生成 SVG 需支付参考图渲染费用，另按所选文本模型的 Token 用量计费。单价未知时不能视为免费。',
+      'SVG 生成では参照画像のレンダリング料金に加え、選択したテキストモデルのトークン使用量に応じて別途課金されます。単価が不明でも無料とは限りません。',
+    ],
+};
+
+export function localizeTariffText(value: string, locale: Locale) {
+  const preview =
+    /^Streaming partial_images adds\s*(\d+) image-output tokens per partial image, charged at output-image rate\.$/.exec(
+      value,
+    );
+  if (preview)
+    return localizePrice(
+      [
+        `Each streamed preview adds ${preview[1]} tokens at the image output rate.`,
+        `流式生成时，每张预览图额外计入 ${preview[1]} 个图片输出 Token，按图片输出单价计费。`,
+        `ストリーミング時は途中画像 1 枚につき ${preview[1]} トークンが加算され、画像出力単価で課金されます。`,
+      ],
+      locale,
+    );
+  return Object.hasOwn(tariffText, value) ? localizePrice(tariffText[value], locale) : value;
+}

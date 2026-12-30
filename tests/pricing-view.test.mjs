@@ -320,6 +320,55 @@ test('display approval pins the endpoint, tariff and mode and requires complete 
   );
 });
 
+test('image token rates preserve fee conditions and reject conflicting evidence', (context) => {
+  const read = buildCandidate(context);
+  const { official, policy, upstream } = rawReconciliationInputs();
+  const { models, quotes } = read('coverage.json');
+  const model = models.find(
+    (entry) => entry.providerId === 'openai' && entry.modelId === 'gpt-image-2.6-flare',
+  );
+  const key = JSON.stringify([model.providerId, model.modelId]);
+  const sheet = official.excludedQuotes.find(
+    (entry) => entry.officialModel === model.modelId && entry.priceList.startsWith('Standard'),
+  );
+  const generate = () =>
+    buildDisplayData({
+      records: new Map([[key, model]]),
+      quotes: new Map(quotes.map((quote) => [quote.quoteId, quote])),
+      selected: {},
+      official,
+      policy,
+      upstream,
+      expressions: new Map(),
+    }).views.get(key);
+  const fee = sheet.fees.find((item) => item.name === 'cached image input');
+  fee.condition = 'Revised applicability';
+  const standard = generate()
+    .groups.flatMap((group) => group.quotes)
+    .find((quote) => quote.priceList === sheet.priceList);
+  const rates = standard.displayRows.filter((row) => row.unit === 'per_million_tokens');
+  assert.equal(rates.length, 5);
+  assert.equal(
+    rates.find((row) => row.usageKey === 'cache_read_image').conditions.condition,
+    fee.condition,
+  );
+  assert.deepEqual(standard.originalQuote.fees, sheet.fees);
+  for (const change of [
+    { amount: 0 },
+    { currency: 'CNY' },
+    { unit: 'per_image' },
+    { freeQuantity: 1 },
+  ]) {
+    const original = { ...fee };
+    Object.assign(fee, change);
+    assert.throws(generate, /image token fee conflicts/);
+    delete fee.freeQuantity;
+    Object.assign(fee, original);
+  }
+  sheet.fees.push({ ...fee });
+  assert.throws(generate, /image token fee conflicts/);
+});
+
 test('official display is independent of missing upstream prices and refuses a dual implicit primary', (t) => {
   const read = buildCandidate(t);
   const { official, policy, upstream } = rawReconciliationInputs();
