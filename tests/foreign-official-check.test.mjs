@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
+import { adapter as geminiDeveloperAdapter } from '../scripts/official-sources/gemini-developer.mjs';
 
 const directory = mkdtempSync(join(tmpdir(), 'official-usd-'));
 const baseline = join(directory, 'baseline');
@@ -627,7 +628,32 @@ test('OpenAI upstream models use the correct Standard tables and retain explicit
   assert.match(row('gpt-5.3-codex-spark').reason, /Exact price row/);
 });
 
-test('fixed current official responses confirm separately metered Gemini image output and OpenAI 12-hour writes', async () => {
+test('current Gemini HTML pricing response preserves separately metered image input and output rates', () => {
+  const body = gunzipSync(
+    readFileSync('tests/fixtures/official-check/gemini-developer-2026-12-29.gz'),
+  );
+  const parsed = geminiDeveloperAdapter.parse({
+    body,
+    evidence: { obtainedAt: '2026-12-29T00:00:00Z' },
+  });
+  for (const [model, rates] of Object.entries({
+    'gemini-3-pro-image': { input: 2, output: 12, output_image: 120 },
+    'gemini-3.1-flash-image': { input: 0.5, output: 3, output_image: 60 },
+    'gemini-3.1-flash-lite-image': { input: 0.25, output: 1.5, output_image: 30 },
+  })) {
+    const quote = parsed.get('us-google-' + model + '-developer-standard');
+    assert.equal(quote.error, undefined, quote.error);
+    assert.deepEqual(quote.sourcePrice, {
+      input: rates.input,
+      input_image: rates.input,
+      output: rates.output,
+      output_image: rates.output_image,
+    });
+    assert.deepEqual(quote.required, ['input', 'input_image', 'output', 'output_image']);
+  }
+});
+
+test('fixed current official responses confirm Gemini image input/output, resolution references and OpenAI image scope', async () => {
   const report = await run(undefined, {
     attemptedAt: '2026-11-19T11:30:38Z',
     fixtures: {
@@ -639,18 +665,101 @@ test('fixed current official responses confirm separately metered Gemini image o
   const { billing_expr } = JSON.parse(
     readFileSync(join(baseline, 'api/newapi/ratio_config.json')),
   ).data;
-  for (const [model, rate] of Object.entries({
-    'gemini-3-pro-image': 120,
-    'gemini-3.1-flash-image': 60,
-    'gemini-3.1-flash-lite-image': 30,
+  for (const [model, rates] of Object.entries({
+    'gemini-3-pro-image': {
+      input: 2,
+      output: 120,
+      equivalents: [
+        ['1K/2K', 1120, 0.134],
+        ['4K', 2000, 0.24],
+      ],
+      inputEquivalent: [560, 0.0011],
+    },
+    'gemini-3.1-flash-image': {
+      input: 0.5,
+      output: 60,
+      equivalents: [
+        ['0.5K', 747, 0.045],
+        ['1K', 1120, 0.067],
+        ['2K', 1680, 0.101],
+        ['4K', 2520, 0.151],
+      ],
+    },
+    'gemini-3.1-flash-lite-image': {
+      input: 0.25,
+      output: 30,
+      equivalents: [['1K', 1120, 0.0336]],
+    },
   })) {
     const row = report.results.find(
       ({ id }) => id === 'us-google-' + model + '-developer-standard',
     );
     assert.equal(row.selected, true);
     assert.equal(row.status, 'unchanged', row.reason);
-    assert.equal(row.observed.sourcePrice.output_image, rate);
-    assert.ok(billing_expr[model].includes('img_o * ' + rate * 7));
+    assert.equal(row.observed.sourcePrice.input_image, rates.input);
+    assert.equal(row.observed.sourcePrice.output_image, rates.output);
+    assert.ok(billing_expr[model].includes('img * ' + rates.input * 7));
+    assert.ok(billing_expr[model].includes('img_o * ' + rates.output * 7));
+
+    const officialCatalog = JSON.parse(readFileSync('data/cny/official-catalog.json'));
+    const imageReference = officialCatalog.excludedQuotes.find(
+      ({ officialModel }) => officialModel === model,
+    );
+    assert.deepEqual(
+      imageReference.imageOutputEquivalents.map(
+        ({ resolution, outputTokens, publishedApproxUSD }) => [
+          resolution,
+          outputTokens,
+          publishedApproxUSD,
+        ],
+      ),
+      rates.equivalents,
+    );
+    if (rates.inputEquivalent)
+      assert.deepEqual(imageReference.inputImageEquivalent, {
+        tokens: rates.inputEquivalent[0],
+        publishedApproxUSD: rates.inputEquivalent[1],
+      });
+
+    const quotes = JSON.parse(readFileSync(join(baseline, 'api/all.json'))).google.models[
+      model
+    ].pricing_view.groups.flatMap(({ quotes }) => quotes);
+    const selectedQuote = quotes.find(({ selected }) => selected);
+    const imageReferenceQuote = quotes.find(
+      ({ originalQuote }) => originalQuote?.imageOutputEquivalents?.length,
+    );
+    assert.deepEqual(
+      imageReferenceQuote.displayRows
+        .filter(({ usageKey }) => usageKey === 'image_output_equivalent')
+        .map(({ conditions, cnyAmount }) => [conditions.resolution, cnyAmount]),
+      rates.equivalents.map(([resolution, , amount]) => [
+        resolution,
+        Number((amount * 7).toPrecision(12)),
+      ]),
+    );
+    if (rates.inputEquivalent)
+      assert.deepEqual(
+        imageReferenceQuote.displayRows
+          .filter(({ usageKey }) => usageKey === 'image_input_equivalent')
+          .map(({ conditions, amount, cnyAmount }) => [conditions.inputTokens, amount, cnyAmount]),
+        [
+          [
+            rates.inputEquivalent[0],
+            rates.inputEquivalent[1],
+            Number((rates.inputEquivalent[1] * 7).toPrecision(12)),
+          ],
+        ],
+      );
+  }
+  for (const model of ['gpt-image-2', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst']) {
+    const row = report.results.find(
+      ({ id }) => id === 'us-openai-' + model + '-direct-images-standard',
+    );
+    assert.equal(row.selected, true);
+    assert.deepEqual(row.observed.sourcePrice, { input: 5, input_image: 8, output: 30 });
+    assert.ok(billing_expr[model].includes('img * 56'));
+    assert.ok(billing_expr[model].includes('c * 210'));
+    assert.doesNotMatch(billing_expr[model], /img_cr|img_o/);
   }
   const records = JSON.parse(readFileSync('data/cny/official-catalog.json')).records;
   for (const [model, rate] of Object.entries({

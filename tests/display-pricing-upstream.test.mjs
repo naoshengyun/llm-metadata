@@ -199,4 +199,11 @@ test('regional upstream display entries stay separate from unified selection and
     () => regionalUpstreamDisplayEntries(makeRegional(), { 'MiniMax-M4': regionalId }),
     /selection/,
   );
+
+  const blocked = makeRegional();
+  const blockedQuote = blocked.minimax.models['MiniMax-M4'].pricing_view.groups[0].quotes[0];
+  blockedQuote.regionalDisplayBlocked = true;
+  blocked.minimax.models['MiniMax-M4'].pricing_view.groups[0].kind = 'status';
+  blocked.minimax.models['MiniMax-M4'].pricing_view.summary = { kind: 'unavailable' };
+  assert.deepEqual(regionalUpstreamDisplayEntries(blocked, {}), []);
 });
