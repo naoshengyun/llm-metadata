@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { buildDisplayData, reconcileDisplayCoverage } from '../scripts/pricing-view.mjs';
+import { addV2ImageMetadata } from '../scripts/models-dev-v2-images.mjs';
 
 function buildCandidate(t, editOfficial, editPolicy) {
   const directory = mkdtempSync(join(tmpdir(), 'pricing-view-test-'));
@@ -44,8 +45,10 @@ function rawReconciliationInputs() {
   const localAdditions = JSON.parse(
     readFileSync('data/naoshengyun/model-additions.json', 'utf8'),
   );
+  addV2ImageMetadata(localAdditions, {});
   for (const [providerId, models] of Object.entries(localAdditions.locales.en))
-    Object.assign(upstream[providerId].models, models);
+    for (const [modelId, model] of Object.entries(models))
+      upstream[providerId].models[modelId] ??= model;
   for (const { providerId, modelId, name } of localAdditions.modelNameOverrides) {
     const model = upstream[providerId].models[modelId] ?? { id: modelId };
     model.name = name;

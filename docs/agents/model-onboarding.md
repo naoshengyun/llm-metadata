@@ -63,6 +63,12 @@ done
 
 至少核对显示名称、ID、发布日期、`limit.context`、`limit.output`、输入/输出模态和三语描述。新模型缺发布日期时不会显示“新”角标，也不能可靠地按发布日期排前。
 
+### 上游暂缺的 Google 和 OpenAI 图片模型
+
+构建时只为 `data/naoshengyun/model-additions.json` 的 `v2Images` 中逐项登记的直连 ID 补元数据。构建读取 `data/naoshengyun/models-dev-v2/` 下的固定快照，不在线拉取，也不导入 v2 价格。上游已有同供应商、同 ID 的记录时，保留该语言的上游记录。上游收录后，先核对三语字段再移除对应补录项。
+
+更新时按登记的 URL 保存供应商 JSON 和官方模型文档原文，分别以 gzip 存入上述目录和 `tests/fixtures/image-models/`。用解压后的原文计算 SHA-256，更新核对日期、摘要和翻译，并在 `tests/models-dev-v2-images.test.mjs` 核对 ID、模态、限制和报价状态。GPT Image 2.6 的 v2 上限为 0，官方模型页未列出具体上限，页面省略该字段。新增报价仍须独立审核。
+
 ## 国外模型：上游同步与报价审核
 
 国外模型的常规路径是 **basellm 上游目录及原始报价 → 上游候选 PR → agent 审核 → 合并发布**。
