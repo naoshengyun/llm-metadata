@@ -155,7 +155,9 @@
     "morph-glm52-744b": "us-morph-morph-glm52-744b-standard",
     "morph-glm53-744b": "us-morph-morph-glm53-744b-standard",
     "morph-glm53flash": "us-morph-morph-glm53flash-standard",
-    "sakana-namazu": "us-sakana-namazu-pay-as-you-go"
+    "sakana-namazu": "us-sakana-namazu-pay-as-you-go",
+    "claude-opus-5-6": "us-anthropic-claude-opus-5-6-standard",
+    "claude-sonnet-5-6": "us-anthropic-claude-sonnet-5-6-standard"
   },
   "notProposed": [
     {
