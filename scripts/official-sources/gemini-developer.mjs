@@ -29,6 +29,7 @@ const models = [
   'gemini-3.5-live-translate-preview',
   'gemini-3.6-flash',
   'gemini-3.8-flash',
+  'gemini-helium',
   'gemini-4-argon',
   'gemini-4-carbon',
   'gemini-4-hydrogen',
@@ -46,6 +47,7 @@ const models = [
 const uniformAudio = new Set([
   'gemini-3.6-flash',
   'gemini-3.8-flash',
+  'gemini-helium',
   'gemini-4-argon',
   'gemini-4-carbon',
   'gemini-4-hydrogen',
