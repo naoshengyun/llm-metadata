@@ -339,7 +339,9 @@ function parse({ body, supplemental }) {
                 sourcePrice: currentRates(text, supplemental, modelId, standard),
                 conditions: historicalModels.has(modelId)
                   ? { historical: true, status: 'shut-down' }
-                  : {},
+                  : modelId === 'gpt-6.3-astra'
+                    ? { cacheWriteTtlSeconds: { cache_write: 1800, cache_write_12h: 43200 } }
+                    : {},
               };
         if (
           historicalModels.has(modelId) &&

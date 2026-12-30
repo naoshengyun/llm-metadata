@@ -148,7 +148,14 @@ test('OpenAI Astra Standard verifies audio input and refuses healthcare promotio
   assert.equal(astra.sourcePrice.input_audio, 8);
   assert.equal(astra.sourcePrice.output, 40);
   assert.equal(astra.sourcePrice.cache_read, 0.4);
+  assert.equal(astra.sourcePrice.cache_write, 10);
+  assert.equal(astra.sourcePrice.cache_write_12h, 20);
   assert.equal(astra.sourcePrice.tiers[0].tier.size, 272000);
+  assert.equal(astra.sourcePrice.tiers[0].cache_write_12h, 40);
+  assert.deepEqual(astra.conditions.cacheWriteTtlSeconds, {
+    cache_write: 1800,
+    cache_write_12h: 43200,
+  });
   for (const modelId of [
     'gpt-6-luna-healthcare',
     'gpt-6.1-terra-healthcare',

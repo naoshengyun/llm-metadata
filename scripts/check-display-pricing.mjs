@@ -945,7 +945,13 @@ export async function checkPricingReviewFindings({
   if (models('openai', 'gpt-6.3-astra')) {
     await verify('Astra shows the reviewed 12-hour cache write in both input tiers', async () => {
       await visit('openai', 'gpt-6.3-astra');
-      const quote = quoteAt(page, 'upstream:openai:gpt-6.3-astra:USD');
+      const selectedQuoteId = models('openai', 'gpt-6.3-astra').pricing_view.selectedQuoteId;
+      assert.equal(selectedQuoteId, 'us-openai-gpt-6.3-astra-global-standard');
+      const quote = quoteAt(page, selectedQuoteId);
+      assert.equal(
+        await quote.locator('a[href="https://developers.openai.com/api/docs/pricing.md"]').count(),
+        1,
+      );
       for (const [prefix, usd, cny, threshold] of [
         ['cost', '20', '140', /272000/],
         ['cost:tier-0', '40', '280', /272001/],
