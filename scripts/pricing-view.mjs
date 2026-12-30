@@ -456,6 +456,29 @@ function conditionFeeRows(conditions, currency, referenceOnly) {
   });
 }
 
+const imageTokenUsage = new Map([
+  ['text input', 'input'],
+  ['cached text input', 'cache_read'],
+  ['image input', 'input_image'],
+  ['cached image input', 'cache_read_image'],
+  ['image output', 'output_image'],
+]);
+
+function reconcileImageFees(costRows, fees) {
+  const remaining = new Map(costRows.map((row) => [row.rowId, row]));
+  return fees.filter((fee) => {
+    const usageKey = imageTokenUsage.get(fee.usageKey);
+    if (!usageKey) return true;
+    const rate = remaining.get('cost:' + usageKey);
+    const { condition, ...scope } = fee.conditions;
+    if (!rate || rateIdentity(rate) !== rateIdentity({ ...fee, usageKey, conditions: scope }))
+      throw Error('OpenAI image token fee conflicts with base rate: ' + fee.usageKey);
+    remaining.delete(rate.rowId);
+    if (condition !== undefined) rate.conditions = fee.conditions;
+    return false;
+  });
+}
+
 function displayRowsFor(quote) {
   const source = quote.originalQuote;
   const conditions = structuredConditions(source?.conditions ?? quote.conditions);
@@ -469,7 +492,7 @@ function displayRowsFor(quote) {
   const rawRows = source?.raw
     ? paidTierRows(source.raw, 'raw', currency, unit, source.otherTierUnits, conditions)
     : [];
-  const itemizedRows = feeDisplayRows(
+  const fees = feeDisplayRows(
     source?.fees,
     'fees',
     source?.raw?.expires ? { ...conditions, validThrough: source.raw.expires } : conditions,
@@ -478,6 +501,10 @@ function displayRowsFor(quote) {
   const rawIdentities = new Set(rawRows.map(rateIdentity));
   const rows = [];
   if (source?.cost) rows.push(...costDisplayRows(source.cost, unit, currency, conditions));
+  const itemizedRows =
+    source?.provider === 'openai' && source.priceList === 'Standard / image-token price list'
+      ? reconcileImageFees(rows, fees)
+      : fees;
   // Keep a threshold series together so its ordinary and higher rates share one scope.
   rows.push(
     ...itemizedRows.filter((fee) => !preferRaw || !rawIdentities.has(itemizedRateIdentity(fee))),

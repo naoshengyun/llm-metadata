@@ -19,6 +19,7 @@ import {
   validateNativeBillingRenames,
 } from './native-billing-identity.mjs';
 import { makeSnapshot } from './upstream-snapshot.mjs';
+import { addV2ImageMetadata } from './models-dev-v2-images.mjs';
 import { verifyArtifact } from '../.cache/cny-build/cny/artifact.js';
 import {
   buildDisplayData,
@@ -57,6 +58,7 @@ function readInputs(policyPath, officialPath, selectionPath, upstreamPath, previ
     'data/naoshengyun/model-additions.json',
     'naoshengyun/model-additions',
   );
+  addV2ImageMetadata(localModelAdditions, inputs);
   mergeLocalModelAdditions(snapshots, localModelAdditions);
   const legacy = read('data/cny/publication/artifact.json');
   if (!verifyArtifact(legacy)) throw Error('Invalid original candidate baseline');

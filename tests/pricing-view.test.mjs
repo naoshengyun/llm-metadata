@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { buildDisplayData, reconcileDisplayCoverage } from '../scripts/pricing-view.mjs';
+import { addV2ImageMetadata } from '../scripts/models-dev-v2-images.mjs';
 
 function buildCandidate(t, editOfficial, editPolicy) {
   const directory = mkdtempSync(join(tmpdir(), 'pricing-view-test-'));
@@ -44,8 +45,10 @@ function rawReconciliationInputs() {
   const localAdditions = JSON.parse(
     readFileSync('data/naoshengyun/model-additions.json', 'utf8'),
   );
+  addV2ImageMetadata(localAdditions, {});
   for (const [providerId, models] of Object.entries(localAdditions.locales.en))
-    Object.assign(upstream[providerId].models, models);
+    for (const [modelId, model] of Object.entries(models))
+      upstream[providerId].models[modelId] ??= model;
   for (const { providerId, modelId, name } of localAdditions.modelNameOverrides) {
     const model = upstream[providerId].models[modelId] ?? { id: modelId };
     model.name = name;
@@ -315,6 +318,55 @@ test('display approval pins the endpoint, tariff and mode and requires complete 
     }),
     /Official display identity mismatch/,
   );
+});
+
+test('image token rates preserve fee conditions and reject conflicting evidence', (context) => {
+  const read = buildCandidate(context);
+  const { official, policy, upstream } = rawReconciliationInputs();
+  const { models, quotes } = read('coverage.json');
+  const model = models.find(
+    (entry) => entry.providerId === 'openai' && entry.modelId === 'gpt-image-2.6-flare',
+  );
+  const key = JSON.stringify([model.providerId, model.modelId]);
+  const sheet = official.excludedQuotes.find(
+    (entry) => entry.officialModel === model.modelId && entry.priceList.startsWith('Standard'),
+  );
+  const generate = () =>
+    buildDisplayData({
+      records: new Map([[key, model]]),
+      quotes: new Map(quotes.map((quote) => [quote.quoteId, quote])),
+      selected: {},
+      official,
+      policy,
+      upstream,
+      expressions: new Map(),
+    }).views.get(key);
+  const fee = sheet.fees.find((item) => item.name === 'cached image input');
+  fee.condition = 'Revised applicability';
+  const standard = generate()
+    .groups.flatMap((group) => group.quotes)
+    .find((quote) => quote.priceList === sheet.priceList);
+  const rates = standard.displayRows.filter((row) => row.unit === 'per_million_tokens');
+  assert.equal(rates.length, 5);
+  assert.equal(
+    rates.find((row) => row.usageKey === 'cache_read_image').conditions.condition,
+    fee.condition,
+  );
+  assert.deepEqual(standard.originalQuote.fees, sheet.fees);
+  for (const change of [
+    { amount: 0 },
+    { currency: 'CNY' },
+    { unit: 'per_image' },
+    { freeQuantity: 1 },
+  ]) {
+    const original = { ...fee };
+    Object.assign(fee, change);
+    assert.throws(generate, /image token fee conflicts/);
+    delete fee.freeQuantity;
+    Object.assign(fee, original);
+  }
+  sheet.fees.push({ ...fee });
+  assert.throws(generate, /image token fee conflicts/);
 });
 
 test('official display is independent of missing upstream prices and refuses a dual implicit primary', (t) => {

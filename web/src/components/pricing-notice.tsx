@@ -2,6 +2,7 @@ import type { Model } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { primaryQuote } from '@/lib/pricing';
 import { localizePrice, priceLabels } from '@/lib/pricing-display-labels';
+import { priceExplanation } from '@/lib/pricing-explanation';
 const statusLabels: Record<string, [string, string, string]> = {
   'not-offered': [
     'Not offered by Naoshengyun',
@@ -39,9 +40,13 @@ export function PricingNotice({ model }: { model: Model }) {
   const genericUnavailable =
     emptyView && !['not-offered', 'deprecated', 'subscription', 'deferred'].includes(p.status);
   const primary = model.pricing_view && primaryQuote(model.pricing_view);
-  const displayOnly = !p.exported && Boolean(primary?.billing_expr);
+  const referenceOnly =
+    p.status === 'missing' && model.pricing_view?.summary.kind === 'reference-only';
+  const displayOnly = !p.exported && (Boolean(primary?.billing_expr) || referenceOnly);
   // Eligible unselected upstream prices are foreign. Official tariffs carry their own origin.
-  const origin = primary?.originalQuote?.origin ?? (displayOnly ? 'foreign' : undefined);
+  const origin =
+    primary?.originalQuote?.origin ??
+    (primary?.billing_expr && displayOnly ? 'foreign' : undefined);
   const originLabel =
     origin && (origin === 'domestic' ? priceLabels.domesticTariff : priceLabels.foreignTariff);
   const status = genericUnavailable
@@ -82,6 +87,7 @@ export function PricingNotice({ model }: { model: Model }) {
       data-price-status={p.status}
     >
       {originLabel && localizePrice(originLabel, locale) + ' · '}
+      {referenceOnly && localizePrice(priceLabels.reference, locale) + ' · '}
       {displayOnly ? localizePrice(priceLabels.notInApi, locale) : status}
       {p.exported && p.sourceCurrency && p.sourceCurrency !== 'CNY'
         ? ` · ${p.sourceCurrency} → CNY`
@@ -89,8 +95,15 @@ export function PricingNotice({ model }: { model: Model }) {
       {p.reason &&
       !displayOnly &&
       !emptyView &&
-      !['not-offered', 'subscription', 'deprecated', 'not-selected', 'deferred'].includes(p.status)
-        ? ` · ${p.reason}`
+      ![
+        'missing',
+        'not-offered',
+        'subscription',
+        'deprecated',
+        'not-selected',
+        'deferred',
+      ].includes(p.status)
+        ? ` · ${priceExplanation(p.reason, locale)}`
         : ''}
     </p>
   );

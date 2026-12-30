@@ -50,6 +50,8 @@ const sampleModels = [
   ['xai', 'grok-4.20-0309-non-reasoning'],
   ['zhipuai', 'glm-4.7'],
   ['zai', 'glm-5.4'],
+  ['openai', 'gpt-image-2.6-flare'],
+  ['openai', 'gpt-image-2.6-sunburst'],
 ];
 const keyFor = (providerId, modelId) => JSON.stringify([providerId, modelId]);
 const quoteAt = (page, id) => page.locator(`[data-quote-id="${id}"]`);
@@ -482,6 +484,79 @@ const sourceText = (row) => row.locator('[data-price-source]:visible').innerText
 const cnyText = (row) => row.locator('[data-price-cny]:visible').innerText();
 
 async function exactRepresentativePrices(page, locale, providerId, modelId, view) {
+  if (
+    providerId === 'openai' &&
+    ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'].includes(modelId)
+  ) {
+    const detail = page.locator('main').filter({
+      has: page.locator(`[data-pricing-provider="openai"][data-pricing-model="${modelId}"]`),
+    });
+    const standard = detail.locator('article[data-service-tier="standard"]');
+    const batch = detail.locator('article[data-service-tier="batch"]');
+    const text = await detail.innerText();
+    assert.doesNotMatch(
+      text,
+      /missing-cost|selected_author_model_token_rates|reviewed-reference:|partial_images|svg_usage/,
+    );
+    if (locale !== 'en')
+      assert.doesNotMatch(
+        text,
+        /Published rate|Streaming partial|SVG requires|SVG authoring|image-token price list|Batch image prices/i,
+      );
+    const labels = {
+      en: ['Text input', 'Cached text input', 'Image input', 'Cached image input', 'Image output'],
+      zh: ['文本输入', '文本缓存读取', '图片输入', '图片缓存读取', '图片输出'],
+      ja: [
+        'テキスト入力',
+        'キャッシュ済みテキスト入力',
+        '画像入力',
+        'キャッシュ済み画像入力',
+        '画像出力',
+      ],
+    };
+    for (const card of [standard, batch]) {
+      const rates = card.locator('[data-pricing-row][data-unit="per_million_tokens"] th');
+      assert.deepEqual(await rates.allInnerTexts(), labels[locale], modelId);
+    }
+    assert.equal(await standard.locator('[data-pricing-row]').count(), 7);
+    assert.equal(await batch.locator('[data-pricing-row]').count(), 5);
+    for (const usage of ['cache_read', 'cache_read_image']) {
+      const cache = standard.locator(
+        `[data-pricing-row="cost:${usage}"] [data-condition="condition"]`,
+      );
+      assert.match(
+        await cache.innerText(),
+        { en: /unconfirmed/, zh: /尚未确认/, ja: /未確認/ }[locale],
+      );
+    }
+    const preview = standard.locator(
+      '[data-unit="additional_image_output_tokens_per_partial_image"] [data-condition="condition"]',
+    );
+    assert.match(
+      await preview.innerText(),
+      { en: /100 tokens/, zh: /100 个图片输出/, ja: /100 トークン/ }[locale],
+    );
+    const svg = standard.locator(
+      '[data-unit="selected_author_model_token_rates"] [data-condition="condition"]',
+    );
+    assert.match(
+      await svg.innerText(),
+      { en: /separate token charge/, zh: /另按所选文本模型/, ja: /別途課金/ }[locale],
+    );
+    assert.match(
+      await batch.locator('[data-price-explanation]').innerText(),
+      { en: /unsupported/, zh: /不支持/, ja: /非対応/ }[locale],
+    );
+    assert.match(
+      await detail.locator('[data-price-status="missing"]').innerText(),
+      { en: /not in pricing API/, zh: /未纳入价格 API/, ja: /価格 API 対象外/ }[locale],
+    );
+    assert.match(
+      await standard.locator('[data-price-audit] pre').textContent(),
+      /selected_author_model_token_rates/,
+    );
+    return;
+  }
   const selected = view.selectedQuoteId ? quoteAt(page, view.selectedQuoteId) : null;
   const viewSummary = page.locator('[data-pricing-summary]').first();
   if (modelId === 'gpt-6.1-sol') {
@@ -721,7 +796,8 @@ export async function checkDisplayPricing({
       sampleModels
         .slice(0, 4)
         .some(([provider, model]) => provider === providerId && model === modelId) ||
-      (providerId === 'zai' && modelId === 'glm-5.4')
+      (providerId === 'zai' && modelId === 'glm-5.4') ||
+      (providerId === 'openai' && modelId.startsWith('gpt-image-2.6-'))
     ) {
       await page
         .getByRole('heading', { name: labels.heading, exact: true })

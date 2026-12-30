@@ -12,6 +12,49 @@
       }
     ]
   },
+  "v2Images": {
+    "google": {
+      "url": "https://models.dev/experimental/v2.0/providers/google.json",
+      "sha256": "925bebfeb6fb712a7f4b0d7f4214bfd9c244586cea7e616e44e6f3ebea06f006",
+      "checkedAt": "2026-12-30",
+      "models": {
+        "gemini-nano-banana-3": {
+          "official": {
+            "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
+            "sha256": "ba8deb903f9514fd8dd3cff88544d0bceece70fa17a12f81f9206af1dc96f03d",
+            "checkedAt": "2026-12-30"
+          },
+          "zh": "支持透明背景、图层拆分和对象分割的图像生成与编辑模型，最高可输出 8K 图像",
+          "ja": "透明背景、レイヤー分解、オブジェクトの切り分けに対応し、最大 8K で出力できる画像生成・編集モデル"
+        }
+      }
+    },
+    "openai": {
+      "url": "https://models.dev/experimental/v2.0/providers/openai.json",
+      "sha256": "16e3f3ba7ab6befddee32e5a7b48fef8f0d6c0859adf79cd784ce38f76fa0a7a",
+      "checkedAt": "2026-12-30",
+      "models": {
+        "gpt-image-2.6-flare": {
+          "official": {
+            "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-flare.md",
+            "sha256": "b65af089ce69063271e7450e61dcfd7e3d6c17c3ba5627678eb51447f6bfa99e",
+            "checkedAt": "2026-12-30"
+          },
+          "zh": "适合快速迭代的图像生成与编辑模型，支持复杂度调节、标注引导编辑、SVG 和动画 GIF 输出",
+          "ja": "複雑さの調整、マークアップに沿った編集、SVG とアニメーション GIF の出力に対応した高速な画像生成・編集モデル"
+        },
+        "gpt-image-2.6-sunburst": {
+          "official": {
+            "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst.md",
+            "sha256": "4b81df206e4e541d958c719921a7b6b99a97904646c01206446b5c196175a969",
+            "checkedAt": "2026-12-30"
+          },
+          "zh": "适合精细构图的图像生成与编辑模型，支持复杂度调节、标注引导编辑、SVG 和动画 GIF 输出",
+          "ja": "複雑さの調整、マークアップに沿った編集、SVG とアニメーション GIF の出力に対応した緻密な構図向けの画像生成・編集モデル"
+        }
+      }
+    }
+  },
   "modelNameOverrides": [
     {
       "providerId": "volcengine",
