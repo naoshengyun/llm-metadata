@@ -727,6 +727,11 @@ test('GPT Image cache scope changes require review even when the old restriction
     ],
     ['openai-standard', note, note + ' GPT-Image-2.6 cache pricing only applies to Responses.'],
     [
+      'openai-standard--images',
+      'per million cached text input tokens.',
+      'per million cached text input tokens. No cached rates apply to direct Images requests.',
+    ],
+    [
       'openai-standard',
       'Prices per 1M tokens.',
       'Prices per 1M tokens. GPT-Image-2.6 cache pricing now includes edits.',
@@ -752,6 +757,82 @@ test('GPT Image cache scope changes require review even when the old restriction
     const older = results.find(({ id }) => id === 'us-openai-gpt-image-2-direct-images-standard');
     assert.match(older.reason, /Shared tariff rejected/);
   }
+});
+
+for (const [scenario, restriction] of [
+  ['global direct API rule', 'Cached input rates do not apply to direct Images API requests.'],
+  ['wrapped model rule', 'GPT-Image-2.6\nCached input rates apply only to the Responses API.'],
+  ['model heading', '### GPT Image 2.6\n\nCaching is unavailable for edits.'],
+  [
+    'separate table cells',
+    '| Model | Input | Output | Cached input |\n| --- | --- | --- | --- |\n| All images | - | - | No cache discounts |',
+  ],
+  [
+    'restriction under a cache column',
+    '| Model | Input | Output | Cached input |\n| --- | --- | --- | --- |\n| GPT-Image-2.6 | $5 | - | Responses API only |',
+  ],
+]) {
+  test('GPT Image rejects unreviewed cache scope outside Standard: ' + scenario, async () => {
+    const { results, changes } = await run(
+      (body, id) =>
+        id === 'openai-standard'
+          ? Buffer.from(body.toString() + '\n\n' + restriction + '\n')
+          : body,
+      imageFixtures,
+    );
+    for (const variant of ['flare', 'sunburst']) {
+      const id = 'us-openai-gpt-image-2.6-' + variant + '-direct-images-standard';
+      const row = results.find((entry) => entry.id === id);
+      assert.equal(row.status, 'failed', variant);
+      assert.match(row.reason, /cache scope/);
+      assert.ok(!changes.some((entry) => entry.id === id));
+    }
+  });
+}
+
+test('unverified direct image cache terms block an image price change but preserve text changes', async () => {
+  // This earlier snapshot also contains the reviewed text context threshold.
+  const { changes, results } = await run((body, id) => {
+    if (id !== 'openai-standard') return body;
+    const text = replaceEvidence(
+      body,
+      '| gpt-6.1-terra | $1.00 | $5.00 |',
+      '| gpt-6.1-terra | $1.00 | $5.25 |',
+    );
+    const image = replaceEvidence(
+      text,
+      '| gpt-image-2.6-flare | Image | $8.00 |',
+      '| gpt-image-2.6-flare | Image | $9.00 |',
+    );
+    return Buffer.from(
+      'Direct Images API requests do not qualify for cached input rates.\n\n' + image,
+    );
+  });
+  assert.equal(
+    changes.find((row) => row.id === 'us-openai-gpt-6.1-terra-standard').observed.sourcePrice
+      .output,
+    5.25,
+  );
+  assert.ok(!changes.some((row) => row.id.endsWith('-direct-images-standard')));
+  const flare = results.find(
+    (row) => row.id === 'us-openai-gpt-image-2.6-flare-direct-images-standard',
+  );
+  assert.equal(flare.status, 'failed');
+  assert.match(flare.reason, /cache scope/);
+});
+
+test('reflowing reviewed cache notes does not change GPT Image eligibility', async () => {
+  const { results } = await run(
+    (body, id) =>
+      id === 'openai-standard'
+        ? replaceEvidence(body, 'only apply to images generated', 'only apply to images\ngenerated')
+        : body,
+    imageFixtures,
+  );
+  const flare = results.find(
+    (row) => row.id === 'us-openai-gpt-image-2.6-flare-direct-images-standard',
+  );
+  assert.equal(flare.observed.conditions.cachedRatesApply, 'measured-by-modality-only');
 });
 
 test('GPT Image repricing refreshes every fee and rebuilds the selected New API tariff', async () => {

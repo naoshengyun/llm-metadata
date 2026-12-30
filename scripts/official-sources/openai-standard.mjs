@@ -133,35 +133,74 @@ const imageFeeFields = {
   'image output': 'output',
 };
 
+const mentionsCache = (text) => /cach(?:e|ing)/i.test(text);
+const normalizeNote = (text) => text.replace(/\s+/g, ' ').trim();
+const imageScopeLink =
+  / \[Learn more\]\(https:\/\/developers\.openai\.com\/api\/docs\/guides\/image-generation(?:\.md)?#cached-input-pricing\)\.$/;
+// This text-only note describes the length threshold, not cache eligibility.
+const contextNote =
+  /^For models and service tiers with \*\*Long\*\* rates, use \*\*Short\*\* for requests with up to ([\d,]+) input tokens, including cached input\. Above \1 input tokens, Long rates apply to all input and output tokens in that request\.$/;
+const cacheHeaders = new Set([
+  columns.join('|'),
+  imageColumns.join('|'),
+  'Model|Input|Output|Cached input',
+  'Model|Modality|Input|Cached input',
+  'Model|Training|Input|Output|Cached input',
+  'Category|Model|Input|Output|Cached input',
+  'Category|Model|Input|Output|Cached input|30m write|12h write',
+]);
+
+const tableCells = (line) =>
+  line
+    .slice(1, -1)
+    .split('|')
+    .map((cell) => cell.trim());
+
+function unreviewedPricingBlock(block) {
+  if (!mentionsCache(block)) return false;
+  const [header, separator, ...rows] = block.trim().split('\n');
+  if (header.startsWith('|') && header.endsWith('|') && /^\|[ :|-]+\|$/.test(separator)) {
+    const labels = tableCells(header);
+    if (!cacheHeaders.has(labels.join('|'))) return true;
+    // A cell can say "Responses API only" without repeating the cache column label.
+    return rows.some((row) => {
+      if (mentionsCache(row)) return true;
+      const values = tableCells(row);
+      return labels.some(
+        (label, index) => mentionsCache(label) && !/^(?:-|\$\d+(?:\.\d+)?)$/.test(values[index]),
+      );
+    });
+  }
+  const note = normalizeNote(block);
+  return !contextNote.test(note) && note.replace(imageScopeLink, '') !== imageCacheScope;
+}
+
 function reviewedImageCacheScope(pricing, standard, guide) {
-  // The two sources restrict 2/2.5 and leave direct 2.6 eligibility unspecified.
-  // A new restriction or an explicit grant must be reviewed, even if the old note survives.
-  const notes = standard
-    .split('\n')
-    .filter((line) => !line.startsWith('|'))
-    .join(' ')
-    .replace(
-      /\[Learn more\]\(https:\/\/developers\.openai\.com\/api\/docs\/guides\/image-generation(?:\.md)?#cached-input-pricing\)\./,
-      '',
-    )
-    .trim();
+  // Scope can be global or follow a model heading. Check all notes, independently of model names.
+  const notes = normalizeNote(
+    standard
+      .split('\n')
+      .filter((line) => !line.startsWith('|'))
+      .join(' '),
+  );
   const heading = '### Cached input pricing';
   const scope = section(guide, heading);
   const reviewedScope =
     "For GPT-Image-2 and GPT-Image-2.5, cached input pricing applies only to the image generation tool in the Responses API. It doesn't apply to direct Images API requests, including `/v1/images/edits`. " +
     "Cached image generation inputs are reflected in billing, but their cached token counts aren't included in the Responses API output. The response's `usage` can't verify these cache hits.";
-  const mentionsCache = (line) => /cach(?:e|ing)/i.test(line);
-  const mentionsModel = (line) => /gpt[- ]image[- ]2\.6|\b(?:sunburst|flare)\b/i.test(line);
-  const outside = guide.replace(heading + scope, '').split('\n');
+  const outside = guide.replace(heading + scope, '').split(/\n[ \t]*\n/);
+  const legacyRates =
+    'Both GPT-Image-2.5 models use the same token rates: $ per million image input tokens, $ per million cached image input tokens, $ per million image output tokens, $ per million text input tokens, and $ per million cached text input tokens. See [pricing](https://developers.openai.com/api/docs/pricing#image-generation).';
   if (
-    notes !== imageCacheScope ||
-    scope.replace(/\s+/g, ' ').trim() !== reviewedScope ||
-    pricing.split('\n').some((line) => mentionsCache(line) && mentionsModel(line)) ||
+    notes.replace(imageScopeLink, '') !== imageCacheScope ||
+    normalizeNote(scope) !== reviewedScope ||
+    pricing.split(/\n[ \t]*\n/).some(unreviewedPricingBlock) ||
     outside.some(
-      (line) =>
-        mentionsCache(line) &&
-        (mentionsModel(line) ||
-          !line.startsWith('Both GPT-Image-2.5 models use the same token rates:')),
+      (block) =>
+        mentionsCache(block) &&
+        normalizeNote(block)
+          .replace(/\$\d+(?:\.\d+)?/g, '$')
+          .replace('pricing.md#', 'pricing#') !== legacyRates,
     )
   )
     throw Error('OpenAI direct Images cache scope requires review');
@@ -182,7 +221,7 @@ function directImages(text, imageGuide) {
       blocks[1],
     );
   if (!match) throw Error('Missing OpenAI Standard Images price table');
-  requireText(match[1], imageCacheScope);
+  requireText(normalizeNote(match[1]), imageCacheScope);
   const rows = table(match[1], imageColumns);
   return (modelId) => {
     const row = (modality) =>
