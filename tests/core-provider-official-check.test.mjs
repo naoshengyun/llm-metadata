@@ -99,8 +99,9 @@ test('DeepSeek CNY source maps versioned models and refuses Pro version drift', 
   const pro = results.get('upstream:deepseek:deepseek-v4-pro-0813:CNY');
   assert.equal(flash.sourcePrice.input, 1);
   assert.equal(flash.sourcePrice.output, 4);
-  assert.equal(flash.sourcePrice.reasoning, 4);
   assert.equal(flash.sourcePrice.cache_read, 0.02);
+  assert.equal(flash.sourcePrice.schedule.timezone, 'Asia/Shanghai');
+  assert.deepEqual(flash.sourcePrice.schedule.windows[0].hours, ['09:00-12:00', '14:00-18:00']);
   assert.equal(flash.sourcePrice.schedule.windows[0].input, 2);
   assert.deepEqual(flash.conditions, {
     chineseLegalHolidays: 'off_peak',
@@ -109,8 +110,9 @@ test('DeepSeek CNY source maps versioned models and refuses Pro version drift', 
   });
   assert.equal(pro.sourcePrice.input, 4.5);
   assert.equal(pro.sourcePrice.output, 13.5);
-  assert.equal(pro.sourcePrice.reasoning, 13.5);
   assert.equal(pro.sourcePrice.cache_read, 0.15);
+  assert.equal(pro.sourcePrice.schedule.timezone, 'Asia/Shanghai');
+  assert.deepEqual(pro.sourcePrice.schedule.windows[0].hours, ['09:00-12:00', '14:00-18:00']);
   assert.equal(pro.sourcePrice.schedule.windows[0].output, 27);
 
   const changedBody = body.toString('utf8').replace('DeepSeek-V4-Pro-0813', 'DeepSeek-V4-Pro-0901');
@@ -166,11 +168,28 @@ test('OpenAI Astra Standard verifies audio input and refuses healthcare promotio
   }
 });
 
-test('all nine selected core identities run through official quote registration without changing price data', async () => {
+test('all nine core identities run through official quote registration without billing healthcare promotions', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'core-provider-official-'));
   try {
     const baseline = join(directory, 'candidate');
     execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
+    const coverage = JSON.parse(readFileSync(join(baseline, 'coverage.json'), 'utf8'));
+    const ratio = JSON.parse(readFileSync(join(baseline, 'api/newapi/ratio_config.json'), 'utf8')).data;
+    for (const modelId of [
+      'gpt-6-luna-healthcare',
+      'gpt-6.1-terra-healthcare',
+      'gpt-6.3-astra-healthcare',
+    ]) {
+      const model = coverage.models.find((row) => row.providerId === 'openai' && row.modelId === modelId);
+      assert.equal(model.status, 'excluded', modelId);
+      assert.equal(model.reason, 'upstream-promotional-discount-not-undiscounted-list-price', modelId);
+      assert.equal(model.selected, false, modelId);
+      assert.equal(model.upstreamPrice.selected, false, modelId);
+      assert.equal(model.upstreamPrice.syncable, false, modelId);
+      assert.equal(model.upstreamPrice.sourcePrice, null, modelId);
+      assert.equal(Object.hasOwn(ratio.billing_expr, modelId), false, modelId);
+      assert.equal(Object.hasOwn(ratio.billing_mode, modelId), false, modelId);
+    }
     const selectedTargets = (source, modelIds) => ({
       ...source,
       targets: source.targets.filter(({ modelId }) => modelIds.includes(modelId)),
@@ -228,8 +247,8 @@ test('all nine selected core identities run through official quote registration 
     }
     for (const modelId of ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813']) {
       const result = row('upstream:deepseek:' + modelId + ':CNY');
-      assert.equal(result.status, 'changed');
-      assert.deepEqual(Object.keys(result.difference), ['chargingConditions']);
+      assert.equal(result.status, 'unchanged');
+      assert.deepEqual(result.difference, {});
     }
     const helium = row('upstream:google:gemini-helium:USD');
     assert.equal(helium.status, 'changed');
@@ -243,8 +262,8 @@ test('all nine selected core identities run through official quote registration 
       'gpt-6.3-astra-healthcare',
     ]) {
       const result = row('upstream:openai:' + modelId + ':USD');
-      assert.equal(result.status, 'failed');
-      assert.match(result.reason, /promotional; undiscounted list price is unavailable/);
+      assert.equal(result.status, 'excluded');
+      assert.equal(result.coverageReason, 'upstream-promotional-discount-not-undiscounted-list-price');
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });

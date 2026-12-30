@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { useSnapshotWithKnownDeepSeekModels } from './helpers/deepseek-weekly-snapshot.mjs';
 import { readHistoricalCny } from './fixtures/november-2026-cny.mjs';
 import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
 
@@ -317,7 +318,7 @@ test('service scope and lifecycle remove only approved native prices', async (t)
   const dir = mkdtempSync(join(tmpdir(), 'cny-service-scope-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const policy = input('unified-policy.json');
-  policy.upstreamDirectory = 'data/upstream/6d80a46e';
+  useSnapshotWithKnownDeepSeekModels(t, policy, '6d80a46e');
   const policyPath = join(dir, 'policy.json');
   writeFileSync(policyPath, JSON.stringify(policy));
   const priorPolicy = join(dir, 'prior-policy.json');

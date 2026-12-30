@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
+import { useSnapshotWithKnownDeepSeekModels } from './helpers/deepseek-weekly-snapshot.mjs';
 
 const sourceId = 'volcengine-seed-1-8';
 const quoteId = 'upstream:volcengine:doubao-seed-1-8-251228:CNY';
@@ -25,7 +26,7 @@ test('records the exact Seed 1.8 hourly cache tariff as reference and fails clos
   const baseline = join(work, 'baseline');
   const policyPath = join(work, 'archive-policy.json');
   const policy = JSON.parse(readFileSync('data/cny/unified-policy.json'));
-  policy.upstreamDirectory = 'data/upstream/6d80a46e';
+  useSnapshotWithKnownDeepSeekModels(t, policy, '6d80a46e');
   delete policy.lifecycle['doubao-seed-1-8-251228'];
   writeFileSync(policyPath, JSON.stringify(policy));
   execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline, policyPath]);

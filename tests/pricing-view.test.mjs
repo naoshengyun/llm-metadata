@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { pairedCacheTariffs } from '../.cache/cny-build/cny/cache-tariff.js';
 import { buildDisplayData, reconcileDisplayCoverage } from '../scripts/pricing-view.mjs';
 import { addV2ImageMetadata } from '../scripts/models-dev-v2-images.mjs';
+import { useSnapshotWithKnownDeepSeekModels } from './helpers/deepseek-weekly-snapshot.mjs';
 
 function buildCandidate(t, editOfficial, editPolicy) {
   const directory = mkdtempSync(join(tmpdir(), 'pricing-view-test-'));
@@ -543,7 +544,7 @@ test('a pending explicit tariff cannot promote the implicit, upstream or domesti
 
 test('incomplete new upstream quotes stay in the catalog without entering published prices', (t) => {
   const read = buildCandidate(t, undefined, (policy) => {
-    policy.upstreamDirectory = 'data/upstream/6d80a46e';
+    useSnapshotWithKnownDeepSeekModels(t, policy, '6d80a46e');
   });
   const selection = read('selection.json');
   const billing = read('api/newapi/ratio_config.json').data.billing_expr;
@@ -645,7 +646,7 @@ test('Historical Macaron tariffs expose their exact cache conditions in every lo
     },
   };
   const read = buildCandidate(t, undefined, (policy) => {
-    policy.upstreamDirectory = 'data/upstream/6d80a46e';
+    useSnapshotWithKnownDeepSeekModels(t, policy, '6d80a46e');
     for (const model of Object.keys(cases)) delete policy.lifecycle[model];
   });
   for (const catalog of Object.values(localizedCatalogs(read))) {
@@ -2099,7 +2100,7 @@ test('zero-rate summaries stay unavailable across the fixed catalog', (t) => {
 
 test('coverage categories compose across the full catalog and retain lifecycle states', (t) => {
   const read = buildCandidate(t, undefined, (policy) => {
-    policy.upstreamDirectory = 'data/upstream/6d80a46e';
+    useSnapshotWithKnownDeepSeekModels(t, policy, '6d80a46e');
   });
   const display = read('display-coverage.json');
   const catalog = read('api/all.json');

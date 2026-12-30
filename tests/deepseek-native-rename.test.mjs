@@ -9,6 +9,7 @@ import { test } from 'node:test';
 const OFFICIAL = 'deepseek-flash';
 const PUBLIC = 'deepseek-v4.1-flash';
 const OTHER = ['deepseek-v4-flash', 'deepseek-v4-flash-vision-exp', 'deepseek-v4-pro'];
+const VERSIONED = ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813'];
 const basePolicy = JSON.parse(readFileSync('data/cny/unified-policy.json', 'utf8'));
 
 function build(t, edit = () => {}, previous) {
@@ -280,7 +281,10 @@ test('a later price adjustment is not mislabeled as the earlier identity rename'
 });
 
 test('the native rename is exact and cannot widen weekly or endpoint authorization', (t) => {
-  assert.deepEqual(Object.keys(basePolicy.weeklyScheduleExceptions).sort(), [OFFICIAL, ...OTHER].sort());
+  assert.deepEqual(
+    Object.keys(basePolicy.weeklyScheduleExceptions).sort(),
+    [OFFICIAL, ...OTHER, ...VERSIONED].sort(),
+  );
   assert.equal(renameDeclaration(basePolicy).officialModelId, OFFICIAL);
   assert.equal(renameDeclaration(basePolicy).nativeKey, PUBLIC);
   for (const [name, mutate] of [

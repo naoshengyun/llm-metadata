@@ -141,6 +141,18 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 
 这是用户批准的业务偏差，不声称与官网“法定节假日全天低谷”规则完全一致。官网原金额、节假日证据和旧 ID 的 Flash 计费说明继续保留；政策中的 `weeklyScheduleExceptions` 只放宽上述精确 provider/endpoint 的四个型号，不放宽其他 unsupported、生命周期、延期或选择限制。日常核价按官网证据独立报告真实变价，不把该业务偏差误报为官方变价或自动撤销例外。
 
+### 2026-12-31 DeepSeek 版本型号周历例外扩展
+
+用户再次确认仅按 New API 可表达的时间段计费，并将 2026-11-24 的同一周历规则扩展到精确身份 `deepseek-v4-pro-0813` 与 `deepseek-v4.1-flash-1017`（provider `deepseek`，endpoint `https://api.deepseek.com`）：UTC 周一至周五 01:00–04:00、06:00–10:00 为高峰，其余时段为低峰；不按中国法定节假日或调休另行切价。它们只扩展为六个精确型号，不构成其他型号的通用授权。
+
+2026-12-31 现场读取的 DeepSeek 官方页为 <https://api-docs.deepseek.com/zh-cn/quick_start/pricing/>，响应 SHA-256 `8324189b141d1faba155435088b26783d25444486ca672acdbf68ac8edd2b9a5`。官方仍以北京时间列出 09:00–12:00、14:00–18:00，并写明法定节假日低峰；本例外按固定 UTC 周历执行，保留官方原始条件和 Flash 当前由 `DeepSeek-V4.1-Flash-1214` 服务、按 `deepseek-flash` 计费的证据，但不声称对齐官网节假日切价。V4-Pro-0813 低/高峰 CNY 为 input/output/cache-read 4.5/13.5/0.15 与 9/27/0.3；V4.1-Flash-1017 为 1/4/0.02 与 2/8/0.04，均为每百万 Token。
+
+### 2026-12-31 OpenAI Healthcare 未打折原价缺失
+
+现场核对 <https://developers.openai.com/api/docs/pricing.md>，响应 SHA-256 `6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030`。`gpt-6-luna-healthcare`、`gpt-6.1-terra-healthcare`、`gpt-6.3-astra-healthcare` 的 Standard 表行属于官网标明至少持续到 2026-12-31 的促销价；页面另列的 Fast 价目是不同服务档，不是未打折 Standard 原价。固定上游的三项 USD 数字与促销表一致，不能因为其被上游报告就当成正式原价。
+
+三项仍纳入 OpenAI 官方核价适配器，但本候选在 `ineligibleUpstream` 中精确排除这三个上游促销报价，保留原始上游报告供审计，不生成 CNY 基础价、公开价格卡或 New API `billing_expr`。核价器继续报告促销价不可作为原价；只有官网为精确 Healthcare 型号公布未打折 Standard 价并核实完整上下文与缓存条件后，才可另行选价。
+
 ### 2026-11-24 Pages 两阶段完成状态
 
 > 2026-12-02 起由下方“Pages 单次部署与增量公网读回”取代，原文保留。

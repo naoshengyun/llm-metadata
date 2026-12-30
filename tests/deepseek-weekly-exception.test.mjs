@@ -1,22 +1,34 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import {
   WEEKLY_SCHEDULE_CONDITION,
   WEEKLY_SCHEDULE_EXCEPTION_REASON,
   weeklyScheduleException,
 } from '../scripts/weekly-schedule-exceptions.mjs';
 
-const models = ['deepseek-flash', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp', 'deepseek-v4-pro'];
+const models = [
+  'deepseek-flash',
+  'deepseek-v4-flash',
+  'deepseek-v4-flash-vision-exp',
+  'deepseek-v4-pro',
+  'deepseek-v4-pro-0813',
+  'deepseek-v4.1-flash-1017',
+];
 const basePolicy = JSON.parse(readFileSync('data/cny/unified-policy.json', 'utf8'));
 const upstream = JSON.parse(readFileSync(join(basePolicy.upstreamDirectory, 'en.json'), 'utf8'));
+const deepseekResponse = gunzipSync(readFileSync('tests/fixtures/official-check/deepseek-cn-2026-12-30.gz'));
+const deepseekResponseSha = createHash('sha256').update(deepseekResponse).digest('hex');
+const isPro = (modelId) => ['deepseek-v4-pro', 'deepseek-v4-pro-0813'].includes(modelId);
 const amounts = (modelId) => ({
-  input: modelId === 'deepseek-v4-pro' ? 4.5 : 1,
-  output: modelId === 'deepseek-v4-pro' ? 13.5 : 4,
-  cache_read: modelId === 'deepseek-v4-pro' ? 0.15 : 0.02,
+  input: isPro(modelId) ? 4.5 : 1,
+  output: isPro(modelId) ? 13.5 : 4,
+  cache_read: isPro(modelId) ? 0.15 : 0.02,
   schedule: {
     timezone: 'Asia/Shanghai',
     fallback: 'off_peak',
@@ -24,13 +36,12 @@ const amounts = (modelId) => ({
       name: 'peak',
       weekdays: [1, 2, 3, 4, 5],
       hours: ['09:00-12:00', '14:00-18:00'],
-      input: modelId === 'deepseek-v4-pro' ? 9 : 2,
-      output: modelId === 'deepseek-v4-pro' ? 27 : 8,
-      cache_read: modelId === 'deepseek-v4-pro' ? 0.3 : 0.04,
+      input: isPro(modelId) ? 9 : 2,
+      output: isPro(modelId) ? 27 : 8,
+      cache_read: isPro(modelId) ? 0.3 : 0.04,
     }],
   },
 });
-
 function build(t, edit = () => {}, previous) {
   const directory = mkdtempSync(join(tmpdir(), 'deepseek-weekly-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -49,7 +60,7 @@ function build(t, edit = () => {}, previous) {
   return read;
 }
 
-test('exact four DeepSeek exceptions bind official CNY evidence to equivalent upstream UTC weeks', () => {
+test('six exact DeepSeek exceptions bind official CNY evidence to equivalent upstream UTC weeks', () => {
   assert.deepEqual(Object.keys(basePolicy.weeklyScheduleExceptions).sort(), [...models].sort());
   for (const modelId of models) {
     const exception = basePolicy.weeklyScheduleExceptions[modelId];
@@ -60,6 +71,20 @@ test('exact four DeepSeek exceptions bind official CNY evidence to equivalent up
     assert.equal(exclusion.providerId, exception.providerId);
     assert.equal(exclusion.endpoint, exception.endpoint);
     assert.equal(exclusion.conditions.chineseLegalHolidays, 'off_peak');
+    if (modelId === 'deepseek-v4-pro-0813') {
+      assert.deepEqual(exclusion.conditions, { chineseLegalHolidays: 'off_peak' });
+      assert.equal(exclusion.source.sha256, deepseekResponseSha);
+      assert.equal(exclusion.source.checkedAt, '2026-12-31');
+    }
+    if (modelId === 'deepseek-v4.1-flash-1017') {
+      assert.deepEqual(exclusion.conditions, {
+        chineseLegalHolidays: 'off_peak',
+        billedAsModel: 'deepseek-flash',
+        servingModel: 'DeepSeek-V4.1-Flash-1214',
+      });
+      assert.equal(exclusion.source.sha256, deepseekResponseSha);
+      assert.equal(exclusion.source.checkedAt, '2026-12-31');
+    }
     assert.deepEqual(exclusion.sourcePrice, amounts(modelId));
     const upstreamCost = upstream.deepseek.models[modelId].cost.currency_options.CNY;
     for (const key of ['input', 'output', 'cache_read'])
@@ -89,18 +114,18 @@ test('same-named models on other providers do not inherit DeepSeek exceptions', 
     );
 });
 
-test('runtime authorization is closed to four keys and only the holiday capability gap', () => {
+test('runtime authorization is closed to six keys and only the holiday capability gap', () => {
   const fifth = structuredClone(basePolicy);
-  fifth.weeklyScheduleExceptions['unapproved-fifth-model'] = structuredClone(
+  fifth.weeklyScheduleExceptions['unapproved-seventh-model'] = structuredClone(
     fifth.weeklyScheduleExceptions['deepseek-flash'],
   );
-  fifth.nativeCapabilityExclusions['unapproved-fifth-model'] = structuredClone(
+  fifth.nativeCapabilityExclusions['unapproved-seventh-model'] = structuredClone(
     fifth.nativeCapabilityExclusions['deepseek-flash'],
   );
   assert.throws(
-    () => weeklyScheduleException(fifth, 'unapproved-fifth-model', 'deepseek', 'https://api.deepseek.com'),
+    () => weeklyScheduleException(fifth, 'unapproved-seventh-model', 'deepseek', 'https://api.deepseek.com'),
     /authorized|exception policy/,
-    'a cloned declaration and exclusion must not authorize a fifth native key',
+    'a cloned declaration and exclusion must not authorize a seventh native key',
   );
   for (const [name, mutate, expected] of [
     ['wrong provider', (policy) => { policy.weeklyScheduleExceptions['deepseek-flash'].providerId = 'other'; }, /providerId/],
@@ -133,7 +158,7 @@ test('runtime authorization is closed to four keys and only the holiday capabili
   );
 });
 
-test('exactly four keys join synchronization with complete conditions and a complete price diff', (t) => {
+test('exactly six keys join synchronization with complete conditions and a complete price diff', (t) => {
   const before = build(t, (policy) => delete policy.weeklyScheduleExceptions);
   const after = build(t, () => {}, before.directory);
   const oldConfig = before('api/newapi/ratio_config.json').data;
@@ -147,7 +172,7 @@ test('exactly four keys join synchronization with complete conditions and a comp
     assert.equal(newConfig.billing_mode[key], oldConfig.billing_mode[key], key);
   }
   const diff = after('price-diff.json');
-  assert.equal(diff.changes.length, 4);
+  assert.equal(diff.changes.length, 6);
   assert.deepEqual(
     diff.changes.map((row) => row.nativeKey).sort(),
     models.map((model) => model === 'deepseek-flash' ? 'deepseek-v4.1-flash' : model).sort(),
@@ -188,7 +213,7 @@ test('weekly exception cannot bypass other exclusions, lifecycle, deferral or se
     ['wrong endpoint', (policy) => { policy.weeklyScheduleExceptions['deepseek-flash'].endpoint = 'https://example.invalid'; }, /exception endpoint/],
     ['wrong official window', (policy) => { policy.nativeCapabilityExclusions['deepseek-flash'].sourcePrice.schedule.windows[0].hours = ['08:00-12:00']; }, /exception hours/],
     ['unrelated unsupported model', (policy) => { policy.weeklyScheduleExceptions['doubao-seed-2-0-lite-260428'] = { providerId: 'volcengine', endpoint: 'https://ark.cn-beijing.volces.com', reason: WEEKLY_SCHEDULE_EXCEPTION_REASON }; }, /exception|evidence/],
-    ['cloned fifth model', (policy) => { policy.weeklyScheduleExceptions['unapproved-fifth-model'] = structuredClone(policy.weeklyScheduleExceptions['deepseek-flash']); policy.nativeCapabilityExclusions['unapproved-fifth-model'] = structuredClone(policy.nativeCapabilityExclusions['deepseek-flash']); }, /authorized|exception policy/],
+    ['cloned seventh model', (policy) => { policy.weeklyScheduleExceptions['unapproved-seventh-model'] = structuredClone(policy.weeklyScheduleExceptions['deepseek-flash']); policy.nativeCapabilityExclusions['unapproved-seventh-model'] = structuredClone(policy.nativeCapabilityExclusions['deepseek-flash']); }, /authorized|exception policy/],
     ['wrong provider', (policy) => { policy.weeklyScheduleExceptions['deepseek-flash'].providerId = 'other'; }, /providerId/],
     ['additional unsupported condition', (policy) => { policy.nativeCapabilityExclusions['deepseek-flash'].conditions.unrepresentableMeter = 'audio-cache'; }, /conditions/],
     ['changed exclusion reason', (policy) => { policy.nativeCapabilityExclusions['deepseek-flash'].reason = 'Native audio-cache metering is unsupported'; }, /reason/],

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-30T15:41:36.927Z",
+  "asOf": "2026-12-30T16:18:28Z",
   "sources": {
     "specification": "https://github.com/naoshengyun/llm-metadata/issues/34",
     "deferred": "https://github.com/naoshengyun/llm-metadata/issues/35",
@@ -678,6 +678,74 @@
       },
       "reason": "Native weekly schedules cannot express mainland China legal-holiday off-peak pricing"
     },
+    "deepseek-v4-pro-0813": {
+      "providerId": "deepseek",
+      "endpoint": "https://api.deepseek.com",
+      "currency": "CNY",
+      "sourceUnit": "per_million_tokens",
+      "sourcePrice": {
+        "input": 4.5,
+        "output": 13.5,
+        "cache_read": 0.15,
+        "schedule": {
+          "timezone": "Asia/Shanghai",
+          "fallback": "off_peak",
+          "windows": [
+            {
+              "name": "peak",
+              "weekdays": [1, 2, 3, 4, 5],
+              "hours": ["09:00-12:00", "14:00-18:00"],
+              "input": 9,
+              "output": 27,
+              "cache_read": 0.3
+            }
+          ]
+        }
+      },
+      "conditions": {"chineseLegalHolidays": "off_peak"},
+      "source": {
+        "url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        "sha256": "8324189b141d1faba155435088b26783d25444486ca672acdbf68ac8edd2b9a5",
+        "checkedAt": "2026-12-31"
+      },
+      "reason": "Native weekly schedules cannot express mainland China legal-holiday off-peak pricing"
+    },
+    "deepseek-v4.1-flash-1017": {
+      "providerId": "deepseek",
+      "endpoint": "https://api.deepseek.com",
+      "currency": "CNY",
+      "sourceUnit": "per_million_tokens",
+      "sourcePrice": {
+        "input": 1,
+        "output": 4,
+        "cache_read": 0.02,
+        "schedule": {
+          "timezone": "Asia/Shanghai",
+          "fallback": "off_peak",
+          "windows": [
+            {
+              "name": "peak",
+              "weekdays": [1, 2, 3, 4, 5],
+              "hours": ["09:00-12:00", "14:00-18:00"],
+              "input": 2,
+              "output": 8,
+              "cache_read": 0.04
+            }
+          ]
+        }
+      },
+      "conditions": {
+        "chineseLegalHolidays": "off_peak",
+        "billedAsModel": "deepseek-flash",
+        "servingModel": "DeepSeek-V4.1-Flash-1214"
+      },
+      "source": {
+        "url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+        "sha256": "8324189b141d1faba155435088b26783d25444486ca672acdbf68ac8edd2b9a5",
+        "checkedAt": "2026-12-31"
+      },
+      "reason": "Native weekly schedules cannot express mainland China legal-holiday off-peak pricing"
+    },
     "doubao-seed-2-0-lite-260428": {
       "providerId": "volcengine",
       "endpoint": "https://ark.cn-beijing.volces.com/api/v3",
@@ -857,9 +925,37 @@
       "providerId": "deepseek",
       "endpoint": "https://api.deepseek.com",
       "reason": "user-approved-weekday-schedule-ignores-chinese-legal-holidays-and-adjusted-workdays"
+    },
+    "deepseek-v4-pro-0813": {
+      "providerId": "deepseek",
+      "endpoint": "https://api.deepseek.com",
+      "reason": "user-approved-weekday-schedule-ignores-chinese-legal-holidays-and-adjusted-workdays"
+    },
+    "deepseek-v4.1-flash-1017": {
+      "providerId": "deepseek",
+      "endpoint": "https://api.deepseek.com",
+      "reason": "user-approved-weekday-schedule-ignores-chinese-legal-holidays-and-adjusted-workdays"
     }
   },
   "ineligibleUpstream": {
+    "gpt-6-luna-healthcare": {
+      "providerId": "openai",
+      "sourceCurrency": "USD",
+      "source": "https://developers.openai.com/api/docs/pricing.md",
+      "reason": "upstream-promotional-discount-not-undiscounted-list-price"
+    },
+    "gpt-6.1-terra-healthcare": {
+      "providerId": "openai",
+      "sourceCurrency": "USD",
+      "source": "https://developers.openai.com/api/docs/pricing.md",
+      "reason": "upstream-promotional-discount-not-undiscounted-list-price"
+    },
+    "gpt-6.3-astra-healthcare": {
+      "providerId": "openai",
+      "sourceCurrency": "USD",
+      "source": "https://developers.openai.com/api/docs/pricing.md",
+      "reason": "upstream-promotional-discount-not-undiscounted-list-price"
+    },
     "qwen38-27b": {
       "providerId": "sarvam",
       "sourceCurrency": "INR",
