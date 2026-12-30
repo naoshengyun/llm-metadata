@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { adapter as anthropicAdapter } from '../scripts/official-sources/anthropic-global-5-6.mjs';
+import { adapter as anthropicAdapters } from '../scripts/official-sources/anthropic-global-5-6.mjs';
 import { adapter as deepseekAdapter } from '../scripts/official-sources/deepseek-cn.mjs';
 import { adapter as geminiAdapter } from '../scripts/official-sources/gemini-developer.mjs';
 import { adapter as openaiAdapter } from '../scripts/official-sources/openai-upstream.mjs';
@@ -19,16 +19,18 @@ test('Anthropic 5.6 IDs map to the exact global standard tariff rows', () => {
   const sonnetPage = fixture('anthropic-sonnet56-2026-12-30').toString('utf8');
   assert.match(opusPage, /Model ID: .claude-opus-5-6./);
   assert.match(sonnetPage, /Model ID: .claude-sonnet-5-6./);
-  const supplemental = new Map([
-    ['opus-5-6', { body: fixture('anthropic-opus56-2026-12-30') }],
-    ['sonnet-5-6', { body: fixture('anthropic-sonnet56-2026-12-30') }],
-  ]);
-  const results = anthropicAdapter.parse({
-    body: fixture('anthropic-global-2026-12-30'),
-    supplemental,
-  });
-  const opus = results.get('upstream:anthropic:claude-opus-5-6:USD');
-  const sonnet = results.get('upstream:anthropic:claude-sonnet-5-6:USD');
+  assert.equal(anthropicAdapters.length, 2);
+  const parseModel = (modelId, pageId, page) =>
+    anthropicAdapters.find((source) => source.targets[0].modelId === modelId).parse({
+      body: fixture('anthropic-global-2026-12-30'),
+      supplemental: new Map([[pageId, { body: page }]]),
+    }).get('upstream:anthropic:' + modelId + ':USD');
+  const opus = parseModel('claude-opus-5-6', 'opus-5-6', fixture('anthropic-opus56-2026-12-30'));
+  const sonnet = parseModel(
+    'claude-sonnet-5-6',
+    'sonnet-5-6',
+    fixture('anthropic-sonnet56-2026-12-30'),
+  );
   assert.deepEqual(opus.sourcePrice, {
     input: 4,
     cache_write: 5,
@@ -45,6 +47,49 @@ test('Anthropic 5.6 IDs map to the exact global standard tariff rows', () => {
   });
   assert.equal(opus.conditions.cacheWriteTtlSeconds.cache_write_1h, 3600);
   assert.equal(sonnet.conditions.cacheHitRenewsTtl, true);
+});
+
+test('Anthropic fixed malformed model response fails only its own quote', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'anthropic-page-isolation-'));
+  try {
+    const baseline = join(directory, 'candidate');
+    execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
+    const malformedOpusPage = Buffer.from(
+      fixture('anthropic-opus56-2026-12-30')
+        .toString('utf8')
+        .replace('Model ID: `claude-opus-5-6`', 'Model ID: `claude-opus-5-5`'),
+    );
+    assert.notEqual(
+      malformedOpusPage.toString('utf8'),
+      fixture('anthropic-opus56-2026-12-30').toString('utf8'),
+    );
+    const responses = new Map([
+      ['anthropic-global-5-6-opus-5-6', fixture('anthropic-global-2026-12-30')],
+      ['anthropic-global-5-6-opus-5-6--opus-5-6', malformedOpusPage],
+      ['anthropic-global-5-6-sonnet-5-6', fixture('anthropic-global-2026-12-30')],
+      ['anthropic-global-5-6-sonnet-5-6--sonnet-5-6', fixture('anthropic-sonnet56-2026-12-30')],
+    ]);
+    const report = await checkOfficialPrices({
+      baseline,
+      attemptedAt: '2026-12-30T12:00:00.000Z',
+      adapters: anthropicAdapters,
+      getResponse: async ({ id, url }) => {
+        const body = responses.get(id);
+        assert.ok(body, 'Missing fixed response for ' + id);
+        return { url, body, obtainedAt: '2026-12-30T13:00:00.000Z' };
+      },
+    });
+    const row = (modelId) =>
+      report.results.find((result) => result.quoteId === 'upstream:anthropic:' + modelId + ':USD');
+    const opus = row('claude-opus-5-6');
+    assert.equal(opus.status, 'failed');
+    assert.match(opus.reason, /claude-opus-5-6/);
+    const sonnet = row('claude-sonnet-5-6');
+    assert.equal(sonnet.status, 'changed');
+    assert.equal(sonnet.difference.amounts.after.cache_write_1h, 4);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test('DeepSeek CNY source maps versioned models and refuses Pro version drift', () => {
@@ -145,9 +190,10 @@ test('all nine selected core identities run through official quote registration 
       },
     };
     const responses = new Map([
-      ['anthropic-global-5-6', fixture('anthropic-global-2026-12-30')],
-      ['anthropic-global-5-6--opus-5-6', fixture('anthropic-opus56-2026-12-30')],
-      ['anthropic-global-5-6--sonnet-5-6', fixture('anthropic-sonnet56-2026-12-30')],
+      ['anthropic-global-5-6-opus-5-6', fixture('anthropic-global-2026-12-30')],
+      ['anthropic-global-5-6-opus-5-6--opus-5-6', fixture('anthropic-opus56-2026-12-30')],
+      ['anthropic-global-5-6-sonnet-5-6', fixture('anthropic-global-2026-12-30')],
+      ['anthropic-global-5-6-sonnet-5-6--sonnet-5-6', fixture('anthropic-sonnet56-2026-12-30')],
       ['deepseek-cn', fixture('deepseek-cn-2026-12-30')],
       ['gemini-developer', fixture('gemini-developer-2026-12-30')],
       ['openai-upstream', fixture('osm-2026-12-30')],
@@ -156,7 +202,7 @@ test('all nine selected core identities run through official quote registration 
       baseline,
       attemptedAt: '2026-12-30T12:00:00.000Z',
       adapters: [
-        anthropicAdapter,
+        ...anthropicAdapters,
         selectedTargets(deepseekAdapter, ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813']),
         selectedTargets(geminiAdapter, ['gemini-helium']),
         openaiSource,
