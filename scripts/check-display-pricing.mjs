@@ -157,7 +157,12 @@ export function regionalUpstreamDisplayEntries(catalog, selection) {
     Object.entries(provider.models).flatMap(([modelId, model]) =>
       model.pricing_view.groups.flatMap(({ quotes }) =>
         quotes
-          .filter((quote) => quote.quoteId.startsWith('upstream:') && !quote.selected)
+          .filter(
+            (quote) =>
+              quote.quoteId.startsWith('upstream:') &&
+              !quote.selected &&
+              !quote.regionalDisplayBlocked,
+          )
           .map((quote) => ({ providerId, modelId, model, quote })),
       ),
     ),
