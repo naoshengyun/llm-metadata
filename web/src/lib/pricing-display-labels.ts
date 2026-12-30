@@ -489,6 +489,23 @@ export const priceCondition = (key: string, locale: Locale) =>
   condition[key] ? localizePrice(condition[key], locale) : priceUsage(key, locale);
 
 const tariffText: LabelMap = {
+  'OpenAI direct Images API': [
+    'OpenAI direct Images API',
+    'OpenAI Images API 直连',
+    'OpenAI Images API 直接接続',
+  ],
+  raster: ['Raster images', '位图', 'ラスター画像'],
+  paid: ['Paid', '付费', '有料'],
+  'OpenAI direct Images API / Standard / raster': [
+    'OpenAI Images API / Standard / raster images',
+    'OpenAI Images API 直连 / Standard / 位图',
+    'OpenAI Images API 直接接続 / Standard / ラスター画像',
+  ],
+  'Gemini Developer API / Standard paid': [
+    'Gemini Developer API / Standard paid',
+    'Gemini Developer API / Standard 付费价目',
+    'Gemini Developer API / Standard 有料料金表',
+  ],
   'image-token price list': ['Image token rates', '图片 Token 价目', '画像トークン料金'],
   'Standard / image-token price list': [
     'Standard image token rates',

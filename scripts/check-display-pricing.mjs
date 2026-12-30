@@ -52,6 +52,7 @@ const sampleModels = [
   ['zai', 'glm-5.4'],
   ['openai', 'gpt-image-2.6-flare'],
   ['openai', 'gpt-image-2.6-sunburst'],
+  ['google', 'gemini-nano-banana-3'],
 ];
 const keyFor = (providerId, modelId) => JSON.stringify([providerId, modelId]);
 const quoteAt = (page, id) => page.locator(`[data-quote-id="${id}"]`);
@@ -483,7 +484,53 @@ const bandText = (row) => row.evaluate((element) => element.closest('[data-rate-
 const sourceText = (row) => row.locator('[data-price-source]:visible').innerText();
 const cnyText = (row) => row.locator('[data-price-cny]:visible').innerText();
 
-async function exactRepresentativePrices(page, locale, providerId, modelId, view) {
+async function exactRepresentativePrices(page, locale, providerId, modelId, view, config) {
+  if (modelId === 'gemini-nano-banana-3' || modelId.startsWith('gpt-image-2.6-')) {
+    const quote = view.groups.flatMap((group) => group.quotes).find((entry) => entry.selected);
+    assert.ok(quote?.syncable && quote.providerId === providerId, modelId);
+    const expected = config.billing_expr[modelId];
+    assert.equal(config.billing_mode[modelId], 'tiered_expr');
+    assert.equal(quote.billing_expr, expected);
+    const summary = page
+      .locator(
+        `[data-pricing-summary][data-pricing-provider="${providerId}"][data-pricing-model="${modelId}"]`,
+      )
+      .first();
+    const summaryText = await summary.innerText();
+    assert.match(
+      summaryText,
+      { en: /Image output ¥210/, zh: /图片输出 ¥210/, ja: /画像出力 ¥210/ }[locale],
+    );
+    if (providerId === 'google') assert.match(summaryText, /¥52\.5/);
+    else assert.match(summaryText, /¥56/);
+    const formula = page
+      .locator(`[data-expr-scope="unified-selected"][data-expr-quote-id="${quote.quoteId}"]`)
+      .first();
+    assert.ok(await formula.isVisible(), modelId + ' missing New API formula');
+    assert.equal(await formula.locator('code').innerText(), expected);
+    await formula.locator('button').first().click();
+    await page.waitForFunction(
+      (text) => navigator.clipboard.readText().then((value) => value === text),
+      expected,
+      { timeout: 4000 },
+    );
+    if (providerId === 'google') {
+      const standard = quoteAt(page, quote.quoteId);
+      for (const [field, price] of Object.entries({
+        input: 10.5,
+        input_image: 10.5,
+        output: 52.5,
+        output_image: 210,
+      }))
+        assert.equal(
+          await standard
+            .locator(`[data-pricing-row="cost:${field}"]`)
+            .getAttribute('data-cny-amount'),
+          String(price),
+        );
+      return;
+    }
+  }
   if (
     providerId === 'openai' &&
     ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'].includes(modelId)
@@ -547,9 +594,11 @@ async function exactRepresentativePrices(page, locale, providerId, modelId, view
       await batch.locator('[data-price-explanation]').innerText(),
       { en: /unsupported/, zh: /不支持/, ja: /非対応/ }[locale],
     );
+    assert.equal(await standard.getAttribute('data-syncable'), 'true');
+    assert.equal(await batch.getAttribute('data-syncable'), 'false');
     assert.match(
-      await detail.locator('[data-price-status="missing"]').innerText(),
-      { en: /not in pricing API/, zh: /未纳入价格 API/, ja: /価格 API 対象外/ }[locale],
+      await standard.locator('[data-price-description]').innerText(),
+      { en: /excludes SVG/, zh: /公式不含 SVG/, ja: /対象外/ }[locale],
     );
     assert.match(
       await standard.locator('[data-price-audit] pre').textContent(),
@@ -709,6 +758,7 @@ async function exactRepresentativePrices(page, locale, providerId, modelId, view
 
 export async function checkDisplayPricing({
   page,
+  config,
   goto,
   select,
   snapshot,
@@ -783,7 +833,7 @@ export async function checkDisplayPricing({
       .waitFor();
     const renderedRows = await compareVisibleQuotes(page, view, labels, locale);
     visibleRows += renderedRows;
-    await exactRepresentativePrices(page, locale, providerId, modelId, view);
+    await exactRepresentativePrices(page, locale, providerId, modelId, view, config);
     await assertNoPageOverflow(page);
     for (const category of categories)
       evidence[category] ??= {
@@ -797,7 +847,8 @@ export async function checkDisplayPricing({
         .slice(0, 4)
         .some(([provider, model]) => provider === providerId && model === modelId) ||
       (providerId === 'zai' && modelId === 'glm-5.4') ||
-      (providerId === 'openai' && modelId.startsWith('gpt-image-2.6-'))
+      (providerId === 'openai' && modelId.startsWith('gpt-image-2.6-')) ||
+      modelId === 'gemini-nano-banana-3'
     ) {
       await page
         .getByRole('heading', { name: labels.heading, exact: true })

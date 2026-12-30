@@ -5,6 +5,7 @@ const endpoint = 'https://generativelanguage.googleapis.com';
 const priceList = 'Gemini Developer API / Standard paid';
 const currency = 'USD';
 const models = [
+  'gemini-nano-banana-3',
   'deep-research-max-preview-04-2026',
   'deep-research-preview-04-2026',
   'gemini-2.5-computer-use-preview-10-2025',
@@ -64,6 +65,7 @@ const mediaReferences = {
   'gemini-embedding-2': 'Native Gemini model sync has no distinct embedding video input meter',
 };
 const imageTokenModels = new Set([
+  'gemini-nano-banana-3',
   'gemini-3-pro-image',
   'gemini-3.1-flash-image',
   'gemini-3.1-flash-lite-image',
@@ -76,6 +78,7 @@ const markdocTable = /\{% table %\}([\s\S]*?)\{% \/table %\}/g;
 const escaped = (id) => id.replaceAll('.', '\\.');
 
 const reviewedStandardModels = new Set([
+  'gemini-nano-banana-3',
   'gemini-3-pro-image',
   'gemini-3.1-flash-image',
   'gemini-3.1-flash-lite-image',

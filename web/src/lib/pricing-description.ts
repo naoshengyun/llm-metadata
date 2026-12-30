@@ -3,6 +3,16 @@ import { localizePrice } from './pricing-display-labels';
 
 // Exact source descriptions: changed or unknown text remains visible until reviewed.
 const descriptions: Record<string, readonly [string, string, string]> = {
+  'Standard token rates for text, image and video input, text and thinking output, and image output. Layered SVG uses the same rates. Optional search grounding is billed separately.': [
+    'Text, image and video inputs share one rate. Text and thinking use the text output rate. Image output is metered separately. These rates also apply to layered SVG. Search grounding costs extra.',
+    '文本、图片和视频输入同价。文本和思考按文本输出价计费，图片输出单独计价。分层 SVG 同样按这两类输出计费。可选搜索服务另计。',
+    'テキスト・画像・動画の入力は同一単価です。テキストと思考にはテキスト出力単価を、画像には画像出力単価を適用します。レイヤー付き SVG も同様です。検索連携は別料金です。',
+  ],
+  'Standard raster generation and edits via the direct Images API. Apply cache rates only to measured cache hits with modality details. Bill total output tokens including previews once. SVG authoring, Responses and Batch are outside this formula.': [
+    'Standard raster generation and editing via the Images API only. Cache rates require reported hits by modality. Count preview tokens once in total image output. This formula excludes SVG authoring, Responses and Batch.',
+    '公式仅适用于 Images API 直连的标准位图生成和编辑。缓存价仅用于有分模态命中明细的用量。预览图已计入图片输出时不再加收。公式不含 SVG 编写、Responses 和 Batch。',
+    'この式は Images API での標準ラスター画像の生成・編集専用です。キャッシュ料金は種類別のヒット数が確認できる場合に適用します。出力に含まれる途中画像は重複計上しません。SVG 作成、Responses、Batch は対象外です。',
+  ],
   'Official Ark online video-token rates for 720p, 1080p and 4K. Billing uses usage.completion_tokens. With input video, the count includes the resolution-dependent minimum token charge.':
     [
       'Ark online video generation is charged per million completion tokens. Seedance 2.6 rates vary by output resolution and whether the request includes input video. Video input has a resolution-specific minimum token charge.',

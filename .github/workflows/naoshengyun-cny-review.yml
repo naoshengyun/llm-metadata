@@ -67,6 +67,17 @@ jobs:
           if [ -f "$RUNNER_TEMP/prior/current.json" ]; then
             node scripts/cny-pages-release.mjs seal "$RUNNER_TEMP/site" "$RUNNER_TEMP/prior" > "$RUNNER_TEMP/publication-receipt.json"
           fi
+      - name: Read the pinned New API rc.50 parser
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: QuantumNous/new-api
+          ref: f2aa91232ed3e5878a614762ace6736a2b74257f
+          path: .cache/new-api-rc50
+          persist-credentials: false
+      - name: Evaluate the candidate billing formulas with New API
+        run: |
+          node scripts/check-native-expressions.mjs --new-api .cache/new-api-rc50 \
+            --candidate "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/native-expressions.json"
       - name: Install the browser test driver
         run: npm --prefix "$RUNNER_TEMP/browser" install --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - name: Test the built page and the fixed HTTP JSON
@@ -91,6 +102,7 @@ jobs:
             ${{ runner.temp }}/candidate/manifest.json
             ${{ runner.temp }}/candidate/price-diff.json
             ${{ runner.temp }}/candidate/display-price-diff.json
+            ${{ runner.temp }}/native-expressions.json
             ${{ runner.temp }}/browser-evidence
           if-no-files-found: error
           retention-days: 90

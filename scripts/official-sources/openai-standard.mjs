@@ -17,7 +17,13 @@ const models = [
   'gpt-5.6-terra',
   'gpt-5.6-luna',
 ];
-const images = ['gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2'];
+const measuredImageCache = new Set(['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare']);
+const images = [
+  ...measuredImageCache,
+  'gpt-image-2.5-sunburst',
+  'gpt-image-2.5-flare',
+  'gpt-image-2',
+];
 const charges = ['input', 'output', 'cache_read', 'cache_write', 'cache_write_12h'];
 const columns = [
   'Model',
@@ -54,9 +60,9 @@ function target(modelId, image) {
       ? 'OpenAI direct Images API / Standard / raster'
       : 'OpenAI API / Standard / global',
     currency: 'USD',
-    baselineIdentity: { endpoint: null },
+    ...(!measuredImageCache.has(modelId) && { baselineIdentity: { endpoint: null } }),
     group: image ? 'direct-images' : 'flagship-standard',
-    baselineConditions: image ? imageConditions : textConditions,
+    baselineConditions: image ? directConditions(modelId) : textConditions,
   };
 }
 
@@ -113,6 +119,12 @@ function flagship(text, cacheGuide) {
   };
 }
 
+function directConditions(modelId) {
+  return measuredImageCache.has(modelId)
+    ? { ...imageConditions, cachedRatesApply: 'measured-by-modality-only' }
+    : imageConditions;
+}
+
 function directImages(text, imageGuide) {
   requireText(imageGuide, "It doesn't apply to direct Images API requests");
   requireText(imageGuide, 'https://api.openai.com/v1/images/generations');
@@ -137,13 +149,22 @@ function directImages(text, imageGuide) {
         modelId + ' ' + modality,
         imageColumns.length,
       );
-    const [, , input, textOutput] = row('Text');
-    const [, , imageInput, output] = row('Image');
+    const [, , input, textOutput, cachedText] = row('Text');
+    const [, , imageInput, output, cachedImage] = row('Image');
     if (textOutput !== '-') throw Error('Unexpected output modality for ' + modelId);
+    const sourcePrice = measuredImageCache.has(modelId)
+      ? {
+          input: usd(input),
+          cache_read: usd(cachedText),
+          input_image: usd(imageInput),
+          cache_read_image: usd(cachedImage),
+          output: usd(output),
+        }
+      : { input: usd(input), input_image: usd(imageInput), output: usd(output) };
     return {
-      sourcePrice: { input: usd(input), input_image: usd(imageInput), output: usd(output) },
-      required: ['input', 'input_image', 'output'],
-      conditions: { ...imageConditions, tokensPerPartialImage: Number(partial[1]) },
+      sourcePrice,
+      required: Object.keys(sourcePrice),
+      conditions: { ...directConditions(modelId), tokensPerPartialImage: Number(partial[1]) },
     };
   };
 }

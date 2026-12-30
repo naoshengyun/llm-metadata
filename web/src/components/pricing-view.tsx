@@ -33,6 +33,32 @@ const moneySymbols: Record<string, string> = { CNY: '¥', USD: '$', EUR: '€' }
 const exactMoney = (amount: number, currency: string | null) =>
   `${currency ? (moneySymbols[currency] ?? currency + ' ') : ''}${String(amount)}`;
 
+function imageTokenPrices(view: PricingView, column: 'input' | 'output', locale: Locale) {
+  const quote = primaryQuote(view);
+  if (!quote || view.summary.kind !== 'single-token') return null;
+  const direct = quote.priceList === 'OpenAI direct Images API / Standard / raster';
+  if (!direct && quote.priceList !== 'Gemini Developer API / Standard paid') return null;
+  const image = quote.displayRows.find((row) => row.rowId === 'cost:' + column + '_image');
+  const base = view.summary[column];
+  if (base === null) return null;
+  if (direct && column === 'output')
+    return priceUsage('output_image', locale) + ' ' + formatMoney('¥', base);
+  if (image?.cnyAmount == null || (column === 'input' && base === image.cnyAmount)) return null;
+  const label =
+    column === 'input'
+      ? localizePrice(['Text input', '文本输入', 'テキスト入力'], locale)
+      : localizePrice(['Text output', '文本输出', 'テキスト出力'], locale);
+  return (
+    label +
+    ' ' +
+    formatMoney('¥', base) +
+    ' · ' +
+    priceUsage(image.usageKey, locale) +
+    ' ' +
+    formatMoney('¥', image.cnyAmount)
+  );
+}
+
 export function PricingViewSummary({
   view,
   table = false,
@@ -64,8 +90,11 @@ export function PricingViewSummary({
       if (!table)
         price = (
           <>
-            {msg(locale, 'input')} {amount(summary.input)} · {msg(locale, 'output')}{' '}
-            {amount(summary.output)}
+            {imageTokenPrices(view, 'input', locale) ??
+              `${msg(locale, 'input')} ${amount(summary.input)}`}{' '}
+            ·{' '}
+            {imageTokenPrices(view, 'output', locale) ??
+              `${msg(locale, 'output')} ${amount(summary.output)}`}
           </>
         );
     }
@@ -115,8 +144,11 @@ export function PricingViewCell({
   column: keyof typeof columns;
 }) {
   const { summary } = view;
+  const { locale } = useI18n();
   if (!('input' in summary)) return <>—</>;
   if (column === 'input' || column === 'output') {
+    const imagePrices = imageTokenPrices(view, column, locale);
+    if (imagePrices) return <span className="whitespace-normal">{imagePrices}</span>;
     const value = summary[column];
     return <>{value === null ? '—' : formatMoney('¥', value)}</>;
   }
@@ -140,7 +172,11 @@ const serviceNames = Object.fromEntries(serviceTiers.map(({ key, name }) => [key
 const isUpstreamQuote = (quote: DisplayPriceQuote) => quote.quoteId.startsWith('upstream:');
 const isImageTokenTariff = (quote: DisplayPriceQuote) =>
   quote.providerId === 'openai' &&
-  ['Standard / image-token price list', 'Batch image prices'].includes(quote.priceList);
+  [
+    'Standard / image-token price list',
+    'Batch image prices',
+    'OpenAI direct Images API / Standard / raster',
+  ].includes(quote.priceList);
 const priceListParts = (quote: DisplayPriceQuote) =>
   quote.priceList.split('/').map((part) => part.trim());
 const serviceTierKey = (value: string) => {
@@ -619,6 +655,7 @@ function RateTable({
     else bandMap.set(key, { rows: [model], threshold });
   }
   const rateOrder = ({ row }: (typeof rowModels)[number]): [number, number] => {
+    if (isImageTokenTariff(quote) && row.usageKey === 'output') return [5, 1];
     if (row.usageKey === 'input') return [0, 0];
     if (row.usageKey === 'output') return [1, 0];
     if (row.usageKey === 'cache_read') return [2, 0];
@@ -705,7 +742,12 @@ function RateTable({
                             ['Cached text input', '文本缓存读取', 'キャッシュ済みテキスト入力'],
                             locale,
                           )
-                        : priceUsage(row.usageKey, locale);
+                        : priceUsage(
+                            isImageTokenTariff(quote) && row.usageKey === 'output'
+                              ? 'output_image'
+                              : row.usageKey,
+                            locale,
+                          );
                   const term = quote.displayFeeTerms?.find(
                     ({ usageKey }) => usageKey === row.usageKey,
                   );
@@ -1192,7 +1234,7 @@ export function PricingViewQuotes({
         const scopeTitle =
           scope.referenceKind === 'upstream'
             ? msg(locale, 'upstreamReference')
-            : [provider, localizeTariffText(scope.qualifier, locale)].filter(Boolean).join(' · ');
+            : [localizeTariffText(provider, locale), localizeTariffText(scope.qualifier, locale)].filter(Boolean).join(' · ');
         const cacheAuditEntries = primary
           ? scopeEntries.filter(({ quote }) => !quote.selected && pairedCacheTariffs(primary, quote))
           : [];

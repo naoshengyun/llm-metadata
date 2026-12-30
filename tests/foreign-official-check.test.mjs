@@ -133,7 +133,7 @@ function run(mutate = (body) => body, options = {}) {
 test('verifies precise OpenAI Standard and direct image quotes, Claude global quotes and Morph list prices', async () => {
   const report = await run();
   for (const [sourceId, count] of Object.entries({
-    'openai-standard': 11,
+    'openai-standard': 13,
     'anthropic-global': 18,
     'morph-list': 11,
   })) {
@@ -324,7 +324,7 @@ test('Z.AI explicit Free rows are distinct from limited-time free storage and mi
 test('Google Developer API takes the undiscounted rate from a dated discount and keeps modality prices and context tiers', async () => {
   const report = await run();
   const rows = report.results.filter(({ sourceId }) => sourceId === 'gemini-developer');
-  assert.equal(rows.length, 36);
+  assert.equal(rows.length, 37);
   const get = (id) => rows.find(({ nativeKey }) => nativeKey === id);
   assert.match(get('gemini-4-neon').reason, /Exact model ID absent/);
   const carbon = get('gemini-4-carbon');
@@ -628,6 +628,46 @@ test('OpenAI upstream models use the correct Standard tables and retain explicit
   assert.match(row('gpt-5.3-codex-spark').reason, /Exact price row/);
 });
 
+test('the reviewed image tariffs match the fixed official tables and reject missing cache rates', async () => {
+  const options = {
+    attemptedAt: '2026-12-30T04:00:00Z',
+    fixtures: {
+      'gemini-developer': 'gemini-developer-2026-12-29',
+      'openai-standard': 'osm-2026-12-30',
+      'openai-standard--images': 'ois-2026-12-30',
+    },
+  };
+  const { results } = await run(undefined, options);
+  const records = JSON.parse(readFileSync('data/cny/official-catalog.json')).records;
+  for (const model of ['gemini-nano-banana-3', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
+    const record = records.find((row) => row.model === model);
+    const row = results.find(({ id }) => id === record.id);
+    assert.equal(row.selected, true, model);
+    assert.equal(row.status, 'unchanged', row.reason);
+    assert.deepEqual(row.observed.sourcePrice, record.cost);
+    if (record.provider === 'openai') {
+      assert.equal(row.observed.conditions.tokensPerPartialImage, 100);
+      assert.equal(row.observed.conditions.cachedRatesApply, 'measured-by-modality-only');
+    }
+  }
+  const missing = await run(
+    (body, id) =>
+      id === 'openai-standard'
+        ? replaceEvidence(
+            body,
+            '| gpt-image-2.6-flare | Image | $8.00 | $30.00 | $2.00 |',
+            '| gpt-image-2.6-flare | Image | $8.00 | $30.00 | - |',
+          )
+        : body,
+    options,
+  );
+  const failed = missing.results.find(
+    ({ id }) => id === 'us-openai-gpt-image-2.6-flare-direct-images-standard',
+  );
+  assert.equal(failed.status, 'failed');
+  assert.match(failed.reason, /Invalid USD price/);
+});
+
 test('current Gemini HTML pricing response preserves separately metered image input and output rates', () => {
   const body = gunzipSync(
     readFileSync('tests/fixtures/official-check/gemini-developer-2026-12-29.gz'),
@@ -637,6 +677,7 @@ test('current Gemini HTML pricing response preserves separately metered image in
     evidence: { obtainedAt: '2026-12-29T00:00:00Z' },
   });
   for (const [model, rates] of Object.entries({
+    'gemini-nano-banana-3': { input: 1.5, output: 7.5, output_image: 30 },
     'gemini-3-pro-image': { input: 2, output: 12, output_image: 120 },
     'gemini-3.1-flash-image': { input: 0.5, output: 3, output_image: 60 },
     'gemini-3.1-flash-lite-image': { input: 0.25, output: 1.5, output_image: 30 },
