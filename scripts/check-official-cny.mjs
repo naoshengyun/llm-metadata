@@ -329,6 +329,24 @@ function originalRecord(entry, parsed, evidence) {
       }),
     },
   };
+  if (parsed.feeFields) {
+    // Refresh only the mirrored token rates. Preserve fee-specific evidence and conditions.
+    const fields = new Map(Object.entries(parsed.feeFields));
+    record.fees = previous.fees.map((fee) => {
+      if (!Object.hasOwn(parsed.feeFields, fee.name)) return fee;
+      const field = fields.get(fee.name);
+      if (
+        !field ||
+        fee.currency !== currency ||
+        fee.unit !== record.unit ||
+        !required.includes(field)
+      )
+        throw Error('Invalid or duplicated mirrored price: ' + fee.name);
+      fields.delete(fee.name);
+      return { ...fee, amount: record.cost[field] };
+    });
+    if (fields.size) throw Error('Missing mirrored prices: ' + [...fields.keys()].join(', '));
+  }
   if (previous?.upstreamKey) record.upstreamKey = previous.upstreamKey;
   delete record.effectiveAt;
   if (parsed.effectiveAt) record.effectiveAt = parsed.effectiveAt;

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Offline public-parser check against the exact official commit; never starts a gateway.
 import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { generateCny } from '../.cache/cny-build/cny/generate.js';
 import { compileTask } from '../.cache/cny-build/cny/media.js';
+import { imageBillingVectors } from './newapi-image-acceptance.mjs';
 const COMMIT = 'f2aa91232ed3e5878a614762ace6736a2b74257f';
 const { values } = parseArgs({ options: { 'new-api': { type: 'string' }, go: { type: 'string', default: 'go' }, candidate: { type: 'string' } } });
 if (!values['new-api']) throw new Error('Usage: node scripts/check-native-expressions.mjs --new-api /local/new-api [--candidate /local/candidate] [--go /exact/go]');
@@ -62,8 +64,40 @@ const weeklyCases = [
   { name: 'equivalent-utc-window', at: '2026-11-23T01:00:00Z', peak: true },
 ];
 let weeklyVectorCount = 0;
+let candidateExpressions = {};
 if (values.candidate) {
-  const config = JSON.parse(readFileSync(join(resolve(values.candidate), 'api/newapi/ratio_config.json'), 'utf8'));
+  const read = (name) => JSON.parse(readFileSync(join(resolve(values.candidate), name), 'utf8'));
+  const config = read('api/newapi/ratio_config.json');
+  const selection = read('selection.json');
+  const coverage = read('coverage.json');
+  const registry = JSON.parse(readFileSync('data/naoshengyun/model-additions.json', 'utf8'));
+  for (const [provider, models] of Object.entries(registry.locales.en)) {
+    for (const id of Object.keys(models)) {
+      const entry = coverage.models.find((row) => row.providerId === provider && row.modelId === id);
+      assert.ok(entry?.selected && entry.syncable, 'Missing selected price for local model ' + provider + '/' + id);
+      assert.equal(selection[entry.nativeKey], entry.selectedQuoteId, id);
+    }
+  }
+  candidateExpressions = config.data.billing_expr;
+  const keys = Object.keys(selection).sort();
+  assert.deepEqual(Object.keys(candidateExpressions).sort(), keys);
+  assert.deepEqual(Object.keys(config.data.billing_mode).sort(), keys);
+  const quotes = new Map();
+  for (const quote of [...coverage.quotes, ...coverage.models.map((model) => model.upstreamPrice)]) {
+    if (!quote?.selected || !quote.syncable) continue;
+    assert.ok(!quotes.has(quote.quoteId), 'Duplicate selected quote: ' + quote.quoteId);
+    quotes.set(quote.quoteId, quote);
+  }
+  for (const key of keys) {
+    const quote = quotes.get(selection[key]);
+    assert.ok(quote?.selected && quote.syncable, key + ' missing selected quote');
+    assert.equal(quote.nativeKey, key, key);
+    assert.equal(config.data.billing_mode[key], 'tiered_expr', key);
+    assert.ok(candidateExpressions[key]?.trim(), key + ' missing expression');
+    assert.equal(candidateExpressions[key], quote.billing_expr, key);
+  }
+  const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
+  vectors.push(...imageBillingVectors(registry, coverage, selection, config.data, official.records));
   const models = {
     'deepseek-v4.1-flash': { off: 5.02, peak: 10.04 },
     'deepseek-v4-flash': { off: 5.02, peak: 10.04 },
@@ -89,6 +123,7 @@ if (values.candidate) {
 }
 mkdirSync(join(directory, 'cmd/cny-expression-check'), { recursive: true });
 writeFileSync(join(directory, 'vectors.json'), JSON.stringify(vectors));
+writeFileSync(join(directory, 'expressions.json'), JSON.stringify(candidateExpressions));
 writeFileSync(join(directory, 'cmd/cny-expression-check/main.go'), `package main
 import (
  "encoding/json"
@@ -112,6 +147,12 @@ type vector struct {
  ExpectedQuota *int
 }
 func main() {
+ expressions, err := os.ReadFile("expressions.json"); if err != nil { panic(err) }
+ var candidates map[string]string
+ if err := json.Unmarshal(expressions, &candidates); err != nil { panic(err) }
+ for key, expression := range candidates {
+  if _, err := b.CompileFromCache(expression); err != nil { panic(fmt.Sprintf("%s: %v", key, err)) }
+ }
  data, err := os.ReadFile("vectors.json"); if err != nil { panic(err) }
  var vectors []vector; if err := json.Unmarshal(data, &vectors); err != nil { panic(err) }
  results := make([]map[string]any,0,len(vectors))
@@ -141,7 +182,7 @@ func main() {
 `);
 try {
   const output = execFileSync(values.go, ['run', './cmd/cny-expression-check'], { cwd: directory, encoding: 'utf8', env: { ...process.env, GOCACHE: join(tmpdir(), 'cny-go-build-cache') }, timeout: 120000 });
-  process.stdout.write(JSON.stringify({ kind: 'offline-official-parser', commit: COMMIT, directory, status: 'passed', weeklyScheduleCases: weeklyVectorCount, results: JSON.parse(output), nativeInstance: false }) + '\n');
+  process.stdout.write(JSON.stringify({ kind: 'offline-official-parser', commit: COMMIT, directory, status: 'passed', compiledModels: Object.keys(candidateExpressions).length, weeklyScheduleCases: weeklyVectorCount, results: JSON.parse(output), nativeInstance: false }) + '\n');
 } catch (error) {
   process.stderr.write(JSON.stringify({ kind: 'offline-official-parser', commit: COMMIT, directory, status: 'failed-or-unavailable', nativeInstance: false, error: error.message }) + '\n');
   process.exitCode = 1;

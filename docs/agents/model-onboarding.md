@@ -24,6 +24,7 @@
 1. **元数据门禁先于报价完成。** 只加 `official-catalog.json` 不能替代上游目录检查；`modelReleaseDates` 也只能补日期，不能补齐名称、上下文和模态。
 2. **通用 CI 与目标模型验收都要做。** 全套测试通过，只能证明已有断言通过，不能证明新模型的名称和字段已出现在实际页面。
 3. **合并、部署和发布完成是三个不同状态。** 最终必须有 Pages 公网读回、`cny-pages/verified`，以及针对新模型的真实浏览器验收。
+4. **每个拟计费的新增模型都要通过 New API 专检。** 先列出本次目标供应商、模型、端点和原生计费键，再查选价、公式和导出。若只遍历已经导出的键，漏掉整个模型也会通过。仅元数据、仅参考价和待核价的条目必须单独列明，不能作为计费已完成验收。
 
 ## 所有模型的共同入口
 
@@ -146,6 +147,25 @@ jq -e --arg m "$model" '.data.billing_expr[$m]' \
 
 第二条的键是实际原生计费模型名；存在已审核别名时使用映射后的键。
 
+### New API 公式验收
+
+对每个目标核对以下三层证据。
+
+1. 在同一候选的 `coverage.json` 核对供应商、完整 ID、端点、服务档、币种及单位。正式报价必须唯一选中且可同步。核对 `selection.json`、三语主报价、`cost.publication_expr`、`cnyPrice.expr` 和 New API 的 `billing_mode`、`billing_expr`。按目标键实际读取并复制页面公式，与导出逐字符比对。缺少整条记录、空公式、串用其它报价或只存在参考价均未通过。
+2. `CNY reviewed build` 使用固定版 New API rc.50 编译全部导出，保存 `native-expressions.json`。本地补录项必须有正式选价。每个 `v2Images` 型号还需在 `scripts/newapi-image-acceptance.mjs` 明确计量变量和混合用量算例，并从本次候选对应的 `official-catalog.json` 独立读取唯一的官方美元原价。逐项以单个 Token 验证费率，用混合用量验证扣费及分组倍率。预期值依据官方原价独立计算，禁止从待验公式生成。变价时同步复核算例和展示明细。GPT Image 2.6 的五项单价必须与费用明细一致，三语列表须分别标明文本和图片缓存价格。缓存适用范围变化或 Nano Banana 3 输入模态拆价时，暂停自动采价并复核。新增其他计费模型也要按类型补全对应的原生算例。
+3. 用临时隔离实例验证 HTTP 拉取、预览、写入和读回。按目标验收时传入完整原生键，报告的 `scope` 为 `targeted`。不传键会校验全量并执行任务插件检查。两种结果分别记录，不能用专项通过覆盖全量失败。均不使用生产实例或供应商请求。
+
+本地复现时，`NEW_API_REPO` 指向包含固定提交 `f2aa91232ed3e5878a614762ace6736a2b74257f` 的 New API 仓库。实例检查使用脚本锁定的 Docker 镜像。
+
+```sh
+node scripts/check-native-expressions.mjs --new-api "$NEW_API_REPO" \
+  --candidate "$work/candidate" > "$work/native-expressions.json"
+node scripts/check-unified-native.mjs "$work/site" "$work/native-images" \
+  gemini-nano-banana-3 gpt-image-2.6-flare gpt-image-2.6-sunburst
+```
+
+Google 文本和思考输出使用 `c`，图片输出使用 `img_o`。输入视频与普通输入同价，搜索工具费独立。GPT Image 2.6 仅验收直连 Images API 标准位图生成和编辑，图片输出使用总输出 `c`，预览图只计一次。缓存命中需有可分辨的文本与图片用量，不能推定命中比例。公式不覆盖 SVG 编写模型、Responses 或 Batch。验证真实请求时另查协议是否正确提供这些用量，详见 [ADR 0009](../adr/0009-separate-quotation-and-usage-compatibility.md)。
+
 ## 浏览器验证：通用回归加目标模型专检
 
 ### 候选站点的通用回归
@@ -198,7 +218,7 @@ https://naoshengyun.github.io/llm-metadata/#p=<provider-id>&m=<model-id>
 
 - 上游提交及 `data/upstream/<sha>/`，目标 provider/model；
 - 官方来源、实际核对日、响应 SHA-256、未打折原价和当前选价；
-- 本地测试、固定候选、价格差异和 New API 表达式；
+- 本地测试、固定候选、价格差异、逐模型 New API 键与公式、分项和混合算例、隔离读回范围与未通过项；
 - PR 编号、审核结果、`CNY reviewed build`、合并提交；
 - Pages run、`current.json` 和 `cny-pages/verified`；
 - 目标模型桌面/移动端浏览器结果及截图；

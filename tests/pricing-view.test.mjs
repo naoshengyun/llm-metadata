@@ -328,18 +328,17 @@ test('image token rates preserve fee conditions and reject conflicting evidence'
     (entry) => entry.providerId === 'openai' && entry.modelId === 'gpt-image-2.6-flare',
   );
   const key = JSON.stringify([model.providerId, model.modelId]);
-  const sheet = official.excludedQuotes.find(
-    (entry) => entry.officialModel === model.modelId && entry.priceList.startsWith('Standard'),
-  );
+  const selected = quotes.find((quote) => quote.quoteId === model.selectedQuoteId);
+  const sheet = selected.originalQuote;
   const generate = () =>
     buildDisplayData({
       records: new Map([[key, model]]),
       quotes: new Map(quotes.map((quote) => [quote.quoteId, quote])),
-      selected: {},
+      selected: { [model.modelId]: selected },
       official,
       policy,
       upstream,
-      expressions: new Map(),
+      expressions: new Map([[selected.quoteId, selected.billing_expr]]),
     }).views.get(key);
   const fee = sheet.fees.find((item) => item.name === 'cached image input');
   fee.condition = 'Revised applicability';

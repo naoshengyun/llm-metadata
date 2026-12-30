@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
+import { isDeepStrictEqual } from 'node:util';
+import { imageBillingVectors } from '../scripts/newapi-image-acceptance.mjs';
 import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
 import { adapter as geminiDeveloperAdapter } from '../scripts/official-sources/gemini-developer.mjs';
 
@@ -107,6 +109,10 @@ Object.assign(mistralLegacyFixtures, {
   'mistral-voxtral--model': 'm-legacy-voxtral-small-25-07-2026-11-19',
 });
 const attemptedAt = '2026-11-18T12:44:58Z';
+const fixedImageRates = {
+  openai: { input: 5, cache_read: 1.25, input_image: 8, cache_read_image: 2, output: 30 },
+  google: { input: 1.5, input_image: 1.5, output: 7.5, output_image: 30 },
+};
 
 function run(mutate = (body) => body, options = {}) {
   const checkedAt = options.attemptedAt ?? attemptedAt;
@@ -133,7 +139,7 @@ function run(mutate = (body) => body, options = {}) {
 test('verifies precise OpenAI Standard and direct image quotes, Claude global quotes and Morph list prices', async () => {
   const report = await run();
   for (const [sourceId, count] of Object.entries({
-    'openai-standard': 11,
+    'openai-standard': 13,
     'anthropic-global': 18,
     'morph-list': 11,
   })) {
@@ -145,11 +151,13 @@ test('verifies precise OpenAI Standard and direct image quotes, Claude global qu
     assert.equal(scoped.length, count, sourceId);
     // The November page advertised GPT-5.6 Sol's Standard row as a promotion and gave no list price.
     const promoted = sourceId === 'openai-standard' ? ['us-openai-gpt-5.6-sol-standard'] : [];
-    assert.equal(
-      scoped.filter(({ status }) => status === 'unchanged').length,
-      count - promoted.length,
-      JSON.stringify(scoped.filter(({ status }) => status !== 'unchanged')),
-    );
+    for (const row of scoped) {
+      if (promoted.includes(row.id)) continue;
+      if (row.id.startsWith('us-openai-gpt-image-2.6-') && row.status === 'changed') {
+        assert.deepEqual(Object.keys(row.difference), ['amounts']);
+        assert.deepEqual(row.observed.sourcePrice, fixedImageRates.openai);
+      } else assert.equal(row.status, 'unchanged', row.id + ' ' + row.reason);
+    }
     for (const id of promoted) {
       const row = scoped.find((result) => result.id === id);
       assert.equal(row.status, 'failed');
@@ -324,7 +332,7 @@ test('Z.AI explicit Free rows are distinct from limited-time free storage and mi
 test('Google Developer API takes the undiscounted rate from a dated discount and keeps modality prices and context tiers', async () => {
   const report = await run();
   const rows = report.results.filter(({ sourceId }) => sourceId === 'gemini-developer');
-  assert.equal(rows.length, 36);
+  assert.equal(rows.length, 37);
   const get = (id) => rows.find(({ nativeKey }) => nativeKey === id);
   assert.match(get('gemini-4-neon').reason, /Exact model ID absent/);
   const carbon = get('gemini-4-carbon');
@@ -628,6 +636,284 @@ test('OpenAI upstream models use the correct Standard tables and retain explicit
   assert.match(row('gpt-5.3-codex-spark').reason, /Exact price row/);
 });
 
+const imageFixtures = {
+  attemptedAt: '2026-12-30T04:00:00Z',
+  fixtures: {
+    'gemini-developer': 'gemini-developer-2026-12-29',
+    'openai-standard': 'osm-2026-12-30',
+    'openai-standard--images': 'ois-2026-12-30',
+  },
+};
+
+test('the reviewed image tariffs match the fixed official tables and reject missing cache rates', async () => {
+  const options = imageFixtures;
+  const { results } = await run(undefined, options);
+  const records = JSON.parse(readFileSync('data/cny/official-catalog.json')).records;
+  for (const model of ['gemini-nano-banana-3', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
+    const record = records.find((row) => row.model === model);
+    const row = results.find(({ id }) => id === record.id);
+    assert.equal(row.selected, true, model);
+    const fixed = fixedImageRates[record.provider];
+    assert.equal(
+      row.status,
+      isDeepStrictEqual(fixed, record.cost) ? 'unchanged' : 'changed',
+      row.reason,
+    );
+    assert.deepEqual(row.observed.sourcePrice, fixed);
+    if (record.provider === 'openai') {
+      assert.equal(row.observed.conditions.tokensPerPartialImage, 100);
+      assert.equal(row.observed.conditions.cachedRatesApply, 'measured-by-modality-only');
+    }
+  }
+  const missing = await run(
+    (body, id) =>
+      id === 'openai-standard'
+        ? replaceEvidence(
+            body,
+            '| gpt-image-2.6-flare | Image | $8.00 | $30.00 | $2.00 |',
+            '| gpt-image-2.6-flare | Image | $8.00 | $30.00 | - |',
+          )
+        : body,
+    options,
+  );
+  const failed = missing.results.find(
+    ({ id }) => id === 'us-openai-gpt-image-2.6-flare-direct-images-standard',
+  );
+  assert.equal(failed.status, 'failed');
+  assert.match(failed.reason, /Invalid USD price/);
+});
+
+test('Nano Banana 3 requires one shared text, image and video input rate', () => {
+  const body = gunzipSync(
+    readFileSync('tests/fixtures/official-check/gemini-developer-2026-12-29.gz'),
+  );
+  const start = body.indexOf('## Gemini Nano Banana 3');
+  assert.ok(start > 0);
+  const rate = '$1.50 (text/image/video)';
+  const separate = '</th></tr><tr><td>Image input price</td><td>Not available</td><th>$4.00';
+  for (const replacement of [
+    '$1.50 (text)',
+    '$1.50 (text/image)',
+    rate + separate,
+    '$1.50 (text)' + separate,
+  ]) {
+    const parsed = geminiDeveloperAdapter.parse({
+      body: Buffer.concat([
+        body.subarray(0, start),
+        replaceEvidence(body.subarray(start), rate, replacement),
+      ]),
+      evidence: { obtainedAt: imageFixtures.attemptedAt },
+    });
+    assert.match(
+      parsed.get('us-google-gemini-nano-banana-3-developer-standard').error ?? '',
+      /input modalities/,
+    );
+    assert.equal(parsed.get('us-google-gemini-3-pro-image-developer-standard').error, undefined);
+  }
+});
+
+test('GPT Image cache scope changes require review even when the old restriction remains', async () => {
+  const note = 'only apply to images generated with the Responses API.';
+  for (const [source, before, after] of [
+    [
+      'openai-standard--images',
+      'For GPT-Image-2 and GPT-Image-2.5,',
+      'For GPT-Image-2, GPT-Image-2.5 and GPT-Image-2.6,',
+    ],
+    [
+      'openai-standard--images',
+      '### Cached input pricing',
+      '### Cached input pricing\n\nGPT-Image-2.6 cached rates exclude edits.',
+    ],
+    ['openai-standard', note, note + ' GPT-Image-2.6 cache pricing only applies to Responses.'],
+    [
+      'openai-standard--images',
+      'per million cached text input tokens.',
+      'per million cached text input tokens. No cached rates apply to direct Images requests.',
+    ],
+    [
+      'openai-standard',
+      'Prices per 1M tokens.',
+      'Prices per 1M tokens. GPT-Image-2.6 cache pricing now includes edits.',
+    ],
+    [
+      'openai-standard--images',
+      '### Calculating costs',
+      '### Calculating costs\n\nCache discounts apply only to Flare.',
+    ],
+  ]) {
+    const { results } = await run(
+      (body, id) => (source === id ? replaceEvidence(body, before, after) : body),
+      imageFixtures,
+    );
+    for (const variant of ['flare', 'sunburst']) {
+      const row = results.find(
+        ({ id }) => id === 'us-openai-gpt-image-2.6-' + variant + '-direct-images-standard',
+      );
+      assert.equal(row.status, 'failed', variant);
+      assert.match(row.reason, /cache scope/);
+    }
+    // The checker treats the direct Images table as one atomic price list.
+    const older = results.find(({ id }) => id === 'us-openai-gpt-image-2-direct-images-standard');
+    assert.match(older.reason, /Shared tariff rejected/);
+  }
+});
+
+for (const [scenario, restriction] of [
+  ['global direct API rule', 'Cached input rates do not apply to direct Images API requests.'],
+  ['wrapped model rule', 'GPT-Image-2.6\nCached input rates apply only to the Responses API.'],
+  ['model heading', '### GPT Image 2.6\n\nCaching is unavailable for edits.'],
+  [
+    'separate table cells',
+    '| Model | Input | Output | Cached input |\n| --- | --- | --- | --- |\n| All images | - | - | No cache discounts |',
+  ],
+  [
+    'restriction under a cache column',
+    '| Model | Input | Output | Cached input |\n| --- | --- | --- | --- |\n| GPT-Image-2.6 | $5 | - | Responses API only |',
+  ],
+]) {
+  test('GPT Image rejects unreviewed cache scope outside Standard: ' + scenario, async () => {
+    const { results, changes } = await run(
+      (body, id) =>
+        id === 'openai-standard'
+          ? Buffer.from(body.toString() + '\n\n' + restriction + '\n')
+          : body,
+      imageFixtures,
+    );
+    for (const variant of ['flare', 'sunburst']) {
+      const id = 'us-openai-gpt-image-2.6-' + variant + '-direct-images-standard';
+      const row = results.find((entry) => entry.id === id);
+      assert.equal(row.status, 'failed', variant);
+      assert.match(row.reason, /cache scope/);
+      assert.ok(!changes.some((entry) => entry.id === id));
+    }
+  });
+}
+
+test('unverified direct image cache terms block an image price change but preserve text changes', async () => {
+  // This earlier snapshot also contains the reviewed text context threshold.
+  const { changes, results } = await run((body, id) => {
+    if (id !== 'openai-standard') return body;
+    const text = replaceEvidence(
+      body,
+      '| gpt-6.1-terra | $1.00 | $5.00 |',
+      '| gpt-6.1-terra | $1.00 | $5.25 |',
+    );
+    const image = replaceEvidence(
+      text,
+      '| gpt-image-2.6-flare | Image | $8.00 |',
+      '| gpt-image-2.6-flare | Image | $9.00 |',
+    );
+    return Buffer.from(
+      'Direct Images API requests do not qualify for cached input rates.\n\n' + image,
+    );
+  });
+  assert.equal(
+    changes.find((row) => row.id === 'us-openai-gpt-6.1-terra-standard').observed.sourcePrice
+      .output,
+    5.25,
+  );
+  assert.ok(!changes.some((row) => row.id.endsWith('-direct-images-standard')));
+  const flare = results.find(
+    (row) => row.id === 'us-openai-gpt-image-2.6-flare-direct-images-standard',
+  );
+  assert.equal(flare.status, 'failed');
+  assert.match(flare.reason, /cache scope/);
+});
+
+test('reflowing reviewed cache notes does not change GPT Image eligibility', async () => {
+  const { results } = await run(
+    (body, id) =>
+      id === 'openai-standard'
+        ? replaceEvidence(body, 'only apply to images generated', 'only apply to images\ngenerated')
+        : body,
+    imageFixtures,
+  );
+  const flare = results.find(
+    (row) => row.id === 'us-openai-gpt-image-2.6-flare-direct-images-standard',
+  );
+  assert.equal(flare.observed.conditions.cachedRatesApply, 'measured-by-modality-only');
+});
+
+test('GPT Image repricing refreshes every fee and rebuilds the selected New API tariff', async () => {
+  const { changes } = await run((body, id) => {
+    if (id !== 'openai-standard') return body;
+    for (const variant of ['flare', 'sunburst']) {
+      const prefix = '| gpt-image-2.6-' + variant + ' | ';
+      body = replaceEvidence(
+        body,
+        prefix + 'Text | $5.00 | - | $1.25 |',
+        prefix + 'Text | $6.00 | - | $1.50 |',
+      );
+      body = replaceEvidence(
+        body,
+        prefix + 'Image | $8.00 | $30.00 | $2.00 |',
+        prefix + 'Image | $9.00 | $31.00 | $2.50 |',
+      );
+    }
+    return body;
+  }, imageFixtures);
+  const catalog = JSON.parse(readFileSync('data/cny/official-catalog.json'));
+  const expected = {
+    'text input': 6,
+    'cached text input': 1.5,
+    'image input': 9,
+    'cached image input': 2.5,
+    'image output': 31,
+  };
+  const expressions = {};
+  for (const variant of ['flare', 'sunburst']) {
+    const model = 'gpt-image-2.6-' + variant;
+    const index = catalog.records.findIndex((row) => row.model === model);
+    const old = catalog.records[index];
+    const { candidate } = changes.find((row) => row.id === old.id);
+    catalog.records[index] = candidate.record;
+    expressions[model] = candidate.expression;
+    assert.deepEqual(candidate.cnyCost, {
+      currency: 'CNY',
+      input: 42,
+      cache_read: 10.5,
+      input_image: 63,
+      cache_read_image: 17.5,
+      output: 217,
+    });
+    assert.deepEqual(
+      candidate.record.fees,
+      old.fees.map((fee) => ({ ...fee, amount: expected[fee.name] ?? fee.amount })),
+    );
+  }
+  const path = join(directory, 'image-mutated-catalog.json');
+  writeFileSync(path, JSON.stringify(catalog));
+  const out = join(directory, 'image-mutated-candidate');
+  execFileSync(process.execPath, [
+    'scripts/build-unified-cny.mjs',
+    out,
+    adapterPolicy,
+    path,
+    'data/cny/proposed-selection.json',
+    policy.upstreamDirectory,
+    baseline,
+  ]);
+  const actual = JSON.parse(readFileSync(join(out, 'api/newapi/ratio_config.json')));
+  const vectors = imageBillingVectors(
+    JSON.parse(readFileSync('data/naoshengyun/model-additions.json')),
+    JSON.parse(readFileSync(join(out, 'coverage.json'))),
+    JSON.parse(readFileSync(join(out, 'selection.json'))),
+    actual.data,
+    catalog.records,
+  );
+  for (const [model, expression] of Object.entries(expressions)) {
+    assert.equal(actual.data.billing_expr[model], expression);
+    assert.equal(
+      expression,
+      'tier("standard", p * 42 + cr * 10.5 + img * 63 + img_cr * 17.5 + c * 217)',
+    );
+    const mixed = vectors.find((vector) => vector.name === 'openai/' + model + ':mixed');
+    assert.equal(mixed.expected, 64050);
+    assert.equal(mixed.expectedQuota, 25620);
+  }
+});
+
 test('current Gemini HTML pricing response preserves separately metered image input and output rates', () => {
   const body = gunzipSync(
     readFileSync('tests/fixtures/official-check/gemini-developer-2026-12-29.gz'),
@@ -637,6 +923,7 @@ test('current Gemini HTML pricing response preserves separately metered image in
     evidence: { obtainedAt: '2026-12-29T00:00:00Z' },
   });
   for (const [model, rates] of Object.entries({
+    'gemini-nano-banana-3': { input: 1.5, output: 7.5, output_image: 30 },
     'gemini-3-pro-image': { input: 2, output: 12, output_image: 120 },
     'gemini-3.1-flash-image': { input: 0.5, output: 3, output_image: 60 },
     'gemini-3.1-flash-lite-image': { input: 0.25, output: 1.5, output_image: 30 },

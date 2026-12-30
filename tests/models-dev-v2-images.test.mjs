@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { addV2ImageMetadata, imageMetadata } from '../scripts/models-dev-v2-images.mjs';
+import { imageBillingVectors } from '../scripts/newapi-image-acceptance.mjs';
 
 const registry = JSON.parse(readFileSync('data/naoshengyun/model-additions.json'));
 const banana = 'gemini-nano-banana-3';
@@ -38,7 +39,7 @@ test('pinned image supplements require matching native identities and never impo
   ]);
 });
 
-test('only the three reviewed v2 image IDs join the localized candidate without price selection', (context) => {
+test('reviewed v2 images require matching selected CNY rates and New API exports in every locale', (context) => {
   const directory = mkdtempSync(join(tmpdir(), 'v2-images-'));
   context.after(() => rmSync(directory, { recursive: true, force: true }));
   const candidate = join(directory, 'candidate');
@@ -47,6 +48,29 @@ test('only the three reviewed v2 image IDs join the localized candidate without 
   const manifest = read('manifest.json');
   const selected = read('selection.json');
   const config = read('api/newapi/ratio_config.json').data;
+  const coverage = read('coverage.json');
+  const { records } = JSON.parse(readFileSync('data/cny/official-catalog.json'));
+  const vectors = imageBillingVectors(registry, coverage, selected, config, records);
+  const wrongRate = structuredClone(coverage);
+  wrongRate.quotes.find((quote) => quote.quoteId === selected[banana]).sourcePrice.input_image =
+    999;
+  assert.throws(
+    () => imageBillingVectors(registry, wrongRate, selected, config, records),
+    /nano-banana/,
+  );
+  assert.equal(vectors.length, 17);
+  const incomplete = structuredClone(config);
+  delete incomplete.billing_expr[banana];
+  assert.throws(
+    () => imageBillingVectors(registry, coverage, selected, incomplete, records),
+    /Missing New API/,
+  );
+  const unpriced = structuredClone(registry);
+  unpriced.v2Images.google.models.newImage = {};
+  assert.throws(
+    () => imageBillingVectors(unpriced, coverage, selected, config, records),
+    /Missing New API acceptance/,
+  );
   const additions = structuredClone(registry);
   addV2ImageMetadata(additions, {});
   for (const provider of ['google', 'openai']) {
@@ -74,9 +98,21 @@ test('only the three reviewed v2 image IDs join the localized candidate without 
       assert.ok(document.includes('Input modalities: text, image'));
       assert.ok(document.includes('Output modalities: image'));
     }
-    assert.equal(selected[id], undefined);
-    assert.equal(config.billing_expr[id], undefined);
-    assert.equal(config.billing_mode[id], undefined);
+    assert.equal(
+      selected[id],
+      id === banana
+        ? 'us-google-' + id + '-developer-standard'
+        : 'us-openai-' + id + '-direct-images-standard',
+    );
+    const rates = records.find((record) => record.id === selected[id]).cost;
+    const cny = (key) => Number((rates[key] * 7).toPrecision(15));
+    assert.equal(
+      config.billing_expr[id],
+      id === banana
+        ? `tier("standard", p * ${cny('input')} + img * ${cny('input_image')} + c * ${cny('output')} + img_o * ${cny('output_image')})`
+        : `tier("standard", p * ${cny('input')} + cr * ${cny('cache_read')} + img * ${cny('input_image')} + img_cr * ${cny('cache_read_image')} + c * ${cny('output')})`,
+    );
+    assert.equal(config.billing_mode[id], 'tiered_expr');
   }
   for (const prefix of ['api/', 'api/i18n/zh/', 'api/i18n/ja/']) {
     const catalog = read(prefix + 'all.json');
@@ -97,19 +133,22 @@ test('only the three reviewed v2 image IDs join the localized candidate without 
         index.filter((row) => row.providerId === provider && row.id === id),
         [{ providerId: provider, id, name }],
       );
-      assert.equal(model.cnyPrice.exported, false);
+      assert.equal(model.cnyPrice.exported, true);
       assert.equal(model.sourceCost, undefined);
-      assert.deepEqual(model.cost, { currency: 'CNY' });
-      assert.equal(
-        model.pricing_view.summary.kind,
-        id === banana ? 'unavailable' : 'reference-only',
-      );
+      assert.equal(model.cost.currency, 'CNY');
+      assert.equal(model.cost.publication_expr, config.billing_expr[id]);
+      assert.equal(model.cnyPrice.expr, config.billing_expr[id]);
+      assert.equal(model.pricing_view.summary.quoteId, selected[id]);
       const quotes = model.pricing_view.groups.flatMap((group) => group.quotes);
-      assert.equal(quotes.length, id === banana ? 0 : 2);
+      assert.equal(quotes.length, id === banana ? 1 : 2);
+      assert.deepEqual(
+        quotes.filter((quote) => quote.selected).map((quote) => quote.quoteId),
+        [selected[id]],
+      );
       for (const quote of quotes) {
-        assert.equal(quote.syncable, false);
-        assert.equal(quote.selected, false);
-        assert.equal(quote.outputKind, 'model-reference');
+        assert.equal(quote.syncable, quote.selected);
+        assert.equal(quote.billing_expr, quote.selected ? config.billing_expr[id] : undefined);
+        if (!quote.selected) assert.match(quote.priceList, /^Batch/);
       }
     }
   }

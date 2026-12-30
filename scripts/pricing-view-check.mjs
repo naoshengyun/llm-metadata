@@ -457,13 +457,17 @@ export function expectedDisplayRows(quote) {
     });
   }
   const primaryRates = costRows(source.cost, 'cost', sourceCurrency, sourceUnit, conditions);
-  if (source.provider === 'openai' && source.priceList === 'Standard / image-token price list') {
+  const direct = source.priceList === 'OpenAI direct Images API / Standard / raster';
+  if (
+    source.provider === 'openai' &&
+    (direct || source.priceList === 'Standard / image-token price list')
+  ) {
     const names = {
       input: 'text input',
       cache_read: 'cached text input',
       input_image: 'image input',
       cache_read_image: 'cached image input',
-      output_image: 'image output',
+      [direct ? 'output' : 'output_image']: 'image output',
     };
     for (const rate of primaryRates) {
       const index = itemized.findIndex((fee) => names[rate.usageKey] === fee.usageKey);

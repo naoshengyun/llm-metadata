@@ -464,10 +464,11 @@ const imageTokenUsage = new Map([
   ['image output', 'output_image'],
 ]);
 
-function reconcileImageFees(costRows, fees) {
+function reconcileImageFees(costRows, fees, direct) {
   const remaining = new Map(costRows.map((row) => [row.rowId, row]));
   return fees.filter((fee) => {
-    const usageKey = imageTokenUsage.get(fee.usageKey);
+    const usageKey =
+      direct && fee.usageKey === 'image output' ? 'output' : imageTokenUsage.get(fee.usageKey);
     if (!usageKey) return true;
     const rate = remaining.get('cost:' + usageKey);
     const { condition, ...scope } = fee.conditions;
@@ -501,9 +502,11 @@ function displayRowsFor(quote) {
   const rawIdentities = new Set(rawRows.map(rateIdentity));
   const rows = [];
   if (source?.cost) rows.push(...costDisplayRows(source.cost, unit, currency, conditions));
+  const direct = source?.priceList === 'OpenAI direct Images API / Standard / raster';
   const itemizedRows =
-    source?.provider === 'openai' && source.priceList === 'Standard / image-token price list'
-      ? reconcileImageFees(rows, fees)
+    source?.provider === 'openai' &&
+    (direct || source.priceList === 'Standard / image-token price list')
+      ? reconcileImageFees(rows, fees, direct)
       : fees;
   // Keep a threshold series together so its ordinary and higher rates share one scope.
   rows.push(

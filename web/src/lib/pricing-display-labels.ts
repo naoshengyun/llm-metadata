@@ -431,6 +431,14 @@ const condition: LabelMap = {
   basis: ['Billing basis', '计费口径', '課金基準'],
   billingUsage: ['Billed usage field', '计费用量字段', '課金対象の使用量フィールド'],
   cacheMode: ['Cache mode', '缓存模式', 'キャッシュ方式'],
+  pricedRoutes: ['API endpoints', '适用接口', '対象エンドポイント'],
+  cachedRatesApply: ['Cached rates', '缓存价格适用条件', 'キャッシュ料金の適用条件'],
+  outputModality: ['Output format', '输出格式', '出力形式'],
+  tokensPerPartialImage: [
+    'Output tokens per preview',
+    '每张预览图的输出 Token 数',
+    'プレビュー画像ごとの出力トークン数',
+  ],
   cacheTtl: ['Cache TTL', '缓存有效期', 'キャッシュ TTL'],
   draft: ['Draft and final', '草稿与正式任务', '下書きと最終タスク'],
   effectiveAfter: ['Effective after', '此日期后生效', '適用開始日以降'],
@@ -489,6 +497,23 @@ export const priceCondition = (key: string, locale: Locale) =>
   condition[key] ? localizePrice(condition[key], locale) : priceUsage(key, locale);
 
 const tariffText: LabelMap = {
+  'OpenAI direct Images API': [
+    'OpenAI direct Images API',
+    'OpenAI Images API 直连',
+    'OpenAI Images API 直接接続',
+  ],
+  raster: ['Raster images', '位图', 'ラスター画像'],
+  paid: ['Paid', '付费', '有料'],
+  'OpenAI direct Images API / Standard / raster': [
+    'OpenAI Images API / Standard / raster images',
+    'OpenAI Images API 直连 / Standard / 位图',
+    'OpenAI Images API 直接接続 / Standard / ラスター画像',
+  ],
+  'Gemini Developer API / Standard paid': [
+    'Gemini Developer API / Standard paid',
+    'Gemini Developer API / Standard 付费价目',
+    'Gemini Developer API / Standard 有料料金表',
+  ],
   'image-token price list': ['Image token rates', '图片 Token 价目', '画像トークン料金'],
   'Standard / image-token price list': [
     'Standard image token rates',

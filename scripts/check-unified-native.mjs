@@ -8,7 +8,7 @@ import { resolve, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { sha } from './upstream-cny.mjs';
 
-const [sitePath, evidenceDir] = process.argv.slice(2);
+const [sitePath, evidenceDir, ...targets] = process.argv.slice(2);
 assert.ok(sitePath && evidenceDir, 'Pass the final site and an exclusive evidence directory');
 const root = resolve(sitePath);
 const read = (name) => JSON.parse(readFileSync(join(root, name)));
@@ -28,6 +28,10 @@ const {
 const names = Object.keys(billing_expr);
 assert.deepEqual(Object.keys(billing_mode), names);
 assert.equal(names.length, manifest.stats.apiModels);
+const checkedNames = targets.length ? targets : names;
+assert.equal(new Set(checkedNames).size, checkedNames.length);
+for (const model of checkedNames)
+  assert.ok(names.includes(model), 'Missing requested New API billing key: ' + model);
 const coverage = read(current.fixedBase + 'coverage.json');
 const tasks = coverage.quotes.filter((row) => row.outputKind === 'task-model' && row.syncable);
 assert.ok(tasks.length >= 9);
@@ -46,6 +50,7 @@ assert.doesNotMatch(billing_expr[seedance], /4k/i);
 assert.match(billing_expr[seedance], / : -1$/);
 for (const quote of coverage.quotes.filter((row) => row.outputKind === 'tool-reference'))
   assert.ok(!Object.hasOwn(billing_expr, quote.modelId));
+const checkedTasks = tasks.filter((task) => checkedNames.includes(task.modelId));
 
 mkdirSync(evidenceDir);
 const save = (name, data) =>
@@ -87,6 +92,8 @@ const report = {
   revision,
   sourceHTTP: served,
   modelCount: names.length,
+  scope: targets.length ? 'targeted' : 'full',
+  checkedModels: checkedNames,
   pluginChecks: [],
   supplierCalls: 0,
 };
@@ -203,7 +210,7 @@ try {
 
   const override = 'tier("isolated_override", 0)';
   const baselineOverrides = new Map();
-  for (const task of tasks) {
+  for (const task of checkedTasks) {
     const model = task.modelId;
     const configured = { [fields.plugin]: { [task.usagePlugin]: override } };
     const before = await entry(model);
@@ -246,7 +253,7 @@ try {
   const byName = new Map(preSync.entries.map((e) => [e.model_name, e]));
   const changes = [];
   const previews = {};
-  for (const model of names) {
+  for (const model of checkedNames) {
     const current = byName.get(model);
     const imported = {
       [fields.mode]: fetched[model].billing_mode,
@@ -260,18 +267,17 @@ try {
     changes.push(makeChange(model, current?.version ?? preSync.empty_version, pricing));
   }
   save('native-previews.json', previews);
-  // The planned source selection is exactly the HTTP key set. No full-table write.
   for (let start = 0; start < changes.length; start += 25)
     await patch(changes.slice(start, start + 25));
   const afterSync = await getAll();
   const persisted = new Map(afterSync.entries.map((e) => [e.model_name, e]));
-  for (const model of names)
+  for (const model of checkedNames)
     assert.deepEqual(
       persisted.get(model).configured,
       { ...byName.get(model)?.configured, ...modelPricing(model) },
       model,
     );
-  for (const old of preSync.entries.filter((e) => !Object.hasOwn(billing_expr, e.model_name)))
+  for (const old of preSync.entries.filter((e) => !checkedNames.includes(e.model_name)))
     assert.deepEqual(persisted.get(old.model_name), old, old.model_name);
   save('native-readback.json', afterSync);
   const stale = changes.find(
@@ -282,7 +288,7 @@ try {
   assert.deepEqual(await getAll(), afterSync);
   report.staleVersionHTTP = 409;
 
-  for (const task of tasks) {
+  for (const task of checkedTasks) {
     const model = task.modelId;
     const expression = billing_expr[model];
     const withOverride = persisted.get(model);
@@ -370,7 +376,7 @@ try {
   }
   const final = await getAll();
   const byFinal = new Map(final.entries.map((e) => [e.model_name, e]));
-  for (const model of names) {
+  for (const model of checkedNames) {
     assert.equal(byFinal.get(model).configured[fields.mode], billing_mode[model]);
     assert.equal(byFinal.get(model).configured[fields.expr], billing_expr[model]);
   }

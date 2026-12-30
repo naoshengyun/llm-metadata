@@ -59,6 +59,38 @@
       }
     },
     {
+      "id": "us-google-gemini-nano-banana-3-developer-standard",
+      "provider": "google",
+      "endpoint": "https://generativelanguage.googleapis.com",
+      "model": "gemini-nano-banana-3",
+      "priceList": "Gemini Developer API / Standard paid",
+      "origin": "foreign",
+      "currency": "USD",
+      "required": [
+        "input",
+        "input_image",
+        "output",
+        "output_image"
+      ],
+      "cost": {
+        "input": 1.5,
+        "input_image": 1.5,
+        "output": 7.5,
+        "output_image": 30
+      },
+      "conditions": {},
+      "unit": "per_million_tokens",
+      "source": {
+        "url": "https://aistudio.google.com/docs/pricing.md",
+        "sha256": "7891643b0be922474a262954e1d09eea1a5877abe03d2c0a234c77f482255de3",
+        "checkedAt": "2026-12-30"
+      },
+      "sourceUrls": [
+        "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md"
+      ],
+      "description": "Standard token rates for text, image and video input, text and thinking output, and image output. Layered SVG uses the same rates. Optional search grounding is billed separately."
+    },
+    {
       "id": "us-google-gemini-3.1-flash-image-developer-standard",
       "provider": "google",
       "endpoint": "https://generativelanguage.googleapis.com",
@@ -5213,6 +5245,188 @@
           "name": "optional server tools",
           "status": "separately_quoted",
           "quoteGroup": "openai-conditional-tools"
+        }
+      ]
+    },
+    {
+      "id": "us-openai-gpt-image-2.6-flare-direct-images-standard",
+      "provider": "openai",
+      "endpoint": "https://api.openai.com/v1/images",
+      "model": "gpt-image-2.6-flare",
+      "priceList": "OpenAI direct Images API / Standard / raster",
+      "origin": "foreign",
+      "currency": "USD",
+      "source": {
+        "url": "https://developers.openai.com/api/docs/pricing.md",
+        "sha256": "6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030",
+        "checkedAt": "2026-12-30"
+      },
+      "required": [
+        "input",
+        "cache_read",
+        "input_image",
+        "cache_read_image",
+        "output"
+      ],
+      "cost": {
+        "input": 5,
+        "cache_read": 1.25,
+        "input_image": 8,
+        "cache_read_image": 2,
+        "output": 30
+      },
+      "unit": "per_million_tokens",
+      "description": "Standard raster generation and edits via the direct Images API. Apply cache rates only to measured cache hits with modality details. Bill total output tokens including previews once. SVG authoring, Responses and Batch are outside this formula.",
+      "sourceUrls": [
+        "https://developers.openai.com/api/docs/pricing",
+        "https://developers.openai.com/api/docs/guides/image-generation",
+        "https://developers.openai.com/api/docs/models/gpt-image-2.6-flare"
+      ],
+      "fees": [
+        {
+          "name": "partial-image output",
+          "amount": 100,
+          "unit": "additional_image_output_tokens_per_partial_image",
+          "currency": "USD",
+          "condition": "Streaming partial_images adds100 image-output tokens per partial image, charged at output-image rate.",
+          "source": {
+            "url": "https://developers.openai.com/api/docs/guides/image-generation",
+            "checkedAt": "2026-11-16"
+          }
+        },
+        {
+          "name": "text input",
+          "amount": 5,
+          "unit": "per_million_tokens",
+          "currency": "USD"
+        },
+        {
+          "name": "cached text input",
+          "amount": 1.25,
+          "unit": "per_million_tokens",
+          "currency": "USD",
+          "condition": "Published rate; exact API eligibility not established for2.6."
+        },
+        {
+          "name": "image input",
+          "amount": 8,
+          "unit": "per_million_tokens",
+          "currency": "USD"
+        },
+        {
+          "name": "cached image input",
+          "amount": 2,
+          "unit": "per_million_tokens",
+          "currency": "USD",
+          "condition": "Published rate; exact API eligibility not established for2.6."
+        },
+        {
+          "name": "image output",
+          "amount": 30,
+          "unit": "per_million_tokens",
+          "currency": "USD"
+        },
+        {
+          "name": "SVG authoring",
+          "amount": null,
+          "unit": "selected_author_model_token_rates",
+          "currency": "USD",
+          "condition": "SVG requires reference-image generation plus chosen author-model tokens; svg_usage is separate from rendering usage. Cannot price unknown author model as free.",
+          "source": {
+            "url": "https://developers.openai.com/api/docs/guides/image-generation",
+            "checkedAt": "2026-11-16"
+          }
+        }
+      ]
+    },
+    {
+      "id": "us-openai-gpt-image-2.6-sunburst-direct-images-standard",
+      "provider": "openai",
+      "endpoint": "https://api.openai.com/v1/images",
+      "model": "gpt-image-2.6-sunburst",
+      "priceList": "OpenAI direct Images API / Standard / raster",
+      "origin": "foreign",
+      "currency": "USD",
+      "source": {
+        "url": "https://developers.openai.com/api/docs/pricing.md",
+        "sha256": "6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030",
+        "checkedAt": "2026-12-30"
+      },
+      "required": [
+        "input",
+        "cache_read",
+        "input_image",
+        "cache_read_image",
+        "output"
+      ],
+      "cost": {
+        "input": 5,
+        "cache_read": 1.25,
+        "input_image": 8,
+        "cache_read_image": 2,
+        "output": 30
+      },
+      "unit": "per_million_tokens",
+      "description": "Standard raster generation and edits via the direct Images API. Apply cache rates only to measured cache hits with modality details. Bill total output tokens including previews once. SVG authoring, Responses and Batch are outside this formula.",
+      "sourceUrls": [
+        "https://developers.openai.com/api/docs/pricing",
+        "https://developers.openai.com/api/docs/guides/image-generation",
+        "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst"
+      ],
+      "fees": [
+        {
+          "name": "partial-image output",
+          "amount": 100,
+          "unit": "additional_image_output_tokens_per_partial_image",
+          "currency": "USD",
+          "condition": "Streaming partial_images adds100 image-output tokens per partial image, charged at output-image rate.",
+          "source": {
+            "url": "https://developers.openai.com/api/docs/guides/image-generation",
+            "checkedAt": "2026-11-16"
+          }
+        },
+        {
+          "name": "text input",
+          "amount": 5,
+          "unit": "per_million_tokens",
+          "currency": "USD"
+        },
+        {
+          "name": "cached text input",
+          "amount": 1.25,
+          "unit": "per_million_tokens",
+          "currency": "USD",
+          "condition": "Published rate; exact API eligibility not established for2.6."
+        },
+        {
+          "name": "image input",
+          "amount": 8,
+          "unit": "per_million_tokens",
+          "currency": "USD"
+        },
+        {
+          "name": "cached image input",
+          "amount": 2,
+          "unit": "per_million_tokens",
+          "currency": "USD",
+          "condition": "Published rate; exact API eligibility not established for2.6."
+        },
+        {
+          "name": "image output",
+          "amount": 30,
+          "unit": "per_million_tokens",
+          "currency": "USD"
+        },
+        {
+          "name": "SVG authoring",
+          "amount": null,
+          "unit": "selected_author_model_token_rates",
+          "currency": "USD",
+          "condition": "SVG requires reference-image generation plus chosen author-model tokens; svg_usage is separate from rendering usage. Cannot price unknown author model as free.",
+          "source": {
+            "url": "https://developers.openai.com/api/docs/guides/image-generation",
+            "checkedAt": "2026-11-16"
+          }
         }
       ]
     },
@@ -18093,88 +18307,6 @@
     {
       "provider": "openai",
       "officialModel": "gpt-image-2.6-flare",
-      "priceList": "Standard / image-token price list",
-      "currency": "USD",
-      "source": {
-        "url": "https://developers.openai.com/api/docs/pricing",
-        "checkedAt": "2026-11-16"
-      },
-      "cost": {
-        "input": 5,
-        "cache_read": 1.25,
-        "input_image": 8,
-        "cache_read_image": 2,
-        "output_image": 30
-      },
-      "unit": "per_million_tokens",
-      "sourceUrls": [
-        "https://developers.openai.com/api/docs/pricing",
-        "https://developers.openai.com/api/docs/guides/image-generation",
-        "https://developers.openai.com/api/docs/models/gpt-image-2.6-flare"
-      ],
-      "fees": [
-        {
-          "name": "partial-image output",
-          "amount": 100,
-          "unit": "additional_image_output_tokens_per_partial_image",
-          "currency": "USD",
-          "condition": "Streaming partial_images adds100 image-output tokens per partial image, charged at output-image rate.",
-          "source": {
-            "url": "https://developers.openai.com/api/docs/guides/image-generation",
-            "checkedAt": "2026-11-16"
-          }
-        },
-        {
-          "name": "text input",
-          "amount": 5,
-          "unit": "per_million_tokens",
-          "currency": "USD"
-        },
-        {
-          "name": "cached text input",
-          "amount": 1.25,
-          "unit": "per_million_tokens",
-          "currency": "USD",
-          "condition": "Published rate; exact API eligibility not established for2.6."
-        },
-        {
-          "name": "image input",
-          "amount": 8,
-          "unit": "per_million_tokens",
-          "currency": "USD"
-        },
-        {
-          "name": "cached image input",
-          "amount": 2,
-          "unit": "per_million_tokens",
-          "currency": "USD",
-          "condition": "Published rate; exact API eligibility not established for2.6."
-        },
-        {
-          "name": "image output",
-          "amount": 30,
-          "unit": "per_million_tokens",
-          "currency": "USD"
-        },
-        {
-          "name": "SVG authoring",
-          "amount": null,
-          "unit": "selected_author_model_token_rates",
-          "currency": "USD",
-          "condition": "SVG requires reference-image generation plus chosen author-model tokens; svg_usage is separate from rendering usage. Cannot price unknown author model as free.",
-          "source": {
-            "url": "https://developers.openai.com/api/docs/guides/image-generation",
-            "checkedAt": "2026-11-16"
-          }
-        }
-      ],
-      "identityNote": "Base model code is official; resolution is a request setting, not a model-code suffix.",
-      "status": "incomplete",
-      "reason": "Published cache rates exist but the fetched model page only supports Images API and the guide cache eligibility clause names2/2.5, not2.6.2.6 also supports SVG authoring charged to a second selected text model, with separate svg_usage. Do not declare a universal complete image quote or silently assume2.5 cache behavior."
-    },
-    {
-      "provider": "openai",
-      "officialModel": "gpt-image-2.6-flare",
       "priceList": "Batch image prices",
       "currency": "USD",
       "source": {
@@ -18191,88 +18323,6 @@
       "unit": "per_million_tokens",
       "status": "incomplete",
       "reason": "Published Batch rates retained as raw evidence.2.6 model pages say Batch unsupported despite pricing table;2/2.5 cached image usage still not observable in Responses. Endpoint and mode proof required before execution."
-    },
-    {
-      "provider": "openai",
-      "officialModel": "gpt-image-2.6-sunburst",
-      "priceList": "Standard / image-token price list",
-      "currency": "USD",
-      "source": {
-        "url": "https://developers.openai.com/api/docs/pricing",
-        "checkedAt": "2026-11-16"
-      },
-      "cost": {
-        "input": 5,
-        "cache_read": 1.25,
-        "input_image": 8,
-        "cache_read_image": 2,
-        "output_image": 30
-      },
-      "unit": "per_million_tokens",
-      "sourceUrls": [
-        "https://developers.openai.com/api/docs/pricing",
-        "https://developers.openai.com/api/docs/guides/image-generation",
-        "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst"
-      ],
-      "fees": [
-        {
-          "name": "partial-image output",
-          "amount": 100,
-          "unit": "additional_image_output_tokens_per_partial_image",
-          "currency": "USD",
-          "condition": "Streaming partial_images adds100 image-output tokens per partial image, charged at output-image rate.",
-          "source": {
-            "url": "https://developers.openai.com/api/docs/guides/image-generation",
-            "checkedAt": "2026-11-16"
-          }
-        },
-        {
-          "name": "text input",
-          "amount": 5,
-          "unit": "per_million_tokens",
-          "currency": "USD"
-        },
-        {
-          "name": "cached text input",
-          "amount": 1.25,
-          "unit": "per_million_tokens",
-          "currency": "USD",
-          "condition": "Published rate; exact API eligibility not established for2.6."
-        },
-        {
-          "name": "image input",
-          "amount": 8,
-          "unit": "per_million_tokens",
-          "currency": "USD"
-        },
-        {
-          "name": "cached image input",
-          "amount": 2,
-          "unit": "per_million_tokens",
-          "currency": "USD",
-          "condition": "Published rate; exact API eligibility not established for2.6."
-        },
-        {
-          "name": "image output",
-          "amount": 30,
-          "unit": "per_million_tokens",
-          "currency": "USD"
-        },
-        {
-          "name": "SVG authoring",
-          "amount": null,
-          "unit": "selected_author_model_token_rates",
-          "currency": "USD",
-          "condition": "SVG requires reference-image generation plus chosen author-model tokens; svg_usage is separate from rendering usage. Cannot price unknown author model as free.",
-          "source": {
-            "url": "https://developers.openai.com/api/docs/guides/image-generation",
-            "checkedAt": "2026-11-16"
-          }
-        }
-      ],
-      "identityNote": "Base model code is official; resolution is a request setting, not a model-code suffix.",
-      "status": "incomplete",
-      "reason": "Published cache rates exist but the fetched model page only supports Images API and the guide cache eligibility clause names2/2.5, not2.6.2.6 also supports SVG authoring charged to a second selected text model, with separate svg_usage. Do not declare a universal complete image quote or silently assume2.5 cache behavior."
     },
     {
       "provider": "openai",

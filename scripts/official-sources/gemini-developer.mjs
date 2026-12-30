@@ -5,6 +5,7 @@ const endpoint = 'https://generativelanguage.googleapis.com';
 const priceList = 'Gemini Developer API / Standard paid';
 const currency = 'USD';
 const models = [
+  'gemini-nano-banana-3',
   'deep-research-max-preview-04-2026',
   'deep-research-preview-04-2026',
   'gemini-2.5-computer-use-preview-10-2025',
@@ -64,6 +65,7 @@ const mediaReferences = {
   'gemini-embedding-2': 'Native Gemini model sync has no distinct embedding video input meter',
 };
 const imageTokenModels = new Set([
+  'gemini-nano-banana-3',
   'gemini-3-pro-image',
   'gemini-3.1-flash-image',
   'gemini-3.1-flash-lite-image',
@@ -76,6 +78,7 @@ const markdocTable = /\{% table %\}([\s\S]*?)\{% \/table %\}/g;
 const escaped = (id) => id.replaceAll('.', '\\.');
 
 const reviewedStandardModels = new Set([
+  'gemini-nano-banana-3',
   'gemini-3-pro-image',
   'gemini-3.1-flash-image',
   'gemini-3.1-flash-lite-image',
@@ -474,7 +477,23 @@ function mediaTariff(modelId, sectionText, sections) {
 }
 
 function imageTokenTariff(modelId, sectionText, checkedAt) {
-  const tariff = plainPrices(paidRows(sectionText, '1M tokens'), modelId, checkedAt);
+  const rows = paidRows(sectionText, '1M tokens');
+  if (modelId === 'gemini-nano-banana-3') {
+    // Validate the complete input scope before plainPrices removes modality labels.
+    const otherRows = new Set([
+      'Output price',
+      'Grounding with Google Web and Image Search**',
+      'Used to improve our products',
+    ]);
+    const inputs = rows.filter(([name]) => !otherRows.has(name));
+    if (
+      inputs.length !== 1 ||
+      inputs[0][0] !== 'Input price' ||
+      !/^\$\d+(?:\.\d+)? \(text ?\/ ?image ?\/ ?video\)$/.test(inputs[0][2])
+    )
+      throw Error('Unreviewed Nano Banana 3 input modalities or split rates');
+  }
+  const tariff = plainPrices(rows, modelId, checkedAt);
   if (tariff.sourcePrice.output_image === undefined)
     throw Error('Missing Gemini image output token rate: ' + modelId);
   const { input, ...otherRates } = tariff.sourcePrice;

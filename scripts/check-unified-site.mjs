@@ -708,6 +708,7 @@ try {
         locale === 'en' ? english : JSON.parse(await get(`api/i18n/${locale}/all.json`));
       structured[locale] = await checkDisplayPricing({
         page,
+        config: data,
         goto,
         select,
         catalog,
