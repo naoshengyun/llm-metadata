@@ -484,6 +484,8 @@ const bandText = (row) => row.evaluate((element) => element.closest('[data-rate-
 const sourceText = (row) => row.locator('[data-price-source]:visible').innerText();
 const cnyText = (row) => row.locator('[data-price-cny]:visible').innerText();
 
+const imageMoney = (quote, field) => '¥' + Number((quote.sourcePrice[field] * 7).toPrecision(4));
+
 async function exactRepresentativePrices(page, locale, providerId, modelId, view, config) {
   if (modelId === 'gemini-nano-banana-3' || modelId.startsWith('gpt-image-2.6-')) {
     const quote = view.groups.flatMap((group) => group.quotes).find((entry) => entry.selected);
@@ -497,12 +499,11 @@ async function exactRepresentativePrices(page, locale, providerId, modelId, view
       )
       .first();
     const summaryText = await summary.innerText();
-    assert.match(
-      summaryText,
-      { en: /Image output ¥210/, zh: /图片输出 ¥210/, ja: /画像出力 ¥210/ }[locale],
-    );
-    if (providerId === 'google') assert.match(summaryText, /¥52\.5/);
-    else assert.match(summaryText, /¥56/);
+    const imageOutput = providerId === 'google' ? 'output_image' : 'output';
+    const label = { en: 'Image output', zh: '图片输出', ja: '画像出力' }[locale];
+    assert.ok(summaryText.includes(label + ' ' + imageMoney(quote, imageOutput)), summaryText);
+    if (providerId === 'google') assert.ok(summaryText.includes(imageMoney(quote, 'output')));
+    else assert.ok(summaryText.includes(imageMoney(quote, 'input_image')));
     const formula = page
       .locator(`[data-expr-scope="unified-selected"][data-expr-quote-id="${quote.quoteId}"]`)
       .first();
@@ -514,22 +515,15 @@ async function exactRepresentativePrices(page, locale, providerId, modelId, view
       expected,
       { timeout: 4000 },
     );
-    if (providerId === 'google') {
-      const standard = quoteAt(page, quote.quoteId);
-      for (const [field, price] of Object.entries({
-        input: 10.5,
-        input_image: 10.5,
-        output: 52.5,
-        output_image: 210,
-      }))
-        assert.equal(
-          await standard
-            .locator(`[data-pricing-row="cost:${field}"]`)
-            .getAttribute('data-cny-amount'),
-          String(price),
-        );
-      return;
-    }
+    const standard = quoteAt(page, quote.quoteId);
+    for (const [field, usd] of Object.entries(quote.sourcePrice))
+      assert.equal(
+        await standard
+          .locator(`[data-pricing-row="cost:${field}"]`)
+          .getAttribute('data-cny-amount'),
+        String(Number((usd * 7).toPrecision(15))),
+      );
+    if (providerId === 'google') return;
   }
   if (
     providerId === 'openai' &&
@@ -821,6 +815,37 @@ export async function checkDisplayPricing({
       row.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }),
     );
   await snapshot(page, locale + '-structured-table');
+
+  await goto(select('openai'));
+  await page.getByRole('button', { name: labels.table, exact: true }).click();
+  const [textCache, imageCache] = {
+    en: ['Cached text input', 'Cached image input'],
+    zh: ['文本缓存读取', '图片缓存读取'],
+    ja: ['キャッシュ済みテキスト入力', 'キャッシュ済み画像入力'],
+  }[locale];
+  for (const model of ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']) {
+    const view = models('openai', model).pricing_view;
+    const quote = view.groups.flatMap((group) => group.quotes).find((entry) => entry.selected);
+    const cell = page
+      .getByRole('row')
+      .filter({
+        has: page.locator(`[data-pricing-provider="openai"][data-pricing-model="${model}"]`),
+      })
+      .locator('td')
+      .nth(4);
+    await cell.scrollIntoViewIfNeeded();
+    assert.ok(await cell.isVisible(), model);
+    assert.deepEqual(
+      (await cell.innerText()).split('\n'),
+      [
+        textCache + ' ' + imageMoney(quote, 'cache_read'),
+        imageCache + ' ' + imageMoney(quote, 'cache_read_image'),
+      ],
+      model,
+    );
+  }
+  await assertNoPageOverflow(page);
+  await snapshot(page, locale + '-image-cache-table');
 
   const evidence = {};
   let visibleRows = 0;

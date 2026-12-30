@@ -477,7 +477,23 @@ function mediaTariff(modelId, sectionText, sections) {
 }
 
 function imageTokenTariff(modelId, sectionText, checkedAt) {
-  const tariff = plainPrices(paidRows(sectionText, '1M tokens'), modelId, checkedAt);
+  const rows = paidRows(sectionText, '1M tokens');
+  if (modelId === 'gemini-nano-banana-3') {
+    // Validate the complete input scope before plainPrices removes modality labels.
+    const otherRows = new Set([
+      'Output price',
+      'Grounding with Google Web and Image Search**',
+      'Used to improve our products',
+    ]);
+    const inputs = rows.filter(([name]) => !otherRows.has(name));
+    if (
+      inputs.length !== 1 ||
+      inputs[0][0] !== 'Input price' ||
+      !/^\$\d+(?:\.\d+)? \(text ?\/ ?image ?\/ ?video\)$/.test(inputs[0][2])
+    )
+      throw Error('Unreviewed Nano Banana 3 input modalities or split rates');
+  }
+  const tariff = plainPrices(rows, modelId, checkedAt);
   if (tariff.sourcePrice.output_image === undefined)
     throw Error('Missing Gemini image output token rate: ' + modelId);
   const { input, ...otherRates } = tariff.sourcePrice;

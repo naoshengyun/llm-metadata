@@ -96,7 +96,8 @@ if (values.candidate) {
     assert.ok(candidateExpressions[key]?.trim(), key + ' missing expression');
     assert.equal(candidateExpressions[key], quote.billing_expr, key);
   }
-  vectors.push(...imageBillingVectors(registry, coverage, selection, config.data));
+  const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
+  vectors.push(...imageBillingVectors(registry, coverage, selection, config.data, official.records));
   const models = {
     'deepseek-v4.1-flash': { off: 5.02, peak: 10.04 },
     'deepseek-v4-flash': { off: 5.02, peak: 10.04 },

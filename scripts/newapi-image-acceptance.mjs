@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 
 const google = {
-  rates: { input: 1.5, input_image: 1.5, output: 7.5, output_image: 30 },
   meters: { input: 'P', input_image: 'Img', output: 'C', output_image: 'ImgO' },
   mixed: { P: 100, Img: 200, C: 40, ImgO: 1120 },
-  expected: 240450,
 };
 const openai = {
-  rates: { input: 5, cache_read: 1.25, input_image: 8, cache_read_image: 2, output: 30 },
   meters: {
     input: 'P',
     cache_read: 'CR',
@@ -16,7 +13,6 @@ const openai = {
     output: 'C',
   },
   mixed: { P: 300, CR: 100, Img: 400, ImgCR: 200, C: 100 },
-  expected: 57575,
 };
 const cases = new Map([
   ['google/gemini-nano-banana-3', google],
@@ -24,7 +20,7 @@ const cases = new Map([
   ['openai/gpt-image-2.6-sunburst', openai],
 ]);
 
-export function imageBillingVectors(registry, coverage, selection, config) {
+export function imageBillingVectors(registry, coverage, selection, config, records) {
   const vectors = [];
   for (const [provider, source] of Object.entries(registry.v2Images)) {
     for (const model of Object.keys(source.models)) {
@@ -41,13 +37,30 @@ export function imageBillingVectors(registry, coverage, selection, config) {
       assert.equal(selection[model], quote.quoteId, identity);
       assert.equal(quote.sourceCurrency, 'USD', identity);
       assert.equal(quote.sourceUnit, 'per_million_tokens', identity);
-      assert.deepEqual(quote.sourcePrice, sample.rates, identity);
+      // The reviewed USD input is independent of all generated rates and expressions.
+      const recordsForQuote = records.filter((record) => record.id === quote.quoteId);
+      assert.equal(recordsForQuote.length, 1, identity);
+      const [record] = recordsForQuote;
+      assert.equal(record.provider, provider, identity);
+      assert.equal(record.model, model, identity);
+      assert.equal(record.currency, 'USD', identity);
+      assert.equal(record.unit, 'per_million_tokens', identity);
+      assert.deepEqual(
+        Object.keys(record.cost).sort(),
+        Object.keys(sample.meters).sort(),
+        identity,
+      );
+      assert.deepEqual(quote.sourcePrice, record.cost, identity);
       assert.equal(config.billing_mode[model], 'tiered_expr', identity);
       const expression = config.billing_expr[model];
       assert.ok(expression?.trim(), 'Missing New API expression for ' + identity);
       assert.equal(expression, quote.billing_expr, identity);
+      let mixed = 0;
       for (const [field, meter] of Object.entries(sample.meters)) {
-        const expected = sample.rates[field] * 7;
+        const usd = record.cost[field];
+        assert.ok(Number.isFinite(usd) && usd > 0, identity + ' ' + field);
+        const expected = Number((usd * 7).toPrecision(15));
+        mixed += expected * sample.mixed[meter];
         assert.equal(quote.cnyCost[field], expected, identity + ' ' + field);
         vectors.push({
           name: identity + ':' + field,
@@ -60,10 +73,10 @@ export function imageBillingVectors(registry, coverage, selection, config) {
         name: identity + ':mixed',
         expression,
         tokens: sample.mixed,
-        expected: sample.expected,
+        expected: mixed,
         tier: 'standard',
         groupRatio: 0.8,
-        expectedQuota: sample.expected * 0.4,
+        expectedQuota: Math.round(mixed * 0.4),
       });
     }
   }

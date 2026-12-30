@@ -152,7 +152,7 @@ jq -e --arg m "$model" '.data.billing_expr[$m]' \
 对每个目标核对以下三层证据。
 
 1. 在同一候选的 `coverage.json` 核对供应商、完整 ID、端点、服务档、币种及单位。正式报价必须唯一选中且可同步。核对 `selection.json`、三语主报价、`cost.publication_expr`、`cnyPrice.expr` 和 New API 的 `billing_mode`、`billing_expr`。按目标键实际读取并复制页面公式，与导出逐字符比对。缺少整条记录、空公式、串用其它报价或只存在参考价均未通过。
-2. `CNY reviewed build` 使用固定版 New API rc.50 编译全部导出，保存 `native-expressions.json`。本地补录项必须有正式选价。每个 `v2Images` 型号还需在 `scripts/newapi-image-acceptance.mjs` 提供独立的原价、计量变量和混合用量算例。逐项以单个 Token 验证费率，用混合用量验证扣费及分组倍率。预期值依据官方原价独立计算，禁止从待验公式生成。变价时同步复核算例。新增其他计费模型也要按类型补全对应的原生算例。
+2. `CNY reviewed build` 使用固定版 New API rc.50 编译全部导出，保存 `native-expressions.json`。本地补录项必须有正式选价。每个 `v2Images` 型号还需在 `scripts/newapi-image-acceptance.mjs` 明确计量变量和混合用量算例，并从本次候选对应的 `official-catalog.json` 独立读取唯一的官方美元原价。逐项以单个 Token 验证费率，用混合用量验证扣费及分组倍率。预期值依据官方原价独立计算，禁止从待验公式生成。变价时同步复核算例和展示明细。GPT Image 2.6 的五项单价必须与费用明细一致，三语列表须分别标明文本和图片缓存价格。缓存适用范围变化或 Nano Banana 3 输入模态拆价时，暂停自动采价并复核。新增其他计费模型也要按类型补全对应的原生算例。
 3. 用临时隔离实例验证 HTTP 拉取、预览、写入和读回。按目标验收时传入完整原生键，报告的 `scope` 为 `targeted`。不传键会校验全量并执行任务插件检查。两种结果分别记录，不能用专项通过覆盖全量失败。均不使用生产实例或供应商请求。
 
 本地复现时，`NEW_API_REPO` 指向包含固定提交 `f2aa91232ed3e5878a614762ace6736a2b74257f` 的 New API 仓库。实例检查使用脚本锁定的 Docker 镜像。

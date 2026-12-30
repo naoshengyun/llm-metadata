@@ -136,6 +136,9 @@ const columns = {
   cacheRead: 'cache_read',
   cacheWrite: 'cache_write',
 };
+const cachedTextLabel = (locale: Locale) =>
+  localizePrice(['Cached text input', '文本缓存读取', 'キャッシュ済みテキスト入力'], locale);
+
 export function PricingViewCell({
   view,
   column,
@@ -152,9 +155,24 @@ export function PricingViewCell({
     const value = summary[column];
     return <>{value === null ? '—' : formatMoney('¥', value)}</>;
   }
-  const row = primaryQuote(view)?.displayRows.find(
-    ({ rowId, usageKey }) => usageKey === columns[column] && rowId === 'cost:' + usageKey,
-  );
+  const rows = primaryQuote(view)?.displayRows;
+  const rate = (key: string) =>
+    rows?.find(({ rowId, usageKey }) => usageKey === key && rowId === 'cost:' + key);
+  const row = rate(columns[column]);
+  const image = column === 'cacheRead' ? rate('cache_read_image') : undefined;
+  if (image?.cnyAmount != null)
+    return (
+      <>
+        {row?.cnyAmount != null && (
+          <span className="block whitespace-nowrap">
+            {cachedTextLabel(locale)} {formatMoney('¥', row.cnyAmount)}
+          </span>
+        )}
+        <span className="block whitespace-nowrap">
+          {priceUsage(image.usageKey, locale)} {formatMoney('¥', image.cnyAmount)}
+        </span>
+      </>
+    );
   return <>{row?.cnyAmount == null ? '—' : formatMoney('¥', row.cnyAmount)}</>;
 }
 
@@ -323,6 +341,17 @@ function conditionValue(value: unknown, locale: Locale, key: string): ReactNode 
     return localizePrice([`${minutes} minutes`, `${minutes} 分钟`, `${minutes} 分`], locale);
   }
   if (value === null || value === undefined) return '—';
+  if (key === 'cachedRatesApply' && value === 'measured-by-modality-only')
+    return localizePrice(
+      [
+        'Only when metered separately by modality',
+        '仅在按模态分别计量时适用',
+        '入力種別ごとに個別計測される場合のみ適用',
+      ],
+      locale,
+    );
+  if (key === 'outputModality' && value === 'raster')
+    return localizePrice(['Raster images', '位图', 'ラスター画像'], locale);
   if (key === 'processing' && value === 'standard') return 'Standard';
   if (key === 'serviceTier' && value === 'default') return 'default (Standard)';
   if (key === 'completionWindow' && (value === '2h' || value === '8h'))
@@ -738,10 +767,7 @@ function RateTable({
                     isImageTokenTariff(quote) && row.usageKey === 'input'
                       ? localizePrice(['Text input', '文本输入', 'テキスト入力'], locale)
                       : isImageTokenTariff(quote) && row.usageKey === 'cache_read'
-                        ? localizePrice(
-                            ['Cached text input', '文本缓存读取', 'キャッシュ済みテキスト入力'],
-                            locale,
-                          )
+                        ? cachedTextLabel(locale)
                         : priceUsage(
                             isImageTokenTariff(quote) && row.usageKey === 'output'
                               ? 'output_image'

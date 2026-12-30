@@ -125,6 +125,49 @@ function directConditions(modelId) {
     : imageConditions;
 }
 
+const imageFeeFields = {
+  'text input': 'input',
+  'cached text input': 'cache_read',
+  'image input': 'input_image',
+  'cached image input': 'cache_read_image',
+  'image output': 'output',
+};
+
+function reviewedImageCacheScope(pricing, standard, guide) {
+  // The two sources restrict 2/2.5 and leave direct 2.6 eligibility unspecified.
+  // A new restriction or an explicit grant must be reviewed, even if the old note survives.
+  const notes = standard
+    .split('\n')
+    .filter((line) => !line.startsWith('|'))
+    .join(' ')
+    .replace(
+      /\[Learn more\]\(https:\/\/developers\.openai\.com\/api\/docs\/guides\/image-generation(?:\.md)?#cached-input-pricing\)\./,
+      '',
+    )
+    .trim();
+  const heading = '### Cached input pricing';
+  const scope = section(guide, heading);
+  const reviewedScope =
+    "For GPT-Image-2 and GPT-Image-2.5, cached input pricing applies only to the image generation tool in the Responses API. It doesn't apply to direct Images API requests, including `/v1/images/edits`. " +
+    "Cached image generation inputs are reflected in billing, but their cached token counts aren't included in the Responses API output. The response's `usage` can't verify these cache hits.";
+  const mentionsCache = (line) => /cach(?:e|ing)/i.test(line);
+  const mentionsModel = (line) => /gpt[- ]image[- ]2\.6|\b(?:sunburst|flare)\b/i.test(line);
+  const outside = guide.replace(heading + scope, '').split('\n');
+  if (
+    notes !== imageCacheScope ||
+    scope.replace(/\s+/g, ' ').trim() !== reviewedScope ||
+    pricing.split('\n').some((line) => mentionsCache(line) && mentionsModel(line)) ||
+    outside.some(
+      (line) =>
+        mentionsCache(line) &&
+        (mentionsModel(line) ||
+          !line.startsWith('Both GPT-Image-2.5 models use the same token rates:')),
+    )
+  )
+    throw Error('OpenAI direct Images cache scope requires review');
+  return 'measured-by-modality-only';
+}
+
 function directImages(text, imageGuide) {
   requireText(imageGuide, "It doesn't apply to direct Images API requests");
   requireText(imageGuide, 'https://api.openai.com/v1/images/generations');
@@ -152,7 +195,11 @@ function directImages(text, imageGuide) {
     const [, , input, textOutput, cachedText] = row('Text');
     const [, , imageInput, output, cachedImage] = row('Image');
     if (textOutput !== '-') throw Error('Unexpected output modality for ' + modelId);
-    const sourcePrice = measuredImageCache.has(modelId)
+    const measured = measuredImageCache.has(modelId);
+    const cachedRatesApply = measured ? reviewedImageCacheScope(text, match[1], imageGuide) : false;
+    if (measured && Number(partial[1]) !== imageConditions.tokensPerPartialImage)
+      throw Error('OpenAI partial image fee requires review');
+    const sourcePrice = measured
       ? {
           input: usd(input),
           cache_read: usd(cachedText),
@@ -164,7 +211,12 @@ function directImages(text, imageGuide) {
     return {
       sourcePrice,
       required: Object.keys(sourcePrice),
-      conditions: { ...directConditions(modelId), tokensPerPartialImage: Number(partial[1]) },
+      ...(measured && { feeFields: imageFeeFields }),
+      conditions: {
+        ...imageConditions,
+        cachedRatesApply,
+        tokensPerPartialImage: Number(partial[1]),
+      },
     };
   };
 }

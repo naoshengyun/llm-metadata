@@ -49,18 +49,26 @@ test('reviewed v2 images require matching selected CNY rates and New API exports
   const selected = read('selection.json');
   const config = read('api/newapi/ratio_config.json').data;
   const coverage = read('coverage.json');
-  const vectors = imageBillingVectors(registry, coverage, selected, config);
+  const { records } = JSON.parse(readFileSync('data/cny/official-catalog.json'));
+  const vectors = imageBillingVectors(registry, coverage, selected, config, records);
+  const wrongRate = structuredClone(coverage);
+  wrongRate.quotes.find((quote) => quote.quoteId === selected[banana]).sourcePrice.input_image =
+    999;
+  assert.throws(
+    () => imageBillingVectors(registry, wrongRate, selected, config, records),
+    /nano-banana/,
+  );
   assert.equal(vectors.length, 17);
   const incomplete = structuredClone(config);
   delete incomplete.billing_expr[banana];
   assert.throws(
-    () => imageBillingVectors(registry, coverage, selected, incomplete),
+    () => imageBillingVectors(registry, coverage, selected, incomplete, records),
     /Missing New API/,
   );
   const unpriced = structuredClone(registry);
   unpriced.v2Images.google.models.newImage = {};
   assert.throws(
-    () => imageBillingVectors(unpriced, coverage, selected, config),
+    () => imageBillingVectors(unpriced, coverage, selected, config, records),
     /Missing New API acceptance/,
   );
   const additions = structuredClone(registry);
@@ -96,11 +104,13 @@ test('reviewed v2 images require matching selected CNY rates and New API exports
         ? 'us-google-' + id + '-developer-standard'
         : 'us-openai-' + id + '-direct-images-standard',
     );
+    const rates = records.find((record) => record.id === selected[id]).cost;
+    const cny = (key) => Number((rates[key] * 7).toPrecision(15));
     assert.equal(
       config.billing_expr[id],
       id === banana
-        ? 'tier("standard", p * 10.5 + img * 10.5 + c * 52.5 + img_o * 210)'
-        : 'tier("standard", p * 35 + cr * 8.75 + img * 56 + img_cr * 14 + c * 210)',
+        ? `tier("standard", p * ${cny('input')} + img * ${cny('input_image')} + c * ${cny('output')} + img_o * ${cny('output_image')})`
+        : `tier("standard", p * ${cny('input')} + cr * ${cny('cache_read')} + img * ${cny('input_image')} + img_cr * ${cny('cache_read_image')} + c * ${cny('output')})`,
     );
     assert.equal(config.billing_mode[id], 'tiered_expr');
   }
