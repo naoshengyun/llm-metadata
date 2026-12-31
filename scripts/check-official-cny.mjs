@@ -670,7 +670,6 @@ export async function checkOfficialPrices({
         let body;
         let parsed;
         let failure;
-        let supplementalScope;
         async function readResponse(request) {
           const response = await getResponse(request, attemptedAt);
           const body = Buffer.from(response.body);
@@ -698,15 +697,18 @@ export async function checkOfficialPrices({
           ({ body, evidence } = await readResponse(source));
           if (evidence.status !== 200) throw Error('Official source HTTP ' + evidence.status);
           const supplemental = new Map();
-          if (source.supplemental?.length) {
-            evidence.supplemental = {};
-            for (const request of source.supplemental) {
-              supplementalScope = request.scope;
+          for (const request of source.supplemental ?? []) {
+            const dependents = request.modelIds
+              ? items.filter(({ registration }) =>
+                  request.modelIds.includes(registration.target.modelId),
+                )
+              : items;
+            if (!dependents.length) continue;
+            try {
               const response = await readResponse({
                 ...request,
                 id: source.id + '--' + request.id,
               });
-              evidence.supplemental[request.id] = response.evidence;
               if (response.evidence.status !== 200) {
                 throw Error(
                   'Supplemental official source ' +
@@ -715,8 +717,13 @@ export async function checkOfficialPrices({
                     response.evidence.status,
                 );
               }
+              (evidence.supplemental ??= {})[request.id] = response.evidence;
               supplemental.set(request.id, response);
-              supplementalScope = undefined;
+            } catch (error) {
+              if (request.scope !== 'quote') throw error;
+              // Still parse the shared tariff. A missing model page must not hide a bad row.
+              supplemental.set(request.id, { error });
+              for (const item of dependents) item.pageError ??= error;
             }
           }
           parsed = await source.parse({ body, evidence, supplemental });
@@ -729,7 +736,7 @@ export async function checkOfficialPrices({
           Object.assign(result, { sourceId: source.id, latestAttemptedAt: attemptedAt, evidence });
           try {
             if (failure) throw failure;
-            item.evaluation = evaluate(
+            const evaluation = evaluate(
               entry,
               { ...registration, body },
               parsed.get(entry.id),
@@ -737,6 +744,9 @@ export async function checkOfficialPrices({
               attemptedAt,
               item.lifecycle,
             );
+            if (item.pageError)
+              throw Object.assign(Error(item.pageError.message), { scope: 'quote' });
+            item.evaluation = evaluation;
           } catch (error) {
             Object.assign(result, {
               status: 'failed',
@@ -744,7 +754,7 @@ export async function checkOfficialPrices({
               difference: error.difference,
             });
             // A failed model page or a withheld price does not invalidate the shared tariff.
-            if (supplementalScope === 'quote' || error.scope === 'quote') item.quoteScoped = true;
+            if (error.scope === 'quote') item.quoteScoped = true;
           }
         }
       },

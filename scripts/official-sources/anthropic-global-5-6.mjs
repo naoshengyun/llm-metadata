@@ -1,6 +1,7 @@
 import {
   exactRow,
   markdown,
+  modelMarkdown,
   requireText,
   section,
   table,
@@ -84,7 +85,7 @@ export const adapter = Object.keys(labels).map((modelId) => {
       );
       const sourcePrice = standardPrices(table(standard, columns)).get(modelId);
       try {
-        const page = markdown(supplemental.get(pageId).body);
+        const page = modelMarkdown(supplemental, pageId);
         requireText(page, 'Model ID: `' + modelId + '`');
       } catch (error) {
         return new Map([[quoteId, { error: error.message, scope: 'quote' }]]);

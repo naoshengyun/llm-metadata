@@ -1,7 +1,8 @@
 import {
   contextNote,
-  contextThreshold,
   longContextGroup,
+  longHeaders,
+  standardTables,
 } from '../official-source-helpers/openai-context.mjs';
 import {
   exactRow,
@@ -30,14 +31,6 @@ const images = [
   'gpt-image-2',
 ];
 const charges = ['input', 'output', 'cache_read', 'cache_write', 'cache_write_12h'];
-const columns = [
-  'Model',
-  ...['Short', 'Long'].flatMap((context) =>
-    ['input', 'output', 'cached input', '30m write', '12h write'].map(
-      (fee) => context + ' context ' + fee,
-    ),
-  ),
-];
 const imageColumns = ['Model', 'Modality', 'Input', 'Output', 'Cached input'];
 const imageHeading = '\nImages\n';
 const imageCacheScope =
@@ -91,10 +84,9 @@ function flagship(text, cacheGuide) {
   requireText(cacheGuide, 'These counts do not overlap and sum to `cache_write_tokens`.');
   requireText(cacheGuide, 'counts billed reads and excludes tokens charged as writes');
   requireText(text, 'Prices per 1M tokens.');
-  const size = contextThreshold(text);
-  const rows = table(section(text, '### Standard pricing data'), columns);
+  const standard = standardTables(text);
   return (modelId) => {
-    const row = exactRow(rows, ([name]) => name === modelId, modelId, columns.length);
+    const { size, row } = standard.longRow(modelId);
     const [low, high] = [row.slice(1, 6), row.slice(6)].map((prices) =>
       Object.fromEntries(charges.map((key, index) => [key, usd(prices[index])])),
     );
@@ -137,7 +129,7 @@ const normalizeNote = (text) => text.replace(/\s+/g, ' ').trim();
 const imageScopeLink =
   / \[Learn more\]\(https:\/\/developers\.openai\.com\/api\/docs\/guides\/image-generation(?:\.md)?#cached-input-pricing\)\.$/;
 const cacheHeaders = new Set([
-  columns.join('|'),
+  longHeaders.join('|'),
   imageColumns.join('|'),
   'Model|Input|Output|Cached input',
   'Model|Modality|Input|Cached input',

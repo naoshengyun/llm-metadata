@@ -1,7 +1,8 @@
-import { contextThreshold, longContextGroup } from '../official-source-helpers/openai-context.mjs';
+import { longContextGroup, standardTables } from '../official-source-helpers/openai-context.mjs';
 import {
   exactRow,
   markdown,
+  modelMarkdown,
   requireText,
   section,
   table,
@@ -45,6 +46,7 @@ const healthcareModels = new Set([
   'gpt-6.1-terra-healthcare',
   'gpt-6.3-astra-healthcare',
 ]);
+const snapshots = ['gpt-4o-2024-05-13', 'gpt-4o-2024-08-06', 'gpt-4o-2024-11-20'];
 const models = [
   ...longContextModels,
   ...shortContextModels,
@@ -54,9 +56,7 @@ const models = [
   'gpt-4',
   'gpt-4-turbo',
   'gpt-4.1-nano',
-  'gpt-4o-2024-05-13',
-  'gpt-4o-2024-08-06',
-  'gpt-4o-2024-11-20',
+  ...snapshots,
   'gpt-5.3-codex',
   'gpt-5.3-codex-spark',
   'gpt-daybreak-blue-latest',
@@ -99,14 +99,6 @@ const supportId = (id) => id.replaceAll('.', '-');
 const modelDocUrl = (name) => 'https://developers.openai.com/api/docs/models/' + name + '.md';
 const textCharges = ['input', 'output', 'cache_read'];
 const chargeKeys = [...textCharges, 'cache_write', 'cache_write_12h'];
-const longHeaders = [
-  'Model',
-  ...['Short', 'Long'].flatMap((context) =>
-    ['input', 'output', 'cached input', '30m write', '12h write'].map(
-      (fee) => context + ' context ' + fee,
-    ),
-  ),
-];
 const shortHeaders = ['Model', 'Input', 'Output', 'Cached input'];
 const specializedHeaders = [
   'Category',
@@ -144,6 +136,8 @@ export const adapter = {
   supplemental: docs.map((id) => ({
     id: supportId(id),
     url: modelDocUrl(id),
+    scope: 'quote',
+    modelIds: id === 'gpt-4o' ? snapshots : [id],
     ...(id === 'gpt-5.6' && { allowedFinalUrls: [modelDocUrl('gpt-5.6-sol')] }),
   })),
   targets: models.map((modelId) => ({
@@ -180,7 +174,7 @@ function rateCells(cells, charges) {
 }
 
 function modelPage(page, modelId) {
-  if (modelId.startsWith('gpt-4o-2024-')) {
+  if (snapshots.includes(modelId)) {
     const event = new RegExp('^- `' + modelId + '` — (.+)$', 'm').exec(page);
     if (event)
       throw Error(
@@ -251,8 +245,11 @@ function specializedTable(text) {
   const blocks = text.split(marker);
   if (blocks.length !== 2 || !/\nStandard\s+### Grouped Pricing Table data\s*$/.test(blocks[0]))
     throw Error('Missing or ambiguous OpenAI Standard specialized table');
-  const [prices, notes] = blocks[1].split(/\n\s*\n/, 2);
-  return { rows: table(marker + prices, specializedHeaders), notes };
+  const [prices, ...notes] = blocks[1].split(/^#{2,6} /m, 1)[0].split(/\n\s*\n/);
+  return {
+    rows: table(marker + prices, specializedHeaders),
+    notes: notes.join(' ').trim().replace(/\s+/g, ' '),
+  };
 }
 
 function healthcarePromotion(text, modelId) {
@@ -272,8 +269,9 @@ function healthcarePromotion(text, modelId) {
     for (const cell of row.slice(2)) usd(cell);
   }
   const notice =
-    'Healthcare model configurations listed here, promotional pricing is available at least through December 31, 2026.';
-  if (!notes?.includes(notice))
+    'For GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, and the Healthcare model configurations listed here, promotional pricing is available at least through December 31, 2026.';
+  const statements = notes.split(/(?<=[.!?])\s+/).filter((line) => /health[\s-]*care/i.test(line));
+  if (statements.length !== 1 || statements[0] !== notice)
     throw Error(
       'OpenAI Healthcare promotion notice changed or missing. Review undiscounted Standard pricing for ' +
         modelId,
@@ -302,22 +300,9 @@ function audioInputRates(text, modelId) {
 }
 
 function currentRates(text, supplemental, modelId, current) {
-  if (historicalModels.has(modelId))
-    return modelPage(markdown(supplemental.get(supportId(modelId)).body), modelId);
-  if (modelId === 'gpt-5.6') {
-    const alias = markdown(supplemental.get(supportId('gpt-5.6')).body);
-    requireText(alias, 'The `gpt-5.6` alias routes requests to GPT-5.6 Sol.');
-  }
-  const [long, short] = current.split(/\n(?=\| Model \| Input \| Output \| Cached input \|)/);
   const name = modelId === 'gpt-5.6' ? 'gpt-5.6-sol' : modelId;
   if (longContextModels.has(modelId)) {
-    const row = exactRow(
-      table(long, longHeaders),
-      ([id]) => id === name || id === name + ' (<272K context length)',
-      name,
-      longHeaders.length,
-    );
-    const threshold = contextThreshold(text);
+    const { size: threshold, row } = current.longRow(name);
     const base = rateCells(row.slice(1, 6), chargeKeys);
     const high = rateCells(row.slice(6), chargeKeys);
     const legacy = Object.fromEntries(
@@ -346,7 +331,7 @@ function currentRates(text, supplemental, modelId, current) {
   }
   if (shortContextModels.has(modelId)) {
     const row = exactRow(
-      table(short, shortHeaders),
+      table(current.short, shortHeaders),
       ([id]) => id === name,
       name,
       shortHeaders.length,
@@ -365,15 +350,15 @@ function currentRates(text, supplemental, modelId, current) {
     if (name.startsWith('text-embedding-')) prices.output = 0;
     return prices;
   }
-  const document = supplemental.get(supportId(name.startsWith('gpt-4o-2024-') ? 'gpt-4o' : name));
-  if (document) return modelPage(markdown(document.body), modelId);
+  const pageId = supportId(snapshots.includes(name) ? 'gpt-4o' : name);
+  if (supplemental.has(pageId)) return modelPage(modelMarkdown(supplemental, pageId), modelId);
   throw Error('Exact price row absent from OpenAI Standard public list: ' + modelId);
 }
 
 function parse({ body, supplemental }) {
   const text = markdown(body);
   requireText(text, 'Prices per 1M tokens.');
-  const standard = section(text, '### Standard pricing data');
+  const standard = standardTables(text);
   return new Map(
     adapter.targets.map(({ quoteId, modelId }) => {
       try {
@@ -389,6 +374,14 @@ function parse({ body, supplemental }) {
                     ? { cacheWriteTtlSeconds: { cache_write: 1800, cache_write_12h: 43200 } }
                     : {},
               };
+        if (modelId === 'gpt-5.6') {
+          try {
+            const alias = modelMarkdown(supplemental, supportId(modelId));
+            requireText(alias, 'The `gpt-5.6` alias routes requests to GPT-5.6 Sol.');
+          } catch (error) {
+            return [quoteId, { error: error.message, scope: 'quote' }];
+          }
+        }
         if (
           historicalModels.has(modelId) &&
           (!Object.hasOwn(sourcePrice, 'input') || !Object.hasOwn(sourcePrice, 'output'))
