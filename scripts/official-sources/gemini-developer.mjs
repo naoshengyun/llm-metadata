@@ -296,7 +296,9 @@ function plainPrices(rows, modelId, checkedAt) {
     };
   }
   const read = (text, key) => listedRate(text, key, result, modelId, checkedAt);
-  const input = stripEquivalents(rowCost(rows, /^Input price(?: \(text, image, video\))?$/));
+  const inputLabel =
+    modelId === 'gemini-helium' ? /^Input price$/ : /^Input price(?: \(text, image, video\))?$/;
+  const input = stripEquivalents(rowCost(rows, inputLabel));
   if (!input)
     throw Error('Gemini price has separate non-text input units or no exact input row: ' + modelId);
   const pair = /^(\$\d+(?:\.\d+)?) \(text \/ image \/ video\)\s+(\$\d+(?:\.\d+)?) \(audio\)$/.exec(
@@ -306,10 +308,10 @@ function plainPrices(rows, modelId, checkedAt) {
     read(pair[1], 'input');
     read(pair[2], 'input_audio');
   } else {
-    read(
-      input.replace(/ \((?:text(?: ?\/ ?image(?: ?\/ ?video(?: ?\/ ?audio)?)?)?|audio)\)$/, ''),
-      'input',
-    );
+    const rate = input.replace(/ \((?:text(?: ?\/ ?image(?: ?\/ ?video(?: ?\/ ?audio)?)?)?|audio)\)$/, '');
+    if (modelId === 'gemini-helium' && rate !== input)
+      throw Error('Unconfirmed Gemini Helium shared input rate');
+    read(rate, 'input');
     if (uniformAudio.has(modelId)) sourcePrice.input_audio = sourcePrice.input;
   }
   const output = stripEquivalents(
@@ -548,10 +550,10 @@ export function standardTariffs(text, checkedAt) {
       tariff = plainPrices(paidRows(matches[0], '1M tokens'), priceModelId, checkedAt);
     }
     if (
-      priceModelId === 'gemini-4-neon' &&
+      ['gemini-4-neon', 'gemini-helium'].includes(priceModelId) &&
       (tariff.conditions.cacheMode !== 'implicit-only' || tariff.conditions.explicitCacheStorage)
     )
-      throw Error('Unconfirmed Gemini 4 Neon implicit-only cache billing');
+      throw Error('Unconfirmed implicit-only cache billing: ' + priceModelId);
     if (routed) tariff.conditions.routedModelId = priceModelId;
     return {
       identity: { providerId, endpoint, modelId, priceList, currency },

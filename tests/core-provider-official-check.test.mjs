@@ -15,6 +15,13 @@ import { checkOfficialPrices } from '../scripts/check-official-cny.mjs';
 const fixture = (name) =>
   gunzipSync(readFileSync(new URL('./fixtures/official-check/' + name + '.gz', import.meta.url)));
 
+function replaceOnce(body, pattern, replacement) {
+  const text = body.toString('utf8');
+  const changed = text.replace(pattern, replacement);
+  assert.notEqual(changed, text, String(pattern));
+  return Buffer.from(changed);
+}
+
 test('Anthropic 5.6 IDs map to the exact global standard tariff rows', () => {
   const opusPage = fixture('anthropic-opus56-2026-12-30').toString('utf8');
   const sonnetPage = fixture('anthropic-sonnet56-2026-12-30').toString('utf8');
@@ -142,6 +149,26 @@ test('Gemini Helium standard USD prices include the shared audio input rate', ()
   assert.equal(row.sourceUnit, 'per_million_tokens');
 });
 
+test('Helium rejects missing implicit caching evidence and text-only input prices', () => {
+  const body = fixture('gemini-developer-2026-12-30');
+  const text = body.toString('utf8');
+  const section = text.split(/^## /m).find((part) => part.startsWith('Gemini Helium '));
+  assert.ok(section);
+  for (const [original, replacement] of [
+    ['Implicit caching only (explicit caching is not supported).', ''],
+    ['$1.50', '$1.50 (text)'],
+    ['Input price', 'Input price (text, image, video)'],
+  ]) {
+    const changed = replaceOnce(body, section, () => section.replace(original, replacement));
+    const result = geminiAdapter.parse({
+      body: changed,
+      evidence: { obtainedAt: '2026-12-30T00:00:00Z' },
+    }).get('us-google-gemini-helium-developer-standard');
+    assert.ok(result.error, original);
+    assert.equal(result.sourcePrice, undefined);
+  }
+});
+
 test('OpenAI Astra Standard verifies audio input and refuses healthcare promotion as base price', () => {
   const results = openaiAdapter.parse({
     body: fixture('osm-2026-12-30'),
@@ -187,7 +214,7 @@ test('Astra long-audio rate is bound to the fixed current official model-page ev
   assert.match(text, /Standard input costs \$16, cached input costs \$0\.80, and output costs \$60 per million tokens/);
 });
 
-test('all nine core identities run through official quote registration without billing healthcare promotions', async () => {
+test('all nine core identities run through official quote registration without billing healthcare promotions', async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'core-provider-official-'));
   try {
     const baseline = join(directory, 'candidate');
@@ -230,6 +257,7 @@ test('all nine core identities run through official quote registration without b
       targets: source.targets.filter(({ modelId }) => modelIds.includes(modelId)),
     });
     const openaiModels = [
+      'gpt-6.2-astra',
       'gpt-6-luna-healthcare',
       'gpt-6.1-terra-healthcare',
       'gpt-6.3-astra',
@@ -248,7 +276,7 @@ test('all nine core identities run through official quote registration without b
       ['gemini-developer', fixture('gemini-developer-2026-12-30')],
       ['openai-upstream', fixture('osm-2026-12-30')],
     ]);
-    const report = await checkOfficialPrices({
+    const check = (pages) => checkOfficialPrices({
       baseline,
       attemptedAt: '2026-12-30T12:00:00.000Z',
       adapters: [
@@ -258,11 +286,12 @@ test('all nine core identities run through official quote registration without b
         openaiSource,
       ],
       getResponse: async ({ id, url }) => {
-        const body = responses.get(id);
+        const body = pages.get(id);
         assert.ok(body, 'Missing fixed response for ' + id);
         return { url, body, obtainedAt: '2026-12-30T13:00:00.000Z' };
       },
     });
+    const report = await check(responses);
     const row = (quoteId) => report.results.find((result) => result.quoteId === quoteId);
     for (const modelId of [
       'claude-opus-5-6',
@@ -289,6 +318,39 @@ test('all nine core identities run through official quote registration without b
       assert.equal(result.status, 'excluded');
       assert.equal(result.coverageReason, 'upstream-promotional-discount-not-undiscounted-list-price');
     }
+
+    await t.test('incomplete shared tables block otherwise valid price changes', async () => {
+      const pages = new Map(responses);
+      const sonnet = replaceOnce(
+        fixture('anthropic-global-2026-12-30'),
+        '| Claude Sonnet 5.6 | $2 / MTok',
+        '| Claude Sonnet 5.6 | $3 / MTok',
+      );
+      const astra = replaceOnce(
+        fixture('osm-2026-12-30'),
+        '| gpt-6.3-astra | $8.00 | $40.00',
+        '| gpt-6.3-astra | $8.00 | $41.00',
+      );
+      for (const { id } of anthropicAdapters) pages.set(id, sonnet);
+      pages.set('openai-upstream', astra);
+      const valid = await check(pages);
+      assert.deepEqual(valid.changes.map(({ nativeKey }) => nativeKey).sort(), [
+        'claude-sonnet-5-6', 'gpt-6.3-astra',
+      ]);
+
+      const missingOpus = replaceOnce(sonnet, /^\| Claude Opus 5\.6 \|.*$/m, '');
+      for (const { id } of anthropicAdapters) pages.set(id, missingOpus);
+      pages.set(
+        'openai-upstream',
+        replaceOnce(astra, '| gpt-6.2-astra | $8.00', '| gpt-6.2-astra | invalid'),
+      );
+      const rejected = await check(pages);
+      const selected = (modelId) => rejected.results.find(({ id }) => id === selection[modelId]);
+      for (const modelId of ['claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.2-astra', 'gpt-6.3-astra'])
+        assert.equal(selected(modelId).status, 'failed', modelId);
+      assert.deepEqual(rejected.changes, []);
+      assert.equal(selected('gemini-helium').status, 'unchanged');
+    });
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

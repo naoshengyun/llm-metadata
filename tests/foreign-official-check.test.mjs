@@ -26,7 +26,14 @@ policy.upstreamDirectory = 'data/upstream/469531fd';
 delete policy.upstreamSelection['qwen3.5-omni-flash'];
 delete policy.upstreamSelection['qwen3.5-omni-plus'];
 writeFileSync(adapterPolicy, JSON.stringify(policy));
-execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline, adapterPolicy]);
+const historicalSelection = JSON.parse(readFileSync('data/cny/proposed-selection.json'));
+// The November Standard tables predate the addition of Astra 6.3 to this shared tariff.
+delete historicalSelection.selection['gpt-6.3-astra'];
+const selectionPath = join(directory, 'november-selection.json');
+writeFileSync(selectionPath, JSON.stringify(historicalSelection));
+execFileSync(process.execPath, [
+  'scripts/build-unified-cny.mjs', baseline, adapterPolicy, 'data/cny/official-catalog.json', selectionPath,
+]);
 const fixtures = {
   'openai-upstream': 'osm',
   'openai-upstream--chatgpt-image-latest': 'o-model-chatgpt-image-latest',

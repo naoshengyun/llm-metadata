@@ -136,7 +136,7 @@ export const adapter = {
     modelId,
     priceList,
     currency,
-    group: modelId,
+    group: reviewedStandardModels.has(modelId) ? 'standard-long-context' : modelId,
     ...(!reviewedStandardModels.has(modelId) && {
       baselineIdentity: {
         endpoint: null,
