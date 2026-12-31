@@ -731,7 +731,6 @@ try {
         selection,
         locale,
         mobile,
-        checkStatusUrl,
         respond: (response) => {
           statusResponse = response;
         },

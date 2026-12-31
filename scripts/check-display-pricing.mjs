@@ -985,7 +985,6 @@ export async function checkPricingReviewFindings({
   locale,
   mobile,
   respond,
-  checkStatusUrl,
 }) {
   const models = (provider, model) => catalog[provider].models[model];
   const visit = async (provider, model) => {
@@ -996,7 +995,10 @@ export async function checkPricingReviewFindings({
       .waitFor();
   };
   const row = (quote, id) => quote.locator(`[data-pricing-row="${id}"]`);
-  const displayChecks = async (attemptedAt, results) => {
+  const prepareChecks = async (attemptedAt, results) => {
+    // Hash navigation reuses the document. Start the next visit with a fresh status
+    // request, since a visibility event during a pending read is intentionally ignored.
+    await page.goto('about:blank');
     respond({
       schemaVersion: 1,
       publishedVersion: { candidateId: current.releaseId, sourceSha: current.sourceSha },
@@ -1004,9 +1006,6 @@ export async function checkPricingReviewFindings({
       runtime: { url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/1' },
       results,
     });
-    const response = page.waitForResponse(checkStatusUrl);
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await (await response).finished();
   };
   const findings = [];
   const missingOriginalCny = selectMissingOriginalCnyDisplayEntry(catalog, coverage);
@@ -1769,11 +1768,10 @@ export async function checkPricingReviewFindings({
   });
   await verify('Seedance 4K daily status identity', async () => {
     const modelId = 'doubao-seedance-2-5-260628';
-    await visit('volcengine', modelId);
     const attemptedAt = '2026-11-21T01:47:00.000Z';
     const lastSuccess = '2026-11-20T01:47:00.000Z';
     const quoteId = 'volcengine:' + modelId + ':official-reference';
-    await displayChecks(attemptedAt, [
+    await prepareChecks(attemptedAt, [
       {
         quoteId,
         identity: { providerId: 'volcengine', modelId },
@@ -1782,6 +1780,7 @@ export async function checkPricingReviewFindings({
         latestSuccessfulAt: lastSuccess,
       },
     ]);
+    await visit('volcengine', modelId);
     const held = page.locator('[data-quote-status="validation-held"]');
     assert.equal(await held.getAttribute('data-quote-id'), quoteId);
     const status = held.locator('[data-official-check="failed"]');
@@ -2178,14 +2177,16 @@ export async function checkPricingReviewFindings({
       zh: /忽略中国法定节假日和调休/,
       ja: /法定休日・振替勤務は考慮しない/,
     }[locale];
+    await prepareChecks(attemptedAt, weeklyChecks);
     for (const officialModel of weeklyModels) {
       const model = officialModel === 'deepseek-flash' ? 'deepseek-v4.1-flash' : officialModel;
       await visit('deepseek', model);
-      if (officialModel === weeklyModels[0]) await displayChecks(attemptedAt, weeklyChecks);
       const expected = rates(
         officialModel === 'deepseek-v4-pro' || officialModel === 'deepseek-v4-pro-0813',
       );
       const card = quoteAt(page, `upstream:deepseek:${officialModel}:CNY`);
+      const status = card.locator('[data-official-check="unchanged"]');
+      await status.waitFor({ timeout: 3500 });
       assert.equal(await card.count(), 1, model);
       assert.equal(await card.getAttribute('data-syncable'), 'true');
       assert.match(
@@ -2208,9 +2209,11 @@ export async function checkPricingReviewFindings({
       }
       const condition = card.locator('[data-condition="scheduleApplicability"]');
       assert.match(await condition.innerText(), applicability);
-      const status = card.locator('[data-official-check="unchanged"]');
-      await status.waitFor({ timeout: 3500 });
       const message = await status.innerText();
+      assert.deepEqual(
+        await status.locator('time').evaluateAll((nodes) => nodes.map((node) => node.dateTime)),
+        [attemptedAt, attemptedAt],
+      );
       assert.match(message, applicability, model + ' check status');
       assert.ok(!message.includes(WEEKLY_SCHEDULE_EXCEPTION_REASON), model + ' exposes reason code');
       assert.match(
