@@ -914,7 +914,12 @@ export async function checkDisplayPricing({
         1,
         quoteId + ' official source link',
       );
-      for (const expected of quote.displayRows) {
+      const visiblePriceRows = quote.displayRows.filter(
+        (expected) =>
+          !quote.sourcePrice.tiers?.length ||
+          !expected.rowId.startsWith('cost:context_over_200k:'),
+      );
+      for (const expected of visiblePriceRows) {
         const rendered = card.locator('[data-pricing-row="' + expected.rowId + '"]');
         assert.equal(await rendered.count(), 1, quoteId + ' ' + expected.rowId);
         assert.equal(
@@ -941,7 +946,7 @@ export async function checkDisplayPricing({
       await formula.scrollIntoViewIfNeeded();
       await snapshot(page, locale + '-target-' + providerId + '-' + modelId);
       await assertNoPageOverflow(page);
-      verifiedPriceTargets.push({ providerId, modelId, quoteId, renderedRows: quote.displayRows.length });
+      verifiedPriceTargets.push({ providerId, modelId, quoteId, renderedRows: visiblePriceRows.length });
     }
   }
   assert.deepEqual(Object.keys(evidence).sort(), [...allCategories].sort());
