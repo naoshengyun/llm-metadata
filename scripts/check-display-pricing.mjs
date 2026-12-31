@@ -936,6 +936,18 @@ export async function checkDisplayPricing({
     await compareVisibleQuotes(page, view, labels, locale);
     const card = quoteAt(page, quoteId);
     assert.equal(await card.count(), 1, quoteId);
+    if (modelId === 'gemini-helium') {
+      const cacheMode = card.locator('[data-condition="cacheMode"]');
+      assert.ok(await cacheMode.isVisible(), quoteId + ' cache mode');
+      assert.equal(
+        await cacheMode.innerText(),
+        {
+          en: 'Cache mode · Implicit caching only',
+          zh: '缓存模式 · 仅支持隐式缓存',
+          ja: 'キャッシュ方式 · 暗黙キャッシュのみ',
+        }[locale],
+      );
+    }
     assert.equal(
       await card.locator(`a[href="${quote.source.url}"]`).count(),
       1,
