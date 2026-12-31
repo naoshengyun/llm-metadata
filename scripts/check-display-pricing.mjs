@@ -36,6 +36,29 @@ const messages = {
   },
 };
 
+const corePriceTargets = [
+  ['anthropic', 'claude-opus-5-6', 'us-anthropic-claude-opus-5-6-standard'],
+  ['anthropic', 'claude-sonnet-5-6', 'us-anthropic-claude-sonnet-5-6-standard'],
+  ['deepseek', 'deepseek-v4-pro-0813', 'upstream:deepseek:deepseek-v4-pro-0813:CNY'],
+  ['deepseek', 'deepseek-v4.1-flash-1017', 'upstream:deepseek:deepseek-v4.1-flash-1017:CNY'],
+  ['google', 'gemini-helium', 'us-google-gemini-helium-developer-standard'],
+  ['openai', 'gpt-6.3-astra', 'us-openai-gpt-6.3-astra-global-standard'],
+];
+
+export function assertCorePriceMatrix(viewports) {
+  for (const width of [1366, 375, 320]) {
+    const report = viewports.find(({ viewport }) => viewport.width === width);
+    for (const locale of ['en', 'zh', 'ja']) {
+      const targets = report?.structured?.[locale]?.verifiedPriceTargets;
+      assert.deepEqual(
+        targets?.map(({ providerId, modelId, quoteId }) => [providerId, modelId, quoteId]),
+        corePriceTargets,
+        `Incomplete core tariff checks at ${width}px in ${locale}`,
+      );
+    }
+  }
+}
+
 const sampleModels = [
   ['openai', 'gpt-6.1-sol'],
   ['anthropic', 'claude-haiku-5-5'],
@@ -759,7 +782,7 @@ export async function checkDisplayPricing({
   catalog,
   coverage,
   locale,
-  verifyCorePriceTargets = false,
+  readCopy,
 }) {
   const labels = messages[locale];
   const models = (provider, model) => catalog[provider].models[model];
@@ -883,71 +906,56 @@ export async function checkDisplayPricing({
     }
   }
   const verifiedPriceTargets = [];
-  if (verifyCorePriceTargets) {
-    const corePriceTargets = [
-      ['anthropic', 'claude-opus-5-6', 'us-anthropic-claude-opus-5-6-standard'],
-      ['anthropic', 'claude-sonnet-5-6', 'us-anthropic-claude-sonnet-5-6-standard'],
-      ['deepseek', 'deepseek-v4-pro-0813', 'upstream:deepseek:deepseek-v4-pro-0813:CNY'],
-      ['deepseek', 'deepseek-v4.1-flash-1017', 'upstream:deepseek:deepseek-v4.1-flash-1017:CNY'],
-      ['google', 'gemini-helium', 'us-google-gemini-helium-developer-standard'],
-      ['openai', 'gpt-6.3-astra', 'us-openai-gpt-6.3-astra-global-standard'],
-    ];
-    for (const [providerId, modelId, quoteId] of corePriceTargets) {
-      const model = models(providerId, modelId);
-      assert.equal(model.pricing_view.selectedQuoteId, quoteId);
-      const quote = model.pricing_view.groups
-        .flatMap((group) => group.quotes)
-        .find((entry) => entry.quoteId === quoteId);
-      assert.ok(quote?.selected && quote.syncable, quoteId + ' selected syncable tariff');
-      assert.equal(quote.billing_expr, config.billing_expr[modelId], quoteId + ' New API formula');
-      await goto(select(providerId, modelId));
-      await page
-        .locator('[data-pricing-provider="' + providerId + '"][data-pricing-model="' + modelId + '"]')
-        .first()
-        .waitFor();
-      const card = quoteAt(page, quoteId);
-      assert.equal(await card.count(), 1, quoteId);
-      assert.equal(await card.getAttribute('data-syncable'), 'true', quoteId);
-      assert.equal(await card.getAttribute('data-quote-status'), quote.status, quoteId);
-      assert.equal(
-        await card.locator('a[href="' + quote.source.url + '"]').count(),
-        1,
-        quoteId + ' official source link',
-      );
-      const visiblePriceRows = quote.displayRows.filter(
-        (expected) =>
-          !quote.sourcePrice.tiers?.length ||
-          !expected.rowId.startsWith('cost:context_over_200k:'),
-      );
-      for (const expected of visiblePriceRows) {
-        const rendered = card.locator('[data-pricing-row="' + expected.rowId + '"]');
-        assert.equal(await rendered.count(), 1, quoteId + ' ' + expected.rowId);
-        assert.equal(
-          await rendered.getAttribute('data-source-amount'),
-          String(expected.amount),
-          quoteId + ' ' + expected.rowId + ' source amount',
-        );
-        assert.equal(
-          await rendered.getAttribute('data-cny-amount'),
-          String(expected.cnyAmount),
-          quoteId + ' ' + expected.rowId + ' CNY amount',
-        );
-        assert.equal(
-          await rendered.getAttribute('data-source-currency'),
-          expected.currency,
-          quoteId + ' ' + expected.rowId + ' source currency',
-        );
-      }
-      const formula = page.locator(
-        '[data-expr-scope="unified-selected"][data-expr-quote-id="' + quoteId + '"]',
-      );
-      await formula.waitFor();
-      assert.equal(await formula.locator('code').innerText(), quote.billing_expr, quoteId);
-      await formula.scrollIntoViewIfNeeded();
-      await snapshot(page, locale + '-target-' + providerId + '-' + modelId);
-      await assertNoPageOverflow(page);
-      verifiedPriceTargets.push({ providerId, modelId, quoteId, renderedRows: visiblePriceRows.length });
-    }
+  const [inputLabel, outputLabel] = {
+    en: ['Input', 'Output'],
+    zh: ['输入', '输出'],
+    ja: ['入力', '出力'],
+  }[locale];
+  for (const [providerId, modelId, quoteId] of corePriceTargets) {
+    const view = models(providerId, modelId).pricing_view;
+    assert.equal(view.selectedQuoteId, quoteId);
+    assert.equal(view.summary.quoteId, quoteId);
+    const quote = view.groups
+      .flatMap((group) => group.quotes)
+      .find((entry) => entry.quoteId === quoteId);
+    assert.ok(quote?.selected && quote.syncable, quoteId + ' selected syncable tariff');
+    assert.equal(config.billing_mode[modelId], 'tiered_expr', quoteId);
+    assert.equal(quote.billing_expr, config.billing_expr[modelId], quoteId + ' New API formula');
+
+    await goto(select(providerId, modelId));
+    const summary = page
+      .locator(
+        `[data-pricing-summary][data-pricing-provider="${providerId}"][data-pricing-model="${modelId}"]`,
+      )
+      .first();
+    await summary.waitFor();
+    const summaryText = (await summary.innerText()).replace(/\s+/g, ' ').trim();
+    const { input, output } = view.summary;
+    const expected = `${inputLabel} ¥${input} · ${outputLabel} ¥${output} · ${labels.unit}`;
+    assert.ok(summaryText.includes(expected), quoteId + ' ' + summaryText);
+    await compareVisibleQuotes(page, view, labels, locale);
+    const card = quoteAt(page, quoteId);
+    assert.equal(await card.count(), 1, quoteId);
+    assert.equal(
+      await card.locator(`a[href="${quote.source.url}"]`).count(),
+      1,
+      quoteId + ' official source link',
+    );
+    const renderedRows = await card.locator('[data-pricing-row]').count();
+    assert.ok(renderedRows > 0, quoteId + ' missing tariff rows');
+    const formula = page.locator(
+      `[data-expr-scope="unified-selected"][data-expr-quote-id="${quoteId}"]`,
+    );
+    await formula.waitFor();
+    const billingExpr = await formula.locator('code').innerText();
+    assert.equal(billingExpr, quote.billing_expr, quoteId);
+    assert.equal(await readCopy(formula.locator('button')), billingExpr, quoteId + ' copy');
+    await formula.scrollIntoViewIfNeeded();
+    await snapshot(page, locale + '-target-' + providerId + '-' + modelId);
+    await assertNoPageOverflow(page);
+    verifiedPriceTargets.push({
+      providerId, modelId, quoteId, renderedRows, summaryText, billingExpr,
+    });
   }
   assert.deepEqual(Object.keys(evidence).sort(), [...allCategories].sort());
   return { visibleRows, evidence, verifiedPriceTargets };
