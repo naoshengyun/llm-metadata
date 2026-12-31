@@ -1002,6 +1002,39 @@ test('convergence cancellation reaps a waiting child promptly', async (t) => {
   assert.equal(attempts[0].status, 'finished');
 });
 
+test('a late read error cannot replace the attempt timeout in saved diagnostics', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pages-late-read-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const lateRead = join(dir, 'late-read.cjs');
+  writeFileSync(
+    lateRead,
+    `if (process.argv[1]?.endsWith('cny-pages-release.mjs')) {
+      globalThis.fetch = () => new Promise((resolve, reject) => {
+        const keepAlive = setInterval(() => {}, 1000);
+        process.once('SIGTERM', () => {
+          clearInterval(keepAlive);
+          reject(new Error('The operation was aborted due to timeout'));
+        });
+      });
+    }`,
+  );
+  await assert.rejects(
+    runRetryWithEnv(
+      { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require=${lateRead}`.trim() },
+      'verify', 'http://127.0.0.1/', 'b'.repeat(40), 'b'.repeat(64),
+      '--attempts=1', '--attempt-timeout-ms=1000', '--log=' + dir,
+    ),
+    /Verification failed after 1 attempts/,
+  );
+  const stderr = readFileSync(join(dir, 'attempt-1.stderr.log'), 'utf8');
+  assert.match(stderr, /exceeded 1000ms[\s\S]*site-manifest\.json.*aborted due to timeout/);
+  const attempt = JSON.parse(readFileSync(join(dir, 'attempts.ndjson'), 'utf8'));
+  assert.equal(attempt.timedOut, true);
+  assert.equal(attempt.escalated, false);
+  assert.match(attempt.lastDiagnostic, /exceeded 1000ms/);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'attempt-1.json'), 'utf8')), attempt);
+});
+
 test('attempt timeouts escalate after a bounded grace period and retain every retry', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'pages-timeout-escalation-'));
   const ignore = join(dir, 'ignore-sigterm.cjs');
@@ -1040,7 +1073,7 @@ test('attempt timeouts escalate after a bounded grace period and retain every re
     assert.equal(attempt.timedOut, true);
     assert.equal(attempt.signal, 'SIGKILL');
     assert.equal(attempt.escalated, true);
-    assert.match(attempt.lastDiagnostic, /exceeded 1000ms/);
+    assert.match(attempt.lastDiagnostic, /exceeded 1000ms.*SIGTERM.*SIGKILL/);
     assert.throws(() => process.kill(attempt.childPid, 0), { code: 'ESRCH' });
   }
 });
