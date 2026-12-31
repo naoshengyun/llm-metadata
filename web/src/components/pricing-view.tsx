@@ -417,14 +417,7 @@ function conditionValue(value: unknown, locale: Locale, key: string): ReactNode 
     key === 'scheduleApplicability' &&
     value === 'weekdays-ignore-chinese-legal-holidays-and-adjusted-workdays'
   )
-    return localizePrice(
-      [
-        'Weekdays only; Chinese statutory holidays and adjusted workdays are ignored',
-        '仅按周一至周五周历；忽略中国法定节假日和调休',
-        '平日のみの週暦。中国の法定休日・振替勤務は考慮しない',
-      ],
-      locale,
-    );
+    return msg(locale, 'weeklySchedule');
   if (key === 'cacheMode' && (value === 'explicit' || value === 'implicit'))
     return msg(locale, value);
   if (key === 'cacheMode' && value === 'implicit-only')

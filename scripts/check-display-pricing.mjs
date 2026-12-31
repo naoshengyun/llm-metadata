@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { openAiOfficialRows } from './openai-official-matrix.mjs';
 import { openAiBackgroundRows } from './openai-background-matrix.mjs';
+import { WEEKLY_SCHEDULE_EXCEPTION_REASON } from './weekly-schedule-exceptions.mjs';
 
 const messages = {
   en: {
@@ -995,6 +996,18 @@ export async function checkPricingReviewFindings({
       .waitFor();
   };
   const row = (quote, id) => quote.locator(`[data-pricing-row="${id}"]`);
+  const displayChecks = async (attemptedAt, results) => {
+    respond({
+      schemaVersion: 1,
+      publishedVersion: { candidateId: current.releaseId, sourceSha: current.sourceSha },
+      attemptedAt,
+      runtime: { url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/1' },
+      results,
+    });
+    const response = page.waitForResponse(checkStatusUrl);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await (await response).finished();
+  };
   const findings = [];
   const missingOriginalCny = selectMissingOriginalCnyDisplayEntry(catalog, coverage);
   let checks = 0;
@@ -1760,24 +1773,15 @@ export async function checkPricingReviewFindings({
     const attemptedAt = '2026-11-21T01:47:00.000Z';
     const lastSuccess = '2026-11-20T01:47:00.000Z';
     const quoteId = 'volcengine:' + modelId + ':official-reference';
-    respond({
-      schemaVersion: 1,
-      publishedVersion: { candidateId: current.releaseId, sourceSha: current.sourceSha },
-      attemptedAt,
-      runtime: { url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/1' },
-      results: [
-        {
-          quoteId,
-          identity: { providerId: 'volcengine', modelId },
-          status: 'failed',
-          latestAttemptedAt: attemptedAt,
-          latestSuccessfulAt: lastSuccess,
-        },
-      ],
-    });
-    const response = page.waitForResponse(checkStatusUrl);
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await (await response).finished();
+    await displayChecks(attemptedAt, [
+      {
+        quoteId,
+        identity: { providerId: 'volcengine', modelId },
+        status: 'failed',
+        latestAttemptedAt: attemptedAt,
+        latestSuccessfulAt: lastSuccess,
+      },
+    ]);
     const held = page.locator('[data-quote-status="validation-held"]');
     assert.equal(await held.getAttribute('data-quote-id'), quoteId);
     const status = held.locator('[data-official-check="failed"]');
@@ -2152,10 +2156,35 @@ export async function checkPricingReviewFindings({
       peakOutput: pro ? 27 : 8,
       peakCache: pro ? 0.3 : 0.04,
     });
-    for (const officialModel of ['deepseek-flash', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp', 'deepseek-v4-pro']) {
+    const weeklyModels = [
+      'deepseek-flash',
+      'deepseek-v4-flash',
+      'deepseek-v4-flash-vision-exp',
+      'deepseek-v4-pro',
+      'deepseek-v4-pro-0813',
+      'deepseek-v4.1-flash-1017',
+    ];
+    const attemptedAt = '2026-11-21T01:47:00.000Z';
+    const weeklyChecks = weeklyModels.map((modelId) => ({
+      quoteId: `upstream:deepseek:${modelId}:CNY`,
+      identity: { providerId: 'deepseek', modelId },
+      status: 'unchanged',
+      reason: WEEKLY_SCHEDULE_EXCEPTION_REASON,
+      latestAttemptedAt: attemptedAt,
+      latestSuccessfulAt: attemptedAt,
+    }));
+    const applicability = {
+      en: /Chinese statutory holidays and adjusted workdays are ignored/,
+      zh: /忽略中国法定节假日和调休/,
+      ja: /法定休日・振替勤務は考慮しない/,
+    }[locale];
+    for (const officialModel of weeklyModels) {
       const model = officialModel === 'deepseek-flash' ? 'deepseek-v4.1-flash' : officialModel;
       await visit('deepseek', model);
-      const expected = rates(officialModel === 'deepseek-v4-pro');
+      if (officialModel === weeklyModels[0]) await displayChecks(attemptedAt, weeklyChecks);
+      const expected = rates(
+        officialModel === 'deepseek-v4-pro' || officialModel === 'deepseek-v4-pro-0813',
+      );
       const card = quoteAt(page, `upstream:deepseek:${officialModel}:CNY`);
       assert.equal(await card.count(), 1, model);
       assert.equal(await card.getAttribute('data-syncable'), 'true');
@@ -2177,14 +2206,13 @@ export async function checkPricingReviewFindings({
         assert.equal(await peak.getAttribute('data-cny-amount'), String(high), model + ' peak ' + usage);
         assert.equal(await peak.getAttribute('data-source-currency'), 'CNY');
       }
-      assert.match(
-        await card.locator('[data-condition="scheduleApplicability"]').innerText(),
-        {
-          en: /ignores Chinese statutory holidays and adjusted workdays|Chinese statutory holidays and adjusted workdays are ignored/,
-          zh: /忽略中国法定节假日和调休/,
-          ja: /法定休日・振替勤務は考慮しない/,
-        }[locale],
-      );
+      const condition = card.locator('[data-condition="scheduleApplicability"]');
+      assert.match(await condition.innerText(), applicability);
+      const status = card.locator('[data-official-check="unchanged"]');
+      await status.waitFor({ timeout: 3500 });
+      const message = await status.innerText();
+      assert.match(message, applicability, model + ' check status');
+      assert.ok(!message.includes(WEEKLY_SCHEDULE_EXCEPTION_REASON), model + ' exposes reason code');
       assert.match(
         await card.locator('[data-condition="chineseLegalHolidays"]').innerText(),
         { en: /Off-peak rate/, zh: /非高峰价/, ja: /オフピーク料金/ }[locale],

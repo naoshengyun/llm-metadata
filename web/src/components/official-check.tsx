@@ -1,6 +1,7 @@
 import type { OfficialCheckView, QuoteCheck } from '@/lib/official-check';
 import { INTL_LOCALES } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
+import { localizePrice, priceLabels } from '@/lib/pricing-display-labels';
 
 const messages = {
   en: {
@@ -115,6 +116,11 @@ export function QuoteOfficialCheck({ result }: { result: QuoteCheck | undefined 
   const msg = messages[locale];
   if (!result) return <p className="text-muted-foreground text-xs">{msg.noResult}</p>;
 
+  const reason =
+    result.reason ===
+    'user-approved-weekday-schedule-ignores-chinese-legal-holidays-and-adjusted-workdays'
+      ? localizePrice(priceLabels.weeklySchedule, locale)
+      : result.reason;
   const formatter = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
     year: 'numeric',
     month: 'short',
@@ -141,7 +147,7 @@ export function QuoteOfficialCheck({ result }: { result: QuoteCheck | undefined 
           </a>
         )}
       </p>
-      {result.reason && <p className="text-muted-foreground text-xs">{result.reason}</p>}
+      {reason && <p className="text-muted-foreground text-xs">{reason}</p>}
       <dl className="text-muted-foreground grid gap-x-3 gap-y-1 text-xs sm:grid-cols-[auto_1fr]">
         {dates.map(([label, value]) => (
           <div key={label} className="contents">

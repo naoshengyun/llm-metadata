@@ -19,6 +19,11 @@ export const priceLabels = {
     '元資料に課金単位の記載なし',
   ],
   conditions: ['Charging conditions', '收费条件', '課金条件'],
+  weeklySchedule: [
+    'Peak rates apply only during the listed hours from Monday to Friday. Chinese statutory holidays and adjusted workdays are ignored.',
+    '仅在周一至周五的指定时段按高峰价计费，忽略中国法定节假日和调休。',
+    'ピーク料金は月曜から金曜の指定時間帯にのみ適用。中国の法定休日・振替勤務は考慮しない。',
+  ],
   evidence: ['Evidence date', '证据日期', '証拠の日付'],
   snapshot: ['Upstream snapshot', '上游快照日期', '上流スナップショット'],
   sourceLink: ['Official source', '官方来源', '公式ソース'],
