@@ -1018,8 +1018,8 @@
       "matchOnly": true,
       "source": {
         "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md",
-        "sha256": "7589e60720ede6414e2bd41992c65ad3dcaffd1eb187bd08d5818e5c9ae832eb",
-        "checkedAt": "2026-12-15"
+        "sha256": "80500627f25b9deb1b49d732b50323a97fa3f43eb8969d459e8037ec4d20c45a",
+        "checkedAt": "2026-12-31"
       },
       "conditions": {
         "cacheWriteTtlSeconds": {

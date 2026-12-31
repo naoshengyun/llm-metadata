@@ -13911,11 +13911,13 @@
         "context_over_200k.output",
         "context_over_200k.cache_read",
         "context_over_200k.cache_write",
+        "context_over_200k.input_audio",
         "tiers.0.input",
         "tiers.0.output",
         "tiers.0.cache_read",
         "tiers.0.cache_write",
-        "tiers.0.cache_write_12h"
+        "tiers.0.cache_write_12h",
+        "tiers.0.input_audio"
       ],
       "cost": {
         "input": 8,
@@ -13927,7 +13929,8 @@
           "input": 16,
           "output": 60,
           "cache_read": 0.8,
-          "cache_write": 20
+          "cache_write": 20,
+          "input_audio": 16
         },
         "tiers": [
           {
@@ -13939,7 +13942,8 @@
             "output": 60,
             "cache_read": 0.8,
             "cache_write": 20,
-            "cache_write_12h": 40
+            "cache_write_12h": 40,
+            "input_audio": 16
           }
         ],
         "input_audio": 8
@@ -13954,7 +13958,7 @@
       "source": {
         "url": "https://developers.openai.com/api/docs/pricing.md",
         "sha256": "6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030",
-        "checkedAt": "2026-12-30"
+        "checkedAt": "2026-12-31"
       }
     }
   ],

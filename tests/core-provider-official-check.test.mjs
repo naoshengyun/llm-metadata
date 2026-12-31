@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -153,6 +154,10 @@ test('OpenAI Astra Standard verifies audio input and refuses healthcare promotio
   assert.equal(astra.sourcePrice.cache_write, 10);
   assert.equal(astra.sourcePrice.cache_write_12h, 20);
   assert.equal(astra.sourcePrice.tiers[0].tier.size, 272000);
+  assert.equal(astra.sourcePrice.context_over_200k.input_audio, 16);
+  assert.equal(astra.sourcePrice.tiers[0].input_audio, 16);
+  assert.ok(astra.required.includes('context_over_200k.input_audio'));
+  assert.ok(astra.required.includes('tiers.0.input_audio'));
   assert.equal(astra.sourcePrice.tiers[0].cache_write_12h, 40);
   assert.deepEqual(astra.conditions.cacheWriteTtlSeconds, {
     cache_write: 1800,
@@ -168,6 +173,19 @@ test('OpenAI Astra Standard verifies audio input and refuses healthcare promotio
   }
 });
 
+test('Astra long-audio rate is bound to the fixed current official model-page evidence', () => {
+  const body = fixture('o-model-gpt-6.3-astra-2026-12-31');
+  const evidence = JSON.parse(readFileSync('data/cny/unified-policy.json', 'utf8'))
+    .upstreamTariffEvidence['gpt-6.3-astra'].source;
+  assert.equal(evidence.url, 'https://developers.openai.com/api/docs/models/gpt-6.3-astra.md');
+  assert.equal(evidence.checkedAt, '2026-12-31');
+  assert.equal(createHash('sha256').update(body).digest('hex'), evidence.sha256);
+  const text = body.toString('utf8');
+  assert.match(text, /Input modalities: text, image, audio/);
+  assert.match(text, /Above 272,000 input tokens, long-context rates apply to the entire request/);
+  assert.match(text, /Standard input costs \$16, cached input costs \$0\.80, and output costs \$60 per million tokens/);
+});
+
 test('all nine core identities run through official quote registration without billing healthcare promotions', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'core-provider-official-'));
   try {
@@ -175,6 +193,21 @@ test('all nine core identities run through official quote registration without b
     execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
     const coverage = JSON.parse(readFileSync(join(baseline, 'coverage.json'), 'utf8'));
     const ratio = JSON.parse(readFileSync(join(baseline, 'api/newapi/ratio_config.json'), 'utf8')).data;
+    const api = JSON.parse(readFileSync(join(baseline, 'api/all.json'), 'utf8'));
+    const astraModel = api.openai.models['gpt-6.3-astra'];
+    const astraQuote = astraModel.pricing_view.groups
+      .flatMap((group) => group.quotes)
+      .find((quote) => quote.selected);
+    assert.equal(astraQuote.sourcePrice.input_audio, 8);
+    assert.equal(astraQuote.sourcePrice.context_over_200k.input_audio, 16);
+    assert.equal(astraQuote.sourcePrice.tiers[0].input_audio, 16);
+    assert.equal(astraQuote.cnyCost.input_audio, 56);
+    assert.equal(astraQuote.cnyCost.context_over_200k.input_audio, 112);
+    assert.equal(astraQuote.cnyCost.tiers[0].input_audio, 112);
+    assert.equal(
+      ratio.billing_expr['gpt-6.3-astra'],
+      'len <= 272000 ? tier("0_272k", p * 56 + cr * 2.8 + cc * 70 + cc12h * 140 + ai * 56 + c * 280) : tier("272k_plus", p * 112 + cr * 5.6 + cc * 140 + cc12h * 280 + ai * 112 + c * 420)',
+    );
     for (const modelId of [
       'gpt-6-luna-healthcare',
       'gpt-6.1-terra-healthcare',

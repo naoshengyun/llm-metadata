@@ -759,6 +759,7 @@ export async function checkDisplayPricing({
   catalog,
   coverage,
   locale,
+  verifyCorePriceTargets = false,
 }) {
   const labels = messages[locale];
   const models = (provider, model) => catalog[provider].models[model];
@@ -881,8 +882,70 @@ export async function checkDisplayPricing({
       await snapshot(page, locale + '-' + modelId);
     }
   }
+  const verifiedPriceTargets = [];
+  if (verifyCorePriceTargets) {
+    const corePriceTargets = [
+      ['anthropic', 'claude-opus-5-6', 'us-anthropic-claude-opus-5-6-standard'],
+      ['anthropic', 'claude-sonnet-5-6', 'us-anthropic-claude-sonnet-5-6-standard'],
+      ['deepseek', 'deepseek-v4-pro-0813', 'upstream:deepseek:deepseek-v4-pro-0813:CNY'],
+      ['deepseek', 'deepseek-v4.1-flash-1017', 'upstream:deepseek:deepseek-v4.1-flash-1017:CNY'],
+      ['google', 'gemini-helium', 'us-google-gemini-helium-developer-standard'],
+      ['openai', 'gpt-6.3-astra', 'us-openai-gpt-6.3-astra-global-standard'],
+    ];
+    for (const [providerId, modelId, quoteId] of corePriceTargets) {
+      const model = models(providerId, modelId);
+      assert.equal(model.pricing_view.selectedQuoteId, quoteId);
+      const quote = model.pricing_view.groups
+        .flatMap((group) => group.quotes)
+        .find((entry) => entry.quoteId === quoteId);
+      assert.ok(quote?.selected && quote.syncable, quoteId + ' selected syncable tariff');
+      assert.equal(quote.billing_expr, config.billing_expr[modelId], quoteId + ' New API formula');
+      await goto(select(providerId, modelId));
+      await page
+        .locator('[data-pricing-provider="' + providerId + '"][data-pricing-model="' + modelId + '"]')
+        .first()
+        .waitFor();
+      const card = quoteAt(page, quoteId);
+      assert.equal(await card.count(), 1, quoteId);
+      assert.equal(await card.getAttribute('data-syncable'), 'true', quoteId);
+      assert.equal(await card.getAttribute('data-quote-status'), quote.status, quoteId);
+      assert.equal(
+        await card.locator('a[href="' + quote.source.url + '"]').count(),
+        1,
+        quoteId + ' official source link',
+      );
+      for (const expected of quote.displayRows) {
+        const rendered = card.locator('[data-pricing-row="' + expected.rowId + '"]');
+        assert.equal(await rendered.count(), 1, quoteId + ' ' + expected.rowId);
+        assert.equal(
+          await rendered.getAttribute('data-source-amount'),
+          String(expected.amount),
+          quoteId + ' ' + expected.rowId + ' source amount',
+        );
+        assert.equal(
+          await rendered.getAttribute('data-cny-amount'),
+          String(expected.cnyAmount),
+          quoteId + ' ' + expected.rowId + ' CNY amount',
+        );
+        assert.equal(
+          await rendered.getAttribute('data-source-currency'),
+          expected.currency,
+          quoteId + ' ' + expected.rowId + ' source currency',
+        );
+      }
+      const formula = page.locator(
+        '[data-expr-scope="unified-selected"][data-expr-quote-id="' + quoteId + '"]',
+      );
+      await formula.waitFor();
+      assert.equal(await formula.locator('code').innerText(), quote.billing_expr, quoteId);
+      await formula.scrollIntoViewIfNeeded();
+      await snapshot(page, locale + '-target-' + providerId + '-' + modelId);
+      await assertNoPageOverflow(page);
+      verifiedPriceTargets.push({ providerId, modelId, quoteId, renderedRows: quote.displayRows.length });
+    }
+  }
   assert.deepEqual(Object.keys(evidence).sort(), [...allCategories].sort());
-  return { visibleRows, evidence };
+  return { visibleRows, evidence, verifiedPriceTargets };
 }
 
 export async function checkPricingReviewFindings({
@@ -967,6 +1030,24 @@ export async function checkPricingReviewFindings({
           { en: /30 min/, zh: /30 分钟/, ja: /30 分/ }[locale],
         );
       }
+      for (const [id, usd, cny, threshold] of [
+        ['cost:input_audio', '8', '56', /272000/],
+        ['cost:tier-0:input_audio', '16', '112', /272001/],
+      ]) {
+        const rate = row(quote, id);
+        assert.equal(await rate.getAttribute('data-source-amount'), usd);
+        assert.equal(await rate.getAttribute('data-cny-amount'), cny);
+        assert.equal(await rate.getAttribute('data-source-currency'), 'USD');
+        assert.match(await bandText(rate), threshold);
+      }
+      const formula = page.locator(
+        '[data-expr-scope="unified-selected"][data-expr-quote-id="' + selectedQuoteId + '"]',
+      );
+      assert.equal(
+        await formula.locator('code').innerText(),
+        models('openai', 'gpt-6.3-astra').cost.publication_expr,
+      );
+      assert.match(await formula.locator('code').innerText(), /ai \* 56.*ai \* 112/);
     });
   }
 

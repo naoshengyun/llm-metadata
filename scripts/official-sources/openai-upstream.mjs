@@ -295,6 +295,12 @@ function currentRates(text, supplemental, modelId, current) {
     if (modelId === 'gpt-6.3-astra') {
       const audio = audioInputRates(text, modelId);
       sourcePrice.input_audio = audio.input;
+      requireText(
+        text,
+        'Above ' + threshold.toLocaleString('en-US') + ' input tokens, Long rates apply to all input and output tokens in that request.',
+      );
+      sourcePrice.context_over_200k.input_audio = high.input;
+      sourcePrice.tiers[0].input_audio = high.input;
       if (audio.cacheRead !== sourcePrice.cache_read) sourcePrice.cache_read_audio = audio.cacheRead;
     }
     return sourcePrice;

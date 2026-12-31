@@ -153,6 +153,12 @@ OpenAI 已将 `gpt-image-1-mini` 标为废弃，并列出 2026-12-01 停用日�
 
 三项仍纳入 OpenAI 官方核价适配器，但本候选在 `ineligibleUpstream` 中精确排除这三个上游促销报价，保留原始上游报告供审计，不生成 CNY 基础价、公开价格卡或 New API `billing_expr`。核价器继续报告促销价不可作为原价；只有官网为精确 Healthcare 型号公布未打折 Standard 价并核实完整上下文与缓存条件后，才可另行选价。
 
+### 2026-12-31 GPT-6.3 Astra 长上下文音频输入费率
+
+现场读取 OpenAI [Standard 价表](https://developers.openai.com/api/docs/pricing.md)，响应 SHA-256 6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030；精确模型页 <https://developers.openai.com/api/docs/models/gpt-6.3-astra.md> 的响应 SHA-256 为 80500627f25b9deb1b49d732b50323a97fa3f43eb8969d459e8037ec4d20c45a。官网分别列出音频输入短档 USD 8/百万 Token、普通输入长档 USD 16/百万 Token，并规定超过 272,000 输入 Token 后整次请求的全部输入和输出适用长档；模型页确认 Astra 输入模态包括音频。因此长档音频输入按 USD 16，原币转 CNY ×7 后为短档 CNY 56、长档 CNY 112/百万 Token。
+
+价目目录与官方核价适配器均记录 input_audio 短档 8、context_over_200k.input_audio 与 tiers[0].input_audio 长档 16；New API 公式在 len <= 272000 时按 ai * 56，超过阈值按 ai * 112。这项是计费输入的阶梯价，不是独立缓存费。
+
 ### 2026-11-24 Pages 两阶段完成状态
 
 > 2026-12-02 起由下方“Pages 单次部署与增量公网读回”取代，原文保留。

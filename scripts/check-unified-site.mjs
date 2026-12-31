@@ -714,6 +714,7 @@ try {
         catalog,
         locale,
         coverage: structuredCoverage,
+        verifyCorePriceTargets: viewport.width === 1366 && locale === 'en',
         snapshot: (page, name) => snapshot(page, viewport.width, name),
       });
       structured[locale].reviewFindings = await checkPricingReviewFindings({
