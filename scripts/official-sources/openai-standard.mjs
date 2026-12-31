@@ -1,4 +1,9 @@
 import {
+  contextNote,
+  contextThreshold,
+  longContextGroup,
+} from '../official-source-helpers/openai-context.mjs';
+import {
   exactRow,
   markdown,
   requireText,
@@ -61,7 +66,7 @@ function target(modelId, image) {
       : 'OpenAI API / Standard / global',
     currency: 'USD',
     ...(!measuredImageCache.has(modelId) && { baselineIdentity: { endpoint: null } }),
-    group: image ? 'direct-images' : 'flagship-standard',
+    group: image ? 'direct-images' : longContextGroup,
     baselineConditions: image ? directConditions(modelId) : textConditions,
   };
 }
@@ -86,13 +91,7 @@ function flagship(text, cacheGuide) {
   requireText(cacheGuide, 'These counts do not overlap and sum to `cache_write_tokens`.');
   requireText(cacheGuide, 'counts billed reads and excludes tokens charged as writes');
   requireText(text, 'Prices per 1M tokens.');
-  const context = [
-    ...text.matchAll(
-      /^Short context: ≤([1-9]\d*)K input tokens\. Long context: >\1K input tokens\.$/gm,
-    ),
-  ];
-  if (context.length !== 1) throw Error('Missing or inconsistent OpenAI context threshold');
-  const size = Number(context[0][1]) * 1000;
+  const size = contextThreshold(text);
   const rows = table(section(text, '### Standard pricing data'), columns);
   return (modelId) => {
     const row = exactRow(rows, ([name]) => name === modelId, modelId, columns.length);
@@ -137,9 +136,6 @@ const mentionsCache = (text) => /cach(?:e|ing)/i.test(text);
 const normalizeNote = (text) => text.replace(/\s+/g, ' ').trim();
 const imageScopeLink =
   / \[Learn more\]\(https:\/\/developers\.openai\.com\/api\/docs\/guides\/image-generation(?:\.md)?#cached-input-pricing\)\.$/;
-// This text-only note describes the length threshold, not cache eligibility.
-const contextNote =
-  /^For models and service tiers with \*\*Long\*\* rates, use \*\*Short\*\* for requests with up to ([\d,]+) input tokens, including cached input\. Above \1 input tokens, Long rates apply to all input and output tokens in that request\.$/;
 const cacheHeaders = new Set([
   columns.join('|'),
   imageColumns.join('|'),
@@ -270,7 +266,7 @@ function parse({ body, supplemental }) {
   const text = markdown(body);
   const results = new Map();
   for (const [group, read, id] of [
-    ['flagship-standard', flagship, 'cache'],
+    [longContextGroup, flagship, 'cache'],
     ['direct-images', directImages, 'images'],
   ]) {
     const targets = adapter.targets.filter((item) => item.group === group);

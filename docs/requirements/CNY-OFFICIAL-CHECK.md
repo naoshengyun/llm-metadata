@@ -20,6 +20,12 @@ npm run cny:official:check -- /tmp/cny-unified /tmp/cny-official-recheck /tmp/cn
 
 适配器应以新的固定官方响应测试正常与异常情况。当前 Kimi 适配器通过 TypeScript 语法树读取官方页面内嵌表格中的静态属性，从中国站标准同步价目提取六个精确型号，并保留 Batch 价目为独立覆盖记录。其他适配未接入的记录显示 `not-registered`。延期、订阅及既定币种排除沿用覆盖清单。
 
+### 共享价表和排除项监测
+
+同一 GET 地址、同一 `group` 的报价跨适配器一起校验。选中报价的价表响应哈希不一致，或任一选中行缺失、金额无效，整组都不产生变价候选。独立型号页可以声明 `scope: 'quote'`，该页获取或型号校验失败只影响对应报价。已明确标注仅在其他渠道提供的价目仍需校验表行，并单独报告当前渠道不可用。
+
+[三款 Healthcare](CNY-SOURCE-REGISTRY.md#2026-12-31-openai-healthcare-未打折原价缺失) 的 `monitorExclusion` 必须和未选中报价的排除原因一致。每日检查 Standard 的长短档、收费列和促销说明。确认促销仍在时记录 `excluded` 和核查时间，成功时间代表确认排除原因。说明变化、缺行或无法确认时记录 `failed`，保留上次成功时间并提示复核。两种结果都不会生成报价或自动恢复选价。
+
 ## Kimi 固定响应
 
 两份 Gzip 夹具解压后都是 [Kimi 中国官方同步价格页](https://platform.kimi.com/docs/pricing/chat) 的完整历史响应字节。

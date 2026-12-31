@@ -44,6 +44,8 @@ const columns = [
   'Output tokens',
 ];
 const charges = ['input', 'cache_write', 'cache_write_1h', 'cache_read', 'output'];
+const retiredSonnet =
+  'Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/about-claude/model-deprecations))';
 
 export const adapter = {
   id: 'anthropic-global',
@@ -106,6 +108,15 @@ function parse({ body, supplemental }) {
       const label = labels[modelId];
       const required = [...charges];
       let sourcePrice;
+      if (label === 'Claude Sonnet 4.5' && rows.some(([name]) => name === retiredSonnet)) {
+        // Validate the row even though the remaining Bedrock offer cannot price the Claude API.
+        price(([name]) => name === label || name === retiredSonnet, label);
+        results.set(quoteId, {
+          error: 'Claude Sonnet 4.5 retired on the Claude API. Review the Bedrock-only listing.',
+          scope: 'quote',
+        });
+        continue;
+      }
       if (modelId === 'claude-haiku-5-5') {
         const long = section(text, '### Long context pricing');
         requireText(

@@ -27,8 +27,9 @@ delete policy.upstreamSelection['qwen3.5-omni-flash'];
 delete policy.upstreamSelection['qwen3.5-omni-plus'];
 writeFileSync(adapterPolicy, JSON.stringify(policy));
 const historicalSelection = JSON.parse(readFileSync('data/cny/proposed-selection.json'));
-// The November Standard tables predate the addition of Astra 6.3 to this shared tariff.
-delete historicalSelection.selection['gpt-6.3-astra'];
+// The November Standard tables predate Astra 6.3 and Claude 5.6.
+for (const id of ['gpt-6.3-astra', 'claude-opus-5-6', 'claude-sonnet-5-6'])
+  delete historicalSelection.selection[id];
 const selectionPath = join(directory, 'november-selection.json');
 writeFileSync(selectionPath, JSON.stringify(historicalSelection));
 execFileSync(process.execPath, [
@@ -801,9 +802,9 @@ for (const [scenario, restriction] of [
 }
 
 test('unverified direct image cache terms block an image price change but preserve text changes', async () => {
-  // This earlier snapshot also contains the reviewed text context threshold.
+  // Both Standard readers receive the same modified snapshot.
   const { changes, results } = await run((body, id) => {
-    if (id !== 'openai-standard') return body;
+    if (id !== 'openai-standard' && id !== 'openai-upstream') return body;
     const text = replaceEvidence(
       body,
       '| gpt-6.1-terra | $1.00 | $5.00 |',
@@ -1110,7 +1111,7 @@ function replaceEvidence(body, from, to) {
 
 test('a changed selected USD price passes candidate rebuild with precisely one conversion', async () => {
   const report = await run((body, id) =>
-    id === 'openai-standard'
+    id === 'openai-standard' || id === 'openai-upstream'
       ? replaceEvidence(
           body,
           '| gpt-6.1-terra | $1.00 | $5.00 |',

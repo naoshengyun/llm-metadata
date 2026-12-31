@@ -56,20 +56,21 @@ export const adapter = Object.keys(labels).map((modelId) => {
     modelId,
     priceList,
     currency,
-    group: 'global-standard-5-6',
+    group: 'global-standard',
   };
 
   return {
     id: 'anthropic-global-5-6-' + pageId,
     url: 'https://platform.claude.com/docs/en/about-claude/pricing.md',
     supplemental: [
-      { id: pageId, url: 'https://platform.claude.com/docs/en/models/' + pageId + '/overview.md' },
+      {
+        id: pageId,
+        url: 'https://platform.claude.com/docs/en/models/' + pageId + '/overview.md',
+        scope: 'quote',
+      },
     ],
     targets: [target],
     parse({ body, supplemental }) {
-      const backtick = String.fromCharCode(96);
-      const page = markdown(supplemental.get(pageId).body);
-      requireText(page, 'Model ID: ' + backtick + modelId + backtick);
       const text = markdown(body);
       requireText(text, 'All prices are in USD.');
       requireText(text, 'Global routing (the default) uses standard pricing.');
@@ -77,8 +78,17 @@ export const adapter = Object.keys(labels).map((modelId) => {
       requireText(standard, '**MTok:** Million tokens.');
       requireText(standard, 'Writing a prompt prefix to the 5-minute prompt cache.');
       requireText(standard, 'Writing a prompt prefix to the 1-hour prompt cache.');
-      requireText(standard, 'Reading a prompt prefix from the prompt cache, which also refreshes it.');
+      requireText(
+        standard,
+        'Reading a prompt prefix from the prompt cache, which also refreshes it.',
+      );
       const sourcePrice = standardPrices(table(standard, columns)).get(modelId);
+      try {
+        const page = markdown(supplemental.get(pageId).body);
+        requireText(page, 'Model ID: `' + modelId + '`');
+      } catch (error) {
+        return new Map([[quoteId, { error: error.message, scope: 'quote' }]]);
+      }
       return new Map([
         [
           quoteId,

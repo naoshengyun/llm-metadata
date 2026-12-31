@@ -423,6 +423,12 @@ function evaluate(entry, registration, parsed, evidence, attemptedAt, lifecycle)
       difference: { identity: { before: identity, after: parsed.identity ?? null } },
     });
   }
+  // A monitored exclusion can only confirm the existing reason or request review.
+  if (entry.status === 'excluded' || parsed.exclusionReason) {
+    if (entry.status !== 'excluded' || parsed.exclusionReason !== entry.reason)
+      throw Error('Official exclusion no longer confirmed. Review before selecting this quote.');
+    return { status: 'excluded', reason: entry.reason };
+  }
   const future =
     parsed.effectiveAt !== undefined && timestamp(parsed.effectiveAt) > timestamp(attemptedAt);
   if (lifecycle?.state === 'withdrawn') {
@@ -605,7 +611,12 @@ export async function checkOfficialPrices({
       latestSuccessfulAt: old.get(id)?.latestSuccessfulAt ?? null,
     };
     results.push(result);
-    if (skipped.has(status) && !withdrawn) {
+    const monitorExclusion =
+      status === 'excluded' &&
+      !selected &&
+      reason &&
+      registration?.target.monitorExclusion === reason;
+    if (skipped.has(status) && !withdrawn && !monitorExclusion) {
       Object.assign(result, { status, reason });
     } else if (quote.outputKind === 'tool-reference') {
       Object.assign(result, { status: 'tool-reference', reason: 'tool-price-managed-in-New-API' });
@@ -659,6 +670,7 @@ export async function checkOfficialPrices({
         let body;
         let parsed;
         let failure;
+        let supplementalScope;
         async function readResponse(request) {
           const response = await getResponse(request, attemptedAt);
           const body = Buffer.from(response.body);
@@ -689,6 +701,7 @@ export async function checkOfficialPrices({
           if (source.supplemental?.length) {
             evidence.supplemental = {};
             for (const request of source.supplemental) {
+              supplementalScope = request.scope;
               const response = await readResponse({
                 ...request,
                 id: source.id + '--' + request.id,
@@ -703,6 +716,7 @@ export async function checkOfficialPrices({
                 );
               }
               supplemental.set(request.id, response);
+              supplementalScope = undefined;
             }
           }
           parsed = await source.parse({ body, evidence, supplemental });
@@ -729,51 +743,60 @@ export async function checkOfficialPrices({
               reason: error.message,
               difference: error.difference,
             });
-            // A row the page withholds a list price for says nothing about the rest of its table.
-            if (error.scope === 'quote') item.quoteScoped = true;
-          }
-        }
-
-        const groups = groupBy(items, ({ registration }) => registration.target.group);
-        for (const group of groups.values()) {
-          const invalid = group.find(
-            ({ entry, result, quoteScoped }) =>
-              entry.selected && result.status === 'failed' && !quoteScoped,
-          );
-          for (const { entry, result, evaluation } of group) {
-            if (!evaluation) continue;
-            if (invalid) {
-              Object.assign(result, {
-                status: 'failed',
-                reason: 'Shared tariff rejected after failure for ' + invalid.entry.id,
-              });
-              continue;
-            }
-            const { status, observed, difference, reason } = evaluation;
-            Object.assign(result, {
-              status,
-              ...(reason && { reason }),
-              observed,
-              difference,
-              latestSuccessfulAt: attemptedAt,
-            });
-            if (['changed', 'future-effective', 'withdrawal', 'restoration'].includes(status)) {
-              changes.push({
-                id: entry.id,
-                nativeKey: entry.quote.nativeKey,
-                selected: entry.selected,
-                status,
-                evidence,
-                observed,
-                difference,
-                candidate: evaluation.candidate,
-              });
-            }
+            // A failed model page or a withheld price does not invalidate the shared tariff.
+            if (supplementalScope === 'quote' || error.scope === 'quote') item.quoteScoped = true;
           }
         }
       },
     ),
   );
+
+  // A GET tariff can span multiple adapters with independent model evidence.
+  // Never combine prices obtained from different snapshots of the same table.
+  const groups = groupBy(staged, ({ registration: { source, target } }) =>
+    JSON.stringify([source.method === 'POST' ? source.id : source.url, target.group]),
+  );
+  for (const group of groups.values()) {
+    const snapshots = new Set(
+      group.filter(({ entry }) => entry.selected).map(({ result }) => result.evidence?.sha256),
+    );
+    const invalid = group.find(
+      ({ entry, result, quoteScoped }) =>
+        entry.selected && result.status === 'failed' && !quoteScoped,
+    );
+    for (const { entry, result, evaluation } of group) {
+      if (!evaluation) continue;
+      if (invalid || snapshots.size > 1) {
+        Object.assign(result, {
+          status: 'failed',
+          reason: invalid
+            ? 'Shared tariff rejected after failure for ' + invalid.entry.id
+            : 'Shared tariff rejected due to inconsistent official responses',
+        });
+        continue;
+      }
+      const { status, observed, difference, reason } = evaluation;
+      Object.assign(result, {
+        status,
+        ...(reason && { reason }),
+        observed,
+        difference,
+        latestSuccessfulAt: attemptedAt,
+      });
+      if (['changed', 'future-effective', 'withdrawal', 'restoration'].includes(status)) {
+        changes.push({
+          id: entry.id,
+          nativeKey: entry.quote.nativeKey,
+          selected: entry.selected,
+          status,
+          evidence: result.evidence,
+          observed,
+          difference,
+          candidate: evaluation.candidate,
+        });
+      }
+    }
+  }
 
   return {
     schemaVersion: 1,
