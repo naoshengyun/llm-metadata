@@ -25,7 +25,7 @@ test('Anthropic 5.6 IDs map to the exact global standard tariff rows', () => {
     anthropicAdapters.find((source) => source.targets[0].modelId === modelId).parse({
       body: fixture('anthropic-global-2026-12-30'),
       supplemental: new Map([[pageId, { body: page }]]),
-    }).get('upstream:anthropic:' + modelId + ':USD');
+    }).get('us-anthropic-' + modelId + '-standard');
   const opus = parseModel('claude-opus-5-6', 'opus-5-6', fixture('anthropic-opus56-2026-12-30'));
   const sonnet = parseModel(
     'claude-sonnet-5-6',
@@ -81,13 +81,13 @@ test('Anthropic fixed malformed model response fails only its own quote', async 
       },
     });
     const row = (modelId) =>
-      report.results.find((result) => result.quoteId === 'upstream:anthropic:' + modelId + ':USD');
+      report.results.find((result) => result.nativeKey === modelId && result.selected);
     const opus = row('claude-opus-5-6');
     assert.equal(opus.status, 'failed');
     assert.match(opus.reason, /claude-opus-5-6/);
     const sonnet = row('claude-sonnet-5-6');
-    assert.equal(sonnet.status, 'changed');
-    assert.equal(sonnet.difference.amounts.after.cache_write_1h, 4);
+    assert.equal(sonnet.status, 'unchanged');
+    assert.equal(sonnet.observed.sourcePrice.cache_write_1h, 4);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -133,7 +133,8 @@ test('Gemini Helium standard USD prices include the shared audio input rate', ()
       obtainedAt: '2026-12-30T00:00:00Z',
     },
   });
-  const row = results.get('upstream:google:gemini-helium:USD');
+  const row = results.get('us-google-gemini-helium-developer-standard');
+  assert.equal(row.conditions.cacheMode, 'implicit-only');
   assert.equal(row.sourcePrice.input, 1.5);
   assert.equal(row.sourcePrice.input_audio, 1.5);
   assert.equal(row.sourcePrice.output, 7.5);
@@ -146,7 +147,7 @@ test('OpenAI Astra Standard verifies audio input and refuses healthcare promotio
     body: fixture('osm-2026-12-30'),
     supplemental: new Map(),
   });
-  const astra = results.get('upstream:openai:gpt-6.3-astra:USD');
+  const astra = results.get('us-openai-gpt-6.3-astra-global-standard');
   assert.equal(astra.sourcePrice.input, 8);
   assert.equal(astra.sourcePrice.input_audio, 8);
   assert.equal(astra.sourcePrice.output, 40);
@@ -192,6 +193,7 @@ test('all nine core identities run through official quote registration without b
     const baseline = join(directory, 'candidate');
     execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline]);
     const coverage = JSON.parse(readFileSync(join(baseline, 'coverage.json'), 'utf8'));
+    const selection = JSON.parse(readFileSync(join(baseline, 'selection.json'), 'utf8'));
     const ratio = JSON.parse(readFileSync(join(baseline, 'api/newapi/ratio_config.json'), 'utf8')).data;
     const api = JSON.parse(readFileSync(join(baseline, 'api/all.json'), 'utf8'));
     const astraModel = api.openai.models['gpt-6.3-astra'];
@@ -233,20 +235,9 @@ test('all nine core identities run through official quote registration without b
       'gpt-6.3-astra',
       'gpt-6.3-astra-healthcare',
     ];
-    const openaiTargets = openaiAdapter.targets.filter(({ modelId }) => openaiModels.includes(modelId));
     const openaiSource = {
-      ...openaiAdapter,
-      targets: openaiTargets,
+      ...selectedTargets(openaiAdapter, openaiModels),
       supplemental: [],
-      parse(args) {
-        const previousTargets = openaiAdapter.targets;
-        openaiAdapter.targets = openaiTargets;
-        try {
-          return openaiAdapter.parse(args);
-        } finally {
-          openaiAdapter.targets = previousTargets;
-        }
-      },
     };
     const responses = new Map([
       ['anthropic-global-5-6-opus-5-6', fixture('anthropic-global-2026-12-30')],
@@ -273,22 +264,22 @@ test('all nine core identities run through official quote registration without b
       },
     });
     const row = (quoteId) => report.results.find((result) => result.quoteId === quoteId);
-    for (const modelId of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
-      const result = row('upstream:anthropic:' + modelId + ':USD');
-      assert.equal(result.status, 'changed');
-      assert.equal(result.difference.amounts.after.cache_write_1h, modelId === 'claude-opus-5-6' ? 8 : 4);
+    for (const modelId of [
+      'claude-opus-5-6',
+      'claude-sonnet-5-6',
+      'deepseek-v4.1-flash-1017',
+      'deepseek-v4-pro-0813',
+      'gemini-helium',
+      'gpt-6.3-astra',
+    ]) {
+      const result = row(selection[modelId]);
+      assert.equal(result?.nativeKey, modelId);
+      assert.equal(result.selected, true, modelId);
+      assert.equal(result.status, 'unchanged', modelId + ' ' + result.reason);
+      assert.deepEqual(result.difference, {}, modelId);
+      assert.equal(result.latestSuccessfulAt, '2026-12-30T12:00:00.000Z', modelId);
     }
-    for (const modelId of ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813']) {
-      const result = row('upstream:deepseek:' + modelId + ':CNY');
-      assert.equal(result.status, 'unchanged');
-      assert.deepEqual(result.difference, {});
-    }
-    const helium = row('upstream:google:gemini-helium:USD');
-    assert.equal(helium.status, 'changed');
-    assert.deepEqual(Object.keys(helium.difference), ['chargingConditions']);
-    const astra = row('upstream:openai:gpt-6.3-astra:USD');
-    assert.equal(astra.status, 'changed', astra.reason);
-    assert.equal(astra.difference.amounts.after.cache_write_12h, 20);
+    assert.deepEqual(report.changes, []);
     for (const modelId of [
       'gpt-6-luna-healthcare',
       'gpt-6.1-terra-healthcare',

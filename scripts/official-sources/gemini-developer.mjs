@@ -80,6 +80,7 @@ const markdocTable = /\{% table %\}([\s\S]*?)\{% \/table %\}/g;
 const escaped = (id) => id.replaceAll('.', '\\.');
 
 const reviewedStandardModels = new Set([
+  'gemini-helium',
   'gemini-nano-banana-3',
   'gemini-3-pro-image',
   'gemini-3.1-flash-image',

@@ -11,7 +11,6 @@ const providerId = 'anthropic';
 const endpoint = 'https://api.anthropic.com/v1/messages';
 const priceList = 'Claude API / Standard / global';
 const currency = 'USD';
-const upstreamPriceList = 'fixed upstream primary or original CNY sheet';
 const conditions = {
   cacheWriteTtlSeconds: { cache_write: 300, cache_write_1h: 3600 },
   cacheHitRenewsTtl: true,
@@ -36,7 +35,7 @@ const modelPages = {
 
 export const adapter = Object.entries(labels).map(([modelId, label]) => {
   const pageId = modelPages[modelId];
-  const quoteId = 'upstream:anthropic:' + modelId + ':USD';
+  const quoteId = 'us-anthropic-' + modelId + '-standard';
   const target = {
     quoteId,
     providerId,
@@ -44,8 +43,6 @@ export const adapter = Object.entries(labels).map(([modelId, label]) => {
     modelId,
     priceList,
     currency,
-    baselineIdentity: { endpoint: null, priceList: upstreamPriceList },
-    baselineConditions: conditions,
     group: 'global-standard-5-6',
   };
 
@@ -81,7 +78,7 @@ export const adapter = Object.entries(labels).map(([modelId, label]) => {
           quoteId,
           {
             identity: { providerId, endpoint, modelId, priceList, currency },
-            recordId: 'us-anthropic-' + modelId + '-standard',
+            recordId: quoteId,
             sourcePrice,
             sourceUnit: 'per_million_tokens',
             required: [...charges],

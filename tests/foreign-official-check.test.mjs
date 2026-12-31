@@ -332,8 +332,11 @@ test('Z.AI explicit Free rows are distinct from limited-time free storage and mi
 test('Google Developer API takes the undiscounted rate from a dated discount and keeps modality prices and context tiers', async () => {
   const report = await run();
   const rows = report.results.filter(({ sourceId }) => sourceId === 'gemini-developer');
-  assert.equal(rows.length, 37);
+  assert.equal(rows.length, 38);
   const get = (id) => rows.find(({ nativeKey }) => nativeKey === id);
+  assert.equal(get('gemini-helium').quoteId, 'us-google-gemini-helium-developer-standard');
+  assert.equal(get('gemini-helium').status, 'failed');
+  assert.match(get('gemini-helium').reason, /Exact model ID absent/);
   assert.match(get('gemini-4-neon').reason, /Exact model ID absent/);
   const carbon = get('gemini-4-carbon');
   // "$2.00 through November 30, 2026. $4.00 starting December 1, 2026." is a temporary discount.

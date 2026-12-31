@@ -112,7 +112,7 @@ const mediaKeys = {
   'Cached input': 'cache_read_image',
 };
 
-const reviewedStandardModels = new Set(['gpt-5.6', 'gpt-6.2-astra', 'gpt-6.2-sol']);
+const reviewedStandardModels = new Set(['gpt-5.6', 'gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.3-astra']);
 const healthcareModels = new Set([
   'gpt-6-luna-healthcare',
   'gpt-6.1-terra-healthcare',

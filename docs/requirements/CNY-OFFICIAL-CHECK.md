@@ -46,7 +46,7 @@ npm run cny:official:check -- /tmp/cny-unified /tmp/cny-official-recheck /tmp/cn
 
 本地复跑有新价表哈希的候选时，通过 `CNY_ZAI_EVIDENCE_DIR` 指向由 `scripts/zai-price-evidence.mjs` 产生的取证目录，其中含 `<SHA-256>.md` 和记录独立响应日期的 `evidence.json`。有固定前驱时，构建可直接复用前驱 Manifest 验证过的历史响应。核价调价计划须与最终候选三语聚合文件和供应商文件中的主报价、列表摘要、详情金额行、条件、公式、审批及来源一致。上游隔离验证只读挂载同一份证据，构建和回归继续禁网。国内正式价与国外展示价可在同一个计划中各自变动。
 
-DeepSeek 四个具名目标使用 `weeklyScheduleException` 记录用户批准的周历偏差。解析和比较仍只使用官网原始 CNY、UTC/Asia-Shanghai 对应周历及节假日证据；业务适用条件不混入官方 chargingConditions 差异。官网金额或条件真实变化继续独立报告，批准的忽略节假日/调休规则本身不视为变价或撤价。
+DeepSeek 六个具名目标使用 `weeklyScheduleException` 记录用户批准的周历偏差。原四款和[新增的两个版本型号](CNY-SOURCE-REGISTRY.md#2026-12-31-deepseek-版本型号周历例外扩展)均按周一至周五 UTC 01:00–04:00、06:00–10:00 为高峰，其余时段为低峰，不按法定假日或调休切换。解析和比较保留官网人民币原价、北京时间与 UTC 的时段对应关系及假日说明。官网金额或条件实际变化仍单独报告。
 
 ## 每日核价和审核
 
