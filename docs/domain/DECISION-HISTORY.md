@@ -1,6 +1,6 @@
 # 业务决策与执行历史索引
 
-整理日期：2026-12-02。本页是阅读索引；政策正文由[来源登记](../requirements/CNY-SOURCE-REGISTRY.md)及适用 ADR 维护，原 D01—D08 和 tracker 关系见[原决策索引](../planning/CNY-DECISION-INDEX.md)。日期记录的是决定或验收当时的状态，不是永久实时状态。
+整理日期：2026-12-31。本页是阅读索引；政策正文由[来源登记](../requirements/CNY-SOURCE-REGISTRY.md)及适用 ADR 维护，原 D01—D08 和 tracker 关系见[原决策索引](../planning/CNY-DECISION-INDEX.md)。日期记录的是决定或验收当时的状态，不是永久实时状态。
 
 ## 已确认业务选择
 
@@ -13,6 +13,9 @@
 | 2026-11-19 起 | 未提供、废弃、订阅排除及运营延期分别保留；目录存在不等于服务在售。                                                                                                            | [服务范围](../requirements/CNY-SOURCE-REGISTRY.md#naoshengyun-service-scope)及后续各节；精确清单维护于政策数据                      |
 | 2026-11-24    | 非选中上游参考价、OpenAI 后台完成窗口卡片退出公开展示；保留内部证据，避免把参考价混为当前基准。                                                                               | 来源登记“参考价目展示范围”；[展示契约](../requirements/CNY-PRICE-DISPLAY.md)；2026-12-04 由 ADR 0011 对合格国外区域报价作窄化修订   |
 | 2026-11-24    | 四个具名 DeepSeek 型号采用已批准周历，忽略节假日/调休；是业务例外，不声称完全等同官网节假日规则。                                                                             | 来源登记“DeepSeek 四型号周历业务例外”、ADR 0005                                                                                     |
+| 2026-12-31    | 将同一 UTC 周历规则明确扩展到 DeepSeek V4-Pro-0813 与 V4.1-Flash-1017 两个精确身份；仅按周一至周五时段计费，不按法定假日切价。                                                  | 来源登记“DeepSeek 版本型号周历例外扩展”；官方响应哈希及 CNY 原价记录于该节                                                           |
+| 2026-12-31    | 三个 OpenAI Healthcare 型号仅有促销价；排除上游折后值，不写入 CNY 基础价或 New API 计费配置，等待官网公布未打折 Standard 原价。                                                   | 来源登记“OpenAI Healthcare 未打折原价缺失”；官方响应 SHA-256 `6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030` |
+| 2026-12-31    | 修正 GPT-6.3 Astra 长上下文音频输入：超过 272,000 Token 的请求使用 USD 16/CNY 112，而不是短档 CNY 56；依据官网整次请求 Long 规则和音频模态证据。 | 来源登记“GPT-6.3 Astra 长上下文音频输入费率”；固定响应哈希见该节                                                            |
 | 2026-11-24—25 | Qwen 选用完整 explicit 对客基准；九键 pending 已由后续批准解除。                                                                                                              | [ADR 0007](../adr/0007-qwen-explicit-cache-baseline.md)、[逐型号边界](../requirements/QWEN-CACHE-MODE.md)                           |
 | 2026-11-24    | Pages 两阶段完成，接受有限可见窗口及非绝对原子恢复；部署成功不等于公网验证成功。                                                                                              | [ADR 0006](../adr/0006-two-phase-cny-pages-completion.md)；2026-12-02 已由 ADR 0010 取代                                            |
 | 2026-11-25    | DeepSeek 的脑生云公开名称与官方核价身份分开，旧链接仅重定向，不新增第二计费键。                                                                                               | 来源登记“DeepSeek V4.1 Flash 对外命名”                                                                                              |

@@ -98,11 +98,32 @@ if (values.candidate) {
   }
   const official = JSON.parse(readFileSync('data/cny/official-catalog.json', 'utf8'));
   vectors.push(...imageBillingVectors(registry, coverage, selection, config.data, official.records));
+  for (const [model, usage, tokens, expected, tier] of [
+    ['claude-opus-5-6', '5m-write', { CC: 1 }, 35, 'standard'],
+    ['claude-opus-5-6', '1h-write', { CC1h: 1 }, 56, 'standard'],
+    ['claude-sonnet-5-6', '5m-write', { CC: 1 }, 17.5, 'standard'],
+    ['claude-sonnet-5-6', '1h-write', { CC1h: 1 }, 28, 'standard'],
+    ['gemini-helium', 'implicit-read', { CR: 1 }, 0.525, 'standard'],
+    ['gpt-6.3-astra', 'audio-272000', { Len: 272000, AI: 1 }, 56, '0_272k'],
+    ['gpt-6.3-astra', 'audio-272001', { Len: 272001, AI: 1 }, 112, '272k_plus'],
+    ['gpt-6.3-astra', '12h-write-272000', { Len: 272000, CC12h: 1 }, 140, '0_272k'],
+    ['gpt-6.3-astra', '12h-write-272001', { Len: 272001, CC12h: 1 }, 280, '272k_plus'],
+  ]) {
+    vectors.push({
+      name: model + ':' + usage,
+      expression: candidateExpressions[model],
+      tokens,
+      expected,
+      tier,
+    });
+  }
   const models = {
     'deepseek-v4.1-flash': { off: 5.02, peak: 10.04 },
+    'deepseek-v4.1-flash-1017': { off: 5.02, peak: 10.04 },
     'deepseek-v4-flash': { off: 5.02, peak: 10.04 },
     'deepseek-v4-flash-vision-exp': { off: 5.02, peak: 10.04 },
     'deepseek-v4-pro': { off: 18.15, peak: 36.3 },
+    'deepseek-v4-pro-0813': { off: 18.15, peak: 36.3 },
   };
   for (const [model, rates] of Object.entries(models)) {
     const expression = config.data?.billing_expr?.[model];

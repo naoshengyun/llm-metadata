@@ -123,7 +123,7 @@ async function attempt(command, commandArgs, timeout, killGrace, number, log, en
     const details = diagnostic(stderr, progress);
     progress = details.progress;
     record.progress = progress;
-    record.lastDiagnostic = details.lastDiagnostic;
+    record.lastDiagnostic = terminationDiagnostic || details.lastDiagnostic;
     record.durationMs = Date.now() - startedAt.getTime();
     persist();
   };
@@ -136,10 +136,8 @@ async function attempt(command, commandArgs, timeout, killGrace, number, log, en
   const escalate = () => {
     if (closing || record.escalated) return;
     record.escalated = true;
-    writeStderr(JSON.stringify({
-      kind: 'cny-pages-verify-error',
-      error: `${terminationDiagnostic}; child did not exit after SIGTERM; sending SIGKILL`,
-    }) + '\n');
+    terminationDiagnostic += '; child did not exit after SIGTERM; sending SIGKILL';
+    writeStderr(JSON.stringify({ kind: 'cny-pages-verify-error', error: terminationDiagnostic }) + '\n');
     child.kill('SIGKILL');
   };
   const terminate = (signal, timedOut) => {

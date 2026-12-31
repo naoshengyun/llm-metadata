@@ -417,16 +417,11 @@ function conditionValue(value: unknown, locale: Locale, key: string): ReactNode 
     key === 'scheduleApplicability' &&
     value === 'weekdays-ignore-chinese-legal-holidays-and-adjusted-workdays'
   )
-    return localizePrice(
-      [
-        'Weekdays only; Chinese statutory holidays and adjusted workdays are ignored',
-        '仅按周一至周五周历；忽略中国法定节假日和调休',
-        '平日のみの週暦。中国の法定休日・振替勤務は考慮しない',
-      ],
-      locale,
-    );
+    return msg(locale, 'weeklySchedule');
   if (key === 'cacheMode' && (value === 'explicit' || value === 'implicit'))
     return msg(locale, value);
+  if (key === 'cacheMode' && value === 'implicit-only')
+    return localizePrice(['Implicit caching only', '仅支持隐式缓存', '暗黙キャッシュのみ'], locale);
   if (key === 'cacheReuse' && value === 'outside-window-disabled')
     return localizePrice(
       [
@@ -968,15 +963,15 @@ function QuoteArticle({
     ? msg(locale, 'selected')
     : primary && quote.originalQuote
       ? msg(locale, 'primaryTariff')
-    : hasRate
-      ? msg(locale, 'reference')
-      : statusLabel;
+      : hasRate
+        ? msg(locale, 'reference')
+        : statusLabel;
   const hasCommonConditions = Boolean(
     quote.originalQuote?.contextNote ||
-      quote.originalQuote?.cache?.reason ||
-      quote.originalQuote?.description ||
-      Object.keys(tariffConditions).length ||
-      baseQuoteId,
+    quote.originalQuote?.cache?.reason ||
+    quote.originalQuote?.description ||
+    Object.keys(tariffConditions).length ||
+    baseQuoteId,
   );
   return (
     <article
@@ -1260,9 +1255,13 @@ export function PricingViewQuotes({
         const scopeTitle =
           scope.referenceKind === 'upstream'
             ? msg(locale, 'upstreamReference')
-            : [localizeTariffText(provider, locale), localizeTariffText(scope.qualifier, locale)].filter(Boolean).join(' · ');
+            : [localizeTariffText(provider, locale), localizeTariffText(scope.qualifier, locale)]
+                .filter(Boolean)
+                .join(' · ');
         const cacheAuditEntries = primary
-          ? scopeEntries.filter(({ quote }) => !quote.selected && pairedCacheTariffs(primary, quote))
+          ? scopeEntries.filter(
+              ({ quote }) => !quote.selected && pairedCacheTariffs(primary, quote),
+            )
           : [];
         const primaryEntries = scopeEntries.filter((entry) => !cacheAuditEntries.includes(entry));
         const serviceCounts = new Map<string, number>();

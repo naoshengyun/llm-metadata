@@ -4,7 +4,11 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { sha } from './upstream-cny.mjs';
-import { checkDisplayPricing, checkPricingReviewFindings } from './check-display-pricing.mjs';
+import {
+  assertCorePriceMatrix,
+  checkDisplayPricing,
+  checkPricingReviewFindings,
+} from './check-display-pricing.mjs';
 
 const [sitePath, playwrightPath, evidenceDir] = process.argv.slice(2);
 assert.ok(
@@ -714,6 +718,7 @@ try {
         catalog,
         locale,
         coverage: structuredCoverage,
+        readCopy,
         snapshot: (page, name) => snapshot(page, viewport.width, name),
       });
       structured[locale].reviewFindings = await checkPricingReviewFindings({
@@ -726,7 +731,6 @@ try {
         selection,
         locale,
         mobile,
-        checkStatusUrl,
         respond: (response) => {
           statusResponse = response;
         },
@@ -766,6 +770,7 @@ try {
     });
     await context.close();
   }
+  if (structuredCoverage) assertCorePriceMatrix(results.viewports);
   results.passed = true;
 } catch (error) {
   results.failed = error.message;

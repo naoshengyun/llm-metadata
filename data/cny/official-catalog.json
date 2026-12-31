@@ -13775,6 +13775,191 @@
         "sha256": "b09f746d781e82269290196f4eb19ef02e3d0d0936ddaab19519c254d07ff566",
         "checkedAt": "2026-12-03"
       }
+    },
+    {
+      "id": "us-anthropic-claude-opus-5-6-standard",
+      "provider": "anthropic",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "model": "claude-opus-5-6",
+      "priceList": "Claude API / Standard / global",
+      "origin": "foreign",
+      "currency": "USD",
+      "required": [
+        "input",
+        "cache_write",
+        "cache_write_1h",
+        "cache_read",
+        "output"
+      ],
+      "cost": {
+        "input": 4,
+        "cache_write": 5,
+        "cache_write_1h": 8,
+        "cache_read": 0.2,
+        "output": 20
+      },
+      "conditions": {
+        "cacheWriteTtlSeconds": {
+          "cache_write": 300,
+          "cache_write_1h": 3600
+        },
+        "cacheHitRenewsTtl": true
+      },
+      "unit": "per_million_tokens",
+      "source": {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+        "sha256": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+        "checkedAt": "2026-12-30",
+        "supplemental": [
+          {
+            "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview.md",
+            "sha256": "76acdbbd91bc87ec704cdba392267d2806073eed8c437a8fade1d7b2d773bfec",
+            "checkedAt": "2026-12-30"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-anthropic-claude-sonnet-5-6-standard",
+      "provider": "anthropic",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "model": "claude-sonnet-5-6",
+      "priceList": "Claude API / Standard / global",
+      "origin": "foreign",
+      "currency": "USD",
+      "required": [
+        "input",
+        "cache_write",
+        "cache_write_1h",
+        "cache_read",
+        "output"
+      ],
+      "cost": {
+        "input": 2,
+        "cache_write": 2.5,
+        "cache_write_1h": 4,
+        "cache_read": 0.1,
+        "output": 10
+      },
+      "conditions": {
+        "cacheWriteTtlSeconds": {
+          "cache_write": 300,
+          "cache_write_1h": 3600
+        },
+        "cacheHitRenewsTtl": true
+      },
+      "unit": "per_million_tokens",
+      "source": {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+        "sha256": "04f664dbf11c8bcafb8317f951666f3b4d736c542b754cb82b47c92933d7d5c2",
+        "checkedAt": "2026-12-30",
+        "supplemental": [
+          {
+            "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview.md",
+            "sha256": "5a1f37fe6344862cdd1f6f95e363fe399aa0cacedbfcdcad0fd9164c56841995",
+            "checkedAt": "2026-12-30"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us-google-gemini-helium-developer-standard",
+      "provider": "google",
+      "endpoint": "https://generativelanguage.googleapis.com",
+      "model": "gemini-helium",
+      "priceList": "Gemini Developer API / Standard paid",
+      "origin": "foreign",
+      "currency": "USD",
+      "required": [
+        "input",
+        "input_audio",
+        "output",
+        "cache_read"
+      ],
+      "cost": {
+        "input": 1.5,
+        "input_audio": 1.5,
+        "output": 7.5,
+        "cache_read": 0.075
+      },
+      "conditions": {
+        "cacheMode": "implicit-only"
+      },
+      "unit": "per_million_tokens",
+      "source": {
+        "url": "https://aistudio.google.com/docs/pricing.md",
+        "sha256": "d32484b7d377da65b9e0af5b4d0bdd81650368e39b040d4b42a3503df6567465",
+        "checkedAt": "2026-12-30"
+      }
+    },
+    {
+      "id": "us-openai-gpt-6.3-astra-global-standard",
+      "provider": "openai",
+      "endpoint": "https://api.openai.com/v1",
+      "model": "gpt-6.3-astra",
+      "priceList": "OpenAI API / Standard / global",
+      "origin": "foreign",
+      "currency": "USD",
+      "required": [
+        "input",
+        "output",
+        "cache_read",
+        "cache_write",
+        "cache_write_12h",
+        "input_audio",
+        "context_over_200k.input",
+        "context_over_200k.output",
+        "context_over_200k.cache_read",
+        "context_over_200k.cache_write",
+        "context_over_200k.input_audio",
+        "tiers.0.input",
+        "tiers.0.output",
+        "tiers.0.cache_read",
+        "tiers.0.cache_write",
+        "tiers.0.cache_write_12h",
+        "tiers.0.input_audio"
+      ],
+      "cost": {
+        "input": 8,
+        "output": 40,
+        "cache_read": 0.4,
+        "cache_write": 10,
+        "cache_write_12h": 20,
+        "context_over_200k": {
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write": 20,
+          "input_audio": 16
+        },
+        "tiers": [
+          {
+            "tier": {
+              "size": 272000,
+              "type": "context"
+            },
+            "input": 16,
+            "output": 60,
+            "cache_read": 0.8,
+            "cache_write": 20,
+            "cache_write_12h": 40,
+            "input_audio": 16
+          }
+        ],
+        "input_audio": 8
+      },
+      "conditions": {
+        "cacheWriteTtlSeconds": {
+          "cache_write": 1800,
+          "cache_write_12h": 43200
+        }
+      },
+      "unit": "per_million_tokens",
+      "source": {
+        "url": "https://developers.openai.com/api/docs/pricing.md",
+        "sha256": "6afeb283f6b6c552a91a5157be8b1c81dc9090d0f189e1f7ad8988fbf4917030",
+        "checkedAt": "2026-12-31"
+      }
     }
   ],
   "coverage": [

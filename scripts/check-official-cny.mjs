@@ -423,6 +423,12 @@ function evaluate(entry, registration, parsed, evidence, attemptedAt, lifecycle)
       difference: { identity: { before: identity, after: parsed.identity ?? null } },
     });
   }
+  // A monitored exclusion can only confirm the existing reason or request review.
+  if (entry.status === 'excluded' || parsed.exclusionReason) {
+    if (entry.status !== 'excluded' || parsed.exclusionReason !== entry.reason)
+      throw Error('Official exclusion no longer confirmed. Review before selecting this quote.');
+    return { status: 'excluded', reason: entry.reason };
+  }
   const future =
     parsed.effectiveAt !== undefined && timestamp(parsed.effectiveAt) > timestamp(attemptedAt);
   if (lifecycle?.state === 'withdrawn') {
@@ -605,7 +611,12 @@ export async function checkOfficialPrices({
       latestSuccessfulAt: old.get(id)?.latestSuccessfulAt ?? null,
     };
     results.push(result);
-    if (skipped.has(status) && !withdrawn) {
+    const monitorExclusion =
+      status === 'excluded' &&
+      !selected &&
+      reason &&
+      registration?.target.monitorExclusion === reason;
+    if (skipped.has(status) && !withdrawn && !monitorExclusion) {
       Object.assign(result, { status, reason });
     } else if (quote.outputKind === 'tool-reference') {
       Object.assign(result, { status: 'tool-reference', reason: 'tool-price-managed-in-New-API' });
@@ -686,14 +697,18 @@ export async function checkOfficialPrices({
           ({ body, evidence } = await readResponse(source));
           if (evidence.status !== 200) throw Error('Official source HTTP ' + evidence.status);
           const supplemental = new Map();
-          if (source.supplemental?.length) {
-            evidence.supplemental = {};
-            for (const request of source.supplemental) {
+          for (const request of source.supplemental ?? []) {
+            const dependents = request.modelIds
+              ? items.filter(({ registration }) =>
+                  request.modelIds.includes(registration.target.modelId),
+                )
+              : items;
+            if (!dependents.length) continue;
+            try {
               const response = await readResponse({
                 ...request,
                 id: source.id + '--' + request.id,
               });
-              evidence.supplemental[request.id] = response.evidence;
               if (response.evidence.status !== 200) {
                 throw Error(
                   'Supplemental official source ' +
@@ -702,7 +717,17 @@ export async function checkOfficialPrices({
                     response.evidence.status,
                 );
               }
+              (evidence.supplemental ??= {})[request.id] = response.evidence;
+              // Keep the full fetch log for the run, but cite only the pages
+              // on which each proposed price actually depends.
+              for (const item of dependents)
+                (item.supplemental ??= {})[request.id] = response.evidence;
               supplemental.set(request.id, response);
+            } catch (error) {
+              if (request.scope !== 'quote') throw error;
+              // Still parse the shared tariff. A missing model page must not hide a bad row.
+              supplemental.set(request.id, { error });
+              for (const item of dependents) item.pageError ??= error;
             }
           }
           parsed = await source.parse({ body, evidence, supplemental });
@@ -715,65 +740,77 @@ export async function checkOfficialPrices({
           Object.assign(result, { sourceId: source.id, latestAttemptedAt: attemptedAt, evidence });
           try {
             if (failure) throw failure;
-            item.evaluation = evaluate(
+            const evaluation = evaluate(
               entry,
               { ...registration, body },
               parsed.get(entry.id),
-              evidence,
+              { ...evidence, supplemental: item.supplemental },
               attemptedAt,
               item.lifecycle,
             );
+            if (item.pageError)
+              throw Object.assign(Error(item.pageError.message), { scope: 'quote' });
+            item.evaluation = evaluation;
           } catch (error) {
             Object.assign(result, {
               status: 'failed',
               reason: error.message,
               difference: error.difference,
             });
-            // A row the page withholds a list price for says nothing about the rest of its table.
+            // A failed model page or a withheld price does not invalidate the shared tariff.
             if (error.scope === 'quote') item.quoteScoped = true;
-          }
-        }
-
-        const groups = groupBy(items, ({ registration }) => registration.target.group);
-        for (const group of groups.values()) {
-          const invalid = group.find(
-            ({ entry, result, quoteScoped }) =>
-              entry.selected && result.status === 'failed' && !quoteScoped,
-          );
-          for (const { entry, result, evaluation } of group) {
-            if (!evaluation) continue;
-            if (invalid) {
-              Object.assign(result, {
-                status: 'failed',
-                reason: 'Shared tariff rejected after failure for ' + invalid.entry.id,
-              });
-              continue;
-            }
-            const { status, observed, difference, reason } = evaluation;
-            Object.assign(result, {
-              status,
-              ...(reason && { reason }),
-              observed,
-              difference,
-              latestSuccessfulAt: attemptedAt,
-            });
-            if (['changed', 'future-effective', 'withdrawal', 'restoration'].includes(status)) {
-              changes.push({
-                id: entry.id,
-                nativeKey: entry.quote.nativeKey,
-                selected: entry.selected,
-                status,
-                evidence,
-                observed,
-                difference,
-                candidate: evaluation.candidate,
-              });
-            }
           }
         }
       },
     ),
   );
+
+  // A GET tariff can span multiple adapters with independent model evidence.
+  // Never combine prices obtained from different snapshots of the same table.
+  const groups = groupBy(staged, ({ registration: { source, target } }) =>
+    JSON.stringify([source.method === 'POST' ? source.id : source.url, target.group]),
+  );
+  for (const group of groups.values()) {
+    const snapshots = new Set(
+      group.filter(({ entry }) => entry.selected).map(({ result }) => result.evidence?.sha256),
+    );
+    const invalid = group.find(
+      ({ entry, result, quoteScoped }) =>
+        entry.selected && result.status === 'failed' && !quoteScoped,
+    );
+    for (const { entry, result, evaluation } of group) {
+      if (!evaluation) continue;
+      if (invalid || snapshots.size > 1) {
+        Object.assign(result, {
+          status: 'failed',
+          reason: invalid
+            ? 'Shared tariff rejected after failure for ' + invalid.entry.id
+            : 'Shared tariff rejected due to inconsistent official responses',
+        });
+        continue;
+      }
+      const { status, observed, difference, reason } = evaluation;
+      Object.assign(result, {
+        status,
+        ...(reason && { reason }),
+        observed,
+        difference,
+        latestSuccessfulAt: attemptedAt,
+      });
+      if (['changed', 'future-effective', 'withdrawal', 'restoration'].includes(status)) {
+        changes.push({
+          id: entry.id,
+          nativeKey: entry.quote.nativeKey,
+          selected: entry.selected,
+          status,
+          evidence: result.evidence,
+          observed,
+          difference,
+          candidate: evaluation.candidate,
+        });
+      }
+    }
+  }
 
   return {
     schemaVersion: 1,

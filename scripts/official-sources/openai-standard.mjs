@@ -1,6 +1,14 @@
 import {
+  contextNote,
+  longContextGroup,
+  longHeaders,
+  standardTables,
+} from '../official-source-helpers/openai-context.mjs';
+import {
   exactRow,
   markdown,
+  modelMarkdown,
+  quotePageError,
   requireText,
   section,
   table,
@@ -25,14 +33,6 @@ const images = [
   'gpt-image-2',
 ];
 const charges = ['input', 'output', 'cache_read', 'cache_write', 'cache_write_12h'];
-const columns = [
-  'Model',
-  ...['Short', 'Long'].flatMap((context) =>
-    ['input', 'output', 'cached input', '30m write', '12h write'].map(
-      (fee) => context + ' context ' + fee,
-    ),
-  ),
-];
 const imageColumns = ['Model', 'Modality', 'Input', 'Output', 'Cached input'];
 const imageHeading = '\nImages\n';
 const imageCacheScope =
@@ -61,7 +61,7 @@ function target(modelId, image) {
       : 'OpenAI API / Standard / global',
     currency: 'USD',
     ...(!measuredImageCache.has(modelId) && { baselineIdentity: { endpoint: null } }),
-    group: image ? 'direct-images' : 'flagship-standard',
+    group: image ? 'direct-images' : longContextGroup,
     baselineConditions: image ? directConditions(modelId) : textConditions,
   };
 }
@@ -70,9 +70,23 @@ export const adapter = {
   id: 'openai-standard',
   url: 'https://developers.openai.com/api/docs/pricing.md',
   supplemental: [
-    { id: 'currency', url: 'https://developers.openai.com/api/docs/guides/chatgpt-api-credits.md' },
-    { id: 'cache', url: 'https://developers.openai.com/api/docs/guides/prompt-caching.md' },
-    { id: 'images', url: 'https://developers.openai.com/api/docs/guides/image-generation.md' },
+    {
+      id: 'currency',
+      url: 'https://developers.openai.com/api/docs/guides/chatgpt-api-credits.md',
+      scope: 'quote',
+    },
+    {
+      id: 'cache',
+      url: 'https://developers.openai.com/api/docs/guides/prompt-caching.md',
+      scope: 'quote',
+      modelIds: models,
+    },
+    {
+      id: 'images',
+      url: 'https://developers.openai.com/api/docs/guides/image-generation.md',
+      scope: 'quote',
+      modelIds: images,
+    },
   ],
   targets: [
     ...models.map((modelId) => target(modelId, false)),
@@ -81,38 +95,23 @@ export const adapter = {
   parse,
 };
 
-function flagship(text, cacheGuide) {
+function verifyCacheGuide(cacheGuide) {
   requireText(cacheGuide, 'or `"12h"` in the Responses API');
   requireText(cacheGuide, 'These counts do not overlap and sum to `cache_write_tokens`.');
   requireText(cacheGuide, 'counts billed reads and excludes tokens charged as writes');
+}
+
+function flagship(text) {
   requireText(text, 'Prices per 1M tokens.');
-  const context = [
-    ...text.matchAll(
-      /^Short context: ≤([1-9]\d*)K input tokens\. Long context: >\1K input tokens\.$/gm,
-    ),
-  ];
-  if (context.length !== 1) throw Error('Missing or inconsistent OpenAI context threshold');
-  const size = Number(context[0][1]) * 1000;
-  const rows = table(section(text, '### Standard pricing data'), columns);
+  const standard = standardTables(text);
   return (modelId) => {
-    const row = exactRow(rows, ([name]) => name === modelId, modelId, columns.length);
+    const { size, row } = standard.longRow(modelId);
     const [low, high] = [row.slice(1, 6), row.slice(6)].map((prices) =>
       Object.fromEntries(charges.map((key, index) => [key, usd(prices[index])])),
     );
-    const conditions = { ...textConditions };
-    // Naoshengyun quotes the official undiscounted price. While the page still advertises a
-    // promotion for this row (e.g. "GPT-5.6 Sol’s promotional pricing is available until ..."),
-    // its Standard figures are the promotion and the list price is not published.
-    const label = modelId
-      .replace(/^gpt-/, 'GPT-')
-      .replace(/-(sol|astra)$/, (_, tier) => ' ' + tier[0].toUpperCase() + tier.slice(1));
-    if (text.includes(label + '’s promotional pricing'))
-      throw Object.assign(
-        Error('Standard price is an advertised promotion, not the list price: ' + modelId),
-        { scope: 'quote' },
-      );
+    standard.requireListPrice(modelId);
     return {
-      conditions,
+      conditions: { ...textConditions },
       sourcePrice: { ...low, tiers: [{ tier: { type: 'input', size }, ...high }] },
       required: [...charges, ...charges.map((key) => 'tiers.0.' + key)],
     };
@@ -137,11 +136,8 @@ const mentionsCache = (text) => /cach(?:e|ing)/i.test(text);
 const normalizeNote = (text) => text.replace(/\s+/g, ' ').trim();
 const imageScopeLink =
   / \[Learn more\]\(https:\/\/developers\.openai\.com\/api\/docs\/guides\/image-generation(?:\.md)?#cached-input-pricing\)\.$/;
-// This text-only note describes the length threshold, not cache eligibility.
-const contextNote =
-  /^For models and service tiers with \*\*Long\*\* rates, use \*\*Short\*\* for requests with up to ([\d,]+) input tokens, including cached input\. Above \1 input tokens, Long rates apply to all input and output tokens in that request\.$/;
 const cacheHeaders = new Set([
-  columns.join('|'),
+  longHeaders.join('|'),
   imageColumns.join('|'),
   'Model|Input|Output|Cached input',
   'Model|Modality|Input|Cached input',
@@ -260,29 +256,41 @@ function directImages(text, imageGuide) {
   };
 }
 
-function parse({ body, supplemental }) {
-  const creditDocs = markdown(supplemental.get('currency').body);
+function verifyCurrency(creditDocs) {
   requireText(creditDocs, 'Monthly API credits (USD)');
   requireText(
     creditDocs,
     'These benefits cover paid API Platform usage billed to the linked organization',
   );
+}
+
+function parse({ body, supplemental }) {
   const text = markdown(body);
+  const currencyError = quotePageError(supplemental, 'currency', verifyCurrency);
+  const cacheError = quotePageError(supplemental, 'cache', verifyCacheGuide);
   const results = new Map();
-  for (const [group, read, id] of [
-    ['flagship-standard', flagship, 'cache'],
-    ['direct-images', directImages, 'images'],
+  for (const [group, read, pageError] of [
+    [longContextGroup, () => flagship(text), currencyError ?? cacheError],
+    [
+      'direct-images',
+      () => directImages(text, modelMarkdown(supplemental, 'images')),
+      currencyError,
+    ],
   ]) {
     const targets = adapter.targets.filter((item) => item.group === group);
     try {
-      const row = read(text, markdown(supplemental.get(id).body));
+      const row = read();
       for (const { quoteId, providerId, endpoint, modelId, priceList, currency } of targets) {
         try {
-          results.set(quoteId, {
-            identity: { providerId, endpoint, modelId, priceList, currency },
-            sourceUnit: 'per_million_tokens',
-            ...row(modelId),
-          });
+          const rates = row(modelId);
+          results.set(
+            quoteId,
+            pageError ?? {
+              identity: { providerId, endpoint, modelId, priceList, currency },
+              sourceUnit: 'per_million_tokens',
+              ...rates,
+            },
+          );
         } catch (error) {
           results.set(quoteId, { error: error.message, scope: error.scope });
         }

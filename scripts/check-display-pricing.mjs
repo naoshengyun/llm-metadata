@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { openAiOfficialRows } from './openai-official-matrix.mjs';
 import { openAiBackgroundRows } from './openai-background-matrix.mjs';
+import { WEEKLY_SCHEDULE_EXCEPTION_REASON } from './weekly-schedule-exceptions.mjs';
 
 const messages = {
   en: {
@@ -35,6 +36,29 @@ const messages = {
     wholeRequest: 'リクエスト全体に適用',
   },
 };
+
+const corePriceTargets = [
+  ['anthropic', 'claude-opus-5-6', 'us-anthropic-claude-opus-5-6-standard'],
+  ['anthropic', 'claude-sonnet-5-6', 'us-anthropic-claude-sonnet-5-6-standard'],
+  ['deepseek', 'deepseek-v4-pro-0813', 'upstream:deepseek:deepseek-v4-pro-0813:CNY'],
+  ['deepseek', 'deepseek-v4.1-flash-1017', 'upstream:deepseek:deepseek-v4.1-flash-1017:CNY'],
+  ['google', 'gemini-helium', 'us-google-gemini-helium-developer-standard'],
+  ['openai', 'gpt-6.3-astra', 'us-openai-gpt-6.3-astra-global-standard'],
+];
+
+export function assertCorePriceMatrix(viewports) {
+  for (const width of [1366, 375, 320]) {
+    const report = viewports.find(({ viewport }) => viewport.width === width);
+    for (const locale of ['en', 'zh', 'ja']) {
+      const targets = report?.structured?.[locale]?.verifiedPriceTargets;
+      assert.deepEqual(
+        targets?.map(({ providerId, modelId, quoteId }) => [providerId, modelId, quoteId]),
+        corePriceTargets,
+        `Incomplete core tariff checks at ${width}px in ${locale}`,
+      );
+    }
+  }
+}
 
 const sampleModels = [
   ['openai', 'gpt-6.1-sol'],
@@ -759,6 +783,7 @@ export async function checkDisplayPricing({
   catalog,
   coverage,
   locale,
+  readCopy,
 }) {
   const labels = messages[locale];
   const models = (provider, model) => catalog[provider].models[model];
@@ -881,8 +906,72 @@ export async function checkDisplayPricing({
       await snapshot(page, locale + '-' + modelId);
     }
   }
+  const verifiedPriceTargets = [];
+  const [inputLabel, outputLabel] = {
+    en: ['Input', 'Output'],
+    zh: ['输入', '输出'],
+    ja: ['入力', '出力'],
+  }[locale];
+  for (const [providerId, modelId, quoteId] of corePriceTargets) {
+    const view = models(providerId, modelId).pricing_view;
+    assert.equal(view.selectedQuoteId, quoteId);
+    assert.equal(view.summary.quoteId, quoteId);
+    const quote = view.groups
+      .flatMap((group) => group.quotes)
+      .find((entry) => entry.quoteId === quoteId);
+    assert.ok(quote?.selected && quote.syncable, quoteId + ' selected syncable tariff');
+    assert.equal(config.billing_mode[modelId], 'tiered_expr', quoteId);
+    assert.equal(quote.billing_expr, config.billing_expr[modelId], quoteId + ' New API formula');
+
+    await goto(select(providerId, modelId));
+    const summary = page
+      .locator(
+        `[data-pricing-summary][data-pricing-provider="${providerId}"][data-pricing-model="${modelId}"]`,
+      )
+      .first();
+    await summary.waitFor();
+    const summaryText = (await summary.innerText()).replace(/\s+/g, ' ').trim();
+    const { input, output } = view.summary;
+    const expected = `${inputLabel} ¥${input} · ${outputLabel} ¥${output} · ${labels.unit}`;
+    assert.ok(summaryText.includes(expected), quoteId + ' ' + summaryText);
+    await compareVisibleQuotes(page, view, labels, locale);
+    const card = quoteAt(page, quoteId);
+    assert.equal(await card.count(), 1, quoteId);
+    if (modelId === 'gemini-helium') {
+      const cacheMode = card.locator('[data-condition="cacheMode"]');
+      assert.ok(await cacheMode.isVisible(), quoteId + ' cache mode');
+      assert.equal(
+        await cacheMode.innerText(),
+        {
+          en: 'Cache mode · Implicit caching only',
+          zh: '缓存模式 · 仅支持隐式缓存',
+          ja: 'キャッシュ方式 · 暗黙キャッシュのみ',
+        }[locale],
+      );
+    }
+    assert.equal(
+      await card.locator(`a[href="${quote.source.url}"]`).count(),
+      1,
+      quoteId + ' official source link',
+    );
+    const renderedRows = await card.locator('[data-pricing-row]').count();
+    assert.ok(renderedRows > 0, quoteId + ' missing tariff rows');
+    const formula = page.locator(
+      `[data-expr-scope="unified-selected"][data-expr-quote-id="${quoteId}"]`,
+    );
+    await formula.waitFor();
+    const billingExpr = await formula.locator('code').innerText();
+    assert.equal(billingExpr, quote.billing_expr, quoteId);
+    assert.equal(await readCopy(formula.locator('button')), billingExpr, quoteId + ' copy');
+    await formula.scrollIntoViewIfNeeded();
+    await snapshot(page, locale + '-target-' + providerId + '-' + modelId);
+    await assertNoPageOverflow(page);
+    verifiedPriceTargets.push({
+      providerId, modelId, quoteId, renderedRows, summaryText, billingExpr,
+    });
+  }
   assert.deepEqual(Object.keys(evidence).sort(), [...allCategories].sort());
-  return { visibleRows, evidence };
+  return { visibleRows, evidence, verifiedPriceTargets };
 }
 
 export async function checkPricingReviewFindings({
@@ -896,7 +985,6 @@ export async function checkPricingReviewFindings({
   locale,
   mobile,
   respond,
-  checkStatusUrl,
 }) {
   const models = (provider, model) => catalog[provider].models[model];
   const visit = async (provider, model) => {
@@ -907,6 +995,18 @@ export async function checkPricingReviewFindings({
       .waitFor();
   };
   const row = (quote, id) => quote.locator(`[data-pricing-row="${id}"]`);
+  const prepareChecks = async (attemptedAt, results) => {
+    // Hash navigation reuses the document. Start the next visit with a fresh status
+    // request, since a visibility event during a pending read is intentionally ignored.
+    await page.goto('about:blank');
+    respond({
+      schemaVersion: 1,
+      publishedVersion: { candidateId: current.releaseId, sourceSha: current.sourceSha },
+      attemptedAt,
+      runtime: { url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/1' },
+      results,
+    });
+  };
   const findings = [];
   const missingOriginalCny = selectMissingOriginalCnyDisplayEntry(catalog, coverage);
   let checks = 0;
@@ -945,7 +1045,13 @@ export async function checkPricingReviewFindings({
   if (models('openai', 'gpt-6.3-astra')) {
     await verify('Astra shows the reviewed 12-hour cache write in both input tiers', async () => {
       await visit('openai', 'gpt-6.3-astra');
-      const quote = quoteAt(page, 'upstream:openai:gpt-6.3-astra:USD');
+      const selectedQuoteId = models('openai', 'gpt-6.3-astra').pricing_view.selectedQuoteId;
+      assert.equal(selectedQuoteId, 'us-openai-gpt-6.3-astra-global-standard');
+      const quote = quoteAt(page, selectedQuoteId);
+      assert.equal(
+        await quote.locator('a[href="https://developers.openai.com/api/docs/pricing.md"]').count(),
+        1,
+      );
       for (const [prefix, usd, cny, threshold] of [
         ['cost', '20', '140', /272000/],
         ['cost:tier-0', '40', '280', /272001/],
@@ -961,6 +1067,24 @@ export async function checkPricingReviewFindings({
           { en: /30 min/, zh: /30 分钟/, ja: /30 分/ }[locale],
         );
       }
+      for (const [id, usd, cny, threshold] of [
+        ['cost:input_audio', '8', '56', /272000/],
+        ['cost:tier-0:input_audio', '16', '112', /272001/],
+      ]) {
+        const rate = row(quote, id);
+        assert.equal(await rate.getAttribute('data-source-amount'), usd);
+        assert.equal(await rate.getAttribute('data-cny-amount'), cny);
+        assert.equal(await rate.getAttribute('data-source-currency'), 'USD');
+        assert.match(await bandText(rate), threshold);
+      }
+      const formula = page.locator(
+        '[data-expr-scope="unified-selected"][data-expr-quote-id="' + selectedQuoteId + '"]',
+      );
+      assert.equal(
+        await formula.locator('code').innerText(),
+        models('openai', 'gpt-6.3-astra').cost.publication_expr,
+      );
+      assert.match(await formula.locator('code').innerText(), /ai \* 56.*ai \* 112/);
     });
   }
 
@@ -1644,28 +1768,19 @@ export async function checkPricingReviewFindings({
   });
   await verify('Seedance 4K daily status identity', async () => {
     const modelId = 'doubao-seedance-2-5-260628';
-    await visit('volcengine', modelId);
     const attemptedAt = '2026-11-21T01:47:00.000Z';
     const lastSuccess = '2026-11-20T01:47:00.000Z';
     const quoteId = 'volcengine:' + modelId + ':official-reference';
-    respond({
-      schemaVersion: 1,
-      publishedVersion: { candidateId: current.releaseId, sourceSha: current.sourceSha },
-      attemptedAt,
-      runtime: { url: 'https://github.com/naoshengyun/llm-metadata/actions/runs/1' },
-      results: [
-        {
-          quoteId,
-          identity: { providerId: 'volcengine', modelId },
-          status: 'failed',
-          latestAttemptedAt: attemptedAt,
-          latestSuccessfulAt: lastSuccess,
-        },
-      ],
-    });
-    const response = page.waitForResponse(checkStatusUrl);
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await (await response).finished();
+    await prepareChecks(attemptedAt, [
+      {
+        quoteId,
+        identity: { providerId: 'volcengine', modelId },
+        status: 'failed',
+        latestAttemptedAt: attemptedAt,
+        latestSuccessfulAt: lastSuccess,
+      },
+    ]);
+    await visit('volcengine', modelId);
     const held = page.locator('[data-quote-status="validation-held"]');
     assert.equal(await held.getAttribute('data-quote-id'), quoteId);
     const status = held.locator('[data-official-check="failed"]');
@@ -2040,11 +2155,38 @@ export async function checkPricingReviewFindings({
       peakOutput: pro ? 27 : 8,
       peakCache: pro ? 0.3 : 0.04,
     });
-    for (const officialModel of ['deepseek-flash', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp', 'deepseek-v4-pro']) {
+    const weeklyModels = [
+      'deepseek-flash',
+      'deepseek-v4-flash',
+      'deepseek-v4-flash-vision-exp',
+      'deepseek-v4-pro',
+      'deepseek-v4-pro-0813',
+      'deepseek-v4.1-flash-1017',
+    ];
+    const attemptedAt = '2026-11-21T01:47:00.000Z';
+    const weeklyChecks = weeklyModels.map((modelId) => ({
+      quoteId: `upstream:deepseek:${modelId}:CNY`,
+      identity: { providerId: 'deepseek', modelId },
+      status: 'unchanged',
+      reason: WEEKLY_SCHEDULE_EXCEPTION_REASON,
+      latestAttemptedAt: attemptedAt,
+      latestSuccessfulAt: attemptedAt,
+    }));
+    const applicability = {
+      en: /Chinese statutory holidays and adjusted workdays are ignored/,
+      zh: /忽略中国法定节假日和调休/,
+      ja: /法定休日・振替勤務は考慮しない/,
+    }[locale];
+    await prepareChecks(attemptedAt, weeklyChecks);
+    for (const officialModel of weeklyModels) {
       const model = officialModel === 'deepseek-flash' ? 'deepseek-v4.1-flash' : officialModel;
       await visit('deepseek', model);
-      const expected = rates(officialModel === 'deepseek-v4-pro');
+      const expected = rates(
+        officialModel === 'deepseek-v4-pro' || officialModel === 'deepseek-v4-pro-0813',
+      );
       const card = quoteAt(page, `upstream:deepseek:${officialModel}:CNY`);
+      const status = card.locator('[data-official-check="unchanged"]');
+      await status.waitFor({ timeout: 3500 });
       assert.equal(await card.count(), 1, model);
       assert.equal(await card.getAttribute('data-syncable'), 'true');
       assert.match(
@@ -2065,14 +2207,15 @@ export async function checkPricingReviewFindings({
         assert.equal(await peak.getAttribute('data-cny-amount'), String(high), model + ' peak ' + usage);
         assert.equal(await peak.getAttribute('data-source-currency'), 'CNY');
       }
-      assert.match(
-        await card.locator('[data-condition="scheduleApplicability"]').innerText(),
-        {
-          en: /ignores Chinese statutory holidays and adjusted workdays|Chinese statutory holidays and adjusted workdays are ignored/,
-          zh: /忽略中国法定节假日和调休/,
-          ja: /法定休日・振替勤務は考慮しない/,
-        }[locale],
+      const condition = card.locator('[data-condition="scheduleApplicability"]');
+      assert.match(await condition.innerText(), applicability);
+      const message = await status.innerText();
+      assert.deepEqual(
+        await status.locator('time').evaluateAll((nodes) => nodes.map((node) => node.dateTime)),
+        [attemptedAt, attemptedAt],
       );
+      assert.match(message, applicability, model + ' check status');
+      assert.ok(!message.includes(WEEKLY_SCHEDULE_EXCEPTION_REASON), model + ' exposes reason code');
       assert.match(
         await card.locator('[data-condition="chineseLegalHolidays"]').innerText(),
         { en: /Off-peak rate/, zh: /非高峰价/, ja: /オフピーク料金/ }[locale],

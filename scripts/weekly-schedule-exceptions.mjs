@@ -20,6 +20,12 @@ const IDENTITIES = Object.freeze({
     servingModel: 'DeepSeek-V4.1-Flash-1017',
   },
   'deepseek-v4-pro': { chineseLegalHolidays: 'off_peak' },
+  'deepseek-v4-pro-0813': { chineseLegalHolidays: 'off_peak' },
+  'deepseek-v4.1-flash-1017': {
+    chineseLegalHolidays: 'off_peak',
+    billedAsModel: 'deepseek-flash',
+    servingModel: 'DeepSeek-V4.1-Flash-1214',
+  },
 });
 const AUTHORIZED_MODELS = Object.keys(IDENTITIES).sort();
 
@@ -51,7 +57,7 @@ export function weeklyScheduleException(policy, modelId, providerId, endpoint, a
     assert.deepEqual(
       Object.keys(declarations).sort(),
       AUTHORIZED_MODELS,
-      'Weekly schedule exception policy is authorized for exactly four native keys',
+      'Weekly schedule exception policy is authorized for exactly six native keys',
     );
   const declared = declarations[modelId];
   const exclusion = policy.nativeCapabilityExclusions?.[modelId];

@@ -25,6 +25,8 @@ const weeklyScheduleExceptionModels = new Set([
   'deepseek-v4-flash',
   'deepseek-v4-flash-vision-exp',
   'deepseek-v4-pro',
+  'deepseek-v4-pro-0813',
+  'deepseek-v4.1-flash-1017',
 ]);
 const targets = models.map((model) => ({
   ...standardTarget(
@@ -127,8 +129,6 @@ export const adapter = {
             output: output[i][column],
             cache_read: hit[i][column],
           };
-          if (target.modelId === 'deepseek-v4.1-flash-1017' || target.modelId === 'deepseek-v4-pro-0813')
-            values.reasoning = values.output;
           return values;
         };
         const result = tariff(

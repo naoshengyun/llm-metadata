@@ -26,7 +26,15 @@ policy.upstreamDirectory = 'data/upstream/469531fd';
 delete policy.upstreamSelection['qwen3.5-omni-flash'];
 delete policy.upstreamSelection['qwen3.5-omni-plus'];
 writeFileSync(adapterPolicy, JSON.stringify(policy));
-execFileSync(process.execPath, ['scripts/build-unified-cny.mjs', baseline, adapterPolicy]);
+const historicalSelection = JSON.parse(readFileSync('data/cny/proposed-selection.json'));
+// The November Standard tables predate Astra 6.3 and Claude 5.6.
+for (const id of ['gpt-6.3-astra', 'claude-opus-5-6', 'claude-sonnet-5-6'])
+  delete historicalSelection.selection[id];
+const selectionPath = join(directory, 'november-selection.json');
+writeFileSync(selectionPath, JSON.stringify(historicalSelection));
+execFileSync(process.execPath, [
+  'scripts/build-unified-cny.mjs', baseline, adapterPolicy, 'data/cny/official-catalog.json', selectionPath,
+]);
 const fixtures = {
   'openai-upstream': 'osm',
   'openai-upstream--chatgpt-image-latest': 'o-model-chatgpt-image-latest',
@@ -332,8 +340,11 @@ test('Z.AI explicit Free rows are distinct from limited-time free storage and mi
 test('Google Developer API takes the undiscounted rate from a dated discount and keeps modality prices and context tiers', async () => {
   const report = await run();
   const rows = report.results.filter(({ sourceId }) => sourceId === 'gemini-developer');
-  assert.equal(rows.length, 37);
+  assert.equal(rows.length, 38);
   const get = (id) => rows.find(({ nativeKey }) => nativeKey === id);
+  assert.equal(get('gemini-helium').quoteId, 'us-google-gemini-helium-developer-standard');
+  assert.equal(get('gemini-helium').status, 'failed');
+  assert.match(get('gemini-helium').reason, /Exact model ID absent/);
   assert.match(get('gemini-4-neon').reason, /Exact model ID absent/);
   const carbon = get('gemini-4-carbon');
   // "$2.00 through November 30, 2026. $4.00 starting December 1, 2026." is a temporary discount.
@@ -629,7 +640,9 @@ test('OpenAI upstream models use the correct Standard tables and retain explicit
   assert.equal(row('gpt-5').status, 'unchanged');
   assert.equal(row('gpt-5.4').observed.sourcePrice.tiers[0].output, 22.5);
   assert.equal(row('gpt-6.2-astra').observed.sourcePrice.cache_write_12h, 20);
-  assert.equal(row('gpt-5.6').observed.sourcePrice.cache_write_12h, 10);
+  assert.equal(row('gpt-5.6').status, 'failed');
+  assert.match(row('gpt-5.6').reason, /advertised promotion, not the list price/);
+  assert.equal(row('gpt-5.6').observed, undefined);
   assert.equal(row('text-embedding-3-large').observed.cnyCost.input, 0.91);
   assert.equal(row('gpt-image-1.5').observed.sourcePrice.output_image, 32);
   assert.match(row('gpt-4o-2024-05-13').reason, /Shut down/);
@@ -791,9 +804,9 @@ for (const [scenario, restriction] of [
 }
 
 test('unverified direct image cache terms block an image price change but preserve text changes', async () => {
-  // This earlier snapshot also contains the reviewed text context threshold.
+  // Both Standard readers receive the same modified snapshot.
   const { changes, results } = await run((body, id) => {
-    if (id !== 'openai-standard') return body;
+    if (id !== 'openai-standard' && id !== 'openai-upstream') return body;
     const text = replaceEvidence(
       body,
       '| gpt-6.1-terra | $1.00 | $5.00 |',
@@ -1049,8 +1062,15 @@ test('fixed current official responses confirm Gemini image input/output, resolu
     assert.doesNotMatch(billing_expr[model], /img_cr|img_o/);
   }
   const records = JSON.parse(readFileSync('data/cny/official-catalog.json')).records;
+  // This snapshot advertises the alias's Sol row as promotional. Keep the reviewed list price.
+  const alias = report.results.find((item) => item.id === 'us-openai-gpt-5.6-global-standard');
+  assert.equal(alias.status, 'failed');
+  assert.match(alias.reason, /advertised promotion/);
+  assert.ok(!report.changes.some((item) => item.id === alias.id));
+  const listedAlias = records.find((record) => record.id === alias.id).cost.cache_write_12h;
+  assert.ok(billing_expr['gpt-5.6'].includes('cc12h * ' + listedAlias * 7));
+  assert.ok(billing_expr['gpt-5.6'].includes('cc12h * ' + listedAlias * 14));
   for (const [model, rate] of Object.entries({
-    'gpt-5.6': 10,
     'gpt-6.2-astra': 20,
     'gpt-6.2-sol': 5,
   })) {
@@ -1100,7 +1120,7 @@ function replaceEvidence(body, from, to) {
 
 test('a changed selected USD price passes candidate rebuild with precisely one conversion', async () => {
   const report = await run((body, id) =>
-    id === 'openai-standard'
+    id === 'openai-standard' || id === 'openai-upstream'
       ? replaceEvidence(
           body,
           '| gpt-6.1-terra | $1.00 | $5.00 |',

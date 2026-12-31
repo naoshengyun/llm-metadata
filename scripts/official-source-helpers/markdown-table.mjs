@@ -2,6 +2,23 @@ export function markdown(body) {
   return new TextDecoder('utf-8', { fatal: true }).decode(body).replace(/\r\n/g, '\n');
 }
 
+export function modelMarkdown(supplemental, id) {
+  const page = supplemental.get(id);
+  if (!page) throw Error('Missing official model page: ' + id);
+  if (page.error) throw page.error;
+  return markdown(page.body);
+}
+
+// Defer a missing or invalid supporting page until after the shared row is
+// validated. Only the quotes that need this evidence should see its error.
+export function quotePageError(supplemental, id, validate) {
+  try {
+    validate(modelMarkdown(supplemental, id));
+  } catch (error) {
+    return { error: error.message, scope: 'quote' };
+  }
+}
+
 export function section(text, heading) {
   const starts = [...text.matchAll(/^#{2,6} .+$/gm)];
   const matching = starts.filter((match) => match[0] === heading);
