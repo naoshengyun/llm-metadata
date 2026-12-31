@@ -718,6 +718,10 @@ export async function checkOfficialPrices({
                 );
               }
               (evidence.supplemental ??= {})[request.id] = response.evidence;
+              // Keep the full fetch log for the run, but cite only the pages
+              // on which each proposed price actually depends.
+              for (const item of dependents)
+                (item.supplemental ??= {})[request.id] = response.evidence;
               supplemental.set(request.id, response);
             } catch (error) {
               if (request.scope !== 'quote') throw error;
@@ -740,7 +744,7 @@ export async function checkOfficialPrices({
               entry,
               { ...registration, body },
               parsed.get(entry.id),
-              evidence,
+              { ...evidence, supplemental: item.supplemental },
               attemptedAt,
               item.lifecycle,
             );

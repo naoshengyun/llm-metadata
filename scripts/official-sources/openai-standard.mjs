@@ -7,6 +7,8 @@ import {
 import {
   exactRow,
   markdown,
+  modelMarkdown,
+  quotePageError,
   requireText,
   section,
   table,
@@ -68,9 +70,23 @@ export const adapter = {
   id: 'openai-standard',
   url: 'https://developers.openai.com/api/docs/pricing.md',
   supplemental: [
-    { id: 'currency', url: 'https://developers.openai.com/api/docs/guides/chatgpt-api-credits.md' },
-    { id: 'cache', url: 'https://developers.openai.com/api/docs/guides/prompt-caching.md' },
-    { id: 'images', url: 'https://developers.openai.com/api/docs/guides/image-generation.md' },
+    {
+      id: 'currency',
+      url: 'https://developers.openai.com/api/docs/guides/chatgpt-api-credits.md',
+      scope: 'quote',
+    },
+    {
+      id: 'cache',
+      url: 'https://developers.openai.com/api/docs/guides/prompt-caching.md',
+      scope: 'quote',
+      modelIds: models,
+    },
+    {
+      id: 'images',
+      url: 'https://developers.openai.com/api/docs/guides/image-generation.md',
+      scope: 'quote',
+      modelIds: images,
+    },
   ],
   targets: [
     ...models.map((modelId) => target(modelId, false)),
@@ -79,10 +95,13 @@ export const adapter = {
   parse,
 };
 
-function flagship(text, cacheGuide) {
+function verifyCacheGuide(cacheGuide) {
   requireText(cacheGuide, 'or `"12h"` in the Responses API');
   requireText(cacheGuide, 'These counts do not overlap and sum to `cache_write_tokens`.');
   requireText(cacheGuide, 'counts billed reads and excludes tokens charged as writes');
+}
+
+function flagship(text) {
   requireText(text, 'Prices per 1M tokens.');
   const standard = standardTables(text);
   return (modelId) => {
@@ -90,20 +109,9 @@ function flagship(text, cacheGuide) {
     const [low, high] = [row.slice(1, 6), row.slice(6)].map((prices) =>
       Object.fromEntries(charges.map((key, index) => [key, usd(prices[index])])),
     );
-    const conditions = { ...textConditions };
-    // Naoshengyun quotes the official undiscounted price. While the page still advertises a
-    // promotion for this row (e.g. "GPT-5.6 Sol’s promotional pricing is available until ..."),
-    // its Standard figures are the promotion and the list price is not published.
-    const label = modelId
-      .replace(/^gpt-/, 'GPT-')
-      .replace(/-(sol|astra)$/, (_, tier) => ' ' + tier[0].toUpperCase() + tier.slice(1));
-    if (text.includes(label + '’s promotional pricing'))
-      throw Object.assign(
-        Error('Standard price is an advertised promotion, not the list price: ' + modelId),
-        { scope: 'quote' },
-      );
+    standard.requireListPrice(modelId);
     return {
-      conditions,
+      conditions: { ...textConditions },
       sourcePrice: { ...low, tiers: [{ tier: { type: 'input', size }, ...high }] },
       required: [...charges, ...charges.map((key) => 'tiers.0.' + key)],
     };
@@ -248,29 +256,41 @@ function directImages(text, imageGuide) {
   };
 }
 
-function parse({ body, supplemental }) {
-  const creditDocs = markdown(supplemental.get('currency').body);
+function verifyCurrency(creditDocs) {
   requireText(creditDocs, 'Monthly API credits (USD)');
   requireText(
     creditDocs,
     'These benefits cover paid API Platform usage billed to the linked organization',
   );
+}
+
+function parse({ body, supplemental }) {
   const text = markdown(body);
+  const currencyError = quotePageError(supplemental, 'currency', verifyCurrency);
+  const cacheError = quotePageError(supplemental, 'cache', verifyCacheGuide);
   const results = new Map();
-  for (const [group, read, id] of [
-    [longContextGroup, flagship, 'cache'],
-    ['direct-images', directImages, 'images'],
+  for (const [group, read, pageError] of [
+    [longContextGroup, () => flagship(text), currencyError ?? cacheError],
+    [
+      'direct-images',
+      () => directImages(text, modelMarkdown(supplemental, 'images')),
+      currencyError,
+    ],
   ]) {
     const targets = adapter.targets.filter((item) => item.group === group);
     try {
-      const row = read(text, markdown(supplemental.get(id).body));
+      const row = read();
       for (const { quoteId, providerId, endpoint, modelId, priceList, currency } of targets) {
         try {
-          results.set(quoteId, {
-            identity: { providerId, endpoint, modelId, priceList, currency },
-            sourceUnit: 'per_million_tokens',
-            ...row(modelId),
-          });
+          const rates = row(modelId);
+          results.set(
+            quoteId,
+            pageError ?? {
+              identity: { providerId, endpoint, modelId, priceList, currency },
+              sourceUnit: 'per_million_tokens',
+              ...rates,
+            },
+          );
         } catch (error) {
           results.set(quoteId, { error: error.message, scope: error.scope });
         }

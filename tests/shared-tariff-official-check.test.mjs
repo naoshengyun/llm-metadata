@@ -61,6 +61,7 @@ function check({
   adapters = openai,
   text = pricing,
   failures = {},
+  replacements = {},
   previous,
   requested = [],
 } = {}) {
@@ -74,7 +75,10 @@ function check({
       requested.push(id);
       const status = failures[id] ?? 200;
       if (status === 'offline') throw Error('fixture offline');
-      const body = status !== 200 ? 'unavailable' : id.includes('--') ? fixture(pages[id]) : text;
+      const body =
+        status !== 200
+          ? 'unavailable'
+          : (replacements[id] ?? (id.includes('--') ? fixture(pages[id]) : text));
       return { url, body: Buffer.from(body), status, obtainedAt: attemptedAt };
     },
   });
@@ -162,6 +166,18 @@ test('Healthcare exclusion requires a single affirmative promotion covering thes
       'above the corresponding global rates.',
       '$&\n\nHealthcare promotions have ended.',
     ),
+    pricing.replace(
+      'at least through December 31, 2026.',
+      '$& All promotional offers in this table have been canceled.',
+    ),
+    pricing.replace(
+      '\n\nFor GPT-6.3 Astra for Law, promotional',
+      '\nAll offers in this table are withdrawn.\n\nFor GPT-6.3 Astra for Law, promotional',
+    ),
+    pricing.replace(
+      'above the corresponding global rates.',
+      '$&\n\n### Healthcare correction\n\nHealthcare model configurations are not eligible for promotional pricing.',
+    ),
   ]) {
     assert.notEqual(text, pricing);
     const result = await check({ text, previous: control });
@@ -177,6 +193,103 @@ test('Healthcare exclusion requires a single affirmative promotion covering thes
     assert.equal(row(result, terra).status, 'unchanged');
     assert.deepEqual(changes(result), []);
   }
+});
+
+test('Healthcare checks end at the next service tier, not at an arbitrary heading', async () => {
+  const text = pricing.replace(
+    /(\nFast\s+### Grouped Pricing Table data\n)/,
+    '$1\nHealthcare offers have ended for Fast only.\n',
+  );
+  assert.notEqual(text, pricing);
+  const control = await check({ text });
+  for (const model of healthcare) assert.equal(row(control, model).status, 'excluded');
+});
+
+const astra = 'gpt-6.3-astra';
+const alias = 'gpt-5.6';
+const sol = 'gpt-5.6-sol';
+const revisedAstra = pricing.replace(
+  '| gpt-6.3-astra | $8.00 | $40.00',
+  '| gpt-6.3-astra | $8.00 | $35.00',
+);
+const addNotice = (text, notice) => text.replace('### Standard pricing data', '$&\n\n' + notice);
+
+test('OpenAI withholds the promoted Standard row for both Sol and its alias', async () => {
+  const previous = await check();
+  const november = fixture('osm-2026-11-18');
+  const promoRow = november.match(/^\| gpt-5\.6-sol \|.*$/m)[0];
+  const text = revisedTerra.replace(/^\| gpt-5\.6-sol \|.*$/m, () => promoRow);
+  const unflagged = await check({ text });
+  assert.deepEqual(changes(unflagged), [alias, sol, terra]);
+  const price = row(unflagged, alias).observed.sourcePrice;
+  assert.equal(price.cache_write_12h, 10);
+  assert.equal(price.tiers[0].cache_write_12h, 20);
+  for (const notice of [
+    'GPT-5.6 Sol’s promotional pricing is available until December 31, 2026.',
+    "GPT-5.6 Sol's promotional pricing is available until December 31, 2026.",
+    'Promotional pricing for gpt-5.6-sol is available through December 31, 2026.',
+    'For GPT‑5.6 Sol, promotional pricing is available through December 31, 2026.',
+    'Promotional pricing applies to GPT-5.6 Sol and GPT-6.3 Astra for Law.',
+  ]) {
+    const result = await check({ text: addNotice(text, notice), previous });
+    for (const id of [alias, sol]) {
+      const item = row(result, id);
+      assert.equal(item.status, 'failed', id);
+      assert.match(item.reason, /advertised promotion/);
+      assert.equal(item.latestSuccessfulAt, previous.attemptedAt);
+      assert.equal(item.observed, undefined);
+    }
+    assert.deepEqual(changes(result), [terra]);
+  }
+  const damaged = text.replace('| gpt-5.6-sol | $4.00', '| gpt-5.6-sol | broken');
+  const invalid = await check({
+    text: addNotice(damaged, 'GPT-5.6 Sol’s promotional pricing is available.'),
+  });
+  assert.deepEqual(changes(invalid), []);
+  assert.match(row(invalid, alias).reason, /Invalid USD/);
+  const footnote = await check({
+    text: text + '\n\nGPT-5.6 Sol’s promotional pricing is available until December 31, 2026.',
+  });
+  assert.deepEqual(changes(footnote), [terra]);
+});
+
+test('OpenAI Standard distinguishes Astra and short-context promotions from other offers', async () => {
+  const previous = await check();
+  const text = revisedAstra.replace('| gpt-5.4-mini | $0.75', '| gpt-5.4-mini | $0.50');
+  const control = await check({ text });
+  assert.deepEqual(changes(control), ['gpt-5.4-mini', astra]);
+  const independent = await check({
+    text: addNotice(
+      text,
+      'Ultrafast promotional pricing applies to GPT-6.3 Astra. GPT-6.3 Astra for Law has promotional pricing.',
+    ),
+  });
+  assert.deepEqual(changes(independent), changes(control));
+  const result = await check({
+    text: addNotice(
+      text,
+      'GPT-6.3 Astra’s promotional pricing is available until December 31, 2026. GPT-5.4 Mini’s promotional pricing is available this month.',
+    ),
+    previous,
+  });
+  assert.deepEqual(changes(result), []);
+  for (const id of [astra, 'gpt-5.4-mini']) {
+    assert.equal(row(result, id).status, 'failed');
+    assert.equal(row(result, id).latestSuccessfulAt, previous.attemptedAt);
+  }
+  for (const id of ['gpt-5.4', 'gpt-6.2-astra', terra])
+    assert.equal(row(result, id).status, 'unchanged', id);
+  for (const id of healthcare) assert.equal(row(result, id).status, 'excluded', id);
+});
+
+test('a table-wide Standard promotion cannot be used as a new text list price', async () => {
+  const text = revisedAstra.replace('| gpt-5.4-mini | $0.75', '| gpt-5.4-mini | $0.50');
+  const result = await check({ text: addNotice(text, 'All rates in this table are promotional.') });
+  assert.deepEqual(changes(result), []);
+  for (const model of [...longIds, 'gpt-5.4-mini'])
+    assert.match(row(result, model).reason, /advertised promotion/, model);
+  for (const model of healthcare) assert.equal(row(result, model).status, 'excluded');
+  assert.equal(row(result, 'gpt-image-2').status, 'unchanged');
 });
 
 test('unused OpenAI model pages are never requested for the current candidate', async () => {
@@ -215,5 +328,95 @@ test('an unavailable GPT-5.6 alias page isolates its quote while preserving prim
     assert.equal(row(invalid, terra).status, 'failed');
     if (text.includes('gpt-5.6-sol | broken'))
       assert.match(row(invalid, 'gpt-5.6').reason, /Invalid USD/);
+  }
+});
+
+function newFailures(result, control) {
+  const ok = new Set(
+    control.results.filter((r) => r.selected && r.status !== 'failed').map((r) => r.id),
+  );
+  return result.results
+    .filter((r) => ok.has(r.id) && r.status === 'failed')
+    .map((r) => r.nativeKey)
+    .sort();
+}
+
+test('Opus 4.5 identity evidence only blocks its two IDs and cannot hide a broken main row', async () => {
+  const adapters = [claude, ...claude56];
+  const page = 'anthropic-global--opus-4-5';
+  const text = anthropic
+    .replace('| Claude Sonnet 5.6 | $2 / MTok', '| Claude Sonnet 5.6 | $3 / MTok')
+    .replace('| Claude Fable 5.2 | $8 / MTok', '| Claude Fable 5.2 | $9 / MTok');
+  const previous = await check({ adapters, text });
+  const expected = [fable, 'claude-sonnet-5-6'];
+  assert.deepEqual(changes(previous), expected);
+  const fableRecord = previous.changes.find((x) => x.nativeKey === fable).candidate.record;
+  assert.deepEqual(
+    fableRecord.source.supplemental.map((x) => x.url),
+    [claude.supplemental.find((x) => x.id === 'ids').url],
+  );
+  for (const fault of [
+    { failures: { [page]: 503 } },
+    { failures: { [page]: 'offline' } },
+    { replacements: { [page]: 'Invalid model ID.' } },
+  ]) {
+    const result = await check({ adapters, text, previous, ...fault });
+    assert.deepEqual(newFailures(result, previous), [
+      'claude-opus-4-5',
+      'claude-opus-4-5-20251101',
+    ]);
+    assert.deepEqual(changes(result), expected);
+    assert.equal(row(result, 'claude-opus-4-5').latestSuccessfulAt, previous.attemptedAt);
+    const damaged = text.replace(/^\| Claude Opus 4\.5 \|.*\n/m, '');
+    assert.notEqual(damaged, text);
+    const invalid = await check({ adapters, text: damaged, ...fault });
+    assert.deepEqual(changes(invalid), []);
+    assert.match(row(invalid, 'claude-opus-4-5').reason, /row missing/);
+  }
+  const withoutIds = await check({ adapters, text, failures: { 'anthropic-global--ids': 503 } });
+  assert.deepEqual(changes(withoutIds), ['claude-sonnet-5-6']);
+  assert.equal(row(withoutIds, fable).status, 'failed');
+});
+
+test('an unavailable OpenAI guide blocks only the registered dependents, even with a valid HTTP response', async () => {
+  const models = (group) =>
+    standard.targets
+      .filter((t) => !group || t.group === group)
+      .map((t) => t.modelId)
+      .sort();
+  const text = revisedTerra.replace(
+    '| gpt-6.3-astra | $8.00 | $40.00',
+    '| gpt-6.3-astra | $8.00 | $41.00',
+  );
+  const previous = await check({ text });
+  assert.deepEqual(changes(previous), [terra, astra]);
+  const records = new Map(previous.changes.map((x) => [x.nativeKey, x.candidate.record]));
+  assert.equal(records.get(astra).source.supplemental, undefined);
+  assert.deepEqual(
+    records.get(terra).source.supplemental.map((x) => x.url),
+    standard.supplemental.filter((x) => x.id !== 'images').map((x) => x.url),
+  );
+  for (const [id, affected, expected] of [
+    ['images', models('direct-images'), [terra, astra]],
+    ['cache', models('flagship-standard'), [astra]],
+    ['currency', models(), [astra]],
+  ]) {
+    const page = 'openai-standard--' + id;
+    for (const fault of [
+      { failures: { [page]: 503 } },
+      { failures: { [page]: 'offline' } },
+      { replacements: { [page]: 'Incomplete pricing guide.' } },
+    ]) {
+      const result = await check({ text, previous, ...fault });
+      assert.deepEqual(newFailures(result, previous), affected, page);
+      assert.deepEqual(changes(result), expected, page);
+      for (const model of affected)
+        assert.equal(row(result, model).latestSuccessfulAt, previous.attemptedAt);
+      for (const model of healthcare) assert.equal(row(result, model).status, 'excluded');
+      const damaged = text.replace('| gpt-6.1-terra | $1.10', '| gpt-6.1-terra | broken');
+      const invalid = await check({ text: damaged, ...fault });
+      assert.deepEqual(changes(invalid), []);
+      assert.match(row(invalid, terra).reason, /Invalid USD/);
+    }
   }
 });

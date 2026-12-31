@@ -1,6 +1,7 @@
 import {
   exactRow,
   markdown,
+  quotePageError,
   requireText,
   section,
   table,
@@ -46,15 +47,22 @@ const columns = [
 const charges = ['input', 'cache_write', 'cache_write_1h', 'cache_read', 'output'];
 const retiredSonnet =
   'Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/about-claude/model-deprecations))';
+const opus45Ids = ['claude-opus-4-5', 'claude-opus-4-5-20251101'];
 
 export const adapter = {
   id: 'anthropic-global',
   url: 'https://platform.claude.com/docs/en/about-claude/pricing.md',
   supplemental: [
-    { id: 'opus-4-5', url: 'https://platform.claude.com/docs/en/models/opus-4-5/overview.md' },
+    {
+      id: 'opus-4-5',
+      url: 'https://platform.claude.com/docs/en/models/opus-4-5/overview.md',
+      scope: 'quote',
+      modelIds: opus45Ids,
+    },
     {
       id: 'ids',
       url: 'https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md',
+      scope: 'quote',
     },
   ],
   targets: Object.keys(labels).map((modelId) => ({
@@ -71,17 +79,25 @@ export const adapter = {
   parse,
 };
 
-function parse({ body, supplemental }) {
-  const idDocs = markdown(supplemental.get('ids').body);
-  const datelessIds = idDocs.includes('Starting with the Claude 4.6 generation, model IDs use a dateless format:');
+function verifyIds(idDocs) {
+  const datelessIds = idDocs.includes(
+    'Starting with the Claude 4.6 generation, model IDs use a dateless format:',
+  );
   const legacyIds =
     idDocs.includes('`claude-sonnet-4-5-20250929`, `claude-haiku-4-5-20251001`') &&
     idDocs.includes('that point to the most recent dated snapshot for that minor version.');
   if (!datelessIds && !legacyIds) throw Error('Claude model ID format evidence is missing');
-  const opus = markdown(supplemental.get('opus-4-5').body);
+}
+
+function verifyOpus45(opus) {
   requireText(opus, 'Model ID: `claude-opus-4-5-20251101`');
   if (!/^\| Claude API alias\s+\| `claude-opus-4-5`\s+\|$/m.test(opus))
     throw Error('Claude Opus 4.5 alias evidence is missing');
+}
+
+function parse({ body, supplemental }) {
+  const idsError = quotePageError(supplemental, 'ids', verifyIds);
+  const opusError = quotePageError(supplemental, 'opus-4-5', verifyOpus45);
   const text = markdown(body);
   requireText(text, 'All prices are in USD.');
   requireText(text, 'Global routing (the default) uses standard pricing.');
@@ -142,14 +158,18 @@ function parse({ body, supplemental }) {
       } else {
         sourcePrice = price(([name]) => name === label, label);
       }
-      results.set(quoteId, {
-        identity: { providerId, endpoint, modelId, priceList, currency },
-        recordId: 'us-anthropic-' + modelId + '-standard',
-        sourcePrice,
-        sourceUnit: 'per_million_tokens',
-        required,
-        conditions,
-      });
+      const pageError = idsError ?? (opus45Ids.includes(modelId) ? opusError : undefined);
+      results.set(
+        quoteId,
+        pageError ?? {
+          identity: { providerId, endpoint, modelId, priceList, currency },
+          recordId: 'us-anthropic-' + modelId + '-standard',
+          sourcePrice,
+          sourceUnit: 'per_million_tokens',
+          required,
+          conditions,
+        },
+      );
     } catch (error) {
       results.set(quoteId, { error: error.message });
     }

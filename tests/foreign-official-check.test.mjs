@@ -640,7 +640,9 @@ test('OpenAI upstream models use the correct Standard tables and retain explicit
   assert.equal(row('gpt-5').status, 'unchanged');
   assert.equal(row('gpt-5.4').observed.sourcePrice.tiers[0].output, 22.5);
   assert.equal(row('gpt-6.2-astra').observed.sourcePrice.cache_write_12h, 20);
-  assert.equal(row('gpt-5.6').observed.sourcePrice.cache_write_12h, 10);
+  assert.equal(row('gpt-5.6').status, 'failed');
+  assert.match(row('gpt-5.6').reason, /advertised promotion, not the list price/);
+  assert.equal(row('gpt-5.6').observed, undefined);
   assert.equal(row('text-embedding-3-large').observed.cnyCost.input, 0.91);
   assert.equal(row('gpt-image-1.5').observed.sourcePrice.output_image, 32);
   assert.match(row('gpt-4o-2024-05-13').reason, /Shut down/);
@@ -1060,8 +1062,15 @@ test('fixed current official responses confirm Gemini image input/output, resolu
     assert.doesNotMatch(billing_expr[model], /img_cr|img_o/);
   }
   const records = JSON.parse(readFileSync('data/cny/official-catalog.json')).records;
+  // This snapshot advertises the alias's Sol row as promotional. Keep the reviewed list price.
+  const alias = report.results.find((item) => item.id === 'us-openai-gpt-5.6-global-standard');
+  assert.equal(alias.status, 'failed');
+  assert.match(alias.reason, /advertised promotion/);
+  assert.ok(!report.changes.some((item) => item.id === alias.id));
+  const listedAlias = records.find((record) => record.id === alias.id).cost.cache_write_12h;
+  assert.ok(billing_expr['gpt-5.6'].includes('cc12h * ' + listedAlias * 7));
+  assert.ok(billing_expr['gpt-5.6'].includes('cc12h * ' + listedAlias * 14));
   for (const [model, rate] of Object.entries({
-    'gpt-5.6': 10,
     'gpt-6.2-astra': 20,
     'gpt-6.2-sol': 5,
   })) {

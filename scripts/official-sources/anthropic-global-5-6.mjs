@@ -1,7 +1,7 @@
 import {
   exactRow,
   markdown,
-  modelMarkdown,
+  quotePageError,
   requireText,
   section,
   table,
@@ -84,12 +84,10 @@ export const adapter = Object.keys(labels).map((modelId) => {
         'Reading a prompt prefix from the prompt cache, which also refreshes it.',
       );
       const sourcePrice = standardPrices(table(standard, columns)).get(modelId);
-      try {
-        const page = modelMarkdown(supplemental, pageId);
-        requireText(page, 'Model ID: `' + modelId + '`');
-      } catch (error) {
-        return new Map([[quoteId, { error: error.message, scope: 'quote' }]]);
-      }
+      const error = quotePageError(supplemental, pageId, (page) =>
+        requireText(page, 'Model ID: `' + modelId + '`'),
+      );
+      if (error) return new Map([[quoteId, error]]);
       return new Map([
         [
           quoteId,

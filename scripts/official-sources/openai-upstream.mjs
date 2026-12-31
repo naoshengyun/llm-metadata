@@ -1,8 +1,13 @@
-import { longContextGroup, standardTables } from '../official-source-helpers/openai-context.mjs';
+import {
+  longContextGroup,
+  standardModel,
+  standardTables,
+} from '../official-source-helpers/openai-context.mjs';
 import {
   exactRow,
   markdown,
   modelMarkdown,
+  quotePageError,
   requireText,
   section,
   table,
@@ -245,12 +250,25 @@ function specializedTable(text) {
   const blocks = text.split(marker);
   if (blocks.length !== 2 || !/\nStandard\s+### Grouped Pricing Table data\s*$/.test(blocks[0]))
     throw Error('Missing or ambiguous OpenAI Standard specialized table');
-  const [prices, ...notes] = blocks[1].split(/^#{2,6} /m, 1)[0].split(/\n\s*\n/);
+  // Corrections can use their own Markdown headings. Only the next service
+  // tier and its pricing table close the Standard notes.
+  const [standard, fast] = blocks[1].split(/^Fast\s+### Grouped Pricing Table data[ \t]*$/m, 2);
+  const end = standard.search(/\n(?!\|)/);
+  const prices = end < 0 ? standard : standard.slice(0, end);
   return {
     rows: table(marker + prices, specializedHeaders),
-    notes: notes.join(' ').trim().replace(/\s+/g, ' '),
+    notes: fast === undefined || end < 0 ? null : standard.slice(end).trim().replace(/\s+/g, ' '),
   };
 }
+
+// A table-wide cancellation need not repeat the word "Healthcare". Require
+// the complete reviewed disclosure, including text after the eligibility sentence.
+const reviewedSpecializedNotes = [
+  'For GPT-6.3 Astra for Law, promotional pricing is available through March 31, 2027.',
+  'For GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, and the Healthcare model configurations listed here, promotional pricing is available at least through December 31, 2026.',
+  'Regional processing (data residency) endpoints are charged a 10% uplift for models released on or after March 5, 2026.',
+  'For standalone FedRAMP endpoints, GPT-6 Rosalind rates are 10% above the corresponding global rates.',
+].join(' ');
 
 function healthcarePromotion(text, modelId) {
   const { rows, notes } = specializedTable(text);
@@ -268,10 +286,7 @@ function healthcarePromotion(text, modelId) {
     );
     for (const cell of row.slice(2)) usd(cell);
   }
-  const notice =
-    'For GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, and the Healthcare model configurations listed here, promotional pricing is available at least through December 31, 2026.';
-  const statements = notes.split(/(?<=[.!?])\s+/).filter((line) => /health[\s-]*care/i.test(line));
-  if (statements.length !== 1 || statements[0] !== notice)
+  if (notes !== reviewedSpecializedNotes)
     throw Error(
       'OpenAI Healthcare promotion notice changed or missing. Review undiscounted Standard pricing for ' +
         modelId,
@@ -300,7 +315,7 @@ function audioInputRates(text, modelId) {
 }
 
 function currentRates(text, supplemental, modelId, current) {
-  const name = modelId === 'gpt-5.6' ? 'gpt-5.6-sol' : modelId;
+  const name = standardModel(modelId);
   if (longContextModels.has(modelId)) {
     const { size: threshold, row } = current.longRow(name);
     const base = rateCells(row.slice(1, 6), chargeKeys);
@@ -327,6 +342,7 @@ function currentRates(text, supplemental, modelId, current) {
       if (audio.cacheRead !== sourcePrice.cache_read)
         sourcePrice.cache_read_audio = audio.cacheRead;
     }
+    current.requireListPrice(name);
     return sourcePrice;
   }
   if (shortContextModels.has(modelId)) {
@@ -336,7 +352,9 @@ function currentRates(text, supplemental, modelId, current) {
       name,
       shortHeaders.length,
     );
-    return rateCells(row.slice(1), textCharges);
+    const sourcePrice = rateCells(row.slice(1), textCharges);
+    current.requireListPrice(name);
+    return sourcePrice;
   }
   if (name.startsWith('text-embedding-') || name === 'gpt-5.3-codex') {
     const { rows } = specializedTable(text);
@@ -375,12 +393,10 @@ function parse({ body, supplemental }) {
                     : {},
               };
         if (modelId === 'gpt-5.6') {
-          try {
-            const alias = modelMarkdown(supplemental, supportId(modelId));
-            requireText(alias, 'The `gpt-5.6` alias routes requests to GPT-5.6 Sol.');
-          } catch (error) {
-            return [quoteId, { error: error.message, scope: 'quote' }];
-          }
+          const error = quotePageError(supplemental, supportId(modelId), (alias) =>
+            requireText(alias, 'The `gpt-5.6` alias routes requests to GPT-5.6 Sol.'),
+          );
+          if (error) return [quoteId, error];
         }
         if (
           historicalModels.has(modelId) &&
@@ -412,7 +428,7 @@ function parse({ body, supplemental }) {
           },
         ];
       } catch (error) {
-        return [quoteId, { error: error.message }];
+        return [quoteId, { error: error.message, scope: error.scope }];
       }
     }),
   );
